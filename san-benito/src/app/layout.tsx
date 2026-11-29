@@ -10,6 +10,7 @@ import "@fontsource/courier-prime/400.css";
 import "@fontsource/courier-prime/700.css";
 import "./globals.css";
 import { getTienda } from "@/lib/tienda";
+import { SCRIPT_TEMA } from "@/lib/tema-script";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { negocio } = await getTienda();
@@ -25,7 +26,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        {/* Modo oscuro elegido por la persona, aplicado antes de pintar */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body>{children}</body>
     </html>
   );

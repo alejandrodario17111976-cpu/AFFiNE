@@ -5,7 +5,7 @@ import { ReducedMotionConfig } from "@animate-ui/react/utils/motion";
 import type { Tienda as DatosTienda } from "@/lib/tipos";
 import { estaEnOferta } from "@/lib/formato";
 import { estiloMarca, marca3D, ProveedorMarca } from "@/lib/marca";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import { iniciarDesplazamiento, irA } from "@/lib/desplazamiento";
 import { precargarSonidos } from "@/lib/sonidos";
 import Escena3D from "@/components/escena/Escena3D";
@@ -16,8 +16,26 @@ import Encabezado, { type Enlace } from "./Encabezado";
 import Portada from "./Portada";
 import Gondola from "./Gondola";
 import Pasillos from "./Pasillos";
-import { Afiches, ComoComprar, Ofertas, Pie } from "./Secciones";
+import { Afiches, Ofertas, Pie } from "./Secciones";
+import ComoComprar from "./ComoComprar";
 import Ticket from "./Ticket";
+import { estiloTemporada, ParticulasTemporada, ProveedorTemporada, useTemporada } from "./Temporada";
+import { Chispas, Marquesina } from "./Detalles";
+
+/** La raíz de la tienda: lleva la marca, la fecha especial (data-temporada y sus colores) y el tema. */
+function Raiz({ estilo, children, refRaiz }: { estilo: React.CSSProperties; children: React.ReactNode; refRaiz: React.RefObject<HTMLDivElement | null> }) {
+  const t = useTemporada();
+  return (
+    <div
+      ref={refRaiz}
+      data-temporada={t?.id}
+      className="tienda marca relative bg-marfil font-texto text-tinta"
+      style={{ ...estilo, ...estiloTemporada(t) }}
+    >
+      {children}
+    </div>
+  );
+}
 
 /** Espera a que estén las fuentes elegidas, porque las etiquetas 3D se dibujan con ellas. */
 function useFuentesListas(titulos: string, texto: string) {
@@ -80,6 +98,11 @@ export default function Tienda({
     ...(hayContacto ? [{ href: "#contacto", texto: "Contacto" }] : []),
   ];
 
+  const pasillosConProductos = useMemo(
+    () => tienda.categorias.filter((c) => productos.some((p) => p.categoria === c.id && p.visible !== false)).map((c) => c.nombre),
+    [tienda.categorias, productos],
+  );
+
   const irAPasillo = useCallback((id: string) => {
     setFiltro(id);
     irA(document.getElementById("productos"));
@@ -89,14 +112,21 @@ export default function Tienda({
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Títulos de sección: cada línea sube desde su propia máscara y las letras llegan en cadena
+        const partidos: SplitText[] = [];
         gsap.utils.toArray<HTMLElement>(".titulo-seccion").forEach((el) => {
-          gsap.from(el, {
-            y: 16,
-            duration: 0.6,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 90%" },
+          const sp = SplitText.create(el, { type: "lines,words", mask: "lines", linesClass: "revelar-linea" });
+          partidos.push(sp);
+          gsap.from(sp.words, {
+            yPercent: 115,
+            rotate: 4,
+            duration: 0.9,
+            ease: "expo.out",
+            stagger: 0.07,
+            scrollTrigger: { trigger: el, start: "top 88%" },
           });
         });
+        return () => partidos.forEach((sp) => sp.revert());
       });
       // Recalcular posiciones cuando cambia el alto de la góndola (filtros y búsqueda).
       const observador = new ResizeObserver(() => ScrollTrigger.refresh());
@@ -114,7 +144,8 @@ export default function Tienda({
     <ReducedMotionConfig>
       <ProveedorMarca value={marca}>
         <CarritoProvider productos={productos} negocio={negocio} servicio={servicio}>
-          <div ref={raiz} className="marca relative bg-marfil font-texto text-tinta" style={estiloMarca(apariencia)}>
+          <ProveedorTemporada eleccion={apariencia.temporada}>
+          <Raiz refRaiz={raiz} estilo={estiloMarca(apariencia)}>
             <a
               href="#productos"
               className="sr-only z-[70] rounded-lg bg-oro p-3 font-medium text-tinta focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -126,6 +157,7 @@ export default function Tienda({
               <Portada tienda={tienda} irAPasillo={irAPasillo} />
               <Gondola tienda={tienda} filtro={filtro} setFiltro={setFiltro} />
               {secciones.ofertas && <Ofertas tienda={tienda} />}
+              <Marquesina palabras={pasillosConProductos} />
               {secciones.afiches && <Afiches tienda={tienda} />}
               {secciones.pasillos && <Pasillos tienda={tienda} irAPasillo={irAPasillo} />}
               {secciones.comoComprar && <ComoComprar tienda={tienda} />}
@@ -134,8 +166,11 @@ export default function Tienda({
             <Ticket />
             <EstadoMiPedido />
             <CapaEfectos />
+            <ParticulasTemporada />
+            <Chispas />
             {fuentesListas && <Escena3D />}
-          </div>
+          </Raiz>
+          </ProveedorTemporada>
         </CarritoProvider>
       </ProveedorMarca>
     </ReducedMotionConfig>

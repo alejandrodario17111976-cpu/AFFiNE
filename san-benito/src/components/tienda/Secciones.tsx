@@ -5,7 +5,8 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { scale, spring, transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import type { Afiche, Tienda } from "@/lib/tipos";
-import { enlaceMapa, estaEnOferta, numeroPasillo, urlMedio } from "@/lib/formato";
+import { enlaceMapa, estaEnOferta, urlMedio } from "@/lib/formato";
+import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import TarjetaProducto from "./TarjetaProducto";
 import { IconoCamara, IconoCerrar, IconoMensaje, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
@@ -21,9 +22,12 @@ export function Ofertas({ tienda }: { tienda: Tienda }) {
       <div className="mx-auto max-w-[1440px] px-4 py-24 md:px-8 md:py-32">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div>
-            <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em] text-tinta">
-              {textos.ofertasTitulo}
-            </h2>
+            <div className="flex items-start gap-3">
+              <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em] text-tinta">
+                {textos.ofertasTitulo}
+              </h2>
+              <AdornoTitulo />
+            </div>
             {textos.ofertasTexto && (
               <p className="mt-3 max-w-[36rem] text-lg leading-relaxed text-tinta-2">{textos.ofertasTexto}</p>
             )}
@@ -97,9 +101,12 @@ export function Afiches({ tienda }: { tienda: Tienda }) {
   return (
     <section id="afiches" className="grano relative bg-lapis-hondo text-marfil">
       <div className="mx-auto max-w-[1440px] px-4 py-24 md:px-8 md:py-32">
-        <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em]">
-          {textos.afichesTitulo}
-        </h2>
+        <div className="flex items-start gap-3">
+          <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em]">
+            {textos.afichesTitulo}
+          </h2>
+          <AdornoTitulo />
+        </div>
         {textos.afichesTexto && <p className="mt-3 max-w-[36rem] text-lg leading-relaxed text-marfil/75">{textos.afichesTexto}</p>}
         <ul className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
           {afiches.map((a) => (
@@ -131,30 +138,6 @@ export function Afiches({ tienda }: { tienda: Tienda }) {
   );
 }
 
-export function ComoComprar({ tienda }: { tienda: Tienda }) {
-  const { textos } = tienda;
-  if (textos.pasos.length === 0) return null;
-
-  return (
-    <section id="como-comprar" className="papel relative bg-marfil text-tinta">
-      <div className="mx-auto max-w-[1440px] px-4 py-24 md:px-8 md:py-32">
-        <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em]">
-          {textos.comoComprarTitulo}
-        </h2>
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-tinta/10 bg-tinta/10 md:grid-flow-col md:auto-cols-fr">
-          {textos.pasos.map((p, i) => (
-            <li key={i} className="flex flex-col gap-3 bg-papel p-6 md:p-8">
-              <span className="font-titulo texto-oro text-6xl leading-none font-semibold tabular-nums">{numeroPasillo(i)}</span>
-              <h3 className="mt-4 text-xl font-medium">{p.titulo}</h3>
-              {p.texto && <p className="max-w-sm leading-relaxed text-tinta-2">{p.texto}</p>}
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 function Columna({
   icono: Icono,
   titulo,
@@ -178,6 +161,7 @@ function Columna({
 const claseEnlace = "underline decoration-marfil/30 underline-offset-4 transition-colors hover:decoration-oro";
 
 export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrevia?: boolean }) {
+  const temporada = useTemporada();
   const { negocio, textos } = tienda;
   const redes = [
     negocio.instagram && { nombre: "Instagram", texto: `@${negocio.instagram}`, href: `https://instagram.com/${negocio.instagram}` },
@@ -191,6 +175,14 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
       <div className="mx-auto max-w-[1440px] px-4 pt-24 md:px-8 md:pt-32">
         <p className="font-titulo text-[clamp(3.25rem,8vw,7.5rem)] leading-[0.95] tracking-[-0.02em]">{negocio.nombre}</p>
         <p className="mt-3 font-titulo texto-oro text-[clamp(1.75rem,3vw,2.75rem)] font-semibold">{negocio.eslogan}</p>
+        {temporada && (
+          <p className="mt-5 inline-flex items-center gap-3 font-titulo text-[clamp(1.4rem,2.4vw,2rem)] text-marfil">
+            <span aria-hidden className="filete-temporada h-px w-10" />
+            {temporada.saludo}
+            {!temporada.solemne && <> les desea {negocio.nombre}</>}
+            <span aria-hidden className="filete-temporada h-px w-10" />
+          </p>
+        )}
         {textos.pieTexto && <p className="mt-6 max-w-md leading-relaxed text-marfil/70">{textos.pieTexto}</p>}
 
         <div className="mt-16 grid gap-10 border-t border-oro/20 pt-12 md:grid-cols-3">

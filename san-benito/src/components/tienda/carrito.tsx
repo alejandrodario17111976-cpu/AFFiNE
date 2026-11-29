@@ -196,7 +196,8 @@ export function textoPedido(
     "",
     `Total: ${f(total)}`,
     ...(cliente
-      ? ["", `Cliente: ${cliente.nombre} ${cliente.apellido}`, `DNI: ${dniConPuntos(cliente.dni)}`, `Celular: ${cliente.telefono}`]
+      ? ["", `Cliente: ${cliente.nombre} ${cliente.apellido}`, `DNI: ${dniConPuntos(cliente.dni)}`, `Celular: ${cliente.telefono}`,
+          `Domicilio: ${[cliente.domicilio, cliente.localidad].filter(Boolean).join(", ")}`]
       : []),
   ].join("\n");
 }

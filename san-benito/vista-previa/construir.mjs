@@ -53,6 +53,7 @@ await build({
     "process.env.NODE_ENV": '"production"',
     "process.env.NEXT_PUBLIC_BASE_MEDIOS": '"medios"',
     "process.env.NEXT_PUBLIC_BASE_SONIDOS": '"sonidos"',
+    "process.env.NEXT_PUBLIC_BASE_CAPTURAS": '"capturas"',
     "process.env.CLAVE_AGL_HASH": JSON.stringify(huella),
   },
   logLevel: "warning",
@@ -64,6 +65,7 @@ cpSync(join(raiz, "data/imagenes"), join(dist, "medios/imagenes"), { recursive: 
 cpSync(join(raiz, "data/afiches"), join(dist, "medios/afiches"), { recursive: true });
 cpSync(join(raiz, "public/texturas"), join(dist, "texturas"), { recursive: true });
 cpSync(join(raiz, "public/sonidos"), join(dist, "sonidos"), { recursive: true });
+cpSync(join(raiz, "public/capturas"), join(dist, "capturas"), { recursive: true });
 
 // La página, con los datos de la tienda adentro (AGL los cambia publicando una versión nueva)
 const tienda = JSON.parse(readFileSync(process.env.DATOS_TIENDA || join(raiz, "data/tienda.json"), "utf8"));

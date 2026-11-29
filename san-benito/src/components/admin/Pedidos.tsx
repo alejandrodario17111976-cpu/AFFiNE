@@ -70,6 +70,12 @@ function TarjetaPedido({
           {p.cliente.nombre} {p.cliente.apellido}
         </p>
         <p className="text-tinta-2 tabular-nums">DNI {dniConPuntos(p.cliente.dni)}</p>
+        {p.cliente.domicilio && (
+          <p className="text-tinta-2">
+            {p.cliente.domicilio}
+            {p.cliente.localidad ? `, ${p.cliente.localidad}` : ""}
+          </p>
+        )}
         <a
           href={`https://wa.me/${whatsappDe(p.cliente.telefono)}`}
           target="_blank"
@@ -257,7 +263,7 @@ export function PanelClientes({ clave, acciones }: { clave: string; acciones: Ac
   }, [acciones, clave]);
   const q = busqueda.trim().toLowerCase();
   const visibles = (clientes ?? []).filter(
-    (c) => !q || `${c.nombre} ${c.apellido} ${c.dni} ${c.telefono}`.toLowerCase().includes(q),
+    (c) => !q || `${c.nombre} ${c.apellido} ${c.dni} ${c.telefono} ${c.domicilio ?? ""} ${c.localidad ?? ""}`.toLowerCase().includes(q),
   );
   return (
     <section>
@@ -270,17 +276,18 @@ export function PanelClientes({ clave, acciones }: { clave: string; acciones: Ac
           type="search"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar por nombre, DNI o celular"
+          placeholder="Buscar por nombre, DNI, celular o domicilio"
           className="h-10 w-full max-w-xs rounded-lg border border-tinta/15 bg-papel px-3 text-sm outline-none focus:border-oro"
         />
       </div>
       <div className="overflow-x-auto rounded-2xl border border-tinta/8 bg-papel">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-[820px] text-left text-sm">
           <thead className="border-b border-tinta/8 text-tinta-3">
             <tr>
               <th className="px-4 py-3 font-normal">Nombre</th>
               <th className="px-4 py-3 font-normal">DNI</th>
               <th className="px-4 py-3 font-normal">Celular</th>
+              <th className="px-4 py-3 font-normal">Domicilio</th>
               <th className="px-4 py-3 text-right font-normal">Pedidos</th>
               <th className="px-4 py-3 font-normal">Último</th>
             </tr>
@@ -296,6 +303,9 @@ export function PanelClientes({ clave, acciones }: { clave: string; acciones: Ac
                   <a href={`https://wa.me/${whatsappDe(c.telefono)}`} target="_blank" rel="noopener noreferrer" className="text-lapis underline underline-offset-4">
                     {c.telefono}
                   </a>
+                </td>
+                <td className="px-4 py-3 text-tinta-2">
+                  {c.domicilio ? `${c.domicilio}${c.localidad ? `, ${c.localidad}` : ""}` : "—"}
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums">{c.pedidos}</td>
                 <td className="px-4 py-3 text-tinta-3 tabular-nums">{new Date(c.actualizado).toLocaleDateString("es-AR")}</td>

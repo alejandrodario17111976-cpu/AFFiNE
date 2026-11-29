@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Float, PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,6 +8,7 @@ import type { Producto } from "@/lib/tipos";
 import { LucesTienda, Pedestal, Producto3D, SombraSuelo } from "./Producto3D";
 import { mezclar, useMarca } from "@/lib/marca";
 import { movimientoReducido, puntero, scrollPortada } from "./compartido";
+import { useTemporada } from "@/components/tienda/Temporada";
 
 
 /** Números pseudoaleatorios con semilla: la lluvia de granos sale igual en cada carga. */
@@ -22,13 +23,19 @@ function crearAzar(semilla: number) {
   };
 }
 
-/** Polvo dorado que sube despacio alrededor del mostrador. */
+/** Polvo dorado que sube despacio alrededor del mostrador (en Navidad, nieve que cae; en otras fechas, sus colores). */
 function Granos({ cantidad = 70 }: { cantidad?: number }) {
   const marca = useMarca();
+  const t = useTemporada();
+  const cae = t?.particulas === "nieve";
   const malla = useRef<THREE.InstancedMesh>(null);
   const datos = useMemo(() => {
     const azar = crearAzar(20251125);
-    const colores = [marca.oro, mezclar(marca.oro, "#FFFFFF", 0.45), mezclar(marca.oro, "#000000", 0.25), marca.fondo];
+    const colores = cae
+      ? ["#FFFFFF", "#F2F6FF", "#DDE7F5", marca.oro]
+      : t && !t.solemne
+        ? [...t.colores, marca.oro]
+        : [marca.oro, mezclar(marca.oro, "#FFFFFF", 0.45), mezclar(marca.oro, "#000000", 0.25), marca.fondo];
     return Array.from({ length: cantidad }, (_, i) => ({
       x: (azar() - 0.5) * 11,
       y: (azar() - 0.5) * 6,
@@ -38,7 +45,7 @@ function Granos({ cantidad = 70 }: { cantidad?: number }) {
       escala: 0.025 + azar() * 0.05,
       color: colores[i % colores.length],
     }));
-  }, [cantidad, marca]);
+  }, [cantidad, marca, t, cae]);
   const aux = useMemo(() => new THREE.Object3D(), []);
   const colorAux = useMemo(() => new THREE.Color(), []);
   const listo = useRef(false);
@@ -50,12 +57,14 @@ function Granos({ cantidad = 70 }: { cantidad?: number }) {
     const t = state.clock.elapsedTime;
     datos.forEach((d, i) => {
       if (!quieto) {
-        d.y += delta * d.vel;
+        d.y += delta * d.vel * (cae ? -0.7 : 1);
         if (d.y > 3.2) d.y = -3.2;
+        if (d.y < -3.2) d.y = 3.2;
       }
       aux.position.set(d.x + Math.sin(t * 0.6 + i) * 0.15, d.y, d.z);
       aux.rotation.set(d.giro + t * d.vel, d.giro * 0.5 + t * 0.7, 0);
-      aux.scale.set(d.escala, d.escala * 0.6, d.escala * 1.4);
+      if (cae) aux.scale.setScalar(d.escala * 0.9);
+      else aux.scale.set(d.escala, d.escala * 0.6, d.escala * 1.4);
       aux.updateMatrix();
       m.setMatrixAt(i, aux.matrix);
       if (!listo.current) m.setColorAt(i, colorAux.set(d.color));
@@ -65,11 +74,45 @@ function Granos({ cantidad = 70 }: { cantidad?: number }) {
     listo.current = true;
   });
 
+  // Al cambiar la fecha hay que volver a pintar los colores
+  const clave = t?.id ?? "base";
+  useEffect(() => {
+    listo.current = false;
+  }, [clave]);
   return (
     <instancedMesh ref={malla} args={[undefined, undefined, cantidad]}>
-      <icosahedronGeometry args={[1, 0]} />
-      <meshStandardMaterial roughness={0.25} metalness={0.85} />
+      <icosahedronGeometry args={[1, cae ? 1 : 0]} />
+      <meshStandardMaterial roughness={cae ? 0.6 : 0.25} metalness={cae ? 0 : 0.85} emissive={cae ? "#9fb6d6" : "#000000"} emissiveIntensity={cae ? 0.25 : 0} />
     </instancedMesh>
+  );
+}
+
+/** Corona sobre el canto del mostrador: guirnalda de pino con esferas en Navidad, cinta y cuentas en otras fechas. */
+function CoronaPedestal({ radio }: { radio: number }) {
+  const t = useTemporada();
+  const cuentas = useMemo(() => {
+    if (!t || t.solemne) return [];
+    const n = Math.round(radio * 14);
+    return Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2;
+      return { a, color: t.colores[i % 3 === 0 ? 0 : i % 3 === 1 ? 2 : 1], r: 0.05 + ((i * 7) % 5) * 0.008 };
+    });
+  }, [t, radio]);
+  if (!t) return null;
+  const navidad = t.id === "navidad";
+  return (
+    <group position={[0, -1.2, 0]}>
+      <mesh rotation-x={Math.PI / 2}>
+        <torusGeometry args={[radio * 1.0, navidad ? 0.1 : 0.035, 12, 180]} />
+        <meshStandardMaterial color={navidad ? "#1F5A3A" : t.colores[0]} roughness={navidad ? 0.85 : 0.4} metalness={navidad ? 0 : 0.2} />
+      </mesh>
+      {cuentas.map((c, i) => (
+        <mesh key={i} position={[Math.cos(c.a) * radio, 0.06, Math.sin(c.a) * radio]}>
+          <sphereGeometry args={[c.r, 12, 10]} />
+          <meshStandardMaterial color={c.color} roughness={0.2} metalness={0.5} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -79,6 +122,7 @@ export default function EscenaPortada({ productos }: { productos: Producto[] }) 
   const raiz = useRef<THREE.Group>(null);
   const quieto = useMemo(() => movimientoReducido(), []);
   const inicio = useRef<number | null>(null);
+  const vectores = useRef({ pos: new THREE.Vector3(), mira: new THREE.Vector3(0, -0.5, 0) });
   // Las fotos reales son más anchas que los envases dibujados: más espacio entre productos
   const radio = productos.length > 1 ? Math.max(2.8, productos.length * 0.66) : 0;
 
@@ -101,6 +145,28 @@ export default function EscenaPortada({ productos }: { productos: Producto[] }) 
     r.rotation.x = THREE.MathUtils.damp(r.rotation.x, -puntero.y * 0.12 + avance * 0.5, 4, delta);
     r.rotation.z = THREE.MathUtils.damp(r.rotation.z, -puntero.x * 0.06, 4, delta);
     r.position.y = THREE.MathUtils.damp(r.position.y, 0.2 + avance * 1.4 - impulso * 1.6, 5, delta);
+
+    // La cámara sigue lo importante: mira al producto que está al frente y se acerca con el scroll
+    if (!quieto && c.children.length > 0) {
+      const { pos: posAux, mira } = vectores.current;
+      let frente: THREE.Object3D | null = null;
+      let mayorZ = -Infinity;
+      for (const hijo of c.children) {
+        hijo.getWorldPosition(posAux);
+        if (posAux.z > mayorZ) {
+          mayorZ = posAux.z;
+          frente = hijo;
+        }
+      }
+      if (frente) {
+        frente.getWorldPosition(posAux);
+        mira.x = THREE.MathUtils.damp(mira.x, posAux.x * 0.45, 2.2, delta);
+        mira.y = THREE.MathUtils.damp(mira.y, -0.5 + avance * 0.6, 3, delta);
+        camara.position.x = THREE.MathUtils.damp(camara.position.x, posAux.x * 0.18 + puntero.x * 0.35, 2, delta);
+        camara.position.z = THREE.MathUtils.damp(camara.position.z, 11 - avance * 2.2, 3, delta);
+        camara.lookAt(mira);
+      }
+    }
   });
 
   return (
@@ -122,6 +188,7 @@ export default function EscenaPortada({ productos }: { productos: Producto[] }) 
           })}
         </group>
         <Pedestal radio={radio + 0.95} />
+        <CoronaPedestal radio={radio + 0.95} />
         <Granos />
       </group>
     </>

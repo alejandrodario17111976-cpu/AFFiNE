@@ -1,3 +1,5 @@
+import type { EleccionTemporada } from "./temporadas";
+
 export const ENVASES = ["frasco", "botella", "lata", "caja", "carton", "bolsa", "recorte"] as const;
 export type Envase = (typeof ENVASES)[number];
 
@@ -107,6 +109,8 @@ export interface Apariencia {
   colorFondo: string;
   fuenteTitulos: string;
   fuenteTexto: string;
+  /** Decoración de fechas especiales: "auto" (según el día), "ninguna" o una fija. */
+  temporada: EleccionTemporada;
 }
 
 export interface PasoCompra {
@@ -157,6 +161,10 @@ export interface Cliente {
   dni: string;
   /** Tal como lo escribió el cliente (código de área y número). */
   telefono: string;
+  /** Calle y número (o manzana y casa, o ruta y km). */
+  domicilio: string;
+  /** Localidad o barrio. */
+  localidad: string;
 }
 
 export interface LineaPedido {

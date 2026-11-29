@@ -9,13 +9,19 @@ export function validarCliente(v: Partial<Cliente> | null | undefined): { ok: tr
   const dni = String(v?.dni ?? "").replace(/\D/g, "");
   const telefono = String(v?.telefono ?? "").trim();
   const digitos = telefono.replace(/\D/g, "");
+  const domicilio = String(v?.domicilio ?? "").trim().replace(/\s+/g, " ").slice(0, 90);
+  const localidad = String(v?.localidad ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
   if (!NOMBRE.test(nombre)) return { ok: false, error: "Escribí tu nombre" };
   if (!NOMBRE.test(apellido)) return { ok: false, error: "Escribí tu apellido" };
   if (dni.length < 7 || dni.length > 8) return { ok: false, error: "El DNI tiene que tener 7 u 8 números" };
   if (digitos.length < 10 || digitos.length > 13) {
     return { ok: false, error: "Escribí el celular con código de área, sin 0 ni 15 (por ejemplo 263 4123456)" };
   }
-  return { ok: true, cliente: { nombre, apellido, dni, telefono } };
+  if (domicilio.length < 5 || !/\p{L}/u.test(domicilio)) {
+    return { ok: false, error: "Escribí tu domicilio: calle y número (o manzana y casa)" };
+  }
+  if (localidad.length < 3 || !/\p{L}/u.test(localidad)) return { ok: false, error: "Escribí tu localidad o barrio" };
+  return { ok: true, cliente: { nombre, apellido, dni, telefono, domicilio, localidad } };
 }
 
 /**

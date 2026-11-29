@@ -7,6 +7,8 @@ import type { Tienda } from "@/lib/tipos";
 import { sonar } from "@/lib/sonidos";
 import TarjetaProducto, { FilaProducto } from "./TarjetaProducto";
 import { IconoBuscar, IconoCerrar } from "./Iconos";
+import Vidrio from "./Vidrio";
+import { AdornoTitulo } from "./Temporada";
 
 const sinAcentos = (s: string) =>
   s
@@ -68,9 +70,12 @@ export default function Gondola({
       <div className="mx-auto max-w-[1440px] px-4 pt-20 md:px-8 md:pt-28">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div>
-            <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em] text-tinta">
-              {textos.productosTitulo}
-            </h2>
+            <div className="flex items-start gap-3">
+              <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em] text-tinta">
+                {textos.productosTitulo}
+              </h2>
+              <AdornoTitulo />
+            </div>
             {textos.productosTexto && (
               <p className="mt-3 max-w-[36rem] text-lg leading-relaxed text-tinta-2">{textos.productosTexto}</p>
             )}
@@ -92,13 +97,13 @@ export default function Gondola({
                     setVista(v);
                   }}
                   className={`relative h-8 cursor-pointer rounded-[8px] px-3 text-sm transition-colors duration-150 ease-sb ${
-                    vista === v ? "text-marfil" : "text-tinta-2 hover:text-tinta"
+                    vista === v ? "tono-fijo text-marfil" : "text-tinta-2 hover:text-tinta"
                   }`}
                 >
                   {vista === v && (
                     <motion.span
                       layoutId="vista-activa"
-                      className="absolute inset-0 rounded-[8px] bg-lapis-hondo"
+                      className="boton-lapis absolute inset-0 rounded-[8px] bg-lapis-hondo"
                       transition={reducir ? { duration: 0 } : resorte}
                     />
                   )}
@@ -110,8 +115,8 @@ export default function Gondola({
         </div>
       </div>
 
-      <div className="sticky top-[var(--alto-encabezado)] z-30 mt-8 border-y border-tinta/8 bg-marfil/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-2 md:flex-row md:items-center md:gap-6 md:px-8">
+      <Vidrio claro radio={0} escala={-50} borde={0.4} className="sticky top-[var(--alto-encabezado)] z-30 mt-8 border-y border-tinta/8 [--vidrio-opacidad:72%]">
+        <div className="relative z-[1] mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-2 md:flex-row md:items-center md:gap-6 md:px-8">
           <div className="-mx-1 flex flex-1 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Pasillos">
             {pestañas.map((c) => {
               const activo = filtro === c.id;
@@ -165,7 +170,7 @@ export default function Gondola({
             )}
           </label>
         </div>
-      </div>
+      </Vidrio>
 
       <div className="mx-auto max-w-[1440px] px-4 pt-8 pb-24 md:px-8 md:pb-32">
         {vista === "tarjetas" ? (

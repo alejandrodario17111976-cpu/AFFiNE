@@ -6,6 +6,7 @@ import { ErrorDatos, normalizarTienda } from "@/lib/validar";
 import type { Tienda as DatosTienda } from "@/lib/tipos";
 import datosDelArmado from "../data/tienda.json";
 import { documentoCompleto } from "./pagina.mjs";
+import { SCRIPT_TEMA } from "@/lib/tema-script";
 import { codigo, usarCapacidad, type CapacidadArtifact, type CapacidadAssets } from "./capacidades";
 
 /**
@@ -175,4 +176,6 @@ function VistaPrevia() {
 }
 
 const raiz = document.getElementById("raiz");
+// Modo oscuro elegido antes por esta persona (en el sitio publicado lo hace un script en el <head>)
+new Function(SCRIPT_TEMA)();
 if (raiz) createRoot(raiz).render(<VistaPrevia />);

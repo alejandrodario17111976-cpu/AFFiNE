@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { descuento, formatearPrecio, urlMedio } from "@/lib/formato";
+import { formaEnvase, procesarFoto, type FotoProcesada } from "@/lib/procesar-foto";
+import { DATOS_TEMPORADAS, proximasTemporadas, TEMPORADAS, temporadaDelDia, type EleccionTemporada } from "@/lib/temporadas";
 import { FUENTES_TEXTO, FUENTES_TITULOS, familiaTexto, familiaTitulos } from "@/lib/fuentes";
 import { estiloMarca } from "@/lib/marca";
 import { PanelClientes, PanelPedidos, type AccionesPedidos } from "./Pedidos";
@@ -41,6 +43,9 @@ export interface Acciones {
 }
 
 type Fila = { uid: string; p: Producto };
+
+/** El visor 3D se carga recién cuando se abre (el panel sigue liviano en el celular). */
+const Vista3D = lazy(() => import("./Vista3D"));
 type Pestaña = "pedidos" | "clientes" | "productos" | "afiches" | "pasillos" | "textos" | "apariencia" | "negocio";
 
 /**
@@ -68,10 +73,13 @@ async function prepararImagen(archivo: File, lado: number): Promise<Blob> {
 function SubirFoto({
   texto,
   onElegir,
+  onElegirVarias,
   ocupado,
 }: {
   texto: string;
-  onElegir: (archivo: File) => void;
+  onElegir?: (archivo: File) => void;
+  /** Con esto se pueden elegir varias fotos juntas de la galería. */
+  onElegirVarias?: (archivos: File[]) => void;
   ocupado?: boolean;
 }) {
   return (
@@ -84,11 +92,14 @@ function SubirFoto({
       <input
         type="file"
         accept="image/png,image/jpeg,image/webp"
+        multiple={Boolean(onElegirVarias)}
         className="sr-only"
         onChange={(e) => {
-          const archivo = e.target.files?.[0];
+          const archivos = Array.from(e.target.files ?? []);
           e.target.value = "";
-          if (archivo) onElegir(archivo);
+          if (!archivos.length) return;
+          if (onElegirVarias) onElegirVarias(archivos);
+          else onElegir?.(archivos[0]);
         }}
       />
     </label>
@@ -272,6 +283,10 @@ export default function EditorAdmin({
   const [afiches, setAfiches] = useState<Afiche[]>(inicial.afiches);
   const [subiendo, setSubiendo] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState<string | null>(null);
+  // Producto con la vista 3D abierta (una sola a la vez) y lo que pasó con su última foto
+  const [vista3D, setVista3D] = useState<string | null>(null);
+  const [avisoFoto, setAvisoFoto] = useState<{ uid: string; tipo: "ok" | "aviso" | "trabajando"; texto: string } | null>(null);
+  const [quitarFondo, setQuitarFondo] = useState(true);
   // Imágenes guardadas por última vez: las que se dejen de usar se borran al guardar.
   const [guardadas, setGuardadas] = useState(() => ({
     imagenes: new Set(inicial.productos.map((p) => p.imagen).filter(Boolean)),
@@ -345,32 +360,47 @@ export default function EditorAdmin({
     marcar();
   };
 
+  const productoNuevo = (nombre = "Producto nuevo"): Producto => ({
+    id: "",
+    nombre,
+    categoria: filtro !== "todas" ? filtro : categorias[0]?.id ?? "",
+    presentacion: "",
+    descripcion: "",
+    precio: 0,
+    promos: [],
+    enOferta: false,
+    imagen: "",
+    precioAnterior: null,
+    disponible: true,
+    visible: true,
+    fotoIlustrativa: false,
+    destacado: false,
+    envase: "caja",
+    color: apariencia.colorPrincipal,
+    colorSecundario: apariencia.colorAcento,
+    contenido: "",
+    modelo: "",
+  });
+
   const agregarProducto = () => {
-    const categoria = filtro !== "todas" ? filtro : categorias[0]?.id ?? "";
-    const p: Producto = {
-      id: "",
-      nombre: "Producto nuevo",
-      categoria,
-      presentacion: "",
-      descripcion: "",
-      precio: 0,
-      promos: [],
-      enOferta: false,
-      imagen: "",
-      precioAnterior: null,
-      disponible: true,
-      visible: true,
-      fotoIlustrativa: false,
-      destacado: false,
-      envase: "caja",
-      color: apariencia.colorPrincipal,
-      colorSecundario: apariencia.colorAcento,
-      contenido: "",
-      modelo: "",
-    };
-    setFilas((fs) => [{ uid: nuevoUid(), p }, ...fs]);
+    setFilas((fs) => [{ uid: nuevoUid(), p: productoNuevo() }, ...fs]);
     setBusqueda("");
     marcar();
+  };
+
+  /** Varios productos nuevos de una vez, uno por foto (el nombre sale del archivo si es legible). */
+  const importarFotos = async (archivos: File[]) => {
+    setBusqueda("");
+    for (const archivo of archivos.slice(0, 24)) {
+      const base = archivo.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim();
+      const legible = base && !/^(img|dsc|pxl|photo|foto|image|imagen|whatsapp|screenshot|captura)\b|^\d|\d{6,}/i.test(base);
+      const nombre = legible ? base.charAt(0).toUpperCase() + base.slice(1) : "Producto nuevo";
+      const uid = nuevoUid();
+      const p = productoNuevo(nombre.slice(0, 80));
+      setFilas((fs) => [{ uid, p }, ...fs]);
+      marcar();
+      await subirFotoProducto(uid, p, archivo);
+    }
   };
 
   const ajustarPrecios = () => {
@@ -433,6 +463,59 @@ export default function EditorAdmin({
     } else {
       setEstado({ tipo: "error", texto: r.error });
     }
+  };
+
+  /**
+   * Foto de un producto: se le quita el fondo y se recorta en el teléfono, se sugiere el envase 3D
+   * según la silueta, se toman sus colores y se abre la vista 3D para ver cómo queda en la tienda.
+   */
+  const subirFotoProducto = async (uid: string, p: Producto, archivo: File) => {
+    if (!acciones.subirImagen) {
+      setEstado({ tipo: "error", texto: "Subir fotos funciona en el sitio publicado" });
+      return;
+    }
+    setSubiendo(uid);
+    setVista3D(null);
+    setAvisoFoto({ uid, tipo: "trabajando", texto: quitarFondo ? "Quitando el fondo y recortando…" : "Preparando la foto…" });
+    let procesada: FotoProcesada | null = null;
+    try {
+      procesada = await procesarFoto(archivo, { quitarFondoAuto: quitarFondo });
+    } catch {
+      procesada = null;
+    }
+    const formulario = new FormData();
+    const blob = procesada?.blob ?? (await prepararImagen(archivo, 1200));
+    formulario.set("archivo", blob, `${(p.nombre || "producto").slice(0, 40)}.${blob.type === "image/png" ? "png" : "webp"}`);
+    formulario.set("nombre", p.nombre || "producto");
+    setAvisoFoto({ uid, tipo: "trabajando", texto: "Subiendo…" });
+    const r = await acciones.subirImagen(clave, "imagenes", formulario);
+    setSubiendo(null);
+    if (!r.ok) {
+      setAvisoFoto(null);
+      setEstado({ tipo: "error", texto: r.error });
+      return;
+    }
+    const cambios: Partial<Producto> = { imagen: r.archivo };
+    const partes: string[] = [];
+    if (procesada) {
+      cambios.color = procesada.color;
+      cambios.colorSecundario = procesada.colorSecundario;
+      partes.push(procesada.detalle);
+      // El envase se cambia solo si la silueta pide otra forma (un frasco y una lata giran igual)
+      if (procesada.envase && formaEnvase(procesada.envase) !== formaEnvase(p.envase)) {
+        cambios.envase = procesada.envase;
+        partes.push(`Envase 3D: ${NOMBRES_ENVASE[procesada.envase]} (lo podés cambiar abajo)`);
+      }
+      if (procesada.fondoQuitado) {
+        partes.push("Si se borró alguna parte blanca del envase, destildá «Quitar el fondo de las fotos nuevas» y subila de nuevo");
+      }
+    } else {
+      partes.push("La foto se subió como estaba");
+    }
+    cambiarProducto(uid, cambios);
+    setAvisoFoto({ uid, tipo: procesada?.sinFondo ? "ok" : "aviso", texto: partes.join(". ") });
+    setVista3D(uid);
+    setEstado({ tipo: "ok", texto: "Foto lista. Tocá Guardar cambios para publicarla" });
   };
 
   const guardar = async () => {
@@ -608,6 +691,20 @@ export default function EditorAdmin({
                 </Boton>
               </div>
               <Boton onClick={agregarProducto}>Agregar producto</Boton>
+              <SubirFoto
+                texto="Agregar productos desde fotos"
+                ocupado={subiendo !== null}
+                onElegirVarias={(archivos) => void importarFotos(archivos)}
+              />
+              <label className="flex h-10 items-center gap-2 text-sm" title="Funciona con fotos sobre fondo liso (blanco o de un color)">
+                <input
+                  type="checkbox"
+                  checked={quitarFondo}
+                  onChange={(e) => setQuitarFondo(e.target.checked)}
+                  className="size-4 accent-[var(--sb-principal)]"
+                />
+                Quitar el fondo de las fotos nuevas
+              </label>
             </Tarjeta>
 
             <ul className="mt-4 flex flex-col gap-3">
@@ -630,14 +727,23 @@ export default function EditorAdmin({
                           <SubirFoto
                             texto={p.imagen ? "Cambiar foto" : "Subir foto"}
                             ocupado={subiendo === uid}
-                            onElegir={(archivo) =>
-                              void subir("imagenes", archivo, p.nombre || "producto", uid, (imagen) => cambiarProducto(uid, { imagen }))
-                            }
+                            onElegir={(archivo) => void subirFotoProducto(uid, p, archivo)}
                           />
+                          <button
+                            type="button"
+                            aria-expanded={vista3D === uid}
+                            onClick={() => setVista3D((v) => (v === uid ? null : uid))}
+                            className="h-9 cursor-pointer rounded-[10px] border border-oro/50 bg-oro-claro/60 px-3 text-sm font-medium text-tinta transition-colors hover:bg-oro-claro"
+                          >
+                            {vista3D === uid ? "Cerrar 3D" : "Ver en 3D"}
+                          </button>
                           {p.imagen && (
                             <button
                               type="button"
-                              onClick={() => cambiarProducto(uid, { imagen: "" })}
+                              onClick={() => {
+                                cambiarProducto(uid, { imagen: "" });
+                                if (avisoFoto?.uid === uid) setAvisoFoto(null);
+                              }}
                               className="cursor-pointer text-xs text-tinta-3 underline-offset-4 hover:text-carmesi hover:underline"
                             >
                               Quitar foto
@@ -645,6 +751,36 @@ export default function EditorAdmin({
                           )}
                         </div>
                       </div>
+                      {(vista3D === uid || avisoFoto?.uid === uid) && (
+                        <div className="flex flex-col gap-3 md:order-last md:col-span-2">
+                          {avisoFoto?.uid === uid && (
+                            <p
+                              role="status"
+                              className={`rounded-lg px-3 py-2 text-sm ${
+                                avisoFoto.tipo === "aviso"
+                                  ? "bg-carmesi/10 text-carmesi"
+                                  : avisoFoto.tipo === "ok"
+                                    ? "bg-oro-claro/70 text-tinta"
+                                    : "bg-crema text-tinta-2"
+                              }`}
+                            >
+                              {avisoFoto.texto}
+                            </p>
+                          )}
+                          {vista3D === uid && (
+                            <div className="grano-suave relative h-72 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,color-mix(in_oklab,var(--sb-principal)_55%,#1b3a66),var(--color-lapis-hondo))] md:h-80">
+                              <Suspense
+                                fallback={<p className="grid h-full place-items-center text-sm text-marfil/70">Preparando el 3D…</p>}
+                              >
+                                <Vista3D producto={p} apariencia={apariencia} />
+                              </Suspense>
+                              <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-marfil/70">
+                                Así se va a ver en la tienda. Tocalo para inclinarlo.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      )}
                       <div className="min-w-0">
                       <div className="grid gap-3 md:grid-cols-[2fr_1fr_1.3fr_1fr_1fr]">
                         <Campo etiqueta="Nombre">
@@ -1199,6 +1335,48 @@ export default function EditorAdmin({
                 >
                   Volver a lapislázuli, dorado y carmesí
                 </Boton>
+              </div>
+            </Tarjeta>
+
+            <Tarjeta className="grid gap-4 md:grid-cols-[minmax(0,22rem)_1fr]">
+              <Campo etiqueta="Decoración de fechas especiales">
+                <select
+                  value={apariencia.temporada}
+                  onChange={(e) => {
+                    setApariencia((a) => ({ ...a, temporada: e.target.value as EleccionTemporada }));
+                    marcar();
+                  }}
+                  className={claseCampo}
+                >
+                  <option value="auto">Automática (según la fecha)</option>
+                  <option value="ninguna">Sin decoración</option>
+                  {TEMPORADAS.map((id) => (
+                    <option key={id} value={id}>
+                      Siempre: {DATOS_TEMPORADAS[id].nombre}
+                    </option>
+                  ))}
+                </select>
+              </Campo>
+              <div className="text-sm leading-relaxed text-tinta-2">
+                {(() => {
+                  const hoy = temporadaDelDia(new Date());
+                  return (
+                    <p>
+                      {hoy ? (
+                        <>
+                          Hoy se ve la decoración de <strong className="text-tinta">{hoy.nombre}</strong>.{" "}
+                        </>
+                      ) : (
+                        "Hoy no hay fecha especial. "
+                      )}
+                      Próximas:{" "}
+                      {proximasTemporadas(new Date(), 4)
+                        .map((p) => `${DATOS_TEMPORADAS[p.id].nombre} (${p.desde.toLocaleDateString("es-AR", { day: "numeric", month: "short" })})`)
+                        .join(" · ")}
+                      . Cada fecha cambia partículas, guirnalda, adornos, saludo y colores de toda la página.
+                    </p>
+                  );
+                })()}
               </div>
             </Tarjeta>
 

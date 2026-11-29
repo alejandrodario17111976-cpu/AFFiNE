@@ -19,6 +19,7 @@ import type { Pedido } from "@/lib/tipos";
 import { textoPedido, useCarrito, type LineaTicket } from "./carrito";
 import { lanzarConfeti } from "./Efectos";
 import { FormularioCliente } from "./MisDatos";
+import { useTemporada } from "./Temporada";
 import PrecioAnimado from "./PrecioAnimado";
 import { IconoCerrar, IconoCopiar, IconoMas, IconoMenos, IconoMensaje } from "./Iconos";
 
@@ -86,6 +87,7 @@ function PanelTicket() {
   useSinDesplazamiento();
   const { lineas, total, ahorro, unidades, cerrar, agregar, quitar, vaciar, precio, negocio, servicio } = useCarrito();
   const cliente = useMiCliente();
+  const temporada = useTemporada();
   const ultimo = useUltimoPedido();
   const botonCerrar = useRef<HTMLButtonElement>(null);
   const [copiado, setCopiado] = useState<"no" | "si" | "error">("no");
@@ -281,6 +283,7 @@ function PanelTicket() {
                 <div className="text-center">
                   <p className="text-[22px] font-bold tracking-[0.14em] uppercase">{negocio.nombre}</p>
                   <p className="mt-0.5 text-[13px]">{negocio.eslogan}</p>
+                  {temporada && <p className="mt-1 text-[12px] font-bold uppercase">*** {temporada.saludo} ***</p>}
                   {negocio.sucursales.map((s) => (
                     <p key={`${s.nombre}${s.direccion}`} className="text-[11px] uppercase">
                       {s.direccion}
@@ -303,6 +306,10 @@ function PanelTicket() {
                       />
                       <Fila izquierda="DNI" derecha={dniConPuntos((enviado?.cliente ?? cliente)!.dni)} />
                       <Fila izquierda="Celular" derecha={(enviado?.cliente ?? cliente)!.telefono} />
+                      <Fila
+                        izquierda="Domicilio"
+                        derecha={[(enviado?.cliente ?? cliente)!.domicilio, (enviado?.cliente ?? cliente)!.localidad].filter(Boolean).join(", ")}
+                      />
                     </div>
                   </>
                 )}

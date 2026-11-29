@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aftereffects": {
+      "command": "npx",
+      "args": ["-y", "@kumoproductions/mcp-aftereffects@0.3.2"]
+    }
+  }
+}

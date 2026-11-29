@@ -29,7 +29,7 @@ const ESTILO: Record<ColorCategoria, { fondo: string; texto: string; suave: stri
     texto: "text-tinta",
     suave: "text-tinta-2",
     escenario: "bg-papel/60",
-    boton: "bg-lapis-hondo text-marfil hover:bg-lapis-medio",
+    boton: "boton-lapis tono-fijo bg-lapis-hondo text-marfil hover:bg-lapis-medio",
   },
 };
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { scale, spring, transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { validarCliente } from "@/lib/clientes";
-import { guardarMiCliente, useMiCliente } from "@/lib/mis-datos";
+import { guardarMiCliente, useMiClienteGuardado } from "@/lib/mis-datos";
 import { sonar } from "@/lib/sonidos";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import type { Cliente } from "@/lib/tipos";
@@ -13,10 +13,18 @@ import { IconoCerrar } from "./Iconos";
 const claseCampo =
   "h-11 w-full rounded-[10px] border border-marfil/20 bg-white/5 px-3 text-base text-marfil outline-none transition-colors placeholder:text-marfil/35 focus:border-oro";
 
-/** Formulario de registro: nombre, apellido, DNI y celular. Se guarda en el teléfono del cliente. */
+/** Formulario de registro: nombre, apellido, DNI, celular y domicilio. Se guarda en el teléfono del cliente. */
 export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" }: { alGuardar?: (c: Cliente) => void; textoBoton?: string }) {
-  const guardado = useMiCliente();
-  const [datos, setDatos] = useState<Cliente>(() => guardado ?? { nombre: "", apellido: "", dni: "", telefono: "" });
+  const guardado = useMiClienteGuardado();
+  const [datos, setDatos] = useState<Cliente>(() => ({
+    nombre: "",
+    apellido: "",
+    dni: "",
+    telefono: "",
+    domicilio: "",
+    localidad: "",
+    ...guardado,
+  }));
   const [error, setError] = useState("");
   const presion = useTempoTransition(spring.press);
 
@@ -25,7 +33,7 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
       <span className="text-xs text-marfil/60">{etiqueta}</span>
       <input
         {...extra}
-        value={datos[clave]}
+        value={datos[clave] ?? ""}
         onChange={(e) => {
           setDatos((d) => ({ ...d, [clave]: e.target.value }));
           setError("");
@@ -57,6 +65,10 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
       </div>
       {campo("dni", "DNI", { inputMode: "numeric", autoComplete: "off", placeholder: "Sin puntos", required: true })}
       {campo("telefono", "Celular (WhatsApp)", { type: "tel", inputMode: "tel", autoComplete: "tel-national", placeholder: "263 4123456", required: true })}
+      <div className="grid grid-cols-[1.4fr_1fr] gap-3">
+        {campo("domicilio", "Domicilio", { autoComplete: "street-address", placeholder: "Calle y número", required: true })}
+        {campo("localidad", "Localidad o barrio", { autoComplete: "address-level2", placeholder: "Las Catitas", required: true })}
+      </div>
       {error && (
         <motion.p
           initial={{ opacity: 0, transform: "translateX(-6px)" }}
@@ -68,7 +80,7 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
         </motion.p>
       )}
       <p className="text-xs leading-relaxed text-marfil/55">
-        Los usamos solo para identificar tu pedido y avisarte por WhatsApp cuando esté listo para retirar.
+        Los usamos solo para identificar tu pedido, saber dónde vivís y avisarte por WhatsApp cuando esté listo.
       </p>
       <motion.button
         type="submit"

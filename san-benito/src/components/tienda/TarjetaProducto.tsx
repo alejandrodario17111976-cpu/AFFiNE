@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { PerspectiveCamera, View } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
+import * as THREE from "three";
 import { scale, spring, transition as motionTransition, useTempoTransition } from "@animate-ui/react/utils/motion";
 import type { Categoria, Producto } from "@/lib/tipos";
 import { descuento, urlMedio } from "@/lib/formato";
@@ -29,6 +31,18 @@ function useCerca(ref: RefObject<HTMLElement | null>, margen = "300px 0px") {
 }
 
 /** Vista 3D de un producto que sigue a su contenedor en la página. */
+/**
+ * Cámara que se aleja lo necesario para que el producto entre entero en el recuadro, aunque sea
+ * angosto (el panel de un pasillo) y el producto ancho (una promo de varios paquetes).
+ */
+function CamaraQueEncuadra() {
+  const tam = useThree((s) => s.size);
+  const aspecto = tam.width / Math.max(1, tam.height);
+  // El producto más ancho mide 2,7 unidades y crece un 8 % al pasar el mouse: entran 3,1 de ancho
+  const d = Math.max(5.8, 1.55 / (Math.tan(THREE.MathUtils.degToRad(17)) * aspecto));
+  return <PerspectiveCamera makeDefault position={[0, (0.3 * d) / 5.8, d]} fov={34} />;
+}
+
 export function Vista3D({ producto, className = "" }: { producto: Producto; className?: string }) {
   const zona = useRef<HTMLDivElement>(null);
   const interaccion = useRef<Interaccion>({ hover: false, x: 0, y: 0 });
@@ -71,7 +85,7 @@ export function Vista3D({ producto, className = "" }: { producto: Producto; clas
       )}
       {cerca && (
         <View className="absolute inset-0">
-          <PerspectiveCamera makeDefault position={[0, 0.3, 5.8]} fov={34} />
+          <CamaraQueEncuadra />
           <LucesTienda interaccion={interaccion} />
           <Producto3D producto={producto} interaccion={interaccion} alListo={alListo} />
           <SombraSuelo y={-1.3} />
@@ -90,7 +104,7 @@ export function FilaProducto({ producto }: { producto: Producto }) {
   const promo = producto.promos.find((p) => p.precio < p.cantidad * producto.precio);
   return (
     <article className="flex items-center gap-3 rounded-xl border border-tinta/8 bg-papel py-2 pr-2 pl-2 md:gap-4 md:pr-3">
-      <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_50%_30%,var(--color-papel),var(--color-crema))] md:size-20">
+      <div className="escenario-producto relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_50%_30%,var(--color-papel),var(--color-crema))] md:size-20">
         {producto.imagen ? (
           // eslint-disable-next-line @next/next/no-img-element -- foto recortada servida desde /medios
           <img
@@ -137,7 +151,7 @@ export function FilaProducto({ producto }: { producto: Producto }) {
             }}
             whileTap={{ scale: scale.press, transition: presion }}
             aria-label={`Agregar ${producto.nombre}`}
-            className="flex h-9 cursor-pointer items-center gap-1 rounded-[9px] bg-lapis-hondo px-3 text-sm font-medium text-marfil transition-colors duration-150 ease-sb hover:bg-lapis-medio"
+            className="boton-lapis tono-fijo flex h-9 cursor-pointer items-center gap-1 rounded-[9px] bg-lapis-hondo px-3 text-sm font-medium text-marfil transition-colors duration-150 ease-sb hover:bg-lapis-medio"
           >
             <IconoMas /> Agregar
           </motion.button>
@@ -218,7 +232,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
 
   return (
     <article className="tarjeta-producto group relative flex h-full flex-col rounded-2xl border border-tinta/8 bg-papel p-2 shadow-suave transition-[transform,box-shadow] duration-300 ease-sb [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-flotante">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_50%_20%,var(--color-papel),var(--color-crema))]">
+      <div className="escenario-producto relative aspect-[4/5] overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_50%_20%,var(--color-papel),var(--color-crema))]">
         <Vista3D producto={producto} className="h-full w-full" />
         <div className="absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2">
           {categoria ? <span className="text-xs text-tinta-3">{categoria.nombre}</span> : <span />}
@@ -264,7 +278,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     animate={{ opacity: 1, filter: "blur(0px)", transition: cambio }}
                     exit={{ opacity: 0, filter: "blur(2px)", transition: cambio }}
                     whileTap={{ scale: scale.press, transition: presion }}
-                    className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-lapis-hondo px-4 text-sm font-medium text-marfil shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-150 ease-sb hover:bg-lapis-medio"
+                    className="boton-lapis tono-fijo flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-lapis-hondo px-4 text-sm font-medium text-marfil shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-150 ease-sb hover:bg-lapis-medio"
                   >
                     <IconoMas className="text-base" /> Agregar
                   </motion.button>

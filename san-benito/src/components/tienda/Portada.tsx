@@ -8,6 +8,9 @@ import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import EscenaPortada from "@/components/escena/EscenaPortada";
 import { scrollPortada } from "@/components/escena/compartido";
 import { IconoFlecha } from "./Iconos";
+import { ColgantesPortada, FormaColgante, useTemporada } from "./Temporada";
+import { Contador } from "./Detalles";
+import Vidrio from "./Vidrio";
 
 /** true en celulares (menos de 768 px de ancho). En el servidor arranca en false. */
 function useAngosto() {
@@ -22,6 +25,13 @@ function useAngosto() {
   );
 }
 
+/* Borde inferior de la portada: arranca como el canto curvo del mostrador (con su filete de oro)
+   y termina recto, ya convertido en el borde de la sección de productos. */
+const CURVA_INICIO = "M0 120 L0 92 C300 22 1140 22 1440 92 L1440 120 Z";
+const CURVA_FIN = "M0 120 L0 112 C300 112 1140 112 1440 112 L1440 120 Z";
+const FILETE_INICIO = "M0 92 C300 22 1140 22 1440 92";
+const FILETE_FIN = "M0 112 C300 112 1140 112 1440 112";
+
 export default function Portada({
   tienda,
   irAPasillo,
@@ -30,6 +40,7 @@ export default function Portada({
   irAPasillo: (id: string) => void;
 }) {
   const seccion = useRef<HTMLElement>(null);
+  const t = useTemporada();
   const { negocio, productos, categorias, textos, secciones } = tienda;
 
   const disponibles = productos.filter((p) => p.disponible);
@@ -53,29 +64,48 @@ export default function Portada({
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         // "San Benito" entra letra por letra, cada una saliendo de su propia máscara
         const titulo = SplitText.create(".portada-titulo", { type: "words,chars", mask: "chars" });
-        gsap.from(titulo.chars, {
-          yPercent: 110,
-          rotate: 6,
-          duration: 1,
-          ease: "expo.out",
-          stagger: 0.04,
-          delay: 0.1,
-        });
-        gsap.from(".portada-eslogan", { y: 18, opacity: 0, filter: "blur(8px)", duration: 0.9, ease: "power3.out", delay: 0.55 });
-        gsap.from(".portada-entra", {
-          y: 12,
-          opacity: 0,
-          duration: 0.5,
-          ease: "power3.out",
-          stagger: 0.05,
-        });
+        // Entrada encadenada: cada pieza llega desde abajo y, al llegar, empuja un poco hacia
+        // arriba a la que ya estaba (como fichas que se acomodan), hasta que todo se asienta.
+        const tl = gsap.timeline({ defaults: { ease: "expo.out" }, delay: 0.1 });
+        tl.from(".portada-saludo", { yPercent: 120, opacity: 0, duration: 0.8 })
+          .from(".portada-dato", { y: 24, opacity: 0, duration: 0.7 }, "-=0.55")
+          .from(titulo.chars, { yPercent: 110, rotate: 6, duration: 1, stagger: 0.04 }, "-=0.5")
+          .to(".portada-saludo, .portada-dato", { y: -6, duration: 0.35, ease: "power2.out" }, "<0.15")
+          .to(".portada-saludo, .portada-dato", { y: 0, duration: 0.9, ease: "elastic.out(1, 0.5)" })
+          .from(".portada-eslogan", { y: 30, opacity: 0, filter: "blur(8px)", duration: 0.9, ease: "power3.out" }, "-=1.25")
+          .to(".portada-titulo", { y: -8, duration: 0.3, ease: "power2.out" }, "<")
+          .to(".portada-titulo", { y: 0, duration: 0.9, ease: "elastic.out(1, 0.55)" })
+          .from(".portada-entra", { y: 22, opacity: 0, duration: 0.6, ease: "power3.out", stagger: 0.07 }, "-=1.1")
+          .to(".portada-eslogan", { y: -5, duration: 0.25, ease: "power2.out" }, "<")
+          .to(".portada-eslogan", { y: 0, duration: 0.8, ease: "elastic.out(1, 0.6)" });
+
+        // La curva del mostrador se aplana con el scroll y se convierte en el papel de la góndola
+        gsap.fromTo(
+          ".portal-curva",
+          { attr: { d: CURVA_INICIO } },
+          {
+            attr: { d: CURVA_FIN },
+            ease: "none",
+            scrollTrigger: { trigger: seccion.current, start: "top top", end: "60% top", scrub: 0.6 },
+          },
+        );
+        gsap.fromTo(
+          ".portal-filete",
+          { attr: { d: FILETE_INICIO }, opacity: 1 },
+          {
+            attr: { d: FILETE_FIN },
+            opacity: 0.35,
+            ease: "none",
+            scrollTrigger: { trigger: seccion.current, start: "top top", end: "60% top", scrub: 0.6 },
+          },
+        );
       });
       return () => {
         st.kill();
         mm.revert();
       };
     },
-    { scope: seccion },
+    { scope: seccion, dependencies: [t?.id ?? ""], revertOnUpdate: true },
   );
 
   return (
@@ -86,8 +116,19 @@ export default function Portada({
     >
       <div className="mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-y-4 px-4 md:grid-cols-12 md:gap-x-8 md:px-8">
         <div className="relative z-20 pt-12 md:col-span-5 md:pt-0">
-          <p className="portada-entra text-sm text-marfil/60 tabular-nums">
-            {productos.length} productos · {conProductos.length} {conProductos.length === 1 ? "pasillo" : "pasillos"}
+          {t && (
+            <div className="mb-4 overflow-hidden pb-1">
+              <Vidrio radio={999} className="portada-saludo relative inline-flex items-center gap-2.5 rounded-full border border-marfil/15 py-1.5 pr-4 pl-2 text-sm font-medium text-marfil">
+                <span className="flex size-7 items-center justify-center [&>svg]:h-6 [&>svg]:w-auto">
+                  {t.colgantes ? <FormaColgante tipo={t.colgantes} colores={t.colores} tam={24} /> : <span className="filete-temporada block h-3 w-5 rounded-sm" />}
+                </span>
+                {t.saludo}
+              </Vidrio>
+            </div>
+          )}
+          <p className="portada-dato text-sm text-marfil/60 tabular-nums">
+            <Contador valor={productos.length} /> productos · <Contador valor={conProductos.length} />{" "}
+            {conProductos.length === 1 ? "pasillo" : "pasillos"}
           </p>
           <h1 className="portada-titulo mt-4 font-titulo text-[clamp(4rem,10vw,9.5rem)] leading-[0.9] font-semibold tracking-[-0.015em]">
             {negocio.nombre}
@@ -124,8 +165,10 @@ export default function Portada({
         </div>
       </div>
 
+      <ColgantesPortada />
+
       {conProductos.length > 0 && (
-        <nav aria-label="Pasillos" className="relative z-20 border-t border-marfil/10">
+        <nav aria-label="Pasillos" className="relative z-20 mb-[clamp(28px,5vw,64px)] border-t border-marfil/10">
           <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-4 py-3 md:px-8">
             <span className="mr-3 shrink-0 text-sm text-marfil/50">Pasillos</span>
             {conProductos.map((c) => (
@@ -141,6 +184,15 @@ export default function Portada({
           </div>
         </nav>
       )}
+
+      {/* El mostrador se transforma en el papel de la góndola (y en Navidad, en nieve) */}
+      <svg aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px z-20 h-[clamp(36px,7vw,110px)] w-full" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        {(t?.id === "navidad" || t?.id === "anio-nuevo") && (
+          <path d={CURVA_INICIO} className="portal-curva" fill="#FBFDFF" transform="translate(0 -6)" />
+        )}
+        <path d={CURVA_INICIO} className="portal-curva relleno-marfil-tienda" />
+        <path d={FILETE_INICIO} className="portal-filete" fill="none" stroke="var(--sb-acento)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      </svg>
     </section>
   );
 }

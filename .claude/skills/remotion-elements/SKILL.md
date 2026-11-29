@@ -10,7 +10,7 @@ An Element is a reusable video component written in React.
 Element libraries publish each Element on its own page, the Element page.
 Installing an Element copies its source code into the project. The user owns that copy and can edit it and combine it with other Elements like any other component.
 
-If no Remotion project exists yet, load Create a new Remotion video (`remotion-create` skill) first.
+If no Remotion project exists yet, load [Create a new Remotion video](../remotion-create/SKILL.md) first.
 
 ## Element libraries
 
@@ -69,7 +69,7 @@ Read the output and fix the cause before continuing:
 - **`No Element found`:** search the page's HTML for `application/vnd.remotion.element+json`. If a `<link>` with that type has an `href`, resolve the `href` against the Element page URL and dry run that JSON URL instead. If there is no payload, the component is not an Element. Follow the install instructions on its Markdown page, for example a `shadcn` command, and skip to step 4.
 - **Several Elements on the page:** add `--element <slug>`.
 - **Composition IDs listed:** pass the composition the user is working on. If that is unclear, ask.
-- **`elements use` or `--dry-run` not recognized:** Remotion is older than 4.0.543. Load Remotion Upgrade (`remotion-upgrade` skill) or ask the user.
+- **`elements use` or `--dry-run` not recognized:** Remotion is older than 4.0.543. Load [Remotion Upgrade](../remotion-upgrade/SKILL.md) or ask the user.
 
 Repeat until the dry run prints the Element, the files it creates and changes, the packages and the assets.
 
@@ -90,7 +90,7 @@ The command installs missing packages, saves assets to `public/`, writes an `.el
 
 - Adapt the text, colors and props to the video.
 - Adjust the wrapping `<Sequence>` for timing and placement.
-- Load Remotion Markup Best Practices (`remotion-markup` skill) before editing the markup.
+- Load [Remotion Markup Best Practices](../remotion-markup/SKILL.md) before editing the markup.
 - Open the composition in Studio and check that the Element renders. Fix errors and check again.
 
 ## Reference

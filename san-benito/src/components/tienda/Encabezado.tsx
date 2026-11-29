@@ -16,6 +16,29 @@ import { useGolpeTicket } from "./Efectos";
 import { VentanaMisDatos } from "./MisDatos";
 import { useMiCliente } from "@/lib/mis-datos";
 import { IconoCandado, IconoCerrar, IconoMenu, IconoPersona, IconoSilencio, IconoSonido, IconoTicket } from "./Iconos";
+import { cambiarTema, useTema } from "@/lib/tema";
+import Vidrio from "./Vidrio";
+import { GuirnaldaEncabezado } from "./Temporada";
+
+/** Sol y luna: el sol se esconde girando y la luna aparece (y al revés). */
+function IconoTema({ oscuro }: { oscuro: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
+      <motion.g animate={{ rotate: oscuro ? 90 : 0, scale: oscuro ? 0 : 1, opacity: oscuro ? 0 : 1 }} transition={{ type: "spring", stiffness: 260, damping: 20 }} style={{ originX: "12px", originY: "12px" }}>
+        <circle cx="12" cy="12" r="4.2" />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+          <line key={a} x1="12" y1="2.6" x2="12" y2="4.6" transform={`rotate(${a} 12 12)`} />
+        ))}
+      </motion.g>
+      <motion.path
+        d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5Z"
+        animate={{ rotate: oscuro ? 0 : -70, scale: oscuro ? 1 : 0, opacity: oscuro ? 1 : 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 20 }}
+        style={{ originX: "12px", originY: "12px" }}
+      />
+    </svg>
+  );
+}
 
 export interface Enlace {
   href: string;
@@ -46,6 +69,13 @@ export default function Encabezado({
   const presion = useTempoTransition(spring.press);
   const pop = useTempoTransition(spring.pop);
   const panel = useRef<HTMLDivElement>(null);
+  const tema = useTema();
+  const oscuro = tema === "oscuro";
+  const alternarTema = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    sonar("vista");
+    cambiarTema(oscuro ? "claro" : "oscuro", { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  };
 
   useEffect(() => {
     if (!menu) return;
@@ -67,7 +97,14 @@ export default function Encabezado({
   };
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-oro/25 bg-lapis-noche/92 pt-[env(safe-area-inset-top,0px)] text-marfil backdrop-blur-md">
+    <>
+    <Vidrio
+      as="header"
+      radio={0}
+      escala={-60}
+      borde={0.35}
+      className="tono-fijo fixed inset-x-0 top-0 z-40 border-b border-oro/25 pt-[env(safe-area-inset-top,0px)] text-marfil [--vidrio-opacidad:86%]"
+    >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-6 px-4 md:px-8">
         <a href="#inicio" className="font-titulo text-[26px] leading-none tracking-[0.01em] whitespace-nowrap">
           {negocio.nombre}
@@ -106,6 +143,17 @@ export default function Encabezado({
               {unidades}
             </motion.span>
           </motion.button>
+          <Vidrio
+            as="button"
+            type="button"
+            radio={10}
+            onClick={alternarTema}
+            aria-label={oscuro ? "Pasar al modo claro" : "Pasar al modo oscuro"}
+            title={oscuro ? "Modo claro" : "Modo oscuro"}
+            className="relative hidden size-10 cursor-pointer items-center justify-center rounded-[10px] border border-marfil/15 text-xl text-oro sm:flex"
+          >
+            <IconoTema oscuro={oscuro} />
+          </Vidrio>
           <motion.button
             type="button"
             onClick={alternarMenu}
@@ -158,6 +206,18 @@ export default function Encabezado({
                 <button
                   type="button"
                   role="menuitemcheckbox"
+                  aria-checked={oscuro}
+                  onClick={alternarTema}
+                  className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[15px] text-marfil/85 hover:bg-marfil/5"
+                >
+                  <span className="text-lg text-oro">
+                    <IconoTema oscuro={oscuro} />
+                  </span>
+                  {oscuro ? "Modo oscuro activado" : "Modo oscuro"}
+                </button>
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
                   aria-checked={sonido}
                   onClick={() => cambiarSonido(!sonido)}
                   className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[15px] text-marfil/85 hover:bg-marfil/5"
@@ -194,7 +254,10 @@ export default function Encabezado({
           </AnimatePresence>
         </div>
       </div>
-      <VentanaMisDatos abierta={misDatos} cerrar={() => setMisDatos(false)} />
-    </header>
+      <GuirnaldaEncabezado />
+    </Vidrio>
+    {/* Fuera del encabezado: el vidrio (backdrop-filter) encerraría a la ventana fija */}
+    <VentanaMisDatos abierta={misDatos} cerrar={() => setMisDatos(false)} />
+    </>
   );
 }

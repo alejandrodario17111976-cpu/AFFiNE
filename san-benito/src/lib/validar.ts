@@ -15,6 +15,7 @@ import {
   type Textos,
   type Tienda,
 } from "./tipos";
+import { TEMPORADAS } from "./temporadas";
 
 export const APARIENCIA_INICIAL: Apariencia = {
   colorPrincipal: "#26619C",
@@ -23,6 +24,7 @@ export const APARIENCIA_INICIAL: Apariencia = {
   colorFondo: "#F7F3EA",
   fuenteTitulos: "cormorant",
   fuenteTexto: "jost",
+  temporada: "auto",
 };
 
 export const TEXTOS_INICIALES: Textos = {
@@ -228,6 +230,10 @@ function normalizarApariencia(v: unknown): Apariencia {
     colorFondo: col(a.colorFondo, "El color de fondo", APARIENCIA_INICIAL.colorFondo),
     fuenteTitulos: fuente(a.fuenteTitulos, FUENTES_TITULOS, APARIENCIA_INICIAL.fuenteTitulos),
     fuenteTexto: fuente(a.fuenteTexto, FUENTES_TEXTO, APARIENCIA_INICIAL.fuenteTexto),
+    temporada:
+      a.temporada === "ninguna" || (TEMPORADAS as readonly unknown[]).includes(a.temporada)
+        ? (a.temporada as Apariencia["temporada"])
+        : "auto",
   };
 }
 

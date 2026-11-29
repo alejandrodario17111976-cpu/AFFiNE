@@ -108,5 +108,10 @@ export function urlMedio(carpeta: "imagenes" | "afiches", archivo: string) {
   // Fotos subidas desde AGL en la página publicada en claude.ai: ya son una dirección propia
   if (archivo.startsWith("/_blob/")) return archivo;
   const base = process.env.NEXT_PUBLIC_BASE_MEDIOS ?? "/medios";
-  return `${base}/${carpeta}/${archivo}`;
+  // Las fotos del catálogo se guardan en caché por un año: cuando se corrigen recortes con el mismo
+  // nombre, cambiar esta versión hace que todos los navegadores pidan la foto nueva.
+  return `${base}/${carpeta}/${archivo}?v=${VERSION_FOTOS}`;
 }
+
+/** Subir este número cada vez que se reemplazan fotos del catálogo conservando el nombre. */
+export const VERSION_FOTOS = "2611";

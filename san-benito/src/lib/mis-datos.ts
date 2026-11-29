@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { validarCliente } from "./clientes";
 import type { Cliente, EstadoPedido } from "./tipos";
 
 /**
@@ -60,7 +61,15 @@ function almacen<T>(clave: string) {
 const cliente = almacen<Cliente>("san-benito-cliente");
 const ultimo = almacen<UltimoPedido>("san-benito-ultimo-pedido");
 
-export const useMiCliente = cliente.useValor;
+/** Lo guardado tal cual (para completar el formulario aunque falte algún dato nuevo, como el domicilio). */
+export const useMiClienteGuardado = cliente.useValor;
+/** El cliente registrado, solo si tiene todos los datos que hoy se piden. */
+export function useMiCliente() {
+  const c = cliente.useValor();
+  if (!c) return null;
+  const r = validarCliente(c);
+  return r.ok ? r.cliente : null;
+}
 export const guardarMiCliente = cliente.escribir;
 export const useUltimoPedido = ultimo.useValor;
 export const guardarUltimoPedido = ultimo.escribir;

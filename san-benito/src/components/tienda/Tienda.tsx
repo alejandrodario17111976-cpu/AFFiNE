@@ -88,7 +88,7 @@ export default function Tienda({
 
   const hayOfertas = secciones.ofertas && productos.some((p) => p.disponible && estaEnOferta(p));
   const hayAfiches = secciones.afiches && afiches.length > 0;
-  const hayContacto = negocio.sucursales.length > 0 || Boolean(negocio.telefono || negocio.whatsapp || negocio.instagram || negocio.facebook || negocio.tiktok);
+  const hayContacto = negocio.sucursales.length > 0 || Boolean(negocio.telefono || negocio.whatsapp || negocio.instagram || negocio.facebook || negocio.tiktok || negocio.email);
   const enlaces: Enlace[] = [
     { href: "#productos", texto: textos.productosTitulo },
     ...(hayOfertas ? [{ href: "#ofertas", texto: textos.ofertasTitulo }] : []),

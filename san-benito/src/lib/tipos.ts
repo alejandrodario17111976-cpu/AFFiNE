@@ -89,6 +89,8 @@ export interface Negocio {
   facebook: string;
   /** Usuario de TikTok sin @ */
   tiktok: string;
+  /** Correo electrónico del negocio (por ejemplo, una cuenta de Gmail) */
+  email: string;
   locale: string;
   moneda: string;
 }

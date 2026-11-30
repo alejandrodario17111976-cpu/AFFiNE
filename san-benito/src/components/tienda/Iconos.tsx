@@ -47,6 +47,13 @@ export const IconoCerrar = (p: P) => (
   </Base>
 );
 
+export const IconoCorreo = (p: P) => (
+  <Base {...p}>
+    <rect x="3" y="5.5" width="18" height="13" rx="2" />
+    <path d="M3.5 7l8.5 6 8.5-6" />
+  </Base>
+);
+
 export const IconoBuscar = (p: P) => (
   <Base {...p}>
     <circle cx="10.5" cy="10.5" r="6.5" />

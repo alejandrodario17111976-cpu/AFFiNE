@@ -9,7 +9,7 @@ import { enlaceMapa, estaEnOferta, urlMedio } from "@/lib/formato";
 import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import TarjetaProducto from "./TarjetaProducto";
-import { IconoCamara, IconoCerrar, IconoMensaje, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
+import { IconoCamara, IconoCerrar, IconoCorreo, IconoMensaje, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
 
 export function Ofertas({ tienda }: { tienda: Tienda }) {
   const { textos } = tienda;
@@ -168,13 +168,13 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
     negocio.facebook && { nombre: "Facebook", texto: negocio.facebook.replace(/^https:\/\/(www\.|m\.)?/, ""), href: negocio.facebook },
     negocio.tiktok && { nombre: "TikTok", texto: `@${negocio.tiktok}`, href: `https://www.tiktok.com/@${negocio.tiktok}` },
   ].filter(Boolean) as { nombre: string; texto: string; href: string }[];
-  const hayContacto = Boolean(negocio.telefono || negocio.whatsapp);
+  const hayContacto = Boolean(negocio.telefono || negocio.whatsapp || negocio.email);
 
   return (
     <footer id="contacto" className="grano relative bg-lapis-noche text-marfil">
       <div className="mx-auto max-w-[1440px] px-4 pt-24 md:px-8 md:pt-32">
-        <p className="font-titulo text-[clamp(3.25rem,8vw,7.5rem)] leading-[0.95] tracking-[-0.02em]">{negocio.nombre}</p>
-        <p className="mt-3 font-titulo texto-oro text-[clamp(1.75rem,3vw,2.75rem)] font-semibold">{negocio.eslogan}</p>
+        <p className="font-titulo text-[clamp(3.25rem,8vw,7.5rem)] leading-[0.95] tracking-[-0.02em] [overflow-wrap:anywhere]">{negocio.nombre}</p>
+        <p className="mt-3 font-titulo texto-oro text-[clamp(1.75rem,3vw,2.75rem)] font-semibold [overflow-wrap:anywhere]">{negocio.eslogan}</p>
         {temporada && (
           <p className="mt-5 inline-flex items-center gap-3 font-titulo text-[clamp(1.4rem,2.4vw,2rem)] text-marfil">
             <span aria-hidden className="filete-temporada h-px w-10" />
@@ -202,7 +202,7 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
                 </div>
               ))}
               {negocio.horarios && (
-                <p className="mt-2 flex items-start gap-2 text-sm text-marfil/70">
+                <p className="mt-2 flex items-start gap-2 text-sm whitespace-pre-line text-marfil/70 [overflow-wrap:anywhere]">
                   <IconoReloj className="mt-0.5 shrink-0" />
                   {negocio.horarios}
                 </p>
@@ -224,6 +224,11 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
                   className={`flex items-center gap-2 text-lg tabular-nums ${claseEnlace}`}
                 >
                   <IconoMensaje className="text-base" /> WhatsApp +{negocio.whatsapp}
+                </a>
+              )}
+              {negocio.email && (
+                <a href={`mailto:${negocio.email}`} className={`flex items-center gap-2 text-lg [overflow-wrap:anywhere] ${claseEnlace}`}>
+                  <IconoCorreo className="shrink-0 text-base" /> {negocio.email}
                 </a>
               )}
             </Columna>

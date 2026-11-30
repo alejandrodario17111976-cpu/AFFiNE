@@ -104,18 +104,25 @@ export function crearId(nombre: string) {
   );
 }
 
+/** Sin límite de largo: los datos del negocio se escriben como el negocio quiera. */
+const LIBRE = { max: Infinity };
+
 function normalizarNegocio(v: unknown): Negocio {
   const n = obj(v, "Datos del negocio");
-  const whatsapp = texto(n.whatsapp, "WhatsApp", { max: 20, requerido: false }).replace(/\D/g, "");
-  const instagram = texto(n.instagram, "Instagram", { max: 40, requerido: false }).replace(/^@/, "");
+  const email = texto(n.email, "Correo electrónico", { ...LIBRE, requerido: false }).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new ErrorDatos("El correo electrónico no es válido. Escribilo completo, por ejemplo sanbenito@gmail.com.");
+  }
+  const whatsapp = texto(n.whatsapp, "WhatsApp", { ...LIBRE, requerido: false }).replace(/\D/g, "");
+  const instagram = texto(n.instagram, "Instagram", { ...LIBRE, requerido: false }).replace(/^@/, "");
   if (instagram && !/^[A-Za-z0-9._]+$/.test(instagram)) {
     throw new ErrorDatos("Instagram solo puede tener letras, números, puntos y guiones bajos.");
   }
-  const tiktok = texto(n.tiktok, "TikTok", { max: 40, requerido: false }).replace(/^@/, "");
+  const tiktok = texto(n.tiktok, "TikTok", { ...LIBRE, requerido: false }).replace(/^@/, "");
   if (tiktok && !/^[A-Za-z0-9._]+$/.test(tiktok)) {
     throw new ErrorDatos("TikTok solo puede tener letras, números, puntos y guiones bajos.");
   }
-  const facebook = texto(n.facebook, "Facebook", { max: 200, requerido: false });
+  const facebook = texto(n.facebook, "Facebook", { ...LIBRE, requerido: false });
   if (facebook && !/^https:\/\/(www\.|m\.)?facebook\.com\/\S+$/.test(facebook)) {
     throw new ErrorDatos("Facebook tiene que ser la dirección de la página, como https://facebook.com/sanbenito.");
   }
@@ -131,21 +138,22 @@ function normalizarNegocio(v: unknown): Negocio {
   const sucursales: Sucursal[] = entrada.map((v, i) => {
     const s = obj(v, `Sucursal ${i + 1}`);
     return {
-      nombre: texto(s.nombre, `El nombre de la sucursal ${i + 1}`, { max: 60, requerido: false }),
-      direccion: texto(s.direccion, `La dirección de la sucursal ${i + 1}`, { max: 120 }),
+      nombre: texto(s.nombre, `El nombre de la sucursal ${i + 1}`, { ...LIBRE, requerido: false }),
+      direccion: texto(s.direccion, `La dirección de la sucursal ${i + 1}`, LIBRE),
     };
   });
   return {
-    nombre: texto(n.nombre, "Nombre del negocio", { max: 40 }),
-    eslogan: texto(n.eslogan, "Eslogan", { max: 60 }),
+    nombre: texto(n.nombre, "Nombre del negocio", LIBRE),
+    eslogan: texto(n.eslogan, "Eslogan", LIBRE),
     sucursales,
-    provincia: texto(n.provincia, "Provincia", { max: 60, requerido: false }),
-    telefono: texto(n.telefono, "Teléfono", { max: 30, requerido: false }),
+    provincia: texto(n.provincia, "Provincia", { ...LIBRE, requerido: false }),
+    telefono: texto(n.telefono, "Teléfono", { ...LIBRE, requerido: false }),
     whatsapp,
-    horarios: texto(n.horarios, "Horarios", { max: 160, requerido: false }),
+    horarios: texto(n.horarios, "Horarios", { ...LIBRE, requerido: false }),
     instagram,
     facebook,
     tiktok,
+    email,
     locale: texto(n.locale, "Formato regional", { max: 12 }),
     moneda,
   };

@@ -130,10 +130,10 @@ export default function Portada({
             <Contador valor={productos.length} /> productos · <Contador valor={conProductos.length} />{" "}
             {conProductos.length === 1 ? "pasillo" : "pasillos"}
           </p>
-          <h1 className="portada-titulo mt-4 font-titulo text-[clamp(4rem,10vw,9.5rem)] leading-[0.9] font-semibold tracking-[-0.015em]">
+          <h1 className="portada-titulo mt-4 font-titulo text-[clamp(4rem,10vw,9.5rem)] leading-[0.9] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">
             {negocio.nombre}
           </h1>
-          <p className="portada-eslogan mt-3 font-titulo texto-oro text-[clamp(1.9rem,3.4vw,3rem)] leading-tight font-semibold">
+          <p className="portada-eslogan mt-3 font-titulo texto-oro text-[clamp(1.9rem,3.4vw,3rem)] leading-tight font-semibold [overflow-wrap:anywhere]">
             {negocio.eslogan}
           </p>
           {textos.portadaTexto && (

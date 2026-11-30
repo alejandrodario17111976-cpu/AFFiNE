@@ -106,7 +106,7 @@ export default function Encabezado({
       className="tono-fijo fixed inset-x-0 top-0 z-40 border-b border-oro/25 pt-[env(safe-area-inset-top,0px)] text-marfil [--vidrio-opacidad:86%]"
     >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-6 px-4 md:px-8">
-        <a href="#inicio" className="font-titulo text-[26px] leading-none tracking-[0.01em] whitespace-nowrap">
+        <a href="#inicio" className="min-w-0 truncate font-titulo text-[26px] leading-none tracking-[0.01em] whitespace-nowrap">
           {negocio.nombre}
         </a>
         <nav aria-label="Secciones" className="hidden items-center gap-1 lg:flex">

@@ -279,8 +279,8 @@ function PanelTicket() {
                 exit={{ ...oculto, transition: salir }}
               >
                 <div className="text-center">
-                  <p className="text-[22px] font-bold tracking-[0.14em] uppercase">{negocio.nombre}</p>
-                  <p className="mt-0.5 text-[13px]">{negocio.eslogan}</p>
+                  <p className="text-[22px] font-bold tracking-[0.14em] uppercase [overflow-wrap:anywhere]">{negocio.nombre}</p>
+                  <p className="mt-0.5 text-[13px] [overflow-wrap:anywhere]">{negocio.eslogan}</p>
                   {temporada && <p className="mt-1 text-[12px] font-bold uppercase">*** {temporada.saludo} ***</p>}
                   {negocio.sucursales.map((s) => (
                     <p key={`${s.nombre}${s.direccion}`} className="text-[11px] uppercase">

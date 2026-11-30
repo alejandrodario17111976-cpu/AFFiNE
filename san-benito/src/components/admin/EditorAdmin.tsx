@@ -1511,6 +1511,7 @@ export default function EditorAdmin({
                     ["instagram", "Instagram (usuario, sin @)"],
                     ["facebook", "Facebook (dirección de la página)"],
                     ["tiktok", "TikTok (usuario, sin @)"],
+                    ["email", "Correo electrónico (Gmail)"],
                     ["nombre", "Nombre del negocio"],
                     ["eslogan", "Eslogan"],
                     ["moneda", "Moneda (ej: ARS)"],
@@ -1520,6 +1521,10 @@ export default function EditorAdmin({
                   <Campo key={campo} etiqueta={etiqueta}>
                     <input
                       value={negocio[campo]}
+                      type={campo === "email" ? "email" : "text"}
+                      inputMode={campo === "email" ? "email" : undefined}
+                      autoComplete={campo === "email" ? "email" : undefined}
+                      placeholder={campo === "email" ? "sanbenito@gmail.com" : undefined}
                       onChange={(e) => {
                         setNegocio((n) => ({ ...n, [campo]: e.target.value }));
                         marcar();

@@ -94,11 +94,12 @@ export default function ComoComprar({ tienda }: { tienda: Tienda }) {
 
         const tl = gsap.timeline({
           defaults: { ease: "power3.inOut" },
+          // Sin pin: la sección es alta y su contenido queda pegado arriba con CSS sticky
+          // (no se puede encimar con "Pasillos" ni con ninguna otra sección)
           scrollTrigger: {
             trigger: raiz,
             start: "top top",
-            end: () => `+=${window.innerHeight * (0.7 * pasos.length + 0.3)}`,
-            pin: true,
+            end: "bottom bottom",
             scrub: 0.8,
             snap: pasos.length > 1 ? { snapTo: "labelsDirectional", duration: { min: 0.25, max: 0.7 }, ease: "power2.inOut" } : undefined,
             invalidateOnRefresh: true,
@@ -151,8 +152,13 @@ export default function ComoComprar({ tienda }: { tienda: Tienda }) {
   if (pasos.length === 0) return null;
 
   return (
-    <section ref={seccion} id="como-comprar" className="papel relative overflow-hidden bg-marfil text-tinta">
-      <div className="mx-auto grid min-h-[100svh] max-w-[1440px] items-center gap-4 px-4 pt-[calc(var(--alto-encabezado)+20px)] pb-6 md:gap-6 md:grid-cols-[1.05fr_0.95fr] md:gap-12 md:px-8">
+    <section
+      ref={seccion}
+      id="como-comprar"
+      className="papel relative bg-marfil text-tinta motion-safe:h-[var(--alto-pasos)]"
+      style={{ "--alto-pasos": `calc(100svh * ${(1.3 + 0.7 * pasos.length).toFixed(2)})` } as React.CSSProperties}
+    >
+      <div className="sticky top-0 mx-auto grid min-h-[100svh] overflow-hidden max-w-[1440px] items-center gap-4 px-4 pt-[calc(var(--alto-encabezado)+20px)] pb-6 md:gap-6 md:grid-cols-[1.05fr_0.95fr] md:gap-12 md:px-8">
         <div className="order-2 md:order-1">
           <div className="flex items-start gap-3">
             <h2 className="titulo-seccion font-titulo text-[clamp(2rem,5.5vw,5rem)] leading-[1] tracking-[-0.02em]">

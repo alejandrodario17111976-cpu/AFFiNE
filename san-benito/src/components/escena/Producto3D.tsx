@@ -516,14 +516,31 @@ export function Producto3D({
   );
 }
 
-/** Mostrador giratorio de la portada: piedra clara con un aro dorado. */
+const rutaTextura = (archivo: string) => `${process.env.NEXT_PUBLIC_BASE_TEXTURAS ?? "/texturas"}/${archivo}`;
+
+/** Mármol crema real (foto CC0 de ambientCG "Marble021"), pulido y con brillo de laca. */
+function MarmolPulido({ color }: { color: string }) {
+  const mapa = useTexture(rutaTextura("marmol.webp"), (t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+  });
+  return <meshPhysicalMaterial map={mapa} color={color} roughness={0.2} clearcoat={1} clearcoatRoughness={0.1} />;
+}
+
+/** Mostrador giratorio de la portada: mármol pulido con un aro dorado. */
 export function Pedestal({ radio, y = -1.32 }: { radio: number; y?: number }) {
   const marca = useMarca();
+  const liso = <meshPhysicalMaterial color={marca.fondo} roughness={0.28} clearcoat={0.8} clearcoatRoughness={0.18} />;
   return (
     <group position={[0, y, 0]}>
       <mesh>
         <cylinderGeometry args={[radio, radio * 1.02, 0.22, 128]} />
-        <meshPhysicalMaterial color={marca.fondo} roughness={0.28} clearcoat={0.8} clearcoatRoughness={0.18} />
+        <SiFalla alternativa={liso}>
+          <Suspense fallback={liso}>
+            <MarmolPulido color={marca.fondo} />
+          </Suspense>
+        </SiFalla>
       </mesh>
       <mesh position={[0, 0.115, 0]} rotation-x={Math.PI / 2}>
         <torusGeometry args={[radio * 0.995, 0.03, 16, 160]} />

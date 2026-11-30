@@ -533,6 +533,52 @@ export function FormaColgante({ tipo, colores, tam = 48, indice = 0 }: { tipo: C
   }
 }
 
+/**
+ * Esferas navideñas de verdad: fotos libres de derechos (CC0) recortadas con IA.
+ * Azules con cinta de organza: rawpixel "Free Christmas bauble image" (dominio público).
+ * Rojas mate: StockSnap "Christmas Baubles", de Birch Landing Home (CC0).
+ * Las azules traen la cinta larga (el casquete está a 1000 de 1244 px, con la esfera de 260 px):
+ * se corre la foto hacia arriba y la cinta sale de debajo del encabezado.
+ */
+const ESFERAS_REALES: { src: string; gancho?: number }[] = [
+  { src: "esfera-azul-1.webp" },
+  { src: "esfera-roja-1.webp", gancho: 0.644 },
+  { src: "esfera-azul-2.webp" },
+  { src: "esfera-roja-2.webp", gancho: 0.625 },
+  { src: "esfera-azul-3.webp" },
+  { src: "esfera-roja-1.webp", gancho: 0.644 },
+];
+const rutaAdorno = (archivo: string) => `${process.env.NEXT_PUBLIC_BASE_ADORNOS ?? "/adornos"}/${archivo}`;
+
+function EsferaReal({ indice, largo, tam }: { indice: number; largo: number; tam: number }) {
+  const e = ESFERAS_REALES[indice % ESFERAS_REALES.length];
+  if (e.gancho === undefined) {
+    // Con cinta: la foto es alta; sólo se ve desde el borde de arriba hasta la esfera
+    const casquete = (tam * 1000) / 260;
+    return (
+      <div className="relative drop-shadow-[0_12px_14px_rgba(0,0,0,0.38)]" style={{ width: tam, height: largo + tam * 1.02 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- adorno decorativo de tamaño fijo */}
+        <img src={rutaAdorno(e.src)} alt="" decoding="async" width={tam} className="absolute left-0 max-w-none" style={{ top: largo - casquete }} />
+      </div>
+    );
+  }
+  // Con hilo dorado atado al gancho
+  return (
+    <div className="flex flex-col items-center">
+      <div className="w-px bg-gradient-to-b from-oro/25 to-oro/80" style={{ height: largo }} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- adorno decorativo de tamaño fijo */}
+      <img
+        src={rutaAdorno(e.src)}
+        alt=""
+        decoding="async"
+        width={tam}
+        className="-mt-px max-w-none drop-shadow-[0_12px_14px_rgba(0,0,0,0.38)]"
+        style={{ transform: `translateX(${(0.5 - e.gancho) * 100}%)` }}
+      />
+    </div>
+  );
+}
+
 export function ColgantesPortada() {
   const t = useTemporada();
   const capa = useRef<HTMLDivElement>(null);
@@ -569,7 +615,7 @@ export function ColgantesPortada() {
 
   if (!t?.colgantes) return null;
   const flotan = t.colgantes === "globos";
-  const lugares = (angosto ? [0.62, 0.8, 0.94] : [0.46, 0.58, 0.7, 0.81, 0.92, 0.36]).map((x, i) => ({
+  const lugares = (angosto ? [0.58, 0.74, 0.87] : [0.46, 0.58, 0.7, 0.81, 0.92, 0.36]).map((x, i) => ({
     x,
     largo: [70, 140, 40, 110, 60, 170][i],
     tam: (angosto ? 34 : 46) + ((i * 7) % 16),
@@ -587,10 +633,16 @@ export function ColgantesPortada() {
               className={flotan ? "flota" : "colgante"}
               style={{ "--dur": `${4.5 + (i % 3) * 1.3}s`, "--retraso": `${-i * 0.9}s`, "--giro": `${2.5 + (i % 3)}deg` } as CSSProperties}
             >
-              {!flotan && <div className="mx-auto w-px bg-gradient-to-b from-oro/20 to-oro/70" style={{ height: l.largo }} />}
-              <div className="-mt-0.5 flex justify-center drop-shadow-[0_10px_14px_rgba(0,0,0,0.35)]">
-                <FormaColgante tipo={t.colgantes!} colores={t.colores} tam={l.tam} indice={i} />
-              </div>
+              {t.colgantes === "esferas" ? (
+                <EsferaReal indice={i} largo={l.largo} tam={Math.round(l.tam * 1.3)} />
+              ) : (
+                <>
+                  {!flotan && <div className="mx-auto w-px bg-gradient-to-b from-oro/20 to-oro/70" style={{ height: l.largo }} />}
+                  <div className="-mt-0.5 flex justify-center drop-shadow-[0_10px_14px_rgba(0,0,0,0.35)]">
+                    <FormaColgante tipo={t.colgantes!} colores={t.colores} tam={l.tam} indice={i} />
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

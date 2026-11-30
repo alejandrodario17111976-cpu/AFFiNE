@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ColorCategoria, Tienda } from "@/lib/tipos";
 import { numeroPasillo, urlMedio } from "@/lib/formato";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -50,21 +50,40 @@ export default function Pasillos({ tienda, irAPasillo }: { tienda: Tienda; irAPa
     })
     .filter((p) => p.cantidad > 0);
 
+  /*
+   * Recorrido horizontal en computadora. En vez de fijar la sección con position: fixed (pin),
+   * la sección se alarga lo que dura el recorrido y su contenido queda "pegado" arriba con CSS
+   * sticky: así nunca se puede encimar con la sección siguiente aunque cambie el alto de la página
+   * (fotos que cargan tarde, filtros), que era lo que hacía que "Cómo comprar" se mezclara con esta.
+   */
+  const [recorrido, setRecorrido] = useState(0);
+  useEffect(() => {
+    const el = pista.current;
+    if (!el) return;
+    const medir = () => setRecorrido(window.innerWidth >= 768 ? Math.max(0, el.scrollWidth - window.innerWidth) : 0);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    window.addEventListener("resize", medir);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", medir);
+    };
+  }, []);
+
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         const el = pista.current;
-        if (!el) return;
-        const distancia = () => Math.max(0, el.scrollWidth - window.innerWidth);
+        if (!el || recorrido <= 0) return;
         gsap.to(el, {
-          x: () => -distancia(),
+          x: -recorrido,
           ease: "none",
           scrollTrigger: {
             trigger: seccion.current,
             start: "top top",
-            end: () => `+=${distancia()}`,
-            pin: true,
+            end: "bottom bottom",
             scrub: 0.6,
             invalidateOnRefresh: true,
           },
@@ -72,11 +91,17 @@ export default function Pasillos({ tienda, irAPasillo }: { tienda: Tienda; irAPa
       });
       return () => mm.revert();
     },
-    { scope: seccion },
+    { scope: seccion, dependencies: [recorrido], revertOnUpdate: true },
   );
 
   return (
-    <section id="pasillos" ref={seccion} className="papel relative overflow-hidden bg-marfil">
+    <section
+      id="pasillos"
+      ref={seccion}
+      className="papel relative bg-marfil md:overflow-x-clip"
+      style={recorrido > 0 ? { height: `calc(100svh + ${recorrido}px)` } : undefined}
+    >
+      <div className="md:sticky md:top-0 md:h-[100svh] md:overflow-hidden">
       <div ref={pista} className="flex flex-col md:h-[100svh] md:w-max md:flex-row">
         <div className="flex flex-col justify-center gap-4 px-4 py-20 md:w-[40vw] md:px-12 md:pt-[calc(var(--alto-encabezado)+2rem)]">
           <h2 className="font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em] text-tinta">
@@ -154,6 +179,7 @@ export default function Pasillos({ tienda, irAPasillo }: { tienda: Tienda; irAPa
             </article>
           );
         })}
+      </div>
       </div>
     </section>
   );

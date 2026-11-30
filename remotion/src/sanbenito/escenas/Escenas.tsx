@@ -282,7 +282,7 @@ export const Buscar: React.FC = () => {
       <Camara focos={[{ en: m.toque1 - 16, x: pos.left + anchoTel / 2, y: H * 0.45, zoom: 1.06, dur: 34 }]}>
         <Telefono
           alto={altoTel}
-          capturas={[{ src: "tel-buscar.png", desde: 0 }]}
+          capturas={[{ src: "tel-buscar.jpg", desde: 0 }]}
           estilo={pos}
           entrada={m.busca - 14}
           giros={[{ en: m.toque1 - 20, y: -4, x: 2 }]}
@@ -671,9 +671,9 @@ export const Envio: React.FC = () => {
           entrada={-30}
           giros={[{ en: 0, y: 8, x: 3 }]}
           capturas={[
-            { src: "tel-registro.png", desde: 0 },
-            { src: "tel-enviado.png", desde: m.toque + 6 },
-            { src: "tel-listo.png", desde: m.listo - ANT },
+            { src: "tel-registro.jpg", desde: 0 },
+            { src: "tel-enviado.jpg", desde: m.toque + 6 },
+            { src: "tel-listo.jpg", desde: m.listo - ANT },
           ]}
           focos={[{ en: m.listo, x: 0.5, y: 0.95, zoom: 1.25 }]}
         >
@@ -844,9 +844,9 @@ function rectPortatil(W: number, H: number, u: number, vertical: boolean) {
 }
 
 const FECHAS = [
-  { src: "pc-navidad.png", nombre: "Navidad" },
-  { src: "pc-patria.png", nombre: "25 de Mayo" },
-  { src: "pc-halloween.png", nombre: "Halloween" },
+  { src: "pc-navidad.jpg", nombre: "Navidad" },
+  { src: "pc-patria.jpg", nombre: "25 de Mayo" },
+  { src: "pc-halloween.jpg", nombre: "Halloween" },
 ];
 
 const Confeti: React.FC<{ en: number; x: number; y: number }> = ({ en, x, y }) => {
@@ -909,9 +909,9 @@ export const Temas: React.FC = () => {
           oscuro={f >= m.noche}
           titulo="sanbenito · Productos"
           capturas={[
-            { src: "pc-claro-gondola.png", desde: 0 },
+            { src: "pc-claro-gondola.jpg", desde: 0 },
             // la página clara se vuelve oscura en círculo desde el botón, como en el sitio
-            { src: "pc-oscuro-gondola.png", desde: m.noche - ANT, circulo: { x: 0.82, y: 0.035 } },
+            { src: "pc-oscuro-gondola.jpg", desde: m.noche - ANT, circulo: { x: 0.82, y: 0.035 } },
             ...fechas.map((x) => ({ src: x.src, desde: x.en })),
           ]}
         />
@@ -1013,9 +1013,9 @@ export const Negocio: React.FC = () => {
           entrada={-30}
           titulo="sanbenito · AGL"
           capturas={[
-            { src: "pc-agl-pedidos.png", desde: 0 },
-            { src: "pc-agl-precios.png", desde: m.precios - ANT },
-            { src: "pc-agl-foto.png", desde: m.tres - ANT },
+            { src: "pc-agl-pedidos.jpg", desde: 0 },
+            { src: "pc-agl-precios.jpg", desde: m.precios - ANT },
+            { src: "pc-agl-foto.jpg", desde: m.tres - ANT },
           ]}
           focos={[
             { en: m.precios, x: 0.42, y: 0.3, zoom: 1.35 },

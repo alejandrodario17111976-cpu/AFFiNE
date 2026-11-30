@@ -26,7 +26,7 @@ async function telefono(b) {
   const p = await ctx.newPage();
   await p.goto(`${base}/?temporada=ninguna`, { waitUntil: "networkidle" });
   await espera(p, 3500);
-  await p.screenshot({ path: path.join(salida, "tel-portada.png") });
+  await p.screenshot({ path: path.join(salida, "tel-portada.jpg"), quality: 90 });
 
   // Buscar "yerba"
   await p.evaluate(() => document.getElementById("productos").scrollIntoView());
@@ -39,7 +39,7 @@ async function telefono(b) {
     window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 140);
   });
   await espera(p, 2500);
-  await p.screenshot({ path: path.join(salida, "tel-buscar.png") });
+  await p.screenshot({ path: path.join(salida, "tel-buscar.jpg"), quality: 90 });
 
   // Agregar al ticket
   const agregar = async (nombre, veces = 1) => {
@@ -61,7 +61,7 @@ async function telefono(b) {
   // Ticket
   await p.getByRole("button", { name: /Abrir ticket/ }).click();
   await espera(p, 2200);
-  await p.screenshot({ path: path.join(salida, "tel-ticket.png") });
+  await p.screenshot({ path: path.join(salida, "tel-ticket.jpg"), quality: 90 });
 
   // Registro con domicilio (datos de ejemplo)
   await p.getByRole("button", { name: "Continuar con mis datos" }).click();
@@ -76,14 +76,14 @@ async function telefono(b) {
   ];
   for (const [etiqueta, valor] of campos) await p.getByLabel(etiqueta, { exact: true }).fill(valor);
   await espera(p, 500);
-  await p.screenshot({ path: path.join(salida, "tel-registro.png") });
+  await p.screenshot({ path: path.join(salida, "tel-registro.jpg"), quality: 90 });
   await p.getByRole("button", { name: "Listo, volver al ticket" }).click();
   await espera(p, 1200);
 
   // Enviar
   await p.getByRole("button", { name: "Enviar pedido al negocio" }).click();
   await espera(p, 2500);
-  await p.screenshot({ path: path.join(salida, "tel-enviado.png") });
+  await p.screenshot({ path: path.join(salida, "tel-enviado.jpg"), quality: 90 });
 
   // El negocio lo marca listo desde AGL
   const adm = await b.newPage({ viewport: { width: 1440, height: 900 } });
@@ -102,7 +102,7 @@ async function telefono(b) {
   await espera(p, 800);
   await p.evaluate(() => window.scrollTo(0, 0));
   await espera(p, 23000);
-  await p.screenshot({ path: path.join(salida, "tel-listo.png") });
+  await p.screenshot({ path: path.join(salida, "tel-listo.jpg"), quality: 90 });
   await ctx.close();
 }
 
@@ -124,14 +124,14 @@ async function computadora(b) {
     const p = await ctx.newPage();
     await p.goto(`${base}/?temporada=${temporada}`, { waitUntil: "networkidle" });
     await espera(p, 5000);
-    await p.screenshot({ path: path.join(salida, `${nombre}.png`) });
+    await p.screenshot({ path: path.join(salida, `${nombre}.jpg`), quality: 90 });
     if (nombre === "pc-claro" || nombre === "pc-oscuro") {
       await p.evaluate(() => {
         const el = document.getElementById("productos");
         window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + 260);
       });
       await espera(p, 2500);
-      await p.screenshot({ path: path.join(salida, `${nombre}-gondola.png`) });
+      await p.screenshot({ path: path.join(salida, `${nombre}-gondola.jpg`), quality: 90 });
     }
     await ctx.close();
   }
@@ -143,10 +143,10 @@ async function computadora(b) {
   await p.fill('input[type="password"]', clave);
   await p.keyboard.press("Enter");
   await espera(p, 1800);
-  await p.screenshot({ path: path.join(salida, "pc-agl-pedidos.png") });
+  await p.screenshot({ path: path.join(salida, "pc-agl-pedidos.jpg"), quality: 90 });
   await p.getByRole("button", { name: "Productos y precios" }).click();
   await espera(p, 1500);
-  await p.screenshot({ path: path.join(salida, "pc-agl-precios.png") });
+  await p.screenshot({ path: path.join(salida, "pc-agl-precios.jpg"), quality: 90 });
   const entrada = p.locator("label", { hasText: "Agregar productos desde fotos" }).locator("input[type=file]");
   await entrada.setInputFiles(foto);
   await p.waitForSelector("text=Así se va a ver en la tienda", { timeout: 60000 });
@@ -157,7 +157,7 @@ async function computadora(b) {
     window.scrollBy(0, -120);
   });
   await espera(p, 2500);
-  await p.screenshot({ path: path.join(salida, "pc-agl-foto.png") });
+  await p.screenshot({ path: path.join(salida, "pc-agl-foto.jpg"), quality: 90 });
   await ctx.close();
 }
 

@@ -62,8 +62,9 @@ export function coincide(nombre: string, q: string): Coincidencia | null {
     if (consulta.length < 2) return null;
     const i = n.indexOf(consulta);
     if (consulta.length >= 3 && i >= 0) return { puntaje: 60, tramos: [[i, i + consulta.length]] };
-    // Parecidos: una letra de diferencia (dos en palabras largas) contra el comienzo de alguna palabra
-    if (consulta.length >= 3) {
+    // Parecidos: una letra de diferencia (dos en palabras largas) contra el comienzo de alguna palabra.
+    // Con menos de 4 letras no: "yer" se parecería a "aer" o "cer", que no tienen nada que ver
+    if (consulta.length >= 4) {
       const tope = consulta.length >= 6 ? 2 : 1;
       let mejor: { d: number; p: { i: number; w: string }; largo: number } | null = null;
       for (const p of ps) {
@@ -117,6 +118,9 @@ export function sugerir<P extends { nombre: string; disponible: boolean; present
     const c = coincide(p.nombre, q);
     if (c) r.push({ producto: p, ...c });
   }
+  // Si hay coincidencias de verdad, los parecidos sobran
+  const directas = r.filter((x) => x.puntaje >= 50);
+  if (directas.length) r.splice(0, r.length, ...directas);
   r.sort(
     (a, b) =>
       b.puntaje - a.puntaje ||

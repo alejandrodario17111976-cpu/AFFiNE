@@ -67,7 +67,10 @@ export default function Gondola({
         if (ok) puntaje.set(p.id, 10);
         return ok;
       });
-    return lista.sort((a, b) => (puntaje.get(b.id) ?? 0) - (puntaje.get(a.id) ?? 0) || Number(b.disponible) - Number(a.disponible));
+    // Si hay coincidencias directas, no se muestran los parecidos (un error de tipeo solo se perdona si no hay otra cosa)
+    const hayDirectas = lista.some((p) => (puntaje.get(p.id) ?? 0) >= 50);
+    const final = hayDirectas ? lista.filter((p) => (puntaje.get(p.id) ?? 0) >= 50 || (puntaje.get(p.id) ?? 0) === 10) : lista;
+    return final.sort((a, b) => (puntaje.get(b.id) ?? 0) - (puntaje.get(a.id) ?? 0) || Number(b.disponible) - Number(a.disponible));
   }, [productos, filtro, busqueda, porCategoria]);
 
   // Cuántos se ven: vuelve a la primera tanda cuando cambia el pasillo o la búsqueda

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import JsBarcode from "jsbarcode";
+import { code128 } from "@/lib/code128";
 import {
   scale,
   spring,
@@ -25,24 +25,22 @@ import { IconoCerrar, IconoCopiar, IconoMas, IconoMenos, IconoMensaje } from "./
 
 /** Código de barras Code 128 con el número de pedido (se puede escanear). */
 function CodigoBarras({ valor }: { valor: string }) {
-  const svg = useRef<SVGSVGElement>(null);
-  useEffect(() => {
-    if (!svg.current) return;
-    try {
-      JsBarcode(svg.current, valor, {
-        format: "CODE128",
-        displayValue: false,
-        background: "transparent",
-        lineColor: "#2a2622",
-        height: 44,
-        width: 1.6,
-        margin: 0,
-      });
-    } catch {
-      /* valor inválido para el código */
-    }
-  }, [valor]);
-  return <svg ref={svg} className="mx-auto h-11 max-w-full" role="img" aria-label={`Código de barras del pedido ${valor}`} />;
+  const codigo = code128(valor);
+  if (!codigo) return null;
+  return (
+    <svg
+      className="mx-auto h-11 max-w-full"
+      viewBox={`0 0 ${codigo.ancho} 44`}
+      width={codigo.ancho * 1.6}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={`Código de barras del pedido ${valor}`}
+    >
+      {codigo.barras.map(([x, w]) => (
+        <rect key={x} x={x} y={0} width={w} height={44} fill="#2a2622" />
+      ))}
+    </svg>
+  );
 }
 
 const dos = (n: number) => String(n).padStart(2, "0");

@@ -42,7 +42,7 @@ def main():
     # Lapislázuli: la veta blanca de la calcita sobresale; el resto queda en gris medio
     lapis = gris(origen / "Marble023_2K-JPG_Color.jpg")
     lapis = centrar(lapis, 0.5, 1.4)
-    guardar(lapis, salida / "lapis.webp", 1024, 80)
+    guardar(lapis, salida / "lapis.webp", 1024, 72)
     # Papel: casi blanco (se usa con multiply), con la fibra real
     papel = gris(origen / "Paper001_1K-JPG_Color.jpg")
     papel = np.clip(0.965 + (papel - papel.mean()) * 1.4, 0, 1)
@@ -52,7 +52,7 @@ def main():
     guardar(centrar(metal, 0.5, 0.9), salida / "cepillado.webp", 1024, 82)
     # Terciopelo: pelo y pliegues reales de la tela
     tela = gris(origen / "velour_velvet_Color.jpg")
-    guardar(centrar(tela, 0.5, 1.1), salida / "terciopelo.webp", 1024, 72)
+    guardar(centrar(tela, 0.5, 1.1), salida / "terciopelo.webp", 768, 72)
     # Mármol claro del mostrador (color real, para el material 3D)
     # (las vetas originales son muy tenues: se duplica el contraste para que se lean en el 3D)
     m = np.asarray(Image.open(origen / "Marble021_1K-JPG_Color.jpg").convert("RGB"), dtype=np.float32)

@@ -6,8 +6,10 @@ import { spring, useShouldReduceMotion, useTempoTransition } from "@animate-ui/r
 import type { Tienda } from "@/lib/tipos";
 import { sonar } from "@/lib/sonidos";
 import TarjetaProducto, { FilaProducto } from "./TarjetaProducto";
-import { IconoBuscar, IconoCerrar } from "./Iconos";
+import Buscador from "./Buscador";
+import { coincide, plano } from "@/lib/sugerencias";
 import Vidrio from "./Vidrio";
+import { irA } from "@/lib/desplazamiento";
 import { AdornoTitulo } from "./Temporada";
 
 const sinAcentos = (s: string) =>
@@ -43,17 +45,29 @@ export default function Gondola({
   }, [productos]);
   const conProductos = categorias.filter((c) => cuenta.has(c.id));
 
+  // La grilla usa el mismo criterio que las sugerencias: palabras que empiezan con lo escrito (con una
+  // letra, la inicial del producto), parecidos con un error de tipeo, y lo que mejor coincide primero
   const filtrados = useMemo(() => {
-    const q = sinAcentos(busqueda.trim());
+    const q = plano(busqueda).trim();
     const palabras = q.split(/\s+/).filter(Boolean);
-    return productos
+    const puntaje = new Map<string, number>();
+    const lista = productos
       .filter((p) => filtro === "todas" || p.categoria === filtro)
       .filter((p) => {
         if (!palabras.length) return true;
-        const texto = sinAcentos(`${p.nombre} ${p.presentacion} ${p.descripcion} ${porCategoria.get(p.categoria)?.nombre ?? ""}`);
-        return palabras.every((w) => texto.includes(w));
-      })
-      .sort((a, b) => Number(b.disponible) - Number(a.disponible));
+        const c = coincide(p.nombre, q);
+        if (c) {
+          puntaje.set(p.id, c.puntaje);
+          return true;
+        }
+        if (q.length < 2) return false;
+        // También por presentación, descripción o pasillo (comienzo de palabra)
+        const resto = sinAcentos(`${p.presentacion} ${p.descripcion} ${porCategoria.get(p.categoria)?.nombre ?? ""}`).split(/[^a-z0-9]+/);
+        const ok = palabras.every((w) => resto.some((t) => t.startsWith(w)) || sinAcentos(p.nombre).includes(w));
+        if (ok) puntaje.set(p.id, 10);
+        return ok;
+      });
+    return lista.sort((a, b) => (puntaje.get(b.id) ?? 0) - (puntaje.get(a.id) ?? 0) || Number(b.disponible) - Number(a.disponible));
   }, [productos, filtro, busqueda, porCategoria]);
 
   // Cuántos se ven: vuelve a la primera tanda cuando cambia el pasillo o la búsqueda
@@ -148,31 +162,23 @@ export default function Gondola({
               );
             })}
           </div>
-          <label className="flex h-10 items-center gap-2 rounded-[10px] border border-tinta/10 bg-papel px-3 md:w-72">
-            <IconoBuscar className="shrink-0 text-base text-tinta-3" />
-            <span className="sr-only">Buscar producto</span>
-            <input
-              type="search"
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar, por ejemplo yerba o jabón"
-              className="h-full w-full bg-transparent text-sm outline-none placeholder:text-tinta-3"
-            />
-            {busqueda && (
-              <button
-                type="button"
-                onClick={() => setBusqueda("")}
-                aria-label="Borrar búsqueda"
-                className="cursor-pointer p-1 text-tinta-3 hover:text-tinta"
-              >
-                <IconoCerrar />
-              </button>
-            )}
-          </label>
+          <Buscador
+            valor={busqueda}
+            cambiar={setBusqueda}
+            productos={productos}
+            categorias={categorias}
+            negocio={tienda.negocio}
+            elegirPasillo={setFiltro}
+            alElegir={() => {
+              // Si los resultados quedaron arriba (se estaba más abajo en la lista), se vuelve a ellos
+              const grilla = document.getElementById("grilla-productos");
+              if (grilla && grilla.getBoundingClientRect().top < 0) requestAnimationFrame(() => irA(grilla));
+            }}
+          />
         </div>
       </Vidrio>
 
-      <div className="mx-auto max-w-[1440px] px-4 pt-8 pb-24 md:px-8 md:pb-32">
+      <div id="grilla-productos" className="mx-auto max-w-[1440px] scroll-mt-32 px-4 pt-8 pb-24 md:px-8 md:pb-32">
         {vista === "tarjetas" ? (
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
             <AnimatePresence mode="popLayout" initial={false}>

@@ -7,6 +7,7 @@ import { dniConPuntos, whatsappDe } from "@/lib/clientes";
 import { formatearPrecio } from "@/lib/formato";
 import { sonar } from "@/lib/sonidos";
 import type { ClienteRegistrado, EstadoPedido, Negocio, Pedido } from "@/lib/tipos";
+import { FUENTE_TICKET } from "@/lib/fuentes";
 
 export interface AccionesPedidos {
   verPedidos: (clave: string) => Promise<Pedido[] | null>;
@@ -28,6 +29,38 @@ function haceCuanto(iso: string, ahora: number) {
   const h = Math.floor(min / 60);
   if (h < 24) return `hace ${h} h`;
   return new Date(iso).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" });
+}
+
+function Fila({ izquierda, derecha, fuerte = false }: { izquierda: string; derecha: string; fuerte?: boolean }) {
+  return (
+    <div className={`flex items-baseline gap-1 ${fuerte ? "font-bold" : ""}`}>
+      <span className="min-w-0 whitespace-pre [overflow-wrap:anywhere]">{izquierda}</span>
+      <span className="min-w-4 flex-1 translate-y-[-0.2em] border-b border-dotted border-current opacity-40" aria-hidden />
+      <span className="max-w-[60%] text-right [overflow-wrap:anywhere] tabular-nums">{derecha}</span>
+    </div>
+  );
+}
+
+function Corte() {
+  return (
+    <div className="my-2.5 overflow-hidden whitespace-nowrap opacity-60 select-none" aria-hidden>
+      {"- ".repeat(40)}
+    </div>
+  );
+}
+
+/** Imprime solo este ticket (el resto de la página se oculta al imprimir). */
+function imprimir(tarjeta: Element | null) {
+  if (!tarjeta) return;
+  tarjeta.classList.add("imprimiendo");
+  document.body.classList.add("modo-impresion");
+  const fin = () => {
+    tarjeta.classList.remove("imprimiendo");
+    document.body.classList.remove("modo-impresion");
+    window.removeEventListener("afterprint", fin);
+  };
+  window.addEventListener("afterprint", fin);
+  window.print();
 }
 
 /** Mensaje de WhatsApp para avisarle al cliente. */
@@ -65,43 +98,67 @@ function TarjetaPedido({
         <span className={`rounded-full border px-3 py-1 text-xs font-medium ${COLOR[p.estado]}`}>{ETIQUETA[p.estado]}</span>
       </header>
 
-      <div className="rounded-xl bg-marfil p-3 text-sm">
-        <p className="font-medium">
-          {p.cliente.nombre} {p.cliente.apellido}
-        </p>
-        <p className="text-tinta-2 tabular-nums">DNI {dniConPuntos(p.cliente.dni)}</p>
-        {p.cliente.domicilio && (
-          <p className="text-tinta-2">
-            {p.cliente.domicilio}
-            {p.cliente.localidad ? `, ${p.cliente.localidad}` : ""}
-          </p>
-        )}
-        <a
-          href={`https://wa.me/${whatsappDe(p.cliente.telefono)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-lapis underline underline-offset-4 tabular-nums"
-        >
-          {p.cliente.telefono}
-        </a>
+      {/* El pedido como ticket impreso, con todos los datos que el cliente cargó al registrarse */}
+      <div className="ticket-papel a-imprimir relative rounded-[6px] px-4 pt-4 pb-5 text-[12px] leading-snug uppercase" style={{ fontFamily: FUENTE_TICKET }}>
+        <div className="text-center">
+          <p className="text-[17px] font-bold tracking-[0.14em]">{negocio.nombre}</p>
+          <p className="text-[11px] normal-case">{negocio.eslogan}</p>
+        </div>
+        <Corte />
+        <Fila izquierda="Pedido N.º" derecha={p.numero} fuerte />
+        <Fila
+          izquierda={`Fecha ${new Date(p.creado).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit" })}`}
+          derecha={`Hora ${new Date(p.creado).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}`}
+        />
+        <Corte />
+        <p className="mb-1 font-bold tracking-[0.08em]">Datos del cliente</p>
+        <Fila izquierda="Nombre" derecha={p.cliente.nombre} />
+        <Fila izquierda="Apellido" derecha={p.cliente.apellido} />
+        <Fila izquierda="DNI" derecha={dniConPuntos(p.cliente.dni)} />
+        <div className="flex items-baseline gap-1">
+          <span>Celular</span>
+          <span className="min-w-4 flex-1 translate-y-[-0.2em] border-b border-dotted border-current opacity-40" aria-hidden />
+          <a
+            href={`https://wa.me/${whatsappDe(p.cliente.telefono)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 tabular-nums underline underline-offset-2"
+            title="Escribirle por WhatsApp"
+          >
+            {p.cliente.telefono}
+          </a>
+        </div>
+        <Fila izquierda="Domicilio" derecha={p.cliente.domicilio || "—"} />
+        <Fila izquierda="Localidad" derecha={p.cliente.localidad || "—"} />
+        <Corte />
+        <ul className="flex flex-col gap-1.5">
+          {p.lineas.map((l) => (
+            <li key={l.id}>
+              <p className="normal-case">
+                <span className="font-bold tabular-nums">{l.cantidad} x</span> {l.nombre}
+                {l.presentacion && <span className="opacity-70"> · {l.presentacion}</span>}
+              </p>
+              <Fila izquierda={`  ${precio(l.precioUnitario)} c/u`} derecha={precio(l.subtotal)} />
+              {l.ahorro > 0 && <Fila izquierda="  Promo por cantidad" derecha={`-${precio(l.ahorro)}`} />}
+            </li>
+          ))}
+        </ul>
+        <Corte />
+        {p.ahorro > 0 && <Fila izquierda="Ahorro" derecha={`-${precio(p.ahorro)}`} />}
+        <div className="flex items-baseline justify-between text-[16px] font-bold">
+          <span>Total</span>
+          <span className="tabular-nums">{precio(p.total)}</span>
+        </div>
+        <p className="mt-2 text-center text-[11px]">*** {ETIQUETA[p.estado]} ***</p>
       </div>
 
-      <ul className="flex flex-col gap-1.5 text-sm">
-        {p.lineas.map((l) => (
-          <li key={l.id} className="flex justify-between gap-3">
-            <span>
-              <span className="font-medium tabular-nums">{l.cantidad} ×</span> {l.nombre}
-              {l.presentacion && <span className="text-tinta-3"> · {l.presentacion}</span>}
-            </span>
-            <span className="shrink-0 tabular-nums">{precio(l.subtotal)}</span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-auto flex items-baseline justify-between border-t border-dashed border-tinta/15 pt-3">
-        <span className="text-sm text-tinta-2">Total</span>
-        <span className="font-titulo text-2xl font-semibold tabular-nums">{precio(p.total)}</span>
-      </div>
+      <button
+        type="button"
+        onClick={(e) => imprimir(e.currentTarget.closest("article"))}
+        className="no-imprimir -mt-1 flex h-9 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-tinta/12 text-sm text-tinta-2 hover:bg-crema hover:text-tinta"
+      >
+        Imprimir ticket
+      </button>
 
       {p.estado === "pendiente" && (
         <motion.a

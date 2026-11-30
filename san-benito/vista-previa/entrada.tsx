@@ -4,7 +4,6 @@ import Tienda from "@/components/tienda/Tienda";
 import EditorAdmin, { type Acciones } from "@/components/admin/EditorAdmin";
 import { ErrorDatos, normalizarTienda } from "@/lib/validar";
 import type { Tienda as DatosTienda } from "@/lib/tipos";
-import datosDelArmado from "../data/tienda.json";
 import { documentoCompleto } from "./pagina.mjs";
 import { SCRIPT_TEMA } from "@/lib/tema-script";
 import { codigo, usarCapacidad, type CapacidadArtifact, type CapacidadAssets } from "./capacidades";
@@ -20,16 +19,10 @@ import { codigo, usarCapacidad, type CapacidadArtifact, type CapacidadAssets } f
 const HUELLA = process.env.CLAVE_AGL_HASH ?? "";
 const SESION = "san-benito-agl";
 
+/** Los datos de la tienda vienen dentro de la página (no se repiten en el código: es más liviano). */
 function datosIniciales(): DatosTienda {
   const nodo = document.getElementById("datos-tienda");
-  if (nodo?.textContent) {
-    try {
-      return normalizarTienda(JSON.parse(nodo.textContent));
-    } catch {
-      /* datos rotos: se usan los del armado */
-    }
-  }
-  return normalizarTienda(datosDelArmado);
+  return normalizarTienda(JSON.parse(nodo?.textContent || "{}"));
 }
 
 const sesionAbierta = () => {

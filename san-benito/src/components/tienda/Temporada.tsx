@@ -60,6 +60,13 @@ type P = {
   tipo: number;
 };
 
+/** El mismo color, más oscuro (f = cuánto se apaga, de 0 a 1). */
+function oscurecer(hex: string, f: number) {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * (1 - f)));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
 function dibujarCorazon(ctx: CanvasRenderingContext2D, r: number) {
   ctx.beginPath();
   ctx.moveTo(0, r * 0.35);
@@ -129,7 +136,7 @@ export function ParticulasTemporada() {
         giro: Math.random() * Math.PI * 2,
         vgiro: (Math.random() - 0.5) * 3,
         fase: Math.random() * Math.PI * 2,
-        color: tipo === "nieve" ? "#FFFFFF" : colores[Math.floor(Math.random() * colores.length)],
+        color: tipo === "nieve" ? "#FFFFFF" : tipo === "uvas" ? colores[Math.random() < 0.7 ? 0 : 1] : colores[Math.floor(Math.random() * colores.length)],
         vida: 1,
         tipo: Math.random() < 0.22 ? 1 : 0,
       };
@@ -256,6 +263,19 @@ export function ParticulasTemporada() {
           ctx.quadraticCurveTo(p.r * 0.2, p.r * 0.1, p.r * 0.5, p.r * 0.3);
           ctx.quadraticCurveTo(p.r * 0.8, p.r * 0.1, p.r * 1.4, -p.r * aleteo * 0.5);
           ctx.quadraticCurveTo(p.r * 0.6, -p.r * (0.2 + aleteo * 0.6), 0, 0);
+          ctx.fill();
+          break;
+        }
+        case "uvas": {
+          // Uvas: granos redondos con brillo, como recién cosechadas
+          const g = ctx.createRadialGradient(-p.r * 0.35, -p.r * 0.4, p.r * 0.08, 0, 0, p.r);
+          g.addColorStop(0, "rgba(255,255,255,0.75)");
+          g.addColorStop(0.22, p.color);
+          g.addColorStop(1, oscurecer(p.color, 0.45));
+          ctx.fillStyle = g;
+          ctx.globalAlpha = 0.92;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r * 0.92, p.r, Math.sin(tiempo + p.fase) * 0.3, 0, Math.PI * 2);
           ctx.fill();
           break;
         }
@@ -515,6 +535,40 @@ export function FormaColgante({ tipo, colores, tam = 48, indice = 0 }: { tipo: C
           <path d="M15 35 Q25 42 35 35 L32 36 L30 34 L27 37 L25 34 L23 37 L20 34 L18 36Z" fill="#2B1600" />
         </svg>
       );
+    case "racimos": {
+      // Racimo de uvas con su hoja de parra
+      const granos = [
+        [25, 18], [17, 19], [33, 19], [21, 26], [29, 26], [13, 27], [37, 27],
+        [17, 34], [25, 34], [33, 34], [21, 41], [29, 41], [25, 48],
+      ];
+      return (
+        <svg width={tam} height={tam * 1.14} viewBox="0 0 50 57">
+          <defs>
+            <radialGradient id={id} cx="35%" cy="30%" r="75%">
+              <stop offset="0%" stopColor="#fff" stopOpacity="0.8" />
+              <stop offset="25%" stopColor={colores[0]} />
+              <stop offset="100%" stopColor="#1d0610" />
+            </radialGradient>
+          </defs>
+          <path d="M25 2 Q26 8 25 12" stroke="#6B4A2A" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          <path d="M26 9 C34 2 46 4 47 12 C40 11 36 15 30 13Z" fill={colores[1]} />
+          {granos.map(([x, y], k) => (
+            <circle key={k} cx={x} cy={y} r="5.2" fill={`url(#${id})`} />
+          ))}
+        </svg>
+      );
+    }
+    case "mates":
+      return (
+        <svg width={tam} height={tam * 1.25} viewBox="0 0 50 62">
+          <path d="M33 2 L27 24" stroke="#C9C9C9" strokeWidth="2.6" strokeLinecap="round" />
+          <ellipse cx="25" cy="24" rx="13" ry="4" fill="#3C5A22" />
+          <path d="M10 26 C6 40 12 58 25 58 C38 58 44 40 40 26 Z" fill={colores[2]} />
+          <path d="M10 26 C6 40 12 58 25 58 C38 58 44 40 40 26 Z" fill="none" stroke="rgba(0,0,0,0.25)" />
+          <rect x="9" y="24" width="32" height="5" rx="2" fill="#C9A44C" />
+          <ellipse cx="18" cy="38" rx="3" ry="7" fill="#fff" opacity="0.18" />
+        </svg>
+      );
     case "globos":
       return (
         <svg width={tam} height={tam * 1.9} viewBox="0 0 50 95">
@@ -540,7 +594,14 @@ export function FormaColgante({ tipo, colores, tam = 48, indice = 0 }: { tipo: C
  * Las azules traen la cinta larga (el casquete está a 1000 de 1244 px, con la esfera de 260 px):
  * se corre la foto hacia arriba y la cinta sale de debajo del encabezado.
  */
-const ESFERAS_REALES: { src: string; gancho?: number }[] = [
+type Adorno = {
+  src: string;
+  /** Dónde se ata el hilo: x e y como fracción del ancho y alto de la imagen. Sin gancho: trae su cinta. */
+  gancho?: number;
+  ganchoY?: number;
+};
+
+const ESFERAS_REALES: Adorno[] = [
   { src: "esfera-azul-1.webp" },
   { src: "esfera-roja-1.webp", gancho: 0.644 },
   { src: "esfera-azul-2.webp" },
@@ -548,10 +609,65 @@ const ESFERAS_REALES: { src: string; gancho?: number }[] = [
   { src: "esfera-azul-3.webp" },
   { src: "esfera-roja-1.webp", gancho: 0.644 },
 ];
+
+/**
+ * Adornos de las demás fechas: modelados y renderizados en 3D con materiales físicos (oro, vidrio,
+ * látex, cinta de raso, uvas, calabaza de mate) e iluminación de estudio real (HDRI libre de Poly Haven).
+ * El generador está en scripts/adornos-3d.
+ */
+const ADORNOS: Partial<Record<Colgante, Adorno[]>> = {
+  esferas: ESFERAS_REALES,
+  estrellas: [
+    { src: "estrella-oro.webp", gancho: 0.482 },
+    { src: "estrella-plata.webp", gancho: 0.482 },
+  ],
+  corazones: [
+    { src: "corazon-rojo.webp", gancho: 0.47, ganchoY: 0.07 },
+    { src: "corazon-rosa.webp", gancho: 0.47, ganchoY: 0.07 },
+  ],
+  escarapelas: [{ src: "escarapela.webp", gancho: 0.477 }],
+  huevos: [
+    { src: "huevo-amarillo.webp", gancho: 0.398 },
+    { src: "huevo-celeste.webp", gancho: 0.398 },
+    { src: "huevo-rosa.webp", gancho: 0.398 },
+  ],
+  calabazas: [{ src: "calabaza.webp", gancho: 0.55 }],
+  globos: ["rojo", "azul", "amarillo", "verde", "naranja"].map((c) => ({ src: `globo-${c}.webp` })),
+  soles: [{ src: "sol.webp", gancho: 0.478 }],
+  racimos: [
+    { src: "racimo-tinto.webp", gancho: 0.613 },
+    { src: "racimo-blanco.webp", gancho: 0.613 },
+  ],
+  mates: [{ src: "mate.webp", gancho: 0.495, ganchoY: 0.25 }],
+};
+
+/** Algunas fechas usan sus propios colores del mismo adorno. */
+const ADORNOS_FECHA: Partial<Record<string, Adorno[]>> = {
+  "dulce-de-leche": [{ src: "corazon-caramelo.webp", gancho: 0.47, ganchoY: 0.07 }],
+  madre: [
+    { src: "corazon-rosa.webp", gancho: 0.47, ganchoY: 0.07 },
+    { src: "corazon-rojo.webp", gancho: 0.47, ganchoY: 0.07 },
+  ],
+  vino: [{ src: "racimo-tinto.webp", gancho: 0.613 }],
+  malbec: [{ src: "racimo-tinto.webp", gancho: 0.613 }],
+};
+
 const rutaAdorno = (archivo: string) => `${process.env.NEXT_PUBLIC_BASE_ADORNOS ?? "/adornos"}/${archivo}`;
 
-function EsferaReal({ indice, largo, tam }: { indice: number; largo: number; tam: number }) {
-  const e = ESFERAS_REALES[indice % ESFERAS_REALES.length];
+function ColganteReal({ adorno, largo, tam, flota }: { adorno: Adorno; largo: number; tam: number; flota: boolean }) {
+  const e = adorno;
+  if (flota) {
+    // Globo: flota con su cinta colgando debajo del nudo
+    return (
+      <div className="flex flex-col items-center drop-shadow-[0_14px_16px_rgba(0,0,0,0.3)]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- adorno decorativo de tamaño fijo */}
+        <img src={rutaAdorno(e.src)} alt="" decoding="async" width={tam} className="max-w-none" />
+        <svg width="14" height={tam * 1.1} viewBox="0 0 14 100" preserveAspectRatio="none" className="-mt-0.5" aria-hidden>
+          <path d="M7 0 C1 18 13 34 7 52 S1 82 7 100" fill="none" stroke="rgba(235,235,235,0.85)" strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+    );
+  }
   if (e.gancho === undefined) {
     // Con cinta: la foto es alta; sólo se ve desde el borde de arriba hasta la esfera
     const casquete = (tam * 1000) / 260;
@@ -573,7 +689,7 @@ function EsferaReal({ indice, largo, tam }: { indice: number; largo: number; tam
         decoding="async"
         width={tam}
         className="-mt-px max-w-none drop-shadow-[0_12px_14px_rgba(0,0,0,0.38)]"
-        style={{ transform: `translateX(${(0.5 - e.gancho) * 100}%)` }}
+        style={{ transform: `translate(${(0.5 - e.gancho) * 100}%, -${(e.ganchoY ?? 0) * 100}%)` }}
       />
     </div>
   );
@@ -615,6 +731,7 @@ export function ColgantesPortada() {
 
   if (!t?.colgantes) return null;
   const flotan = t.colgantes === "globos";
+  const lista = ADORNOS_FECHA[t.id] ?? ADORNOS[t.colgantes];
   const lugares = (angosto ? [0.58, 0.74, 0.87] : [0.46, 0.58, 0.7, 0.81, 0.92, 0.36]).map((x, i) => ({
     x,
     largo: [70, 140, 40, 110, 60, 170][i],
@@ -633,8 +750,8 @@ export function ColgantesPortada() {
               className={flotan ? "flota" : "colgante"}
               style={{ "--dur": `${4.5 + (i % 3) * 1.3}s`, "--retraso": `${-i * 0.9}s`, "--giro": `${2.5 + (i % 3)}deg` } as CSSProperties}
             >
-              {t.colgantes === "esferas" ? (
-                <EsferaReal indice={i} largo={l.largo} tam={Math.round(l.tam * 1.3)} />
+              {lista ? (
+                <ColganteReal adorno={lista[i % lista.length]} largo={l.largo} tam={Math.round(l.tam * (flotan ? 1.5 : 1.3))} flota={flotan} />
               ) : (
                 <>
                   {!flotan && <div className="mx-auto w-px bg-gradient-to-b from-oro/20 to-oro/70" style={{ height: l.largo }} />}
@@ -667,6 +784,14 @@ export function AdornoTitulo() {
     );
   }
   if (!t.colgantes) return null;
+  // Junto al título va el mismo adorno 3D que cuelga en la portada
+  const adorno = (ADORNOS_FECHA[t.id] ?? ADORNOS[t.colgantes])?.[0];
+  if (adorno) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- adorno decorativo chiquito
+      <img src={rutaAdorno(adorno.src)} alt="" aria-hidden decoding="async" loading="lazy" className="adorno-titulo object-contain" />
+    );
+  }
   return (
     <span aria-hidden className="adorno-titulo inline-flex items-center justify-center [&>svg]:h-full [&>svg]:w-auto">
       <FormaColgante tipo={t.colgantes} colores={t.colores} tam={40} indice={0} />

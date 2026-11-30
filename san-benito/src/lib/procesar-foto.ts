@@ -6,8 +6,10 @@ import type { Envase } from "./tipos";
  * Procesamiento automático de la foto de un producto nuevo, en el navegador (antes de subirla):
  *
  * 1. Si la foto ya viene recortada (con transparencia), se respeta.
- * 2. Si tiene un fondo liso (blanco o de un color parejo), se quita: relleno desde los bordes con
- *    tolerancia según lo parejo que sea el fondo, borde suave y sin halo del color del fondo.
+ * 2. Si tiene un fondo liso, se quita. El fondo se modela como una superficie suave (no un solo
+ *    color), así también sale un papel con luz de costado, viñeteado o un degradé. Relleno desde los
+ *    bordes con tolerancia según lo parejo que sea, huecos encerrados vaciados (asas, agujeros),
+ *    borde suave y sin halo del color del fondo.
  * 3. Se recorta al producto, se achica y se guarda en WebP (o PNG en Safari), con transparencia.
  * 4. Se sugiere el envase 3D mirando la silueta: botella (con cuello), lata o frasco (cilindro
  *    parejo), caja (rectángulo lleno), bolsa o foto plana.
@@ -68,29 +70,97 @@ function mediana(valores: number[]) {
   return v[Math.floor(v.length / 2)] ?? 0;
 }
 
-/** Quita el fondo liso. Devuelve false si el fondo no es parejo o el resultado no es creíble. */
+/**
+ * Modelo del fondo: en vez de un solo color, una superficie suave por canal (a + bx + cy + dx² + ey² + fxy)
+ * ajustada a los bordes de la foto. Así se reconoce como fondo un papel con la luz de costado, una
+ * mesa con viñeteado o una cartulina en degradé. Se ajusta dos veces, la segunda sin los píxeles del
+ * borde que no encajan (por ejemplo, una parte del producto que toca el borde).
+ */
+function modeloFondo(data: Uint8ClampedArray, w: number, h: number, borde: number[]) {
+  const base = (x: number, y: number) => {
+    const u = x / w - 0.5;
+    const v = y / h - 0.5;
+    return [1, u, v, u * u, v * v, u * v];
+  };
+  const ajustar = (muestras: number[]) => {
+    const coef: number[][] = [];
+    for (let canal = 0; canal < 3; canal++) {
+      const ata = Array.from({ length: 6 }, () => new Array(6).fill(0));
+      const atb = new Array(6).fill(0);
+      for (const k of muestras) {
+        const f = base(k % w, (k / w) | 0);
+        const val = data[k * 4 + canal];
+        for (let i = 0; i < 6; i++) {
+          atb[i] += f[i] * val;
+          for (let j = 0; j < 6; j++) ata[i][j] += f[i] * f[j];
+        }
+      }
+      for (let i = 0; i < 6; i++) ata[i][i] += 1e-3; // estabilidad
+      coef.push(resolver(ata, atb));
+    }
+    return (x: number, y: number) => {
+      const f = base(x, y);
+      return coef.map((c) => c.reduce((s, ci, i) => s + ci * f[i], 0)) as [number, number, number];
+    };
+  };
+  let fondoEn = ajustar(borde);
+  const residuo = (k: number) => {
+    const [r, g, b] = fondoEn(k % w, (k / w) | 0);
+    return distancia(data[k * 4], data[k * 4 + 1], data[k * 4 + 2], r, g, b);
+  };
+  const limite = Math.max(10, mediana(borde.map(residuo)) * 2.5);
+  const buenos = borde.filter((k) => residuo(k) < limite);
+  if (buenos.length > borde.length * 0.4) fondoEn = ajustar(buenos);
+  return fondoEn;
+}
+
+/** Sistema lineal chico (eliminación de Gauss con pivoteo). */
+function resolver(a: number[][], b: number[]) {
+  const n = b.length;
+  const m = a.map((fila, i) => [...fila, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let f = c + 1; f < n; f++) if (Math.abs(m[f][c]) > Math.abs(m[p][c])) p = f;
+    [m[c], m[p]] = [m[p], m[c]];
+    const piv = m[c][c] || 1e-9;
+    for (let f = c + 1; f < n; f++) {
+      const k = m[f][c] / piv;
+      for (let j = c; j <= n; j++) m[f][j] -= k * m[c][j];
+    }
+  }
+  const x = new Array(n).fill(0);
+  for (let f = n - 1; f >= 0; f--) {
+    let s = m[f][n];
+    for (let j = f + 1; j < n; j++) s -= m[f][j] * x[j];
+    x[f] = s / (m[f][f] || 1e-9);
+  }
+  return x;
+}
+
+/** Quita el fondo liso o en degradé. Devuelve false si el fondo no es parejo o el resultado no es creíble. */
 function quitarFondo(datos: ImageData): { ok: true } | { ok: false; motivo: string } {
   const { width: w, height: h, data } = datos;
-  // Color del fondo: mediana del borde (2 px)
-  const rs: number[] = [];
-  const gs: number[] = [];
-  const bs: number[] = [];
+  // Píxeles del borde (2 px)
   const borde: number[] = [];
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) {
-        const i = (y * w + x) * 4;
-        rs.push(data[i]);
-        gs.push(data[i + 1]);
-        bs.push(data[i + 2]);
-        borde.push(y * w + x);
-      }
+      if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) borde.push(y * w + x);
     }
   }
-  const fr = mediana(rs);
-  const fg = mediana(gs);
-  const fb = mediana(bs);
-  const dists = borde.map((k) => distancia(data[k * 4], data[k * 4 + 1], data[k * 4 + 2], fr, fg, fb));
+  const fondoEn = modeloFondo(data, w, h, borde);
+  // Distancia de cada píxel al fondo que "debería" haber en ese lugar
+  const dist = new Float32Array(w * h);
+  const fondoR = new Float32Array(w * h);
+  const fondoG = new Float32Array(w * h);
+  const fondoB = new Float32Array(w * h);
+  for (let k = 0; k < w * h; k++) {
+    const [r, g, b] = fondoEn(k % w, (k / w) | 0);
+    fondoR[k] = r;
+    fondoG[k] = g;
+    fondoB[k] = b;
+    dist[k] = distancia(data[k * 4], data[k * 4 + 1], data[k * 4 + 2], r, g, b);
+  }
+  const dists = borde.map((k) => dist[k]);
   const dispersion = mediana(dists);
   const fueraDelFondo = dists.filter((d) => d > 40).length / dists.length;
   if (dispersion > 16 || fueraDelFondo > 0.35) {
@@ -107,8 +177,6 @@ function quitarFondo(datos: ImageData): { ok: true } | { ok: false; motivo: stri
   const cola = new Int32Array(w * h);
   let ini = 0;
   let fin = 0;
-  const dist = new Float32Array(w * h);
-  for (let k = 0; k < w * h; k++) dist[k] = distancia(data[k * 4], data[k * 4 + 1], data[k * 4 + 2], fr, fg, fb);
   for (const k of borde) {
     if (dist[k] < amplio && !fondo[k]) {
       fondo[k] = 1;
@@ -130,6 +198,36 @@ function quitarFondo(datos: ImageData): { ok: true } | { ok: false; motivo: stri
         fondo[v] = 1;
         cola[fin++] = v;
       }
+    }
+  }
+
+  // Huecos encerrados (el asa de una pava, el agujero de una cinta): zonas del color del fondo que
+  // el relleno no alcanzó porque el producto las rodea. Si son de un tamaño razonable y casi todos sus
+  // píxeles son fondo puro, también se vacían.
+  {
+    const visto = new Uint8Array(w * h);
+    const minimo = w * h * 0.0015;
+    for (let k = 0; k < w * h; k++) {
+      if (fondo[k] || visto[k] || dist[k] >= estricto) continue;
+      let a = 0;
+      let b = 0;
+      let puros = 0;
+      cola[b++] = k;
+      visto[k] = 1;
+      while (a < b) {
+        const c = cola[a++];
+        if (dist[c] < estricto * 0.75) puros++;
+        const x = c % w;
+        const y = (c / w) | 0;
+        const vecinos = [x > 0 ? c - 1 : -1, x < w - 1 ? c + 1 : -1, y > 0 ? c - w : -1, y < h - 1 ? c + w : -1];
+        for (const v of vecinos) {
+          if (v >= 0 && !fondo[v] && !visto[v] && dist[v] < estricto * 1.3) {
+            visto[v] = 1;
+            cola[b++] = v;
+          }
+        }
+      }
+      if (b >= minimo && puros / b > 0.85) for (let i = 0; i < b; i++) fondo[cola[i]] = 1;
     }
   }
 
@@ -212,9 +310,9 @@ function quitarFondo(datos: ImageData): { ok: true } | { ok: false; motivo: stri
     const i = k * 4;
     if (a > 0 && a < 1) {
       const aa = Math.max(a, 0.25);
-      data[i] = (data[i] - (1 - a) * fr) / aa;
-      data[i + 1] = (data[i + 1] - (1 - a) * fg) / aa;
-      data[i + 2] = (data[i + 2] - (1 - a) * fb) / aa;
+      data[i] = (data[i] - (1 - a) * fondoR[k]) / aa;
+      data[i + 1] = (data[i + 1] - (1 - a) * fondoG[k]) / aa;
+      data[i + 2] = (data[i + 2] - (1 - a) * fondoB[k]) / aa;
     }
     data[i + 3] = Math.min(data[i + 3], alfa[k]);
   }

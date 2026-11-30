@@ -3,8 +3,10 @@
  * partículas que caen o suben, guirnalda en el encabezado, adornos colgando en la portada,
  * saludo, filete de las tarjetas, adorno del mostrador 3D y colores de la escena.
  *
- * Las fechas móviles (Carnaval, Pascuas, Día del Padre, de la Niñez y de la Madre) se calculan
- * para cada año. Desde AGL se puede dejar "Automática", apagar la decoración o fijar una.
+ * Las fechas móviles (Carnaval, Pascuas, Vendimia, Día del Padre, de la Niñez y de la Madre) se
+ * calculan para cada año. Desde AGL se puede dejar "Automática", apagar la decoración o fijar una.
+ * Están todos los feriados nacionales (Ley 27.399), las fiestas populares y las de Mendoza
+ * (Vendimia, Día del Malbec y Día del Vino), además de días muy nuestros como el del Mate.
  */
 
 export const TEMPORADAS = [
@@ -29,6 +31,16 @@ export const TEMPORADAS = [
   "madre",
   "halloween",
   "tradicion",
+  "vendimia",
+  "malbec",
+  "guemes",
+  "maestro",
+  "comercio",
+  "dulce-de-leche",
+  "diversidad",
+  "soberania",
+  "vino",
+  "mate",
 ] as const;
 export type IdTemporada = (typeof TEMPORADAS)[number];
 export type EleccionTemporada = "auto" | "ninguna" | IdTemporada;
@@ -43,9 +55,10 @@ export type Particula =
   | "huevos"
   | "globos"
   | "hojas"
-  | "murcielagos";
+  | "murcielagos"
+  | "uvas";
 export type Guirnalda = "luces" | "banderines" | "flores" | "cinta";
-export type Colgante = "esferas" | "estrellas" | "corazones" | "escarapelas" | "huevos" | "calabazas" | "globos" | "soles";
+export type Colgante = "esferas" | "estrellas" | "corazones" | "escarapelas" | "huevos" | "calabazas" | "globos" | "soles" | "racimos" | "mates";
 
 export interface Temporada {
   id: IdTemporada;
@@ -237,6 +250,87 @@ export const DATOS_TEMPORADAS: Record<IdTemporada, Omit<Temporada, "id">> = {
     guirnalda: "cinta",
     colgantes: null,
   },
+  vendimia: {
+    nombre: "Fiesta Nacional de la Vendimia",
+    saludo: "¡Feliz Vendimia, Mendoza!",
+    colores: ["#6D1A36", "#7A9A3A", "#C9A44C"],
+    particulas: "uvas",
+    guirnalda: "banderines",
+    colgantes: "racimos",
+  },
+  malbec: {
+    nombre: "Día Mundial del Malbec",
+    saludo: "17 de abril · Día Mundial del Malbec",
+    colores: ["#4B1030", "#8E1B4A", "#C9A44C"],
+    particulas: "uvas",
+    guirnalda: "cinta",
+    colgantes: "racimos",
+  },
+  guemes: {
+    nombre: "Paso a la Inmortalidad de Güemes",
+    saludo: "17 de junio · Homenaje al General Martín Miguel de Güemes",
+    colores: ["#B3132B", "#1B1B1B", CELESTE],
+    particulas: null,
+    guirnalda: "cinta",
+    colgantes: null,
+    solemne: true,
+  },
+  maestro: {
+    nombre: "Día del Maestro",
+    saludo: "11 de septiembre · ¡Feliz Día del Maestro!",
+    colores: [BLANCO, "#2F5D50", "#E9C46A"],
+    particulas: "estrellas",
+    guirnalda: "banderines",
+    colgantes: "estrellas",
+  },
+  comercio: {
+    nombre: "Día del Empleado de Comercio",
+    saludo: "26 de septiembre · ¡Feliz día a quienes atienden el negocio!",
+    colores: ["#26619C", "#C9A44C", BLANCO],
+    particulas: "confeti",
+    guirnalda: "banderines",
+    colgantes: "estrellas",
+  },
+  "dulce-de-leche": {
+    nombre: "Día del Dulce de Leche",
+    saludo: "11 de octubre · Día del Dulce de Leche",
+    colores: ["#8A4B16", "#C68B4E", "#F3DDB0"],
+    particulas: "confeti",
+    guirnalda: "cinta",
+    colgantes: "corazones",
+  },
+  diversidad: {
+    nombre: "Día del Respeto a la Diversidad Cultural",
+    saludo: "12 de octubre · Día del Respeto a la Diversidad Cultural",
+    colores: ["#C4512B", "#E9B949", "#2F7D6D"],
+    particulas: "petalos",
+    guirnalda: "banderines",
+    colgantes: null,
+  },
+  soberania: {
+    nombre: "Día de la Soberanía Nacional",
+    saludo: "20 de noviembre · Día de la Soberanía Nacional",
+    colores: [CELESTE, BLANCO, SOL],
+    particulas: null,
+    guirnalda: "cinta",
+    colgantes: "escarapelas",
+  },
+  vino: {
+    nombre: "Día del Vino Argentino",
+    saludo: "24 de noviembre · Día del Vino, nuestra bebida nacional",
+    colores: ["#5E0E1C", "#A11D33", "#C9A44C"],
+    particulas: "uvas",
+    guirnalda: "cinta",
+    colgantes: "racimos",
+  },
+  mate: {
+    nombre: "Día Nacional del Mate",
+    saludo: "30 de noviembre · ¡Feliz Día del Mate!",
+    colores: ["#4E7A2E", "#A7C957", "#8C5A2B"],
+    particulas: "hojas",
+    guirnalda: "cinta",
+    colgantes: "mates",
+  },
 };
 
 /* ---------- Fechas ---------- */
@@ -279,30 +373,55 @@ function rangos(a: number): [IdTemporada, Rango][] {
   const padre = tercerDomingo(a, 6);
   const ninez = tercerDomingo(a, 8);
   const madre = tercerDomingo(a, 10);
+  // Vendimia: el Acto Central es el primer sábado de marzo; la fiesta arranca la semana anterior
+  // con la Bendición de los Frutos y termina con la repetición del domingo
+  const primeroMarzo = fecha(a, 3, 1);
+  const acto = mas(primeroMarzo, (6 - primeroMarzo.getDay() + 7) % 7);
   return [
     ["memoria", [fecha(a, 3, 24), fecha(a, 3, 24)]],
     ["malvinas", [fecha(a, 4, 2), fecha(a, 4, 2)]],
     ["san-martin", [fecha(a, 8, 17), fecha(a, 8, 17)]],
+    ["guemes", [fecha(a, 6, 17), fecha(a, 6, 17)]],
     ["trabajador", [fecha(a, 5, 1), fecha(a, 5, 1)]],
     ["patria-mayo", [fecha(a, 5, 18), fecha(a, 5, 25)]],
-    ["bandera", [fecha(a, 6, 17), fecha(a, 6, 20)]],
+    ["bandera", [fecha(a, 6, 18), fecha(a, 6, 20)]],
     ["independencia", [fecha(a, 7, 3), fecha(a, 7, 9)]],
+    ["soberania", [fecha(a, 11, 20), fecha(a, 11, 20)]],
+    ["diversidad", [fecha(a, 10, 12), fecha(a, 10, 12)]],
     ["reyes", [fecha(a, 1, 3), fecha(a, 1, 6)]],
     ["anio-nuevo", [fecha(a, 1, 1), fecha(a, 1, 2)]],
     ["anio-nuevo", [fecha(a, 12, 27), fecha(a, 12, 31)]],
+    ["mate", [fecha(a, 11, 30), fecha(a, 11, 30)]],
+    ["vino", [fecha(a, 11, 24), fecha(a, 11, 24)]],
     ["navidad", [fecha(a, 11, 20), fecha(a, 12, 26)]],
     ["carnaval", [mas(p, -50), mas(p, -47)]],
     ["pascuas", [mas(p, -3), p]],
+    ["mujer", [fecha(a, 3, 7), fecha(a, 3, 8)]],
+    ["vendimia", [mas(acto, -7), mas(acto, 1)]],
+    ["malbec", [fecha(a, 4, 15), fecha(a, 4, 17)]],
     ["san-valentin", [fecha(a, 2, 9), fecha(a, 2, 14)]],
-    ["mujer", [fecha(a, 3, 6), fecha(a, 3, 8)]],
     ["padre", [mas(padre, -5), padre]],
     ["amigo", [fecha(a, 7, 17), fecha(a, 7, 20)]],
     ["ninez", [mas(ninez, -6), ninez]],
+    ["maestro", [fecha(a, 9, 10), fecha(a, 9, 11)]],
     ["primavera", [fecha(a, 9, 19), fecha(a, 9, 23)]],
+    ["comercio", [fecha(a, 9, 25), fecha(a, 9, 26)]],
+    ["dulce-de-leche", [fecha(a, 10, 11), fecha(a, 10, 11)]],
     ["madre", [mas(madre, -6), madre]],
     ["halloween", [fecha(a, 10, 27), fecha(a, 10, 31)]],
     ["tradicion", [fecha(a, 11, 8), fecha(a, 11, 10)]],
   ];
+}
+
+/** Días puntuales dentro de una temporada larga que cambian solo el saludo. */
+function saludoDelDia(t: Temporada, dia: Date): Temporada {
+  if (t.id !== "navidad") return t;
+  const m = dia.getMonth() + 1;
+  const d = dia.getDate();
+  if (m === 12 && (d === 7 || d === 8)) return { ...t, saludo: "8 de diciembre · ¡Hoy se arma el arbolito!" };
+  if (m === 12 && d === 24) return { ...t, saludo: "¡Feliz Nochebuena!" };
+  if (m === 12 && d === 25) return { ...t, saludo: "¡Feliz Navidad!" };
+  return t;
 }
 
 export function temporada(id: IdTemporada): Temporada {
@@ -313,7 +432,7 @@ export function temporada(id: IdTemporada): Temporada {
 export function temporadaDelDia(hoy: Date): Temporada | null {
   const dia = fecha(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
   for (const [id, [desde, hasta]] of rangos(dia.getFullYear())) {
-    if (dia >= desde && dia <= hasta) return temporada(id);
+    if (dia >= desde && dia <= hasta) return saludoDelDia(temporada(id), dia);
   }
   return null;
 }

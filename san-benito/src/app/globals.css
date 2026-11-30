@@ -436,15 +436,26 @@ html.cambiando-tema::view-transition-new(root) {
   background: linear-gradient(90deg, var(--tm-1), var(--tm-2) 50%, var(--tm-3));
   opacity: 0.9;
 }
-/* Navidad: nieve acumulada arriba de cada tarjeta */
+/* Navidad: nieve acumulada arriba de cada tarjeta. La capa guarda la proporción del dibujo
+ * (aspect-ratio), así no se estira: en una tarjeta angosta es más finita, en una ancha más gruesa.
+ * Se apoya sobre el borde, cae por las esquinas redondeadas y deja algunas gotas colgando.
+ * Una tarjeta de cada dos la tiene dada vuelta, para que no se vean todas iguales. */
 .tienda[data-temporada="navidad"] .tarjeta-producto::before {
+  inset: 0 -4px auto;
+  height: auto;
+  aspect-ratio: 300 / 34;
   border-radius: 0;
   opacity: 1;
-  inset: -9px 4px auto;
-  height: 18px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 18' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='n' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='0.55' stop-color='%23f4f8fd'/%3E%3Cstop offset='1' stop-color='%23d5e1ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 9 Q6 1 14 5 T30 4 T48 6 T66 2 T86 6 T104 3 T124 6 T142 2 T162 6 T182 3 T200 7 V11 Q192 17 180 13 T158 16 T132 12 T110 17 T86 12 T60 16 T36 12 T14 16 L0 13Z' fill='url(%23n)'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-  filter: drop-shadow(0 2px 2px rgba(30, 55, 95, 0.35)) drop-shadow(0 0 1px rgba(30, 55, 95, 0.35));
+  transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 34'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='0.42' stop-color='%23f7fafd'/%3E%3Cstop offset='0.7' stop-color='%23e3ecf6'/%3E%3Cstop offset='1' stop-color='%23c4d4e6'/%3E%3C/linearGradient%3E%3CradialGradient id='b' cx='0.5' cy='0' r='0.6'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0.95'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M1 24C1 14 8 9 20 8C36 3.5 52 6.8 70 4C92 1.2 110 6.6 132 3.4C156 0.8 172 6.6 196 3.6C220 1.6 238 6.8 258 4.1C272 3 284 5.5 290 9C297 12 299 18 299 24C297 27 292 26 289 22C280 21 268 22 258 21.5C252 21.5 251 27 248 29.5C245.5 31.5 242 30 242 27C242 24 240 22 234 21.8C210 21 190 22.5 170 21.6C164 21.5 163 25.5 160.5 26.5C158 27.4 156 25.5 155.5 23C155 21.8 150 21.3 140 21.4C120 21.6 100 20.8 84 21.6C78 22 77.5 29 74 31C70.5 33 67 30.5 67.5 27C68 24 66 22 58 21.8C40 21.4 26 22.6 16 21.8C10 21.4 6 23 5.5 26C4.6 28 1.5 27.5 1 24Z' fill='url(%23c)'/%3E%3Cpath d='M8 13C20 8 40 6.5 70 6.5S132 5.5 160 5.2S240 5.6 262 6S286 8 292 13' fill='none' stroke='url(%23b)' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M14 19.5C60 18 120 19.2 170 18.6S260 18.8 288 19.6' fill='none' stroke='%23b7c9de' stroke-opacity='0.45' stroke-width='0.8'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='46' cy='8' r='0.9'/%3E%3Ccircle cx='118' cy='7.4' r='0.7'/%3E%3Ccircle cx='181' cy='6.6' r='1'/%3E%3Ccircle cx='232' cy='7.6' r='0.7'/%3E%3Ccircle cx='271' cy='8.6' r='0.8'/%3E%3C/g%3E%3Cg fill='%23d6e6f7'%3E%3Ccircle cx='96' cy='10' r='0.6'/%3E%3Ccircle cx='206' cy='10.4' r='0.6'/%3E%3Ccircle cx='31' cy='12' r='0.5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1.5px 1.2px rgba(30, 55, 95, 0.28));
+  pointer-events: none;
+}
+.tienda[data-temporada="navidad"] li:nth-child(even) .tarjeta-producto::before {
+  transform: translateY(-50%) scaleX(-1);
+}
+[data-tema="oscuro"] .tienda[data-temporada="navidad"] .tarjeta-producto::before {
+  filter: brightness(0.93) drop-shadow(0 1.5px 1.4px rgba(0, 0, 0, 0.55));
 }
 /* Borde inferior de la portada: nieve, cinta patria, etc. */
 .borde-temporada {
@@ -575,4 +586,69 @@ html.cambiando-tema::view-transition-new(root) {
 /* Papel de la góndola que nace del canto del mostrador (borde inferior de la portada) */
 .relleno-marfil-tienda {
   fill: var(--marfil-tienda);
+}
+
+/* ---------- Sugerencias del buscador ----------
+ * Lo que coincide con lo escrito va en el rojo de la marca; la fila elegida se marca con un filete rojo. */
+@layer components {
+  .lista-sugerencias {
+    box-shadow:
+      0 24px 48px -18px rgba(12, 10, 8, 0.45),
+      0 2px 8px rgba(12, 10, 8, 0.08);
+  }
+  .marca-busqueda {
+    background: transparent;
+    color: var(--sb-destacado);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--sb-destacado) 35%, transparent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .sugerencia {
+    transition: background-color 120ms var(--curva);
+  }
+  .sugerencia[aria-selected="true"] {
+    background: color-mix(in oklab, var(--sb-destacado) 9%, transparent);
+  }
+  .sugerencia[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--sb-destacado);
+  }
+  [data-tema="oscuro"] .tienda .marca-busqueda {
+    color: color-mix(in oklab, var(--sb-destacado) 55%, #ffd7dd);
+  }
+  [data-tema="oscuro"] .tienda .sugerencia[aria-selected="true"] {
+    background: color-mix(in oklab, var(--sb-destacado) 22%, transparent);
+  }
+}
+
+/* Imprimir un ticket de pedido desde AGL: solo ese ticket, del ancho de una impresora térmica (80 mm) */
+@media print {
+  body.modo-impresion * {
+    visibility: hidden !important;
+  }
+  body.modo-impresion .imprimiendo .a-imprimir,
+  body.modo-impresion .imprimiendo .a-imprimir * {
+    visibility: visible !important;
+  }
+  body.modo-impresion .imprimiendo .a-imprimir {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 80mm;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
+}
+
+/* El campo del buscador ya muestra el foco en su borde (rojo de la marca): sin un segundo contorno */
+.tienda input[role="combobox"]:focus-visible {
+  outline: none;
 }

@@ -110,7 +110,10 @@ def render():
         place(seco, pan(v, 0.15), t_de(c, b), 0.55)
 
     # Brillos de glockenspiel: apertura del nombre, "pedido listo", logo final
-    for seg, notas in [(18 / FPS, [86, 90, 93]), ((960 + 138) / FPS, [86, 93]), ((1680 + 10) / FPS, [86, 90, 93, 98]), ((1680 + 200) / FPS, [93, 98])]:
+    E, M = LINEA["escenas"], LINEA["momentos"]
+    cuando = lambda esc, mom: (E[esc]["desde"] + M[esc][mom]) / FPS  # noqa: E731
+    for seg, notas in [(cuando("apertura", "letras"), [86, 90, 93]), (cuando("envio", "listo"), [86, 93]),
+                       (cuando("cierre", "letras"), [86, 90, 93, 98]), (cuando("cierre", "cta"), [93, 98])]:
         for k, m in enumerate(notas):
             g = I.glock(F(m), 0.4, r, dur=2.4)
             place(envio, pan(g, -0.3 + 0.2 * k), seg + k * 0.09, 0.6)
@@ -124,11 +127,27 @@ def render():
         y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.16) * (1 - np.exp(-t / 0.002))
         return y * vel
 
+    def palmas(vel):
+        """aplauso de presentación: tres golpecitos de ruido muy juntos y una cola corta"""
+        n = ns(0.22)
+        t = np.arange(n) / SR
+        env = np.zeros(n)
+        for k, d in enumerate((0.0, 0.009, 0.019)):
+            i = ns(d)
+            env[i:] += np.exp(-(t[: n - i]) / (0.006 if k < 2 else 0.05)) * (0.7 if k < 2 else 1.0)
+        return bp(r.standard_normal(n), 900, 3200, 2) * env * vel
+
     for c in range(1, 25):
         lleno = en(c, 5, 9) or en(c, 13, 17) or c in (22, 23)
         if lleno or en(c, 10, 12):
-            for b in ([0, 2] if lleno else [0]):
-                place(seco, pan(bombo(0.42), 0), t_de(c, b))
+            # en las partes llenas, bombo en negras (pulso de presentación, que invita a moverse)
+            for b in ([0, 1, 2, 3] if lleno else [0]):
+                place(seco, pan(bombo(0.42 if b % 2 == 0 else 0.3), 0), t_de(c, b))
+        if lleno:
+            for b in (1, 3):
+                p = palmas(0.32)
+                place(envio, pan(p, -0.1), t_de(c, b), 0.35)
+                place(seco, pan(p, -0.1), t_de(c, b), 0.6)
         if en(c, 3, 19) or c in (22, 23):
             for b in (1, 3):
                 place(envio, pan(I.brush(0.5, r, 0.3), 0.2), t_de(c, b), 0.3)

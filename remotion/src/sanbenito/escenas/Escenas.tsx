@@ -61,6 +61,23 @@ export const Apertura: React.FC = () => {
           transform: `translateY(${sube - salida * 30 * u}px) scale(${1 + salida * 0.02})`,
         }}
       >
+        {/* "¡Llegó la nueva página…!": el aviso aparece cuando la voz lo dice */}
+        <Aparece
+          desde={m.nueva - ANT}
+          estilo={{
+            fontFamily: F.texto,
+            fontSize: 30 * u,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: C.oroClaro,
+            padding: `${10 * u}px ${26 * u}px`,
+            border: `${1.5 * u}px solid rgba(233,196,106,0.55)`,
+            borderRadius: 999,
+            marginBottom: 30 * u,
+          }}
+        >
+          La nueva página
+        </Aparece>
         <Filete desde={m.letras - 18} ancho={(vertical ? 460 : 620) * u} />
         <div style={{ fontFamily: F.titulo, fontWeight: 500, fontSize: tam, lineHeight: 1.05, color: C.marfil, letterSpacing: "-0.012em", margin: `${26 * u}px 0 ${6 * u}px`, whiteSpace: "nowrap" }}>
           {"San Benito".split("").map((l, i) => {
@@ -1247,11 +1264,26 @@ export const Cierre: React.FC = () => {
             );
           })}
         </div>
-        <Aparece desde={base + 60} estilo={{ fontFamily: F.texto, fontSize: 32 * u, color: C.oroClaro, marginTop: 44 * u, letterSpacing: "0.03em" }}>
-          Hacé tu pedido desde la web de San Benito
+        {/* "¡Entrá ya y conocé la nueva página!": la invitación aparece cuando la voz la dice */}
+        <Aparece
+          desde={Math.max(m.cta - ANT, base + 40)}
+          estilo={{
+            fontFamily: F.texto,
+            fontWeight: 600,
+            fontSize: 34 * u,
+            color: C.lapisNoche,
+            marginTop: 44 * u,
+            letterSpacing: "0.02em",
+            padding: `${16 * u}px ${40 * u}px`,
+            borderRadius: 999,
+            backgroundImage: `linear-gradient(105deg, ${C.oroSombra} 0%, ${C.oro} 24%, ${C.oroClaro} 46%, ${C.oro} 70%, ${C.oroSombra} 100%)`,
+            boxShadow: `0 ${14 * u}px ${30 * u}px -${10 * u}px rgba(0,0,0,0.55)`,
+          }}
+        >
+          ¡Entrá y conocé la nueva página!
         </Aparece>
         <Aparece
-          desde={base + 76}
+          desde={Math.max(m.cta - ANT, base + 40) + 16}
           estilo={{ fontFamily: F.texto, fontSize: 28 * u, lineHeight: 1.6, color: "rgba(247,243,234,0.72)", marginTop: 22 * u, display: "flex", flexDirection: vertical ? "column" : "row", gap: vertical ? 0 : 30 * u, alignItems: "center" }}
         >
           <span>Las Catitas · Emilio Civit 93</span>

@@ -8,6 +8,13 @@
       "skillPath": ".agents/skills/3d-asset-generation/SKILL.md",
       "computedHash": "9049e87b5ce3dc0cc147001ee4283755fa1b653382ee2be07f8c69c01989a502"
     },
+    "3d-web-experience": {
+      "source": "davila7/claude-code-templates",
+      "commit": "0a0dadb81dcd0b27802f9695a9a80b2864066062",
+      "sourceType": "github",
+      "skillPath": "cli-tool/components/skills/creative-design/3d-web-experience/SKILL.md",
+      "computedHash": "7e856b10c10611fd01afd48c848dcaee0ed611a7a44741d94673ff287c93201b"
+    },
     "ab-testing": {
       "source": "coreyhaines31/marketingskills",
       "commit": "8fd2fcade2fd6629026e9dfe6d133b55b36968b9",
@@ -35,6 +42,13 @@
       "sourceType": "github",
       "skillPath": "skills/ads/SKILL.md",
       "computedHash": "e17bd2849ceed2e196a1988516f28f9b498334c2990a34be5d68ac1ee9877707"
+    },
+    "after-effects": {
+      "source": "iart-ai/motion-design-skills",
+      "commit": "b85e50c4cef5ff17aa2187a10d49d2dae9226c74",
+      "sourceType": "github",
+      "skillPath": "skills/after-effects/SKILL.md",
+      "computedHash": "994d99fd920c23262285dfbb41e9c51b95c85451e8e71dec7257ad699d00e3b7"
     },
     "agent-cost-report": {
       "source": "thedotmack/claude-mem",
@@ -155,6 +169,27 @@
       "skillPath": ".claude/skills/brand/SKILL.md",
       "computedHash": "b721d41906980d52b9563fe81ecc0fb39785ac12151b936a8080e11c4d4c7b8f"
     },
+    "build-awwwards-quality-sites": {
+      "source": "mengto/skills",
+      "commit": "93b6c196a1c0511128a82be7d23ed25f0e7a1d6b",
+      "sourceType": "github",
+      "skillPath": "agent-skills/web-design/build-awwwards-quality-sites/SKILL.md",
+      "computedHash": "8a661b539323c08d28ece1b242de7285403469bfc0a09028f783cfc9338dcae6"
+    },
+    "build-threejs-scroll-worlds": {
+      "source": "mengto/skills",
+      "commit": "93b6c196a1c0511128a82be7d23ed25f0e7a1d6b",
+      "sourceType": "github",
+      "skillPath": "agent-skills/web-design/build-threejs-scroll-worlds/SKILL.md",
+      "computedHash": "d6d4d42844d6462066b0502789b3bbd2529b620dfc273c4f7c530692953ed350"
+    },
+    "caption-animation": {
+      "source": "iart-ai/tiktok-video-skills",
+      "commit": "88e7152fc2710fa16852d013959cfd988a8adc8b",
+      "sourceType": "github",
+      "skillPath": "skills/caption-animation/SKILL.md",
+      "computedHash": "85e2df35826e3dda204d0dd9f1238d649eebcc1037dd8c6ee924304c19eed6e8"
+    },
     "cartoon-3d-short": {
       "source": "mromidev/claude-animated-shorts",
       "commit": "e3b817b6afc6cd413466d43f11ba31209e034bbf",
@@ -183,6 +218,13 @@
       "skillPath": "skills/churn-prevention/SKILL.md",
       "computedHash": "de31f41ad671c6237b61423a475eb9b9f7973a4eb629a3c38bbf7b49e24aabbe"
     },
+    "cinematic-gsap-lenis-motion-system": {
+      "source": "mengto/skills",
+      "commit": "93b6c196a1c0511128a82be7d23ed25f0e7a1d6b",
+      "sourceType": "github",
+      "skillPath": "agent-skills/web-design/cinematic-gsap-lenis-motion-system/SKILL.md",
+      "computedHash": "fbb714a9d82c6d34bb27f20919773897c73c9ddb3744f032c9ea484ebbfd6102"
+    },
     "cloud-sync": {
       "source": "thedotmack/claude-mem",
       "commit": "ad682a38da4cdbd2076451f595adc7db512a626c",
@@ -203,6 +245,20 @@
       "sourceType": "github",
       "skillPath": "skills/cold-email/SKILL.md",
       "computedHash": "fde085e02f3ff4e79bbb4f862a6f6261f2c84ca2bb1493834237e6df01bf6b0d"
+    },
+    "color-grading-finishing": {
+      "source": "calesthio/generative-media-skills",
+      "commit": "8c85352d5d75d4dcbe58480bd138e37b9742bab1",
+      "sourceType": "github",
+      "skillPath": "skills/production/post-production/color-grading-finishing/SKILL.md",
+      "computedHash": "0d98306283052a69fb53574b88416bdfa21703778f6ee8a32eae3d1b9c5ac733"
+    },
+    "color-motion": {
+      "source": "iart-ai/motion-design-skills",
+      "commit": "b85e50c4cef5ff17aa2187a10d49d2dae9226c74",
+      "sourceType": "github",
+      "skillPath": "skills/color-motion/SKILL.md",
+      "computedHash": "9a903f9da53b2c5f7128020a7d5ca8aa05b56fce24e9e2a09c10fd3a7f2e788a"
     },
     "comfyui": {
       "source": "OpenMontageInc/OpenMontage",
@@ -357,6 +413,13 @@
       "sourceType": "github",
       "skillPath": "skills/events/SKILL.md",
       "computedHash": "4e6d76dfbc37019549ef6859c834b9e190dc58cd4ba80eb5557f04e379725681"
+    },
+    "explainer-high-energy": {
+      "source": "barty-bart/motion-graphics",
+      "commit": "3d83d987d658601d8a1269eb691622bdcd427335",
+      "sourceType": "github",
+      "skillPath": "skills/explainer-high-energy/SKILL.md",
+      "computedHash": "afa0cd2851ba07261f9a08622efd132634f4ddcf2922c1d4db6dc1cacc8ae3f4"
     },
     "faceswap": {
       "source": "OpenMontageInc/OpenMontage",
@@ -567,6 +630,13 @@
       "sourceType": "github",
       "skillPath": "skills/influencer-marketing/SKILL.md",
       "computedHash": "6af66c88c80c4ccc4683ecbdfea454b0063259f02d610303fef43f75ffdf918a"
+    },
+    "kinetic-typography": {
+      "source": "iart-ai/kinetic-typography-skills",
+      "commit": "2b79c81230c6647a344844f9ed53b6fa07f3f1f9",
+      "sourceType": "github",
+      "skillPath": "skills/kinetic-typography/SKILL.md",
+      "computedHash": "7f5a42a68017f67a8dc140ecf676820319cd22b98b909f9e8b615448baf19d8c"
     },
     "kling-official": {
       "source": "OpenMontageInc/OpenMontage",
@@ -882,6 +952,13 @@
       "sourceType": "github",
       "skillPath": "skills/public-relations/SKILL.md",
       "computedHash": "e8dd380b94e3252568d3dcb03537c4a0080ba6c3d3ba2116fd2fef3d623e82e1"
+    },
+    "react-three-fiber": {
+      "source": "freshtechbro/claudedesignskills",
+      "commit": "1da73febff0c3e1dfefc07f8a5ef8f7d1dfdb6cd",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/react-three-fiber/SKILL.md",
+      "computedHash": "b459a2f891d1d93032e6c69a11f9bced82a27044ee89122f540fdb9de39d900e"
     },
     "referrals": {
       "source": "coreyhaines31/marketingskills",
@@ -1493,6 +1570,13 @@
       "skillPath": ".agents/skills/threejs-postprocessing/SKILL.md",
       "computedHash": "97337a096e9d7e6aba7d42aeff3790166fc3ba457132b98aadf9e387a4d6e27d"
     },
+    "threejs-react-three-fiber": {
+      "source": "cloudai-x/threejs-skills",
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "sourceType": "github",
+      "skillPath": "skills/threejs-react-three-fiber/SKILL.md",
+      "computedHash": "68a27f2c540653a732e8339b35a51d135fc26acbd9a4258e02cc301e2290f594"
+    },
     "threejs-shaders": {
       "source": "OpenMontageInc/OpenMontage",
       "commit": "2e003e65fa99a0f329478a2c1cdcf26bc481933a",
@@ -1506,6 +1590,13 @@
       "sourceType": "github",
       "skillPath": ".agents/skills/threejs-textures/SKILL.md",
       "computedHash": "0eef19cc1e500c796a0ecb8ed76a520d960069a173eb191a66ef0e20a722f6cf"
+    },
+    "threejs-webgl": {
+      "source": "freshtechbro/claudedesignskills",
+      "commit": "1da73febff0c3e1dfefc07f8a5ef8f7d1dfdb6cd",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/threejs-webgl/SKILL.md",
+      "computedHash": "30fd8428b0c7eff6a725a42a9aee9c39e3c319cd95f2557a1bbbe8ade1baefb3"
     },
     "threejs-world-generation": {
       "source": "OpenMontageInc/OpenMontage",
@@ -1563,6 +1654,13 @@
       "skillPath": "skills/video/SKILL.md",
       "computedHash": "76445cee7d4c53d0a64a24967e6e6d4835a8626c785ac5b34cb8d1d79a88eaf3"
     },
+    "video-color-grading": {
+      "source": "eachlabs/skills",
+      "commit": "7f1f4ff847078e6eb4dc8de9ee8252302571b953",
+      "sourceType": "github",
+      "skillPath": "skills/video-color-grading/SKILL.md",
+      "computedHash": "92742191bde569bc639d7cbc695aa53387c7208e7e744a129eb8e3718ca01354"
+    },
     "video-download": {
       "source": "OpenMontageInc/OpenMontage",
       "commit": "2e003e65fa99a0f329478a2c1cdcf26bc481933a",
@@ -1576,6 +1674,13 @@
       "sourceType": "github",
       "skillPath": ".agents/skills/video-edit/SKILL.md",
       "computedHash": "505895d8fa45a0325eacb0d577193664e2716887dc50627f489a7420d33fc509"
+    },
+    "video-shotcraft": {
+      "source": "vincentwei1021/video-shotcraft",
+      "commit": "28c4648da7ad101cfdce7dd0576d646dca8dc439",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "4ad7ef38d5c034ed135d1e5b154bd7ab10b7029ebcaedb4d3a1ef546b5fb78e9"
     },
     "video-toolkit": {
       "source": "OpenMontageInc/OpenMontage",
@@ -1611,6 +1716,13 @@
       "sourceType": "github",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
       "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71"
+    },
+    "web3d-integration-patterns": {
+      "source": "freshtechbro/claudedesignskills",
+      "commit": "1da73febff0c3e1dfefc07f8a5ef8f7d1dfdb6cd",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/web3d-integration-patterns/SKILL.md",
+      "computedHash": "7955433c872ee18a3deebec879aa79d1057a660fc2f9a78fa9ca0f6e002cbef7"
     },
     "website-to-video": {
       "source": "OpenMontageInc/OpenMontage",

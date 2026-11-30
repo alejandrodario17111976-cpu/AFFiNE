@@ -171,7 +171,8 @@ export const Catalogo: React.FC = () => {
   const m = M.catalogo;
   const escenario = vertical ? { left: 0, top: H * 0.53, width: W, height: H * 0.4 } : { left: W * 0.5, top: H * 0.22, width: W * 0.45, height: H * 0.7 };
   const altoFoto = (vertical ? 400 : 320) * u;
-  const k = f >= m.ultimo - ANT ? 1 : 0;
+  // el número de pasillo cambia junto con el título (a mitad del pase)
+  const k = f >= m.ultimo - ANT + 6 ? 1 : 0;
   // la cámara se va hacia la vitrina cuando se nombran los pasillos
   const focos = [
     { en: m.primero - 10, x: vertical ? W / 2 : W * 0.72, y: vertical ? H * 0.66 : H * 0.6, zoom: 1.06, dur: 36 },
@@ -186,11 +187,12 @@ export const Catalogo: React.FC = () => {
             <div style={{ fontFamily: F.texto, fontSize: 24 * u, color: C.oroSombra, letterSpacing: "0.04em" }}>Pasillo {k === 0 ? "01" : "11"}</div>
             <div style={{ position: "relative", height: 80 * u, overflow: "hidden", marginTop: 6 * u }}>
               {VITRINAS.map((v, i) => {
+                // Como un cartel que pasa: el pasillo nuevo empuja al anterior hacia arriba, sin encimarse
                 const ini = i === 0 ? m.primero - ANT : m.ultimo - ANT;
-                const entra = anim(f, ini, 14);
-                const sale = i === 0 ? anim(f, m.ultimo - ANT, 10, 0, 1, SALE) : 0;
+                const entra = anim(f, ini, 12, 0, 1, SUAVE);
+                const sale = i === 0 ? anim(f, m.ultimo - ANT, 12, 0, 1, SUAVE) : 0;
                 return (
-                  <div key={v.nombre} style={{ position: "absolute", inset: 0, fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 64 * u, color: C.tinta, transform: `translateY(${(1 - entra) * 80 - sale * 80}%)`, opacity: entra * (1 - sale) }}>
+                  <div key={v.nombre} style={{ position: "absolute", inset: 0, fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 64 * u, color: C.tinta, transform: `translateY(${(1 - entra) * 100 - sale * 100}%)`, opacity: i === 0 && f < m.primero ? entra : 1 }}>
                     {v.nombre}
                   </div>
                 );
@@ -199,11 +201,11 @@ export const Catalogo: React.FC = () => {
           </div>
           <div style={{ position: "absolute", left: "12%", right: "12%", bottom: escenario.height * 0.04, height: 60 * u, background: "radial-gradient(50% 50% at 50% 50%, rgba(60,45,20,0.22), transparent 70%)" }} />
           {VITRINAS.map((v, i) => {
-            const ini = i === 0 ? m.primero - ANT : m.ultimo - ANT;
+            // los productos del pasillo anterior se van primero y recién después entran los nuevos: nunca se enciman
+            const ini = i === 0 ? m.primero - ANT : m.ultimo - ANT + 7;
             return v.fotos.map((foto, j) => {
               const entra = anim(f, ini + j * 3, 16);
-              // los productos nuevos empujan a los anteriores fuera de la vitrina
-              const sale = i === 0 ? anim(f, m.ultimo - ANT + j * 2, 12, 0, 1, SALE) : 0;
+              const sale = i === 0 ? anim(f, m.ultimo - ANT - 6 + j * 2, 9, 0, 1, SALE) : 0;
               const x = [0.2, 0.5, 0.8][j];
               const alto = altoFoto * [0.82, 1, 0.82][j];
               return (

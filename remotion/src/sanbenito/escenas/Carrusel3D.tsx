@@ -22,14 +22,15 @@ export interface Pieza {
   forma: Forma;
 }
 
+// Con las fotos que el negocio actualizó en AGL (Oreo, Dulce de leche Arrodul y Pepitos)
 export const MOSTRADOR: Pieza[] = [
   { archivo: "yerba-chamigo.webp", forma: "bolsa" },
-  { archivo: "agua-saborizada-brio-naranja-1-5-l.webp", forma: "cilindro" },
+  { archivo: "galletitas-oreo-original-354-g.webp", forma: "bolsa" },
   { archivo: "jabon-liquido-ace-clasico-3-l.webp", forma: "bolsa" },
   { archivo: "cacao-nesquik-180-g.webp", forma: "bolsa" },
   { archivo: "energizante-monster-strawberry-473-ml.webp", forma: "cilindro" },
   { archivo: "mayonesa-hellmann-s-clasica-doypack-475-g.webp", forma: "bolsa" },
-  { archivo: "aceite-de-girasol-cocinero-900-ml.webp", forma: "cilindro" },
+  { archivo: "dulce-de-leche-arrodul.webp", forma: "cilindro" },
   { archivo: "galletitas-pepitos-tripack-357-g.webp", forma: "bolsa" },
 ];
 

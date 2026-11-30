@@ -47,6 +47,66 @@ def t(cuadro):
     return cuadro / FPS
 
 
+def estereo(y, lado=0.0):
+    a = (lado + 1) * np.pi / 4
+    return np.stack([y * np.cos(a), y * np.sin(a)])
+
+
+def caja_registradora(r):
+    """¡ka-ching!: dos campanitas metálicas y el cajón que se abre"""
+    n = ns(1.2)
+    tt = np.arange(n) / SR
+    y = np.zeros(n)
+    for inicio, (f1, f2) in [(0.0, (2350, 3530)), (0.09, (2790, 4190))]:
+        k = ns(inicio)
+        u = tt[: n - k]
+        campana = (np.sin(2 * np.pi * f1 * u) + 0.6 * np.sin(2 * np.pi * f2 * u) + 0.3 * np.sin(2 * np.pi * f1 * 2.76 * u)) * np.exp(-u / 0.35)
+        y[k:] += campana * (1 - np.exp(-u / 0.002))
+    k = ns(0.16)
+    cajon = bp(r.standard_normal(ns(0.25)), 120, 1400, 2) * np.exp(-np.arange(ns(0.25)) / SR / 0.06)
+    y[k : k + len(cajon)] += cajon * 0.9
+    return estereo(y * 0.3, 0.15)
+
+
+def brillo(r, dur=0.9):
+    """destellos: pings agudos al azar que se apagan (para las letras doradas)"""
+    n = ns(dur)
+    L_ = np.zeros(n)
+    R_ = np.zeros(n)
+    for _ in range(18):
+        k = int(r.uniform(0, 0.55) * SR)
+        f = r.uniform(4200, 9000)
+        m = n - k
+        u = np.arange(m) / SR
+        ping = np.sin(2 * np.pi * f * u) * np.exp(-u / r.uniform(0.05, 0.16)) * r.uniform(0.3, 1)
+        lado = r.uniform(-0.8, 0.8)
+        L_[k:] += ping * np.cos((lado + 1) * np.pi / 4)
+        R_[k:] += ping * np.sin((lado + 1) * np.pi / 4)
+    env = np.minimum(1, np.arange(n) / ns(0.05))
+    return np.stack([L_, R_]) * env * 0.12
+
+
+def impacto(r):
+    """golpe de cine para el logo: sub que baja y un poco de aire"""
+    n = ns(1.6)
+    tt = np.arange(n) / SR
+    f = 62 * np.exp(-tt / 0.5) + 34
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.55) * (1 - np.exp(-tt / 0.004))
+    aire = bp(r.standard_normal(n), 200, 2500, 1) * np.exp(-tt / 0.18) * 0.25
+    return estereo((sub * 0.9 + aire) * 0.55, 0.0)
+
+
+def obturador(r):
+    """clic-clac de cámara de fotos (cuando el negocio sube fotos)"""
+    n = ns(0.22)
+    y = np.zeros(n)
+    for inicio, (lo, hi), g in [(0.0, (1500, 7000), 1.0), (0.085, (900, 5000), 0.7)]:
+        k = ns(inicio)
+        m = ns(0.05)
+        y[k : k + m] += bp(r.standard_normal(m), lo, hi, 2) * np.exp(-np.arange(m) / SR / 0.012) * g
+    return estereo(y * 0.5, -0.2)
+
+
 def efectos():
     r = rng(28)
     buf = np.zeros((2, N))
@@ -83,8 +143,18 @@ def efectos():
     for momento in ("pinA", "pinB"):
         eventos.append((en("ubicacion", momento, 8), "pestana", -6))
 
+    # Efectos nuevos: caja registradora en el total, brillos en las letras doradas, impacto en el logo
+    eventos.append((en("ticket", "total", 2), "caja", -9))
+    eventos.append((en("apertura", "letras", -4), "brillo", -10))
+    eventos.append((en("catalogo", "contador", -4), "brillo", -12))
+    eventos.append((en("cierre", "letras", -6), "impacto", -6))
+    eventos.append((en("cierre", "letras", 0), "brillo", -9))
+    eventos.append((en("cierre", "cta", -2), "brillo", -11))
+    eventos.append((en("negocio", "fotos", 0), "obturador", -8))
+
+    sintes = {"caja": caja_registradora, "brillo": brillo, "impacto": impacto, "obturador": obturador}
     for cuadro, nombre, db in eventos:
-        x = barrido(r) if nombre == "barrido" else s[nombre]
+        x = barrido(r) if nombre == "barrido" else sintes[nombre](r) if nombre in sintes else s[nombre]
         place(buf, x, t(cuadro), dbg(db))
     return buf, eventos
 

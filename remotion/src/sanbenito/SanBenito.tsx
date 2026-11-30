@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { anim, cargarFuentes, SUAVE } from "./base";
 import { Barrido, MarcoOro } from "./piezas";
+import { Subtitulos } from "./Subtitulos";
 import { Apertura, Buscar, Catalogo, Carrusel, Cierre, Envio, Negocio, Ofertas, Registro, Temas, Ticket, Ubicacion } from "./escenas/Escenas";
 import L from "./linea.json";
 
@@ -50,6 +51,7 @@ export const SanBenito: React.FC<PropsSanBenito> = ({ conAudio }) => {
         </Sequence>
       ))}
       <MarcoOro />
+      <Subtitulos />
       <AbsoluteFill style={{ background: "#040b17", opacity: Math.min(1, negro), pointerEvents: "none" }} />
       {conAudio && <Audio src={staticFile("sanbenito/audio/mezcla.wav")} />}
     </AbsoluteFill>

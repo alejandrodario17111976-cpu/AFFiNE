@@ -60,6 +60,8 @@ export function cargarFuentes() {
 export const SUAVE = Easing.bezier(0.4, 0, 0.2, 1);
 export const ENTRA = Easing.bezier(0.16, 1, 0.3, 1);
 export const SALE = Easing.bezier(0.5, 0, 0.75, 0);
+/** Entrada con un pequeño rebote al final (pasa un poco y vuelve). */
+export const REBOTE = Easing.bezier(0.34, 1.56, 0.64, 1);
 
 /** De a hasta b entre los cuadros desde..desde+dur, con la curva elegida. */
 export function anim(f: number, desde: number, dur: number, a = 0, b = 1, ease = ENTRA) {

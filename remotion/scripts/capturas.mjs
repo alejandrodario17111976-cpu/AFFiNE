@@ -28,11 +28,12 @@ async function telefono(b) {
   await espera(p, 3500);
   await p.screenshot({ path: path.join(salida, "tel-portada.jpg"), quality: 90 });
 
-  // Buscar "yerba"
+  // Buscar "yer": aparece la lista de sugerencias con las letras en rojo
   await p.evaluate(() => document.getElementById("productos").scrollIntoView());
   await espera(p, 800);
   const buscador = p.locator('input[type="search"]').first();
-  await buscador.fill("yerba");
+  await buscador.click();
+  await buscador.pressSequentially("yer", { delay: 140 });
   await espera(p, 600);
   await p.evaluate(() => {
     const el = document.querySelector('input[type="search"]');
@@ -40,6 +41,8 @@ async function telefono(b) {
   });
   await espera(p, 2500);
   await p.screenshot({ path: path.join(salida, "tel-buscar.jpg"), quality: 90 });
+  // la lista de sugerencias tapa las tarjetas: se cierra antes de tocar "Agregar"
+  await p.keyboard.press("Escape");
 
   // Agregar al ticket
   const agregar = async (nombre, veces = 1) => {
@@ -54,6 +57,7 @@ async function telefono(b) {
   await agregar("Yerba mate Mateando");
   await buscador.fill("aceite");
   await espera(p, 800);
+  await p.keyboard.press("Escape");
   await agregar("Aceite de girasol Cocinero");
   await buscador.fill("");
   await espera(p, 400);

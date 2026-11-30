@@ -15,6 +15,7 @@ import {
   PolvoOro,
   Producto,
   Revelar,
+  REBOTE,
   SALE,
   SUAVE,
   useDisenio,
@@ -168,7 +169,6 @@ export const Catalogo: React.FC = () => {
   const f = useCurrentFrame();
   const { W, H, u, vertical } = useDisenio();
   const m = M.catalogo;
-  const n = Math.round(anim(f, m.contador - ANT, 50, 0, 177, SUAVE));
   const escenario = vertical ? { left: 0, top: H * 0.53, width: W, height: H * 0.4 } : { left: W * 0.5, top: H * 0.22, width: W * 0.45, height: H * 0.7 };
   const altoFoto = (vertical ? 400 : 320) * u;
   const k = f >= m.ultimo - ANT ? 1 : 0;
@@ -229,9 +229,28 @@ export const Catalogo: React.FC = () => {
           <Aparece desde={m.contador - 10} estilo={{ fontFamily: F.texto, fontSize: 26 * u, color: C.oroSombra, letterSpacing: "0.04em" }}>
             El catálogo
           </Aparece>
+          {/* "¡Una gran variedad de productos!": cada letra de "variedad" cae con su propio rebote */}
           <div style={{ transform: `translateY(${empuje(f, m.pasillos - ANT, -8 * u)}px)` }}>
-            <span style={{ fontFamily: F.titulo, fontWeight: 600, fontSize: (vertical ? 230 : 250) * u, lineHeight: 1, letterSpacing: "-0.03em", ...estiloOro(f, 0.4) }}>{n}</span>
-            <Revelar texto="productos" desde={m.contador + 6} estilo={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 62 * u, color: C.tinta, marginTop: -6 * u }} />
+            <Revelar texto="Una gran" desde={m.contador - 14} estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 64 * u, color: C.tinta, marginBottom: -10 * u }} />
+            <div style={{ fontFamily: F.titulo, fontWeight: 600, fontSize: (vertical ? 168 : 178) * u, lineHeight: 1.02, letterSpacing: "-0.025em", whiteSpace: "nowrap" }}>
+              {"variedad".split("").map((letra, i) => {
+                const t = anim(f, m.contador - ANT + i * 2.2, 22, 0, 1, REBOTE);
+                return (
+                  <span
+                    key={i}
+                    style={{
+                      display: "inline-block",
+                      ...estiloOro(f + i * 6, 0.4),
+                      transform: `translateY(${(1 - t) * -70 * u}px) rotate(${(1 - t) * (i % 2 ? 8 : -8)}deg) scale(${0.6 + t * 0.4})`,
+                      opacity: Math.min(1, t * 1.6),
+                    }}
+                  >
+                    {letra}
+                  </span>
+                );
+              })}
+            </div>
+            <Revelar texto="de productos" desde={m.contador + 14} estilo={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 62 * u, color: C.tinta, marginTop: -4 * u }} />
           </div>
           <Revelar texto="en 15 pasillos" desde={m.pasillos - ANT} oro estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 62 * u }} />
         </div>
@@ -353,8 +372,8 @@ export const Buscar: React.FC = () => {
       <div style={{ position: "absolute", transform: `translateX(${corre}px)`, ...(vertical ? { left: 85 * u, top: 160 * u } : { left: 130 * u, top: H / 2 - 230 * u }) }}>
           <Bloque
             paso="01 · Elegí"
-            titulo={["Buscá lo que", "necesitás."]}
-            sub="Por pasillo, por nombre o en la lista. Un toque y vuela a tu ticket."
+            titulo={["Escribí y", "elegí de la lista."]}
+            sub="Con las primeras letras aparecen las sugerencias. Un toque y vuela a tu ticket."
             desde={m.busca - 12}
             ancho={vertical ? W - 170 * u : 620 * u}
             estilo={{ position: "relative" }}

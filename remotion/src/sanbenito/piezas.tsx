@@ -483,8 +483,13 @@ export const Barrido: React.FC = () => {
   const f = useCurrentFrame();
   const x = interpolate(f, [0, 26], [-70, 170], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: SUAVE });
   const o = interpolate(f, [0, 6, 18, 26], [0, 0.55, 0.4, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // Destello anamórfico: una línea de luz horizontal que cruza en el corte, con su brillo central
+  const destello = interpolate(f, [6, 10, 22], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const dx = interpolate(f, [4, 24], [18, 82], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: SUAVE });
+  // Fuga de luz cálida desde una esquina (como en la película fotográfica)
+  const fuga = interpolate(f, [0, 10, 28], [0, 0.55, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "screen", opacity: o }}>
+    <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "screen" }}>
       <div
         style={{
           position: "absolute",
@@ -495,6 +500,39 @@ export const Barrido: React.FC = () => {
           transform: "rotate(14deg)",
           background: "linear-gradient(90deg, transparent, rgba(241,221,160,0.35) 40%, rgba(255,246,220,0.55) 50%, rgba(241,221,160,0.35) 60%, transparent)",
           filter: "blur(18px)",
+          opacity: o,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: "46%",
+          height: "1.2%",
+          background: `radial-gradient(50% 50% at ${dx}% 50%, rgba(255,244,214,0.95), rgba(241,221,160,0.45) 18%, rgba(160,190,255,0.12) 45%, transparent 70%)`,
+          filter: "blur(2px)",
+          opacity: destello,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: `${dx}%`,
+          top: "47%",
+          width: "14%",
+          aspectRatio: "1",
+          transform: "translate(-50%, -50%)",
+          background: "radial-gradient(circle, rgba(255,248,230,0.9), rgba(241,221,160,0.35) 22%, transparent 60%)",
+          opacity: destello * 0.8,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "radial-gradient(60% 70% at 100% 0%, rgba(255,170,80,0.55), rgba(255,120,40,0.18) 40%, transparent 70%)",
+          opacity: fuga,
         }}
       />
     </AbsoluteFill>

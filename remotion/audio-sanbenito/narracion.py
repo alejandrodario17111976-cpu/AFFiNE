@@ -43,10 +43,10 @@ GUION = [
      {"nueva": "nueva", "san": "letras", "mejor": "eslogan", "internet": "internet"}, 160),
     ("carrusel", "¡Mirá! Todo el almacén en tres dimensiones, ¡como si lo tuvieras en la mano!",
      {"todo": "titulo", "dimensiones": "tres", "mano": "mano"}, 160),
-    ("catalogo", "¡Ciento setenta y siete productos, en quince pasillos, del almacén a la perfumería!",
-     {"ciento": "contador", "pasillos": "pasillos", "almacen": "primero", "perfumeria": "ultimo"}, 200),
-    ("buscar", "Buscá lo que necesitás, ¡y agregalo al ticket con un solo toque!",
-     {"busca": "busca", "agregalo": "toque1", "toque": "toque2"}, 160),
+    ("catalogo", "¡Una gran variedad de productos, en quince pasillos, del almacén a la perfumería!",
+     {"variedad": "contador", "pasillos": "pasillos", "almacen": "primero", "perfumeria": "ultimo"}, 200),
+    ("buscar", "Escribí las primeras letras, elegí de la lista, ¡y sumalo al ticket con un solo toque!",
+     {"escribi": "busca", "sumalo": "toque1", "toque": "toque2"}, 160),
     ("ticket", "¡Y el ticket se arma solito! Con las promociones aplicadas y el total al instante.",
      {"ticket": "imprime", "promociones": "promo", "total": "total"}, 200),
     ("registro", "La primera vez ponés tu nombre, tu número de celular y tu domicilio, ¡y queda guardado en tu teléfono!",
@@ -144,6 +144,92 @@ def ubicar(texto, palabras, clave, dur):
     return dur * idx / max(1, len(tokens)), "proporcional"
 
 
+# En pantalla, los números van en cifras y las marcas como se escriben (la voz los dice en palabras)
+EN_PANTALLA = [
+    (["noventa", "y", "tres"], "93"),
+    (["cincuenta", "y", "cinco"], "55"),
+    (["quince"], "15"),
+    (["guasap"], "WhatsApp"),
+]
+
+
+def tiempos_palabras(texto, palabras, dur):
+    """(inicio, fin) en segundos de cada palabra del guion, alineada con lo que oyó Whisper"""
+    crudos = texto.split()
+    tokens = [norm(t) for t in crudos]
+    oidas = [p[0] for p in palabras]
+    t0 = [None] * len(tokens)
+    t1 = [None] * len(tokens)
+    m = difflib.SequenceMatcher(a=tokens, b=oidas, autojunk=False)
+    for a, b, n in m.get_matching_blocks():
+        for k in range(n):
+            t0[a + k], t1[a + k] = palabras[b + k][1], palabras[b + k][2]
+    # las que Whisper no oyó igual: se reparten entre las vecinas
+    conocidos = [i for i in range(len(tokens)) if t0[i] is not None]
+    for i in range(len(tokens)):
+        if t0[i] is not None:
+            continue
+        antes = max([j for j in conocidos if j < i], default=None)
+        despues = min([j for j in conocidos if j > i], default=None)
+        ta = t1[antes] if antes is not None else 0.0
+        td = t0[despues] if despues is not None else dur
+        ia = antes if antes is not None else -1
+        id_ = despues if despues is not None else len(tokens)
+        paso = (td - ta) / (id_ - ia)
+        t0[i] = ta + paso * (i - ia - 1) + paso * 0.1
+        t1[i] = ta + paso * (i - ia)
+    return crudos, t0, t1
+
+
+def subtitulos_de(texto, palabras, dur, desde_voz):
+    """Páginas de subtítulos (hasta 4 palabras, se cortan en la puntuación) con el cuadro de cada palabra"""
+    crudos, t0, t1 = tiempos_palabras(texto, palabras, dur)
+    # reemplazos para la pantalla (números en cifras, marcas)
+    items = []
+    i = 0
+    while i < len(crudos):
+        for frase, cifra in EN_PANTALLA:
+            n = len(frase)
+            if [norm(x) for x in crudos[i:i + n]] == frase:
+                final = crudos[i + n - 1]
+                signos = "".join(c for c in final if c in ",.!?¡¿")
+                inicio = "".join(c for c in crudos[i] if c in "¡¿")
+                items.append((inicio + cifra + signos.replace("¡", "").replace("¿", ""), t0[i], t1[i + n - 1]))
+                i += n
+                break
+        else:
+            items.append((crudos[i], t0[i], t1[i]))
+            i += 1
+    # Páginas: se corta en la puntuación (o en una pausa); una frase larga se parte en partes parejas
+    # de hasta 5 palabras, así nunca queda una palabra suelta
+    frases, actual = [], []
+    for k, (txt, a, b) in enumerate(items):
+        actual.append({"t": txt, "d": desde_voz + round(a * FPS), "h": desde_voz + round(b * FPS)})
+        pausa = k + 1 < len(items) and items[k + 1][1] - b > 0.35
+        if txt[-1] in ",.!?" or pausa:
+            frases.append(actual)
+            actual = []
+    if actual:
+        frases.append(actual)
+    paginas = []
+    for fr in frases:
+        partes = -(-len(fr) // 5)
+        largo = -(-len(fr) // partes)
+        paginas += [fr[i:i + largo] for i in range(0, len(fr), largo)]
+    return paginas
+
+
+def escribir_srt(subs, ruta):
+    """Subtítulos en .srt (para subir el video a redes con los subtítulos aparte)"""
+    def tc(cuadro):
+        ms = round(cuadro / FPS * 1000)
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    with open(ruta, "w", encoding="utf-8") as f:
+        for i, p in enumerate(subs, 1):
+            f.write(f"{i}\n{tc(p['desde'])} --> {tc(p['hasta'])}\n{' '.join(w['t'] for w in p['palabras'])}\n\n")
+
+
 def main():
     from faster_whisper import WhisperModel
     from piper import PiperVoice
@@ -151,7 +237,7 @@ def main():
     os.makedirs(SALIDA, exist_ok=True)
     voz = PiperVoice.load(sys.argv[1])
     oido = WhisperModel("small", device="cpu", compute_type="int8")
-    escenas, momentos, pistas = {}, {}, []
+    escenas, momentos, pistas, subtitulos = {}, {}, [], []
     desde = 0
     for nombre, texto, claves, minimo in GUION:
         ruta = os.path.join(SALIDA, f"{nombre}.wav")
@@ -185,6 +271,7 @@ def main():
         escenas[nombre] = {"desde": desde, "dur": largo}
         momentos[nombre] = cues
         pistas.append({"escena": nombre, "archivo": f"{nombre}.wav", "desde": desde + round(ANTES * FPS), "dur": round(dur * FPS)})
+        subtitulos += subtitulos_de(texto, palabras, dur, desde + round(ANTES * FPS))
         print(f"{nombre:10} {dur:5.2f} s  escena {largo} cuadros  claves {cues}\n           oído: {oyo}")
         desde += largo
     previa = json.load(open(LINEA)) if os.path.exists(LINEA) else {}
@@ -196,11 +283,17 @@ def main():
         "escenas": escenas,
         "momentos": momentos,
         "voz": pistas,
+        "subtitulos": [{"desde": p[0]["d"] - 3, "hasta": p[-1]["h"] + 10, "palabras": p} for p in subtitulos],
         "guion": {n: t for n, t, _, _ in GUION},
     }
     # el cierre se queda unos cuadros más en negro al final
     linea["escenas"]["cierre"]["dur"] += 30
+    # cada página dura hasta que empieza la siguiente (o un poco después de la última palabra)
+    subs = linea["subtitulos"]
+    for a, b in zip(subs, subs[1:]):
+        a["hasta"] = min(max(a["hasta"], a["desde"] + 24), b["desde"])
     json.dump(linea, open(LINEA, "w"), ensure_ascii=False, indent=2)
+    escribir_srt(subs, os.path.join(AQUI, "..", "out", "sanbenito", "subtitulos_es.srt"))
     print("duración total", linea["duracion"] / FPS, "s (antes", previa.get("duracion", 0) / FPS, "s)")
 
 

@@ -90,16 +90,33 @@ async function telefono(b) {
   await p.screenshot({ path: path.join(salida, "tel-enviado.jpg"), quality: 90 });
 
   // El negocio lo marca listo desde AGL
-  const adm = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const admCtx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const adm = await admCtx.newPage();
   await adm.goto(`${base}/admin`, { waitUntil: "networkidle" });
   await adm.fill('input[type="password"]', clave);
   await adm.keyboard.press("Enter");
-  await espera(adm, 2000);
+  await espera(adm, 2500);
+  // AGL · Pedidos: el pedido recién llegado, como ticket con todos los datos del cliente
+  // (se baja un poco para que entren los datos del cliente y el botón «¡Pedido Listo!»)
+  await adm.evaluate(() => window.scrollBy(0, 240));
+  await espera(adm, 800);
+  await adm.screenshot({ path: path.join(salida, "pc-agl-pedido.jpg"), quality: 90 });
+  const caja = async (loc) => {
+    const r = await loc.first().boundingBox();
+    return r && { x: (r.x + r.width / 2) / 1440, y: (r.y + r.height / 2) / 900, w: r.width / 1440, h: r.height / 900 };
+  };
+  const zonas = {
+    datos: await caja(adm.getByText("Datos del cliente")),
+    domicilio: await caja(adm.getByText("Domicilio", { exact: true })),
+    total: await caja(adm.getByText("Total", { exact: true })),
+    listo: await caja(adm.getByText("¡Pedido Listo!")),
+  };
+  console.log("zonas AGL pedido", JSON.stringify(zonas));
   const listo = adm.getByText("¡Pedido Listo!").first();
   await adm.context().route("https://wa.me/**", (r) => r.abort());
   await listo.click({ modifiers: [] }).catch(() => {});
   await espera(adm, 1500);
-  await adm.close();
+  await admCtx.close();
 
   // El cliente ve el aviso (la página consulta cada 20 s)
   await p.getByRole("button", { name: "Cerrar ticket" }).click();

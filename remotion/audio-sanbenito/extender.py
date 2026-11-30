@@ -13,9 +13,11 @@ largo = L["duracion"] / L["fps"]
 musica, _ = read_wav(os.path.join(AQUI, "musica.wav"))
 n = ns(COMPAS)
 extra = int(round((largo - musica.shape[1] / SR) / COMPAS))
-extra = max(0, min(6, extra))
+extra = max(0, min(10, extra))
 desde, hasta = 12 * n, 18 * n  # compases 13 a 18
-repetido = musica[:, desde:desde + extra * n]
+# se repiten los compases 13 a 18 (y otra vez desde el 13 si hace falta más)
+bloque = musica[:, desde:hasta]
+repetido = np.concatenate([bloque] * (extra // 6 + 1), axis=1)[:, : extra * n]
 cruce = ns(0.04)
 rampa = np.linspace(0, 1, cruce)
 

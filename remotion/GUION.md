@@ -2,7 +2,7 @@
 
 **Objetivo:** presentar la nueva página de San Benito e invitar a la gente a entrar y hacer su pedido.
 **Tono:** alegre, cercano, rioplatense. Presentación con entusiasmo, no lectura.
-**Duración:** alrededor de 80 segundos. Sale en dos formatos: horizontal 16:9 y vertical 9:16, para historias, Reels y TikTok.
+**Duración:** alrededor de 88 segundos, en 13 escenas. Sale en dos formatos: horizontal 16:9 y vertical 9:16, para historias, Reels y TikTok.
 **Voz:** locutora rioplatense (Daniela), con un ritmo ágil y un tono y medio más aguda: suena sonriente.
 **Música:** original, en Re mayor a 90 bpm. Tiene pulso de bombo en negras, palmas en los tiempos 2 y 4 y vibráfono. Todos los cortes caen en el tiempo.
 **Look:** lapislázuli y oro. La gradación tiene sombras frías, luces doradas, una curva suave, viñeta y grano fino.
@@ -10,6 +10,8 @@
 Regla de oro: **lo que la voz nombra aparece en pantalla en ese mismo cuadro.** Para eso, los tiempos de cada palabra salen de la voz con Whisper (`audio-sanbenito/narracion.py`).
 
 Los **subtítulos animados** van palabra por palabra. La palabra que se dice va en oro y las demás aparecen con un saltito. Además se entrega `subtitulos_es.srt`, para subirlo aparte a las redes.
+
+**Para que lo grabe otra persona:** el guion de locución (texto, tiempos y pronunciación) está en el documento "Guion de locución · Video San Benito". Con los 13 archivos grabados, `python3 audio-sanbenito/narracion.py --grabada <carpeta>` usa esa voz y recalcula los tiempos y los subtítulos.
 
 ---
 
@@ -59,8 +61,10 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
 
 ## 6 · Registro
 
-- **Voz:** La primera vez ponés tu nombre, tu número de celular y tu domicilio, ¡y queda guardado en tu teléfono!
-- **En pantalla:** la ficha de datos se completa campo por campo y aparece "Guardado en tu teléfono".
+- **Voz:** La primera vez ponés tu nombre, tu DNI, tu número de celular y tu domicilio, ¡y queda guardado en tu teléfono!
+- **En pantalla:**
+  - La ficha de datos se completa campo por campo: nombre, DNI, celular y domicilio.
+  - Aparece "Guardado en tu teléfono".
 
 ## 7 · Envío
 
@@ -71,12 +75,21 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Aparece el aviso "¡Tu pedido está listo para retirar!".
 - **Sonido:** envío, notificación y campanita de "listo".
 
-## 8 · Ofertas
+## 8 · Pedidos en AGL
+
+- **Voz:** Del otro lado, el negocio recibe tu pedido en AGL: el ticket, con todos tus datos. ¡Un toque y queda listo!
+- **En pantalla:**
+  - Aparece el aviso dorado "Pedido nuevo · Ana Pérez" sobre la notebook con AGL abierto en "Pedidos".
+  - La cámara se acerca al ticket: nombre, apellido, DNI, celular, domicilio y localidad.
+  - Un toque en "¡Pedido Listo!" y cae el sello "¡LISTO!".
+- **Sonido:** pedido nuevo, vista, toque y campanita de "listo".
+
+## 9 · Ofertas
 
 - **Voz:** ¡Ofertas todas las semanas! Y precios por cantidad, que el ticket aplica solo.
 - **En pantalla:** afiches de ofertas sobre terciopelo y etiquetas de precio por cantidad.
 
-## 9 · Temas y fechas especiales
+## 10 · Temas y fechas especiales
 
 - **Voz:** ¿De día o de noche? ¡Como más te guste! Y en cada fecha especial, ¡la página se viste de fiesta!
 - **En pantalla:**
@@ -84,7 +97,7 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Desfilan Navidad, 25 de Mayo y Halloween.
   - Los adornos 3D de cada fecha.
 
-## 10 · El panel del negocio (AGL)
+## 11 · El panel del negocio (AGL)
 
 - **Voz:** Desde su panel, el negocio cambia precios y ofertas al toque, ¡y sube fotos que se recortan solas y aparecen en tres dimensiones!
 - **En pantalla:**
@@ -92,12 +105,12 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - La foto se vuelve un producto 3D.
 - **Sonido:** obturador de cámara en "fotos".
 
-## 11 · Dónde estamos
+## 12 · Dónde estamos
 
 - **Voz:** ¡Te esperamos en Las Catitas, en Emilio Civit 93, y en La Dormida, en Remo Falsiani 55!
 - **En pantalla:** mapa con los dos pines, que caen cuando se nombra cada sucursal.
 
-## 12 · Cierre
+## 13 · Cierre
 
 - **Voz:** San Benito, tu mejor elección. ¡Entrá ya y conocé la nueva página!
 - **En pantalla:**

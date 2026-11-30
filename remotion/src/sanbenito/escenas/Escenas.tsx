@@ -388,8 +388,8 @@ export const Buscar: React.FC = () => {
 /** Lugar de la ficha de datos (escena Registro): el ticket viaja hasta ahí y se transforma en ella. */
 function rectFicha(W: number, H: number, u: number, vertical: boolean) {
   const ancho = (vertical ? 820 : 700) * u;
-  const alto = (vertical ? 980 : 820) * u;
-  return { x: vertical ? (W - ancho) / 2 : W * 0.64 - ancho / 2, y: vertical ? H - alto - 150 * u : (H - alto) / 2, ancho, alto };
+  const alto = (vertical ? 1020 : 900) * u;
+  return { x: vertical ? (W - ancho) / 2 : W * 0.64 - ancho / 2, y: vertical ? H - alto - 330 * u : (H - alto) / 2, ancho, alto };
 }
 
 const LINEAS: { izq: string; der?: string; tipo?: "titulo" | "centro" | "corte" | "total" | "promo" | "chico" }[] = [
@@ -567,6 +567,7 @@ export const Ticket: React.FC = () => {
 
 const CAMPOS = [
   { etiqueta: "Nombre y apellido", valor: "Ana Pérez", clave: "nombre" as const },
+  { etiqueta: "DNI", valor: "30.123.456", clave: "dni" as const },
   { etiqueta: "Celular (WhatsApp)", valor: "263 4123456", clave: "celular" as const },
   { etiqueta: "Domicilio", valor: "Belgrano 450 · Las Catitas", clave: "domicilio" as const },
 ];
@@ -601,7 +602,7 @@ export const Registro: React.FC = () => {
         <Bloque
           paso="Una sola vez"
           titulo={["Tus datos,", "con domicilio."]}
-          sub="Nombre, celular y dónde vivís: quedan guardados en tu teléfono para los próximos pedidos."
+          sub="Nombre, DNI, celular y domicilio: quedan guardados en tu teléfono para los próximos pedidos."
           claro
           desde={8}
           ancho={vertical ? W - 170 * u : 640 * u}
@@ -748,6 +749,110 @@ export const Envio: React.FC = () => {
           />
           <Revelar texto="Listo para retirar." desde={m.listo - ANT} oro estilo={{ marginTop: 26 * u, fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 52 * u }} />
         </div>
+    </Escena>
+  );
+};
+
+/* ================= 7 bis. Pedidos en AGL ================= */
+
+/** Lugares de la captura de AGL · Pedidos (fracción del ancho y alto), medidos al sacarla (scripts/capturas.mjs). */
+const ZONAS_PEDIDO = {
+  datos: { x: 0.215, y: 0.395 },
+  listo: { x: 0.215, y: 0.906 },
+};
+
+export const Pedidos: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.pedidos;
+  const ancho = vertical ? W - 140 * u : 1120 * u;
+  const r = { left: vertical ? 70 * u : W - ancho - 110 * u, top: vertical ? H * 0.36 : H / 2 - ancho / 1.6 / 2 - 30 * u };
+  // Tamaño de la pantalla de la notebook (para ubicar el toque sobre la captura)
+  const bisel = ancho * 0.018;
+  const anchoPantalla = ancho - bisel * 2 - ancho * 0.008;
+  const altoPantalla = (ancho - bisel * 2) / 1.6;
+  // Llega el pedido: un aviso dorado que late sobre la notebook
+  const llega = anim(f, m.llega - ANT, 16, 0, 1, REBOTE);
+  const sale = anim(f, m.datos - ANT, 12);
+  const texto = vertical ? { left: 85 * u, top: 150 * u, width: W - 170 * u } : { left: 120 * u, top: 150 * u, width: 560 * u };
+  return (
+    <Escena duracion={E.pedidos.dur} fondo={<FondoLapis deriva={E.pedidos.desde} />}>
+      <PolvoOro semilla="pedidos" cantidad={24} />
+      <Camara
+        focos={[
+          { en: m.datos - 8, x: r.left + ancho * 0.3, y: r.top + ancho / 1.6 * 0.45, zoom: 1.08, dur: 30 },
+          { en: E.pedidos.dur - 36, x: W / 2, y: H / 2, zoom: 1, dur: 30 },
+        ]}
+      >
+        <Portatil
+          ancho={ancho}
+          estilo={{ left: r.left, top: r.top }}
+          entrada={-24}
+          titulo="sanbenito · AGL · Pedidos"
+          capturas={[{ src: "pc-agl-pedido.jpg", desde: 0 }]}
+          focos={[
+            { en: m.datos - 6, x: ZONAS_PEDIDO.datos.x, y: ZONAS_PEDIDO.datos.y, zoom: 1.9 },
+            { en: m.toque - 22, x: ZONAS_PEDIDO.listo.x, y: ZONAS_PEDIDO.listo.y, zoom: 1.7, dur: 18 },
+          ]}
+        >
+          <Toque x={ZONAS_PEDIDO.listo.x * anchoPantalla} y={ZONAS_PEDIDO.listo.y * altoPantalla} en={m.toque} tam={60 * u} />
+        </Portatil>
+        {/* Aviso de pedido nuevo */}
+        <div
+          style={{
+            position: "absolute",
+            left: r.left + ancho * (vertical ? 0.5 : 0.62),
+            top: r.top - 40 * u,
+            transform: `translate(-50%, ${(1 - llega) * 30 * u}px) scale(${0.7 + llega * 0.3})`,
+            opacity: llega * (1 - sale),
+            display: "flex",
+            alignItems: "center",
+            gap: 14 * u,
+            padding: `${14 * u}px ${26 * u}px`,
+            borderRadius: 999,
+            fontFamily: F.texto,
+            fontWeight: 600,
+            fontSize: 28 * u,
+            color: C.lapisNoche,
+            backgroundImage: `linear-gradient(105deg, ${C.oroSombra} 0%, ${C.oro} 24%, ${C.oroClaro} 46%, ${C.oro} 70%, ${C.oroSombra} 100%)`,
+            boxShadow: `0 ${14 * u}px ${30 * u}px -${10 * u}px rgba(0,0,0,0.6)`,
+          }}
+        >
+          <span style={{ width: 14 * u, height: 14 * u, borderRadius: "50%", background: C.carmesi, boxShadow: `0 0 0 ${6 * u * (1 - ((f - m.llega) % 20) / 20)}px rgba(161,29,51,0.35)` }} />
+          Pedido nuevo · Ana Pérez
+        </div>
+        {/* ¡Listo!: el sello del pedido */}
+        <div
+          style={{
+            position: "absolute",
+            left: r.left + ancho * (vertical ? 0.62 : 0.7),
+            top: r.top + (ancho / 1.6) * 0.55,
+            transform: `translate(-50%, -50%) rotate(-8deg) scale(${1.4 - anim(f, m.toque + 4, 12, 0, 0.4, REBOTE)})`,
+            opacity: anim(f, m.toque + 4, 8),
+            padding: `${10 * u}px ${28 * u}px`,
+            border: `${4 * u}px solid #1d6b3a`,
+            borderRadius: 14 * u,
+            color: "#1d6b3a",
+            background: "rgba(227,243,232,0.92)",
+            fontFamily: F.titulo,
+            fontWeight: 600,
+            fontSize: 56 * u,
+            letterSpacing: "0.04em",
+          }}
+        >
+          ¡LISTO!
+        </div>
+      </Camara>
+      <div style={{ position: "absolute", ...texto, opacity: 1 - anim(f, E.pedidos.dur - 24, 20) }}>
+        <Bloque
+          paso="AGL · Pedidos"
+          titulo={["Cada pedido,", "un ticket completo."]}
+          sub="Llega al instante con nombre, DNI, celular y domicilio. Un toque en «¡Pedido Listo!» y le avisa por WhatsApp."
+          desde={m.llega - 10}
+          ancho={texto.width}
+          estilo={{ position: "relative" }}
+        />
+      </div>
     </Escena>
   );
 };

@@ -1,7 +1,7 @@
 {
   "fps": 30,
   "compas": 80,
-  "duracion": 2390,
+  "duracion": 2630,
   "solape": 12,
   "escenas": {
     "apertura": {
@@ -32,82 +32,93 @@
       "desde": 1160,
       "dur": 160
     },
-    "ofertas": {
+    "pedidos": {
       "desde": 1320,
+      "dur": 200
+    },
+    "ofertas": {
+      "desde": 1520,
       "dur": 160
     },
     "temas": {
-      "desde": 1480,
+      "desde": 1680,
       "dur": 200
     },
     "negocio": {
-      "desde": 1680,
+      "desde": 1880,
       "dur": 240
     },
     "ubicacion": {
-      "desde": 1920,
-      "dur": 200
+      "desde": 2120,
+      "dur": 240
     },
     "cierre": {
-      "desde": 2120,
+      "desde": 2360,
       "dur": 270
     }
   },
   "momentos": {
     "apertura": {
-      "nueva": 34,
-      "letras": 53,
-      "eslogan": 80,
-      "internet": 126
+      "nueva": 33,
+      "letras": 52,
+      "eslogan": 78,
+      "internet": 129
     },
     "carrusel": {
-      "titulo": 29,
-      "tres": 56,
-      "mano": 111
+      "titulo": 28,
+      "tres": 57,
+      "mano": 112
     },
     "catalogo": {
-      "contador": 22,
-      "pasillos": 69,
-      "primero": 100,
-      "ultimo": 134
+      "contador": 21,
+      "pasillos": 68,
+      "primero": 97,
+      "ultimo": 132
     },
     "buscar": {
       "busca": 14,
-      "toque1": 92,
-      "toque2": 129
+      "toque1": 91,
+      "toque2": 128
     },
     "ticket": {
       "imprime": 19,
-      "promo": 61,
-      "total": 98
+      "promo": 60,
+      "total": 97
     },
     "registro": {
-      "nombre": 44,
-      "celular": 58,
-      "domicilio": 86,
-      "guardado": 117
+      "nombre": 42,
+      "dni": 56,
+      "celular": 75,
+      "domicilio": 104,
+      "guardado": 130
     },
     "envio": {
       "toque": 16,
-      "mensaje": 74,
-      "listo": 96
+      "mensaje": 70,
+      "listo": 93
+    },
+    "pedidos": {
+      "llega": 49,
+      "ticket": 98,
+      "datos": 124,
+      "toque": 148
     },
     "ofertas": {
       "afiches": 14,
-      "etiquetas": 79
+      "etiquetas": 75
     },
     "temas": {
       "dia": 17,
-      "noche": 28,
-      "fecha": 84,
-      "fiesta": 144
+      "noche": 29,
+      "fecha": 85,
+      "fiesta": 148
     },
     "negocio": {
       "panel": 24,
-      "precios": 64,
-      "fotos": 118,
-      "recorte": 138,
-      "tres": 182
+      "precios": 66,
+      "fotos": 121,
+      "recorte": 143,
+      "tres": 184
     },
     "ubicacion": {
       "pinA": 34,
@@ -115,8 +126,8 @@
     },
     "cierre": {
       "letras": 14,
-      "eslogan": 44,
-      "cta": 66
+      "eslogan": 42,
+      "cta": 59
     }
   },
   "voz": [
@@ -124,25 +135,25 @@
       "escena": "apertura",
       "archivo": "apertura.wav",
       "desde": 14,
-      "dur": 129
+      "dur": 133
     },
     {
       "escena": "carrusel",
       "archivo": "carrusel.wav",
       "desde": 214,
-      "dur": 109
+      "dur": 112
     },
     {
       "escena": "catalogo",
       "archivo": "catalogo.wav",
       "desde": 374,
-      "dur": 131
+      "dur": 128
     },
     {
       "escena": "buscar",
       "archivo": "buscar.wav",
       "desde": 574,
-      "dur": 131
+      "dur": 130
     },
     {
       "escena": "ticket",
@@ -154,43 +165,49 @@
       "escena": "registro",
       "archivo": "registro.wav",
       "desde": 974,
-      "dur": 142
+      "dur": 156
     },
     {
       "escena": "envio",
       "archivo": "envio.wav",
       "desde": 1174,
-      "dur": 112
+      "dur": 111
+    },
+    {
+      "escena": "pedidos",
+      "archivo": "pedidos.wav",
+      "desde": 1334,
+      "dur": 164
     },
     {
       "escena": "ofertas",
       "archivo": "ofertas.wav",
-      "desde": 1334,
-      "dur": 122
+      "desde": 1534,
+      "dur": 123
     },
     {
       "escena": "temas",
       "archivo": "temas.wav",
-      "desde": 1494,
-      "dur": 146
+      "desde": 1694,
+      "dur": 152
     },
     {
       "escena": "negocio",
       "archivo": "negocio.wav",
-      "desde": 1694,
+      "desde": 1894,
       "dur": 197
     },
     {
       "escena": "ubicacion",
       "archivo": "ubicacion.wav",
-      "desde": 1934,
-      "dur": 168
+      "desde": 2134,
+      "dur": 171
     },
     {
       "escena": "cierre",
       "archivo": "cierre.wav",
-      "desde": 2134,
-      "dur": 108
+      "desde": 2374,
+      "dur": 107
     }
   ],
   "subtitulos": [
@@ -206,11 +223,11 @@
         {
           "t": "a",
           "d": 27,
-          "h": 32
+          "h": 31
         },
         {
           "t": "la",
-          "d": 32,
+          "d": 31,
           "h": 34
         },
         {
@@ -222,7 +239,7 @@
     },
     {
       "desde": 35,
-      "hasta": 75,
+      "hasta": 73,
       "palabras": [
         {
           "t": "página",
@@ -232,70 +249,70 @@
         {
           "t": "de",
           "d": 49,
-          "h": 54
+          "h": 53
         },
         {
           "t": "San",
-          "d": 54,
-          "h": 58
+          "d": 53,
+          "h": 56
         },
         {
           "t": "Benito!",
-          "d": 58,
-          "h": 70
+          "d": 56,
+          "h": 69
         }
       ]
     },
     {
-      "desde": 75,
-      "hasta": 106,
+      "desde": 73,
+      "hasta": 107,
       "palabras": [
         {
           "t": "Tu",
-          "d": 78,
-          "h": 80
+          "d": 76,
+          "h": 79
         },
         {
           "t": "mejor",
-          "d": 80,
-          "h": 88
+          "d": 79,
+          "h": 86
         },
         {
           "t": "elección,",
-          "d": 88,
+          "d": 86,
           "h": 102
         }
       ]
     },
     {
-      "desde": 106,
-      "hasta": 144,
+      "desde": 107,
+      "hasta": 147,
       "palabras": [
         {
           "t": "¡ahora",
-          "d": 109,
+          "d": 110,
           "h": 115
         },
         {
           "t": "también",
           "d": 115,
-          "h": 123
+          "h": 125
         },
         {
           "t": "en",
-          "d": 123,
-          "h": 126
+          "d": 125,
+          "h": 129
         },
         {
           "t": "internet!",
-          "d": 126,
-          "h": 134
+          "d": 129,
+          "h": 137
         }
       ]
     },
     {
       "desde": 211,
-      "hasta": 227,
+      "hasta": 226,
       "palabras": [
         {
           "t": "¡Mirá!",
@@ -305,29 +322,29 @@
       ]
     },
     {
-      "desde": 227,
+      "desde": 226,
       "hasta": 247,
       "palabras": [
         {
           "t": "Todo",
-          "d": 230,
-          "h": 235
+          "d": 229,
+          "h": 234
         },
         {
           "t": "el",
-          "d": 235,
-          "h": 240
+          "d": 234,
+          "h": 238
         },
         {
           "t": "almacén",
-          "d": 240,
+          "d": 238,
           "h": 250
         }
       ]
     },
     {
       "desde": 247,
-      "hasta": 277,
+      "hasta": 279,
       "palabras": [
         {
           "t": "en",
@@ -342,247 +359,247 @@
         {
           "t": "dimensiones,",
           "d": 257,
-          "h": 278
+          "h": 279
         }
       ]
     },
     {
-      "desde": 277,
-      "hasta": 302,
+      "desde": 279,
+      "hasta": 304,
       "palabras": [
         {
           "t": "¡como",
-          "d": 280,
-          "h": 285
+          "d": 282,
+          "h": 286
         },
         {
           "t": "si",
-          "d": 285,
-          "h": 289
+          "d": 286,
+          "h": 291
         },
         {
           "t": "lo",
-          "d": 289,
-          "h": 293
+          "d": 291,
+          "h": 295
         },
         {
           "t": "tuvieras",
-          "d": 293,
-          "h": 305
+          "d": 295,
+          "h": 307
         }
       ]
     },
     {
-      "desde": 302,
-      "hasta": 327,
+      "desde": 304,
+      "hasta": 328,
       "palabras": [
         {
           "t": "en",
-          "d": 305,
-          "h": 308
+          "d": 307,
+          "h": 310
         },
         {
           "t": "la",
-          "d": 308,
-          "h": 311
+          "d": 310,
+          "h": 313
         },
         {
           "t": "mano!",
-          "d": 311,
-          "h": 317
+          "d": 313,
+          "h": 318
         }
       ]
     },
     {
       "desde": 371,
-      "hasta": 407,
+      "hasta": 406,
       "palabras": [
         {
           "t": "¡Una",
           "d": 374,
-          "h": 379
+          "h": 378
         },
         {
           "t": "gran",
-          "d": 379,
+          "d": 378,
           "h": 382
         },
         {
           "t": "variedad",
           "d": 382,
-          "h": 396
+          "h": 394
         },
         {
           "t": "de",
-          "d": 396,
+          "d": 394,
           "h": 397
         },
         {
           "t": "productos,",
           "d": 397,
-          "h": 410
+          "h": 409
         }
       ]
     },
     {
-      "desde": 407,
-      "hasta": 445,
+      "desde": 406,
+      "hasta": 443,
       "palabras": [
         {
           "t": "en",
-          "d": 410,
-          "h": 423
+          "d": 409,
+          "h": 421
         },
         {
           "t": "15",
-          "d": 424,
-          "h": 426
+          "d": 421,
+          "h": 424
         },
         {
           "t": "pasillos,",
-          "d": 430,
-          "h": 447
+          "d": 428,
+          "h": 445
         }
       ]
     },
     {
-      "desde": 445,
-      "hasta": 502,
+      "desde": 443,
+      "hasta": 499,
       "palabras": [
         {
           "t": "del",
-          "d": 448,
-          "h": 457
+          "d": 446,
+          "h": 454
         },
         {
           "t": "almacén",
-          "d": 458,
-          "h": 466
+          "d": 455,
+          "h": 463
         },
         {
           "t": "a",
-          "d": 475,
-          "h": 479
+          "d": 472,
+          "h": 476
         },
         {
           "t": "la",
-          "d": 479,
-          "h": 480
+          "d": 476,
+          "h": 476
         },
         {
           "t": "perfumería!",
-          "d": 481,
-          "h": 492
+          "d": 477,
+          "h": 489
         }
       ]
     },
     {
       "desde": 571,
-      "hasta": 616,
+      "hasta": 617,
       "palabras": [
         {
           "t": "Escribí",
           "d": 574,
-          "h": 578
+          "h": 584
         },
         {
           "t": "las",
-          "d": 582,
-          "h": 585
+          "d": 584,
+          "h": 588
         },
         {
           "t": "primeras",
-          "d": 585,
-          "h": 599
+          "d": 588,
+          "h": 600
         },
         {
           "t": "letras,",
-          "d": 599,
-          "h": 613
+          "d": 600,
+          "h": 614
         }
       ]
     },
     {
-      "desde": 616,
+      "desde": 617,
       "hasta": 639,
       "palabras": [
         {
           "t": "elegí",
-          "d": 619,
-          "h": 628
+          "d": 620,
+          "h": 629
         },
         {
           "t": "de",
-          "d": 628,
-          "h": 631
+          "d": 629,
+          "h": 632
         },
         {
           "t": "la",
-          "d": 631,
-          "h": 634
+          "d": 632,
+          "h": 635
         },
         {
           "t": "lista,",
-          "d": 634,
+          "d": 635,
           "h": 642
         }
       ]
     },
     {
       "desde": 639,
-      "hasta": 668,
+      "hasta": 666,
       "palabras": [
         {
           "t": "¡y",
           "d": 642,
-          "h": 653
+          "h": 651
         },
         {
           "t": "sumalo",
-          "d": 654,
-          "h": 657
+          "d": 652,
+          "h": 656
         },
         {
           "t": "al",
-          "d": 662,
-          "h": 665
+          "d": 660,
+          "h": 663
         },
         {
           "t": "ticket",
-          "d": 665,
-          "h": 671
+          "d": 663,
+          "h": 669
         }
       ]
     },
     {
-      "desde": 668,
+      "desde": 666,
       "hasta": 710,
       "palabras": [
         {
           "t": "con",
-          "d": 671,
-          "h": 680
+          "d": 669,
+          "h": 677
         },
         {
           "t": "un",
-          "d": 680,
-          "h": 683
+          "d": 677,
+          "h": 682
         },
         {
           "t": "solo",
-          "d": 683,
-          "h": 689
+          "d": 682,
+          "h": 688
         },
         {
           "t": "toque!",
-          "d": 689,
+          "d": 688,
           "h": 700
         }
       ]
     },
     {
       "desde": 771,
-      "hasta": 781,
+      "hasta": 782,
       "palabras": [
         {
           "t": "¡Y",
@@ -597,22 +614,22 @@
         {
           "t": "ticket",
           "d": 779,
-          "h": 784
+          "h": 785
         }
       ]
     },
     {
-      "desde": 781,
-      "hasta": 813,
+      "desde": 782,
+      "hasta": 812,
       "palabras": [
         {
           "t": "se",
-          "d": 784,
-          "h": 790
+          "d": 785,
+          "h": 791
         },
         {
           "t": "arma",
-          "d": 790,
+          "d": 791,
           "h": 795
         },
         {
@@ -623,12 +640,12 @@
       ]
     },
     {
-      "desde": 813,
-      "hasta": 853,
+      "desde": 812,
+      "hasta": 852,
       "palabras": [
         {
           "t": "Con",
-          "d": 816,
+          "d": 815,
           "h": 818
         },
         {
@@ -649,39 +666,39 @@
         {
           "t": "y",
           "d": 853,
-          "h": 856
+          "h": 855
         }
       ]
     },
     {
-      "desde": 853,
+      "desde": 852,
       "hasta": 891,
       "palabras": [
         {
           "t": "el",
-          "d": 856,
-          "h": 858
+          "d": 855,
+          "h": 857
         },
         {
           "t": "total",
-          "d": 858,
+          "d": 857,
           "h": 863
         },
         {
           "t": "al",
           "d": 863,
-          "h": 869
+          "h": 868
         },
         {
           "t": "instante.",
-          "d": 869,
+          "d": 868,
           "h": 881
         }
       ]
     },
     {
       "desde": 971,
-      "hasta": 988,
+      "hasta": 987,
       "palabras": [
         {
           "t": "La",
@@ -696,117 +713,133 @@
         {
           "t": "vez",
           "d": 984,
-          "h": 991
+          "h": 990
         }
       ]
     },
     {
-      "desde": 988,
-      "hasta": 1014,
+      "desde": 987,
+      "hasta": 1011,
       "palabras": [
         {
           "t": "ponés",
-          "d": 991,
-          "h": 1000
+          "d": 990,
+          "h": 998
         },
         {
           "t": "tu",
-          "d": 1000,
-          "h": 1004
+          "d": 998,
+          "h": 1003
         },
         {
           "t": "nombre,",
-          "d": 1004,
-          "h": 1011
+          "d": 1003,
+          "h": 1009
         }
       ]
     },
     {
-      "desde": 1014,
-      "hasta": 1038,
+      "desde": 1011,
+      "hasta": 1032,
       "palabras": [
         {
           "t": "tu",
+          "d": 1014,
+          "h": 1017
+        },
+        {
+          "t": "DNI,",
           "d": 1017,
-          "h": 1019
+          "h": 1029
+        }
+      ]
+    },
+    {
+      "desde": 1032,
+      "hasta": 1054,
+      "palabras": [
+        {
+          "t": "tu",
+          "d": 1035,
+          "h": 1035
         },
         {
           "t": "número",
-          "d": 1019,
-          "h": 1026
+          "d": 1035,
+          "h": 1042
         },
         {
           "t": "de",
-          "d": 1026,
-          "h": 1032
-        },
-        {
-          "t": "celular",
-          "d": 1032,
-          "h": 1041
-        }
-      ]
-    },
-    {
-      "desde": 1038,
-      "hasta": 1063,
-      "palabras": [
-        {
-          "t": "y",
-          "d": 1041,
-          "h": 1044
-        },
-        {
-          "t": "tu",
-          "d": 1044,
+          "d": 1042,
           "h": 1047
         },
         {
-          "t": "domicilio,",
+          "t": "celular",
           "d": 1047,
-          "h": 1066
+          "h": 1057
         }
       ]
     },
     {
-      "desde": 1063,
-      "hasta": 1087,
+      "desde": 1054,
+      "hasta": 1079,
       "palabras": [
         {
-          "t": "¡y",
-          "d": 1066,
-          "h": 1073
-        },
-        {
-          "t": "queda",
-          "d": 1073,
-          "h": 1077
-        },
-        {
-          "t": "guardado",
-          "d": 1077,
-          "h": 1090
-        }
-      ]
-    },
-    {
-      "desde": 1087,
-      "hasta": 1120,
-      "palabras": [
-        {
-          "t": "en",
-          "d": 1090,
-          "h": 1092
+          "t": "y",
+          "d": 1057,
+          "h": 1062
         },
         {
           "t": "tu",
-          "d": 1092,
-          "h": 1095
+          "d": 1062,
+          "h": 1064
+        },
+        {
+          "t": "domicilio,",
+          "d": 1064,
+          "h": 1082
+        }
+      ]
+    },
+    {
+      "desde": 1079,
+      "hasta": 1099,
+      "palabras": [
+        {
+          "t": "¡y",
+          "d": 1082,
+          "h": 1087
+        },
+        {
+          "t": "queda",
+          "d": 1087,
+          "h": 1091
+        },
+        {
+          "t": "guardado",
+          "d": 1091,
+          "h": 1102
+        }
+      ]
+    },
+    {
+      "desde": 1099,
+      "hasta": 1133,
+      "palabras": [
+        {
+          "t": "en",
+          "d": 1102,
+          "h": 1105
+        },
+        {
+          "t": "tu",
+          "d": 1105,
+          "h": 1108
         },
         {
           "t": "teléfono!",
-          "d": 1095,
-          "h": 1110
+          "d": 1108,
+          "h": 1123
         }
       ]
     },
@@ -822,11 +855,11 @@
         {
           "t": "enviás",
           "d": 1177,
-          "h": 1184
+          "h": 1183
         },
         {
           "t": "al",
-          "d": 1184,
+          "d": 1183,
           "h": 1187
         },
         {
@@ -838,620 +871,755 @@
     },
     {
       "desde": 1199,
-      "hasta": 1241,
+      "hasta": 1236,
       "palabras": [
         {
           "t": "¡y",
           "d": 1202,
-          "h": 1209
+          "h": 1208
         },
         {
           "t": "te",
-          "d": 1209,
-          "h": 1213
+          "d": 1208,
+          "h": 1211
         },
         {
           "t": "avisamos",
-          "d": 1213,
-          "h": 1224
+          "d": 1211,
+          "h": 1223
         },
         {
           "t": "por",
-          "d": 1224,
-          "h": 1230
+          "d": 1223,
+          "h": 1229
         },
         {
           "t": "WhatsApp",
-          "d": 1231,
-          "h": 1237
+          "d": 1229,
+          "h": 1234
         }
       ]
     },
     {
-      "desde": 1241,
-      "hasta": 1294,
+      "desde": 1236,
+      "hasta": 1293,
       "palabras": [
         {
           "t": "apenas",
-          "d": 1244,
-          "h": 1249
+          "d": 1239,
+          "h": 1247
         },
         {
           "t": "esté",
-          "d": 1249,
-          "h": 1256
+          "d": 1247,
+          "h": 1253
         },
         {
           "t": "listo",
-          "d": 1256,
-          "h": 1265
+          "d": 1253,
+          "h": 1263
         },
         {
           "t": "para",
-          "d": 1265,
-          "h": 1270
+          "d": 1263,
+          "h": 1268
         },
         {
           "t": "retirar!",
-          "d": 1270,
-          "h": 1284
+          "d": 1268,
+          "h": 1283
         }
       ]
     },
     {
       "desde": 1331,
-      "hasta": 1366,
+      "hasta": 1354,
       "palabras": [
         {
-          "t": "¡Ofertas",
+          "t": "Del",
           "d": 1334,
-          "h": 1343
+          "h": 1338
         },
         {
-          "t": "todas",
-          "d": 1343,
-          "h": 1351
+          "t": "otro",
+          "d": 1338,
+          "h": 1342
         },
         {
-          "t": "las",
-          "d": 1351,
-          "h": 1357
-        },
-        {
-          "t": "semanas!",
-          "d": 1357,
-          "h": 1369
+          "t": "lado,",
+          "d": 1342,
+          "h": 1350
         }
       ]
     },
     {
-      "desde": 1366,
-      "hasta": 1408,
+      "desde": 1354,
+      "hasta": 1392,
       "palabras": [
         {
-          "t": "Y",
+          "t": "el",
+          "d": 1357,
+          "h": 1358
+        },
+        {
+          "t": "negocio",
+          "d": 1358,
+          "h": 1368
+        },
+        {
+          "t": "recibe",
           "d": 1369,
+          "h": 1374
+        },
+        {
+          "t": "tu",
+          "d": 1381,
           "h": 1384
         },
         {
-          "t": "precios",
+          "t": "pedido",
           "d": 1384,
-          "h": 1393
-        },
-        {
-          "t": "por",
-          "d": 1393,
-          "h": 1399
-        },
-        {
-          "t": "cantidad,",
-          "d": 1399,
-          "h": 1411
+          "h": 1395
         }
       ]
     },
     {
-      "desde": 1408,
-      "hasta": 1459,
+      "desde": 1392,
+      "hasta": 1421,
       "palabras": [
         {
-          "t": "que",
-          "d": 1411,
-          "h": 1420
+          "t": "en",
+          "d": 1395,
+          "h": 1397
+        },
+        {
+          "t": "AGL",
+          "d": 1397,
+          "h": 1411
         },
         {
           "t": "el",
-          "d": 1420,
-          "h": 1423
+          "d": 1416,
+          "h": 1419
         },
         {
-          "t": "ticket",
-          "d": 1423,
-          "h": 1428
-        },
-        {
-          "t": "aplica",
-          "d": 1428,
-          "h": 1442
-        },
-        {
-          "t": "solo.",
-          "d": 1442,
-          "h": 1449
+          "t": "ticket,",
+          "d": 1419,
+          "h": 1424
         }
       ]
     },
     {
-      "desde": 1491,
-      "hasta": 1523,
+      "desde": 1421,
+      "hasta": 1462,
       "palabras": [
         {
-          "t": "¿De",
-          "d": 1494,
-          "h": 1498
+          "t": "con",
+          "d": 1424,
+          "h": 1432
         },
         {
-          "t": "día",
-          "d": 1498,
-          "h": 1502
+          "t": "todos",
+          "d": 1432,
+          "h": 1440
         },
         {
-          "t": "o",
-          "d": 1502,
-          "h": 1506
+          "t": "tus",
+          "d": 1440,
+          "h": 1444
         },
         {
-          "t": "de",
-          "d": 1506,
-          "h": 1508
-        },
-        {
-          "t": "noche?",
-          "d": 1508,
-          "h": 1516
+          "t": "datos.",
+          "d": 1444,
+          "h": 1452
         }
       ]
     },
     {
-      "desde": 1523,
-      "hasta": 1553,
+      "desde": 1462,
+      "hasta": 1504,
       "palabras": [
         {
-          "t": "¡Como",
-          "d": 1526,
-          "h": 1531
+          "t": "¡Un",
+          "d": 1465,
+          "h": 1469
         },
         {
-          "t": "más",
-          "d": 1531,
-          "h": 1537
+          "t": "toque",
+          "d": 1469,
+          "h": 1476
         },
         {
-          "t": "te",
-          "d": 1537,
-          "h": 1540
+          "t": "y",
+          "d": 1476,
+          "h": 1479
         },
         {
-          "t": "guste!",
-          "d": 1540,
+          "t": "queda",
+          "d": 1479,
+          "h": 1482
+        },
+        {
+          "t": "listo!",
+          "d": 1482,
+          "h": 1494
+        }
+      ]
+    },
+    {
+      "desde": 1531,
+      "hasta": 1565,
+      "palabras": [
+        {
+          "t": "¡Ofertas",
+          "d": 1534,
+          "h": 1544
+        },
+        {
+          "t": "todas",
+          "d": 1544,
           "h": 1551
-        }
-      ]
-    },
-    {
-      "desde": 1553,
-      "hasta": 1595,
-      "palabras": [
+        },
         {
-          "t": "Y",
-          "d": 1556,
+          "t": "las",
+          "d": 1551,
           "h": 1558
         },
         {
-          "t": "en",
+          "t": "semanas!",
           "d": 1558,
-          "h": 1560
-        },
-        {
-          "t": "cada",
-          "d": 1560,
-          "h": 1564
-        },
-        {
-          "t": "fecha",
-          "d": 1564,
-          "h": 1574
-        },
-        {
-          "t": "especial,",
-          "d": 1574,
-          "h": 1589
+          "h": 1568
         }
       ]
     },
     {
-      "desde": 1595,
-      "hasta": 1612,
+      "desde": 1565,
+      "hasta": 1604,
       "palabras": [
         {
-          "t": "¡la",
-          "d": 1598,
-          "h": 1600
+          "t": "Y",
+          "d": 1568,
+          "h": 1582
         },
         {
-          "t": "página",
-          "d": 1600,
-          "h": 1608
+          "t": "precios",
+          "d": 1582,
+          "h": 1590
         },
         {
-          "t": "se",
-          "d": 1608,
-          "h": 1615
+          "t": "por",
+          "d": 1590,
+          "h": 1596
+        },
+        {
+          "t": "cantidad,",
+          "d": 1596,
+          "h": 1607
         }
       ]
     },
     {
-      "desde": 1612,
-      "hasta": 1644,
+      "desde": 1604,
+      "hasta": 1657,
       "palabras": [
         {
-          "t": "viste",
-          "d": 1615,
-          "h": 1621
+          "t": "que",
+          "d": 1607,
+          "h": 1617
         },
         {
-          "t": "de",
-          "d": 1621,
+          "t": "el",
+          "d": 1617,
+          "h": 1619
+        },
+        {
+          "t": "ticket",
+          "d": 1619,
           "h": 1625
         },
         {
-          "t": "fiesta!",
+          "t": "aplica",
           "d": 1625,
-          "h": 1634
+          "h": 1640
+        },
+        {
+          "t": "solo.",
+          "d": 1640,
+          "h": 1647
         }
       ]
     },
     {
       "desde": 1691,
-      "hasta": 1720,
+      "hasta": 1723,
       "palabras": [
         {
-          "t": "Desde",
+          "t": "¿De",
           "d": 1694,
           "h": 1698
         },
         {
-          "t": "su",
+          "t": "día",
           "d": 1698,
-          "h": 1704
+          "h": 1702
         },
         {
-          "t": "panel,",
-          "d": 1704,
-          "h": 1712
+          "t": "o",
+          "d": 1702,
+          "h": 1707
+        },
+        {
+          "t": "de",
+          "d": 1707,
+          "h": 1710
+        },
+        {
+          "t": "noche?",
+          "d": 1710,
+          "h": 1717
         }
       ]
     },
     {
-      "desde": 1720,
-      "hasta": 1751,
+      "desde": 1723,
+      "hasta": 1754,
       "palabras": [
         {
-          "t": "el",
-          "d": 1723,
-          "h": 1723
+          "t": "¡Como",
+          "d": 1726,
+          "h": 1731
         },
         {
-          "t": "negocio",
-          "d": 1723,
-          "h": 1735
+          "t": "más",
+          "d": 1731,
+          "h": 1738
         },
         {
-          "t": "cambia",
-          "d": 1735,
-          "h": 1744
+          "t": "te",
+          "d": 1738,
+          "h": 1741
         },
         {
-          "t": "precios",
-          "d": 1744,
-          "h": 1754
+          "t": "guste!",
+          "d": 1741,
+          "h": 1752
         }
       ]
     },
     {
-      "desde": 1751,
-      "hasta": 1780,
+      "desde": 1754,
+      "hasta": 1797,
       "palabras": [
         {
-          "t": "y",
-          "d": 1754,
-          "h": 1758
+          "t": "Y",
+          "d": 1757,
+          "h": 1759
         },
         {
-          "t": "ofertas",
-          "d": 1758,
-          "h": 1768
+          "t": "en",
+          "d": 1759,
+          "h": 1761
         },
         {
-          "t": "al",
-          "d": 1768,
-          "h": 1774
+          "t": "cada",
+          "d": 1761,
+          "h": 1765
         },
         {
-          "t": "toque,",
-          "d": 1774,
-          "h": 1783
+          "t": "fecha",
+          "d": 1765,
+          "h": 1776
+        },
+        {
+          "t": "especial,",
+          "d": 1776,
+          "h": 1789
         }
       ]
     },
     {
-      "desde": 1780,
-      "hasta": 1808,
+      "desde": 1797,
+      "hasta": 1815,
       "palabras": [
         {
-          "t": "¡y",
-          "d": 1783,
-          "h": 1791
+          "t": "¡la",
+          "d": 1800,
+          "h": 1803
         },
         {
-          "t": "sube",
-          "d": 1791,
-          "h": 1798
-        },
-        {
-          "t": "fotos",
-          "d": 1798,
-          "h": 1805
-        },
-        {
-          "t": "que",
-          "d": 1805,
+          "t": "página",
+          "d": 1803,
           "h": 1811
-        }
-      ]
-    },
-    {
-      "desde": 1808,
-      "hasta": 1839,
-      "palabras": [
+        },
         {
           "t": "se",
           "d": 1811,
-          "h": 1815
+          "h": 1818
+        }
+      ]
+    },
+    {
+      "desde": 1815,
+      "hasta": 1850,
+      "palabras": [
+        {
+          "t": "viste",
+          "d": 1818,
+          "h": 1825
         },
         {
-          "t": "recortan",
-          "d": 1816,
-          "h": 1821
+          "t": "de",
+          "d": 1825,
+          "h": 1828
         },
         {
-          "t": "solas",
-          "d": 1827,
-          "h": 1837
+          "t": "fiesta!",
+          "d": 1828,
+          "h": 1840
+        }
+      ]
+    },
+    {
+      "desde": 1891,
+      "hasta": 1920,
+      "palabras": [
+        {
+          "t": "Desde",
+          "d": 1894,
+          "h": 1898
         },
+        {
+          "t": "su",
+          "d": 1898,
+          "h": 1905
+        },
+        {
+          "t": "panel,",
+          "d": 1905,
+          "h": 1913
+        }
+      ]
+    },
+    {
+      "desde": 1920,
+      "hasta": 1953,
+      "palabras": [
+        {
+          "t": "el",
+          "d": 1923,
+          "h": 1925
+        },
+        {
+          "t": "negocio",
+          "d": 1925,
+          "h": 1938
+        },
+        {
+          "t": "cambia",
+          "d": 1938,
+          "h": 1947
+        },
+        {
+          "t": "precios",
+          "d": 1947,
+          "h": 1956
+        }
+      ]
+    },
+    {
+      "desde": 1953,
+      "hasta": 1985,
+      "palabras": [
         {
           "t": "y",
-          "d": 1837,
-          "h": 1839
-        }
-      ]
-    },
-    {
-      "desde": 1839,
-      "hasta": 1896,
-      "palabras": [
-        {
-          "t": "aparecen",
-          "d": 1842,
-          "h": 1854
+          "d": 1956,
+          "h": 1961
         },
         {
-          "t": "en",
-          "d": 1854,
-          "h": 1858
-        },
-        {
-          "t": "tres",
-          "d": 1858,
-          "h": 1863
-        },
-        {
-          "t": "dimensiones!",
-          "d": 1863,
-          "h": 1886
-        }
-      ]
-    },
-    {
-      "desde": 1931,
-      "hasta": 1965,
-      "palabras": [
-        {
-          "t": "¡Te",
-          "d": 1934,
-          "h": 1937
-        },
-        {
-          "t": "esperamos",
-          "d": 1937,
-          "h": 1948
-        },
-        {
-          "t": "en",
-          "d": 1948,
-          "h": 1952
-        },
-        {
-          "t": "Las",
-          "d": 1952,
-          "h": 1954
-        },
-        {
-          "t": "Catitas,",
-          "d": 1954,
-          "h": 1968
-        }
-      ]
-    },
-    {
-      "desde": 1965,
-      "hasta": 2017,
-      "palabras": [
-        {
-          "t": "en",
-          "d": 1968,
+          "t": "ofertas",
+          "d": 1961,
           "h": 1971
         },
         {
-          "t": "Emilio",
-          "d": 1972,
-          "h": 1975
+          "t": "al",
+          "d": 1971,
+          "h": 1977
         },
         {
-          "t": "Civit",
-          "d": 1976,
-          "h": 1979
-        },
-        {
-          "t": "93,",
-          "d": 1980,
-          "h": 2007
+          "t": "toque,",
+          "d": 1977,
+          "h": 1988
         }
       ]
     },
     {
-      "desde": 2020,
-      "hasta": 2047,
+      "desde": 1985,
+      "hasta": 2013,
       "palabras": [
         {
-          "t": "y",
-          "d": 2023,
+          "t": "¡y",
+          "d": 1988,
+          "h": 1994
+        },
+        {
+          "t": "sube",
+          "d": 1994,
+          "h": 2001
+        },
+        {
+          "t": "fotos",
+          "d": 2001,
+          "h": 2010
+        },
+        {
+          "t": "que",
+          "d": 2010,
+          "h": 2016
+        }
+      ]
+    },
+    {
+      "desde": 2013,
+      "hasta": 2044,
+      "palabras": [
+        {
+          "t": "se",
+          "d": 2016,
+          "h": 2020
+        },
+        {
+          "t": "recortan",
+          "d": 2021,
           "h": 2026
         },
         {
-          "t": "en",
-          "d": 2026,
-          "h": 2029
-        },
-        {
-          "t": "La",
-          "d": 2029,
-          "h": 2031
-        },
-        {
-          "t": "Dormida,",
+          "t": "solas",
           "d": 2031,
-          "h": 2043
+          "h": 2042
+        },
+        {
+          "t": "y",
+          "d": 2042,
+          "h": 2044
         }
       ]
     },
     {
-      "desde": 2047,
+      "desde": 2044,
       "hasta": 2097,
       "palabras": [
         {
-          "t": "en",
-          "d": 2050,
-          "h": 2053
-        },
-        {
-          "t": "Remo",
-          "d": 2054,
+          "t": "aparecen",
+          "d": 2047,
           "h": 2057
         },
         {
-          "t": "Falsiani",
-          "d": 2058,
+          "t": "en",
+          "d": 2057,
           "h": 2061
         },
         {
-          "t": "55!",
+          "t": "tres",
           "d": 2061,
+          "h": 2065
+        },
+        {
+          "t": "dimensiones!",
+          "d": 2065,
           "h": 2087
         }
       ]
     },
     {
       "desde": 2131,
-      "hasta": 2150,
+      "hasta": 2173,
       "palabras": [
         {
-          "t": "San",
+          "t": "¡Te",
           "d": 2134,
-          "h": 2138
+          "h": 2137
         },
         {
-          "t": "Benito,",
-          "d": 2138,
-          "h": 2150
-        }
-      ]
-    },
-    {
-      "desde": 2150,
-      "hasta": 2183,
-      "palabras": [
+          "t": "esperamos",
+          "d": 2137,
+          "h": 2147
+        },
         {
-          "t": "tu",
-          "d": 2153,
+          "t": "en",
+          "d": 2147,
+          "h": 2151
+        },
+        {
+          "t": "Las",
+          "d": 2151,
           "h": 2154
         },
         {
-          "t": "mejor",
+          "t": "Catitas,",
           "d": 2154,
-          "h": 2164
+          "h": 2168
+        }
+      ]
+    },
+    {
+      "desde": 2173,
+      "hasta": 2210,
+      "palabras": [
+        {
+          "t": "en",
+          "d": 2176,
+          "h": 2178
+        },
+        {
+          "t": "Emilio",
+          "d": 2179,
+          "h": 2184
+        },
+        {
+          "t": "Civit",
+          "d": 2185,
+          "h": 2190
+        },
+        {
+          "t": "93,",
+          "d": 2190,
+          "h": 2207
+        }
+      ]
+    },
+    {
+      "desde": 2210,
+      "hasta": 2247,
+      "palabras": [
+        {
+          "t": "y",
+          "d": 2213,
+          "h": 2225
+        },
+        {
+          "t": "en",
+          "d": 2225,
+          "h": 2228
+        },
+        {
+          "t": "La",
+          "d": 2228,
+          "h": 2230
+        },
+        {
+          "t": "Dormida,",
+          "d": 2230,
+          "h": 2242
+        }
+      ]
+    },
+    {
+      "desde": 2247,
+      "hasta": 2306,
+      "palabras": [
+        {
+          "t": "en",
+          "d": 2250,
+          "h": 2253
+        },
+        {
+          "t": "Remo",
+          "d": 2254,
+          "h": 2261
+        },
+        {
+          "t": "Falsiani",
+          "d": 2262,
+          "h": 2270
+        },
+        {
+          "t": "55!",
+          "d": 2271,
+          "h": 2296
+        }
+      ]
+    },
+    {
+      "desde": 2371,
+      "hasta": 2388,
+      "palabras": [
+        {
+          "t": "San",
+          "d": 2374,
+          "h": 2379
+        },
+        {
+          "t": "Benito,",
+          "d": 2379,
+          "h": 2391
+        }
+      ]
+    },
+    {
+      "desde": 2388,
+      "hasta": 2415,
+      "palabras": [
+        {
+          "t": "tu",
+          "d": 2391,
+          "h": 2394
+        },
+        {
+          "t": "mejor",
+          "d": 2394,
+          "h": 2403
         },
         {
           "t": "elección.",
-          "d": 2164,
-          "h": 2179
+          "d": 2403,
+          "h": 2417
         }
       ]
     },
     {
-      "desde": 2183,
-      "hasta": 2212,
+      "desde": 2415,
+      "hasta": 2451,
       "palabras": [
         {
           "t": "¡Entrá",
-          "d": 2186,
-          "h": 2197
+          "d": 2418,
+          "h": 2426
         },
         {
           "t": "ya",
-          "d": 2197,
-          "h": 2201
+          "d": 2436,
+          "h": 2441
         },
         {
           "t": "y",
-          "d": 2201,
-          "h": 2204
+          "d": 2441,
+          "h": 2443
         },
         {
           "t": "conocé",
-          "d": 2204,
-          "h": 2215
+          "d": 2443,
+          "h": 2454
         }
       ]
     },
     {
-      "desde": 2212,
-      "hasta": 2243,
+      "desde": 2451,
+      "hasta": 2481,
       "palabras": [
         {
           "t": "la",
-          "d": 2215,
-          "h": 2219
+          "d": 2454,
+          "h": 2457
         },
         {
           "t": "nueva",
-          "d": 2219,
-          "h": 2223
+          "d": 2457,
+          "h": 2462
         },
         {
           "t": "página!",
-          "d": 2223,
-          "h": 2233
+          "d": 2462,
+          "h": 2471
         }
       ]
     }
@@ -1462,8 +1630,9 @@
     "catalogo": "¡Una gran variedad de productos, en quince pasillos, del almacén a la perfumería!",
     "buscar": "Escribí las primeras letras, elegí de la lista, ¡y sumalo al ticket con un solo toque!",
     "ticket": "¡Y el ticket se arma solito! Con las promociones aplicadas y el total al instante.",
-    "registro": "La primera vez ponés tu nombre, tu número de celular y tu domicilio, ¡y queda guardado en tu teléfono!",
+    "registro": "La primera vez ponés tu nombre, tu DNI, tu número de celular y tu domicilio, ¡y queda guardado en tu teléfono!",
     "envio": "Lo enviás al negocio, ¡y te avisamos por guásap apenas esté listo para retirar!",
+    "pedidos": "Del otro lado, el negocio recibe tu pedido en a ge ele: el ticket, con todos tus datos. ¡Un toque y queda listo!",
     "ofertas": "¡Ofertas todas las semanas! Y precios por cantidad, que el ticket aplica solo.",
     "temas": "¿De día o de noche? ¡Como más te guste! Y en cada fecha especial, ¡la página se viste de fiesta!",
     "negocio": "Desde su panel, el negocio cambia precios y ofertas al toque, ¡y sube fotos que se recortan solas y aparecen en tres dimensiones!",

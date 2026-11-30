@@ -8,6 +8,13 @@
 #
 # Uso: python3 narracion.py ruta/al/modelo/es_AR-daniela-high.onnx
 # (pide piper-tts y faster-whisper; el modelo de voz se baja de huggingface.co/rhasspy/piper-voices)
+#
+# SOLO=registro,pedidos python3 narracion.py … rehace solo esas frases y reusa las demás.
+#
+# Con una voz grabada por una persona (ver GUION-LOCUCION en el repositorio):
+#   python3 narracion.py --grabada carpeta/con/los/archivos
+# La carpeta tiene un archivo por frase, con su número y escena: 01-apertura.wav, 02-carrusel.m4a…
+# (WAV, M4A o MP3). Se usa esa voz tal cual y Whisper vuelve a medir los tiempos y los subtítulos.
 import difflib
 import json
 import os
@@ -49,10 +56,12 @@ GUION = [
      {"escribi": "busca", "sumalo": "toque1", "toque": "toque2"}, 160),
     ("ticket", "¡Y el ticket se arma solito! Con las promociones aplicadas y el total al instante.",
      {"ticket": "imprime", "promociones": "promo", "total": "total"}, 200),
-    ("registro", "La primera vez ponés tu nombre, tu número de celular y tu domicilio, ¡y queda guardado en tu teléfono!",
-     {"nombre": "nombre", "numero": "celular", "domicilio": "domicilio", "guardado": "guardado"}, 160),
+    ("registro", "La primera vez ponés tu nombre, tu DNI, tu número de celular y tu domicilio, ¡y queda guardado en tu teléfono!",
+     {"nombre": "nombre", "dni": "dni", "numero": "celular", "domicilio": "domicilio", "guardado": "guardado"}, 160),
     ("envio", "Lo enviás al negocio, ¡y te avisamos por guásap apenas esté listo para retirar!",
      {"envias": "toque", "guasap": "mensaje", "listo": "listo"}, 160),
+    ("pedidos", "Del otro lado, el negocio recibe tu pedido en a ge ele: el ticket, con todos tus datos. ¡Un toque y queda listo!",
+     {"recibe": "llega", "ticket": "ticket", "datos": "datos", "toque": "toque"}, 200),
     ("ofertas", "¡Ofertas todas las semanas! Y precios por cantidad, que el ticket aplica solo.",
      {"ofertas": "afiches", "cantidad": "etiquetas"}, 160),
     ("temas", "¿De día o de noche? ¡Como más te guste! Y en cada fecha especial, ¡la página se viste de fiesta!",
@@ -150,6 +159,8 @@ EN_PANTALLA = [
     (["cincuenta", "y", "cinco"], "55"),
     (["quince"], "15"),
     (["guasap"], "WhatsApp"),
+    (["de", "ene", "i"], "DNI"),
+    (["a", "ge", "ele"], "AGL"),
 ]
 
 
@@ -230,22 +241,54 @@ def escribir_srt(subs, ruta):
             f.write(f"{i}\n{tc(p['desde'])} --> {tc(p['hasta'])}\n{' '.join(w['t'] for w in p['palabras'])}\n\n")
 
 
+def cargar_grabada(carpeta, numero, nombre, sr=48000):
+    """la frase grabada por la persona: mono, sin silencios en los extremos"""
+    import glob
+    import subprocess
+
+    candidatos = sorted(glob.glob(os.path.join(carpeta, f"{numero:02d}-{nombre}.*"))) or sorted(glob.glob(os.path.join(carpeta, f"*{nombre}*")))
+    if not candidatos:
+        raise SystemExit(f"Falta la grabación de «{nombre}» (por ejemplo {numero:02d}-{nombre}.wav) en {carpeta}")
+    crudo = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", candidatos[0], "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(crudo, "<f4").astype(np.float32)
+    x = x / max(1e-6, np.abs(x).max()) * 0.9
+    activo = np.where(np.abs(x) > 0.02)[0]
+    return x[max(0, activo[0] - int(0.03 * sr)): activo[-1] + int(0.1 * sr)], sr
+
+
 def main():
     from faster_whisper import WhisperModel
-    from piper import PiperVoice
 
+    grabada = sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--grabada" else None
     os.makedirs(SALIDA, exist_ok=True)
-    voz = PiperVoice.load(sys.argv[1])
+    if not grabada:
+        from piper import PiperVoice
+
+        voz = PiperVoice.load(sys.argv[1])
     oido = WhisperModel("small", device="cpu", compute_type="int8")
     escenas, momentos, pistas, subtitulos = {}, {}, [], []
     desde = 0
-    for nombre, texto, claves, minimo in GUION:
+    for numero, (nombre, texto, claves, minimo) in enumerate(GUION, 1):
         ruta = os.path.join(SALIDA, f"{nombre}.wav")
         # Piper varía en cada toma: se hacen varias; entre las que mejor se entienden (hasta 0.02
-        # por debajo de la mejor), queda la de entonación más viva
+        # por debajo de la mejor), queda la de entonación más viva. Con voz grabada, una sola: la de la persona
         esperado = [norm(t) for t in texto.split() if norm(t)]
         tomas = []
-        for toma in range(TOMAS):
+        solo = [e for e in os.environ.get("SOLO", "").split(",") if e]
+        reusar = not grabada and solo and nombre not in solo and os.path.exists(ruta)
+        if reusar:
+            with wave.open(ruta) as w:
+                sr = w.getframerate()
+                x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
+            palabras = palabras_con_tiempo(oido, x, sr)
+            parecido = difflib.SequenceMatcher(a=esperado, b=[p[0] for p in palabras], autojunk=False).ratio()
+            tomas.append((parecido, animo(x, sr), x.copy(), sr, palabras))
+        elif grabada:
+            x, sr = cargar_grabada(grabada, numero, nombre)
+            palabras = palabras_con_tiempo(oido, x, sr)
+            parecido = difflib.SequenceMatcher(a=esperado, b=[p[0] for p in palabras], autojunk=False).ratio()
+            tomas.append((parecido, animo(x, sr), x.copy(), sr, palabras))
+        for toma in range(0 if (grabada or reusar) else TOMAS):
             x, sr = sintetizar(voz, texto, ruta)
             palabras = palabras_con_tiempo(oido, x, sr)
             parecido = difflib.SequenceMatcher(a=esperado, b=[p[0] for p in palabras], autojunk=False).ratio()

@@ -130,10 +130,12 @@ def efectos():
     for k in range(3):
         eventos.append((en("ticket", "imprime", -4 + k * 30), "impresion", -7))
     eventos.append((en("ticket", "total"), "registro", -10))
-    for momento in ("nombre", "celular", "domicilio"):
+    for momento in ("nombre", "dni", "celular", "domicilio"):
         eventos.append((en("registro", momento, -2), "mas", -14))
     eventos.append((en("registro", "guardado", -2), "registro", -9))
     eventos += [(en("envio", "toque", -1), "menu", -11), (en("envio", "toque", 6), "pedido", -6), (en("envio", "mensaje", -2), "nuevo", -10), (en("envio", "listo", -2), "listo", -7)]
+    # AGL · Pedidos: llega el pedido, se mira el ticket y un toque lo marca listo
+    eventos += [(en("pedidos", "llega", -2), "nuevo", -9), (en("pedidos", "datos", -4), "vista", -12), (en("pedidos", "toque", -1), "menu", -11), (en("pedidos", "toque", 4), "listo", -8)]
     eventos.append((en("ofertas", "afiches", -4), "mas", -9))
     eventos.append((en("ofertas", "etiquetas", -4), "agregar", -11))
     eventos.append((en("temas", "noche", -6), "vista", -10))

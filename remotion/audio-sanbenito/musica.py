@@ -11,7 +11,8 @@ import instruments as I
 AQUI = os.path.dirname(os.path.abspath(__file__))
 LINEA = json.load(open(os.path.join(AQUI, "..", "src", "sanbenito", "linea.json")))
 FPS = LINEA["fps"]
-DUR = LINEA["duracion"] / FPS          # 65 s
+# el arreglo dura 24 compases (65 s); extender.py lo estira en compases enteros hasta el largo del video
+DUR = float(os.environ.get("DUR_MUSICA", 1950 / FPS))
 BPM = 90.0
 NEGRA = 60.0 / BPM                     # 0.6667 s
 COMPAS = 4 * NEGRA                     # 2.6667 s

@@ -278,6 +278,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     animate={{ opacity: 1, filter: "blur(0px)", transition: cambio }}
                     exit={{ opacity: 0, filter: "blur(2px)", transition: cambio }}
                     whileTap={{ scale: scale.press, transition: presion }}
+                    aria-label={`Agregar ${producto.nombre}`}
                     className="boton-lapis tono-fijo flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-lapis-hondo px-4 text-sm font-medium text-marfil shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-150 ease-sb hover:bg-lapis-medio"
                   >
                     <IconoMas className="text-base" /> Agregar

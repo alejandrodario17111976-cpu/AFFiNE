@@ -55,17 +55,20 @@ Note that for some entities a company license is needed. [Read the terms here](h
 
 ## Video de presentación de San Benito
 
-Dos versiones con la misma estética del sitio (lapislázuli, oro, carmesí y marfil): `SanBenitoHorizontal` (1920×1080) y `SanBenitoVertical` (1080×1920), 65 s a 30 fps.
+Dos versiones con la misma estética del sitio (lapislázuli, oro, carmesí y marfil): `SanBenitoHorizontal` (1920×1080) y `SanBenitoVertical` (1080×1920), 80 s a 30 fps, con voz en off.
 
-- Escenas en `src/sanbenito/`: apertura, mostrador 3D (los mismos sólidos del sitio, con three.js), catálogo, buscar y agregar, ticket, envío y aviso de "listo", ofertas, el panel AGL, ubicación y cierre.
-- La línea de tiempo (`src/sanbenito/linea.json`) la comparten la imagen y el sonido: un compás de la música (90 bpm) son 80 cuadros, y los cortes caen en los tiempos fuertes.
-- Música original sintetizada (`audio-sanbenito/musica.py`) y efectos del sitio (`audio-sanbenito/mezcla.py`), mezcla a -14 LUFS.
+- Escenas en `src/sanbenito/`: apertura, mostrador 3D, catálogo, buscar y agregar, ticket, registro con domicilio, envío y aviso de "listo", ofertas, modo claro/oscuro y fechas especiales, el panel AGL (foto nueva que se recorta sola y se vuelve 3D), ubicación y cierre.
+- Celular y notebook realistas (`piezas.tsx`): marco de titanio, botones, isla, barra de estado, reflejo que sigue el giro, sombra en el piso; notebook de aluminio con bisel y cámara.
+- Los cinco recursos de animación: títulos que se revelan desde una máscara; movimientos encadenados (lo que entra empuja a lo que estaba, `empuje`); la cámara sigue lo importante (`Camara` y los `focos` de cada pantalla) mientras los títulos quedan fijos; un objeto se transforma para presentar la escena siguiente (el ticket se vuelve la ficha de datos y la ficha el celular, la notebook clara se vuelve oscura, la foto se vuelve un sólido 3D); y cada cosa entra cuando la voz la nombra.
+- Voz en off (`audio-sanbenito/narracion.py`): Piper con la voz es_AR "daniela"; se hacen 5 tomas de cada frase y queda la que Whisper entiende mejor, y Whisper marca en qué cuadro se dice cada palabra clave. Con eso escribe `linea.json` (duración de cada escena en medios compases de la música y los `momentos` de cada entrada).
+- Música original (`musica.py`, 24 compases) estirada en compases enteros hasta el largo del video (`extender.py`); mezcla con voz, efectos y la música que baja cuando habla la voz (`mezcla.py`), -14 LUFS y -1 dBTP.
 
 ```bash
-bash scripts/preparar-recursos.sh      # copia fotos, sonidos y fuentes del sitio y arma el audio
-npx remotion render src/index.ts SanBenitoHorizontal out/sanbenito/SanBenitoHorizontal.mp4 --props='{"conAudio":true}' --codec=h264 --crf=17 --gl=swangle
-npx remotion render src/index.ts SanBenitoVertical out/sanbenito/SanBenitoVertical.mp4 --props='{"conAudio":true}' --codec=h264 --crf=17 --gl=swangle
-python3 scripts/control.py out/sanbenito/SanBenitoVertical.mp4 out/sanbenito/control-v   # control de calidad
+bash scripts/preparar-recursos.sh      # copia fotos, sonidos y fuentes del sitio
+node scripts/capturas.mjs http://localhost:3105 <clave-admin> <foto-de-producto.jpg>   # capturas del sitio (con datos de prueba)
+cd audio-sanbenito && python3 narracion.py <modelo es_AR-daniela-high.onnx> && python3 musica.py && python3 extender.py && python3 mezcla.py && cd ..
+npx remotion render src/index.ts SanBenitoHorizontal out/sanbenito/SanBenitoHorizontal.mp4 --props='{"conAudio":true}' --codec=h264 --crf=17 --gl=swangle --concurrency=1
+npx remotion render src/index.ts SanBenitoVertical out/sanbenito/SanBenitoVertical.mp4 --props='{"conAudio":true}' --codec=h264 --crf=17 --gl=swangle --concurrency=1
 ```
 
 Para sumar teléfono, WhatsApp o redes al cierre, agregalos en `Cierre` (`src/sanbenito/escenas/Escenas.tsx`) y volvé a renderizar.

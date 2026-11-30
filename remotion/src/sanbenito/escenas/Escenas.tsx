@@ -1,9 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, interpolate, random, staticFile, useCurrentFrame } from "remotion";
 import {
   anim,
   Aparece,
   C,
+  ENTRA,
   Escena,
   estiloOro,
   F,
@@ -18,12 +19,25 @@ import {
   SUAVE,
   useDisenio,
 } from "../base";
-import { Bloque, Navegador, puntoTel, Telefono, Toque } from "../piezas";
-import { MostradorGiratorio } from "./Carrusel3D";
+import { anchoTelefono, Bloque, Camara, empuje, Portatil, puntoTel, Telefono, Toque } from "../piezas";
+import { MostradorGiratorio, ProductoGiratorio } from "./Carrusel3D";
 import L from "../linea.json";
+
+/*
+ * Cada escena sigue la voz en off (linea.json → momentos): cuando la voz nombra algo,
+ * ese algo entra en escena en ese cuadro. Los cinco recursos del video:
+ * 1. títulos que se revelan desde una máscara (Revelar, letras del logo),
+ * 2. movimientos encadenados: lo que entra empuja a lo que ya estaba (empuje),
+ * 3. la cámara sigue lo importante (Camara de la escena y focos de cada pantalla),
+ * 4. un objeto se transforma para presentar la escena siguiente (ticket → ficha → celular,
+ *    la notebook clara que se vuelve oscura y después panel AGL, la foto que se vuelve 3D),
+ * 5. entradas sincronizadas con la narración.
+ */
 
 const E = L.escenas;
 const M = L.momentos;
+/** Un poco antes de la palabra, así la entrada termina justo cuando se la oye. */
+const ANT = 4;
 
 /* ================= 1. Apertura ================= */
 
@@ -33,6 +47,8 @@ export const Apertura: React.FC = () => {
   const m = M.apertura;
   const tam = (vertical ? 186 : 214) * u;
   const salida = anim(f, E.apertura.dur - 22, 22, 0, 1, SALE);
+  // cada línea nueva empuja hacia arriba a las anteriores
+  const sube = empuje(f, m.eslogan - ANT, -18 * u) + empuje(f, m.internet - ANT, -16 * u);
   return (
     <Escena duracion={E.apertura.dur} fondo={<FondoLapis />}>
       <PolvoOro semilla="apertura" />
@@ -42,47 +58,28 @@ export const Apertura: React.FC = () => {
           justifyContent: "center",
           flexDirection: "column",
           opacity: 1 - salida,
-          transform: `translateY(${-salida * 30 * u}px) scale(${1 + salida * 0.02})`,
+          transform: `translateY(${sube - salida * 30 * u}px) scale(${1 + salida * 0.02})`,
         }}
       >
-        <Filete desde={m.filete} ancho={(vertical ? 460 : 620) * u} />
-        <div
-          style={{
-            fontFamily: F.titulo,
-            fontWeight: 500,
-            fontSize: tam,
-            lineHeight: 1.05,
-            color: C.marfil,
-            letterSpacing: "-0.012em",
-            margin: `${26 * u}px 0 ${6 * u}px`,
-            whiteSpace: "nowrap",
-          }}
-        >
+        <Filete desde={m.letras - 18} ancho={(vertical ? 460 : 620) * u} />
+        <div style={{ fontFamily: F.titulo, fontWeight: 500, fontSize: tam, lineHeight: 1.05, color: C.marfil, letterSpacing: "-0.012em", margin: `${26 * u}px 0 ${6 * u}px`, whiteSpace: "nowrap" }}>
           {"San Benito".split("").map((l, i) => {
-            const t = anim(f, m.letras + i * 2.4, 32);
+            const t = anim(f, m.letras - 10 + i * 2.4, 32);
             return (
               <span key={i} style={{ display: "inline-block", overflow: "hidden", verticalAlign: "top", paddingTop: "0.05em" }}>
-                <span style={{ display: "inline-block", transform: `translateY(${(1 - t) * 105}%)`, opacity: interpolate(t, [0, 0.3, 1], [0, 1, 1]) }}>
-                  {l === " " ? " " : l}
-                </span>
+                <span style={{ display: "inline-block", transform: `translateY(${(1 - t) * 105}%)`, opacity: interpolate(t, [0, 0.3, 1], [0, 1, 1]) }}>{l === " " ? "\u00a0" : l}</span>
               </span>
             );
           })}
         </div>
+        <Revelar texto="Tu mejor elección" desde={m.eslogan - ANT} oro escalon={5} estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: tam * 0.36 }} />
+        <Filete desde={m.eslogan + 6} ancho={(vertical ? 300 : 380) * u} estilo={{ marginTop: 34 * u }} />
         <Revelar
-          texto="Tu mejor elección"
-          desde={m.eslogan}
-          oro
-          escalon={5}
-          estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: tam * 0.36 }}
+          texto="Ahora también en internet"
+          desde={m.internet - 10}
+          escalon={3}
+          estilo={{ fontFamily: F.texto, fontSize: 30 * u, color: "rgba(247,243,234,0.78)", marginTop: 28 * u, letterSpacing: "0.04em" }}
         />
-        <Filete desde={m.eslogan + 10} ancho={(vertical ? 300 : 380) * u} estilo={{ marginTop: 34 * u }} />
-        <Aparece
-          desde={m.eslogan + 26}
-          estilo={{ fontFamily: F.texto, fontSize: 28 * u, color: "rgba(247,243,234,0.72)", marginTop: 28 * u, letterSpacing: "0.04em" }}
-        >
-          Almacén en Las Catitas y La Dormida
-        </Aparece>
       </AbsoluteFill>
     </Escena>
   );
@@ -91,14 +88,16 @@ export const Apertura: React.FC = () => {
 /* ================= 2. Mostrador 3D ================= */
 
 export const Carrusel: React.FC = () => {
+  const f = useCurrentFrame();
   const { W, H, u, vertical } = useDisenio();
-  const area = vertical
-    ? { left: 0, top: Math.round(H * 0.36), width: W, height: Math.round(H * 0.64) }
-    : { left: 0, top: 0, width: W, height: H };
+  const m = M.carrusel;
+  const area = vertical ? { left: 0, top: Math.round(H * 0.36), width: W, height: Math.round(H * 0.64) } : { left: 0, top: 0, width: W, height: H };
+  // "como si lo tuvieras en la mano": la cámara se acerca al producto del frente
+  const acercar = anim(f, m.mano - 14, 46, 0, 0.5, SUAVE);
   return (
     <Escena duracion={E.carrusel.dur} fondo={<FondoLapis deriva={E.carrusel.desde} />}>
       <div style={{ position: "absolute", ...area }}>
-        <MostradorGiratorio ancho={area.width} alto={area.height} vertical={vertical} corrimiento={vertical ? 0 : 4.2} />
+        <MostradorGiratorio ancho={area.width} alto={area.height} vertical={vertical} corrimiento={vertical ? 0 : 4.2} acercar={acercar} />
       </div>
       <AbsoluteFill
         style={{
@@ -108,142 +107,153 @@ export const Carrusel: React.FC = () => {
         }}
       />
       <PolvoOro semilla="carrusel" cantidad={30} />
-      <Bloque
-        paso="La tienda en línea"
-        titulo={["Tu almacén de siempre,", "ahora en la web."]}
-        sub="Todo el negocio en tu celular: productos en 3D, fotos reales y los precios del día."
-        ancho={vertical ? W - 170 * u : 720 * u}
-        estilo={vertical ? { left: 85 * u, top: 190 * u } : { left: 130 * u, top: H / 2 - 250 * u }}
-      />
+      <div style={{ position: "absolute", ...(vertical ? { left: 85 * u, top: 190 * u, width: W - 170 * u } : { left: 130 * u, top: H / 2 - 230 * u, width: 760 * u }) }}>
+        <Aparece desde={m.titulo - 8} estilo={{ fontFamily: F.texto, fontSize: 26 * u, letterSpacing: "0.04em", color: C.oro, marginBottom: 22 * u }}>
+          La tienda en línea
+        </Aparece>
+        <div style={{ transform: `translateY(${empuje(f, m.tres - ANT, -10 * u)}px)` }}>
+          <Revelar texto="Todo el almacén," desde={m.titulo - ANT} estilo={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 92 * u, lineHeight: 1.02, color: C.marfil }} />
+        </div>
+        <Revelar texto="en tres dimensiones." desde={m.tres - ANT} oro estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 92 * u, lineHeight: 1.02 }} />
+        <Aparece desde={m.mano - ANT} estilo={{ fontFamily: F.texto, fontSize: 32 * u, lineHeight: 1.45, color: "rgba(247,243,234,0.78)", marginTop: 30 * u }}>
+          Como si lo tuvieras en la mano: fotos reales hechas sólidos, que giran y se inclinan hacia tu dedo.
+        </Aparece>
+      </div>
     </Escena>
   );
 };
 
 /* ================= 3. Catálogo ================= */
 
-const PASILLOS = [
-  { nombre: "Almacén", fotos: ["harina-integral-blancaflor-1-kg.webp", "mayonesa-natura-500-g.webp", "fideos-favorita-variedades-500-g.webp"] },
-  { nombre: "Desayuno y merienda", fotos: ["yerba-mate-mateando-500-g.webp", "cacao-toddy-original-180-g.webp", "galletitas-oreo-original-354-g.webp"] },
-  { nombre: "Bebidas", fotos: ["agua-saborizada-brio-pomelo-1-5-l.webp", "energizante-speed-unlimited-473-ml.webp", "agua-saborizada-brio-manzana-1-5-l.webp"] },
-  { nombre: "Limpieza", fotos: ["jabon-liquido-skip-bio-enzimas-3-l.webp", "suavizante-ecovita-unico-o-epico-900-cc.webp", "vanish-prelavado-ropa-blanca-400-ml.webp"] },
-  { nombre: "Perfumería e higiene", fotos: ["desodorante-rexona-aerosol-150-cc.webp", "crema-corporal-nivea-lata-60-cc.webp", "papel-higienico-campanita-soft-4-x-30-m.webp"] },
-  { nombre: "Bazar y hogar", fotos: ["mate-autocebante-750-ml.webp", "toallon-x-3.webp", "botella-infantil.webp"] },
+const PASILLOS_TODOS = [
+  "Almacén",
+  "Desayuno y merienda",
+  "Bebidas",
+  "Carnes y pollo",
+  "Fiambres y lácteos",
+  "Panificados",
+  "Repostería",
+  "Helados",
+  "Kiosco",
+  "Limpieza",
+  "Perfumería",
+  "Bazar",
+  "Electro",
+  "Descartables",
+  "Cotillón",
+];
+const VITRINAS = [
+  { nombre: "Almacén", fotos: ["harina-integral-blancaflor-1-kg.webp", "aceite-de-girasol-cocinero-900-ml.webp", "fideos-favorita-variedades-500-g.webp"] },
+  { nombre: "Perfumería e higiene", fotos: ["desodorante-rexona-aerosol-150-cc.webp", "crema-corporal-nivea-lata-60-cc.webp", "shampoo-o-acondicionador-dove-400-cc.webp"] },
 ];
 
 export const Catalogo: React.FC = () => {
   const f = useCurrentFrame();
   const { W, H, u, vertical } = useDisenio();
   const m = M.catalogo;
-  const n = Math.round(anim(f, m.contador, 44, 0, 170, SUAVE));
-  const k = Math.min(PASILLOS.length - 1, Math.max(0, Math.floor((f - m.pasillo0) / m.cadaPasillo)));
-  const escenario = vertical
-    ? { left: 0, top: H * 0.4, width: W, height: H * 0.52 }
-    : { left: W * 0.5, top: H * 0.12, width: W * 0.45, height: H * 0.76 };
-  const altoFoto = (vertical ? 430 : 330) * u;
+  const n = Math.round(anim(f, m.contador - ANT, 50, 0, 177, SUAVE));
+  const escenario = vertical ? { left: 0, top: H * 0.53, width: W, height: H * 0.4 } : { left: W * 0.5, top: H * 0.22, width: W * 0.45, height: H * 0.7 };
+  const altoFoto = (vertical ? 400 : 320) * u;
+  const k = f >= m.ultimo - ANT ? 1 : 0;
+  // la cámara se va hacia la vitrina cuando se nombran los pasillos
+  const focos = [
+    { en: m.primero - 10, x: vertical ? W / 2 : W * 0.72, y: vertical ? H * 0.66 : H * 0.6, zoom: 1.06, dur: 36 },
+    { en: E.catalogo.dur - 40, x: W / 2, y: H / 2, zoom: 1, dur: 36 },
+  ];
   return (
     <Escena duracion={E.catalogo.dur} fondo={<FondoMarfil />}>
-      <div style={{ position: "absolute", ...(vertical ? { left: 85 * u, top: 190 * u } : { left: 130 * u, top: H / 2 - 300 * u }) }}>
-        <Aparece desde={4} estilo={{ fontFamily: F.texto, fontSize: 26 * u, color: C.oroSombra, letterSpacing: "0.04em" }}>
-          El catálogo
-        </Aparece>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 18 * u, marginTop: 6 * u }}>
-          <span style={{ fontFamily: F.titulo, fontWeight: 600, fontSize: 250 * u, lineHeight: 1, letterSpacing: "-0.03em", ...estiloOro(f, 0.4) }}>
-            +{n}
-          </span>
-        </div>
-        <Revelar
-          texto="productos, en 15 pasillos"
-          desde={m.contador + 14}
-          estilo={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 62 * u, color: C.tinta, marginTop: -6 * u }}
-        />
-        <Aparece
-          desde={m.contador + 34}
-          estilo={{ fontFamily: F.texto, fontSize: 31 * u, lineHeight: 1.45, color: C.tinta2, marginTop: 24 * u, maxWidth: (vertical ? 860 : 640) * u }}
-        >
-          Fotos reales, precios al día y ofertas en cada pasillo. Buscalo por nombre o mirá la lista completa.
-        </Aparece>
-      </div>
-
-      {/* Escenario: el pasillo activo con tres de sus productos */}
-      <div style={{ position: "absolute", ...escenario, opacity: anim(f, m.pasillo0 - 10, 14) }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, textAlign: "center" }}>
-          <div style={{ fontFamily: F.texto, fontSize: 24 * u, color: C.oroSombra, letterSpacing: "0.04em" }}>
-            Pasillo {String(k + 1).padStart(2, "0")}
+      <Camara focos={focos}>
+        {/* Vitrina del pasillo que se nombra */}
+        <div style={{ position: "absolute", ...escenario, opacity: anim(f, m.primero - 14, 14) }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 0, textAlign: "center" }}>
+            <div style={{ fontFamily: F.texto, fontSize: 24 * u, color: C.oroSombra, letterSpacing: "0.04em" }}>Pasillo {k === 0 ? "01" : "11"}</div>
+            <div style={{ position: "relative", height: 80 * u, overflow: "hidden", marginTop: 6 * u }}>
+              {VITRINAS.map((v, i) => {
+                const ini = i === 0 ? m.primero - ANT : m.ultimo - ANT;
+                const entra = anim(f, ini, 14);
+                const sale = i === 0 ? anim(f, m.ultimo - ANT, 10, 0, 1, SALE) : 0;
+                return (
+                  <div key={v.nombre} style={{ position: "absolute", inset: 0, fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 64 * u, color: C.tinta, transform: `translateY(${(1 - entra) * 80 - sale * 80}%)`, opacity: entra * (1 - sale) }}>
+                    {v.nombre}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div style={{ position: "relative", height: 80 * u, overflow: "hidden", marginTop: 6 * u }}>
-            {PASILLOS.map((p, i) => {
-              const ini = m.pasillo0 + i * m.cadaPasillo;
-              const entra = anim(f, ini, 14);
-              const sale = i === PASILLOS.length - 1 ? 0 : anim(f, ini + m.cadaPasillo - 6, 8, 0, 1, SALE);
-              if (f < ini - 2 || (sale >= 1 && i < PASILLOS.length - 1)) return null;
+          <div style={{ position: "absolute", left: "12%", right: "12%", bottom: escenario.height * 0.04, height: 60 * u, background: "radial-gradient(50% 50% at 50% 50%, rgba(60,45,20,0.22), transparent 70%)" }} />
+          {VITRINAS.map((v, i) => {
+            const ini = i === 0 ? m.primero - ANT : m.ultimo - ANT;
+            return v.fotos.map((foto, j) => {
+              const entra = anim(f, ini + j * 3, 16);
+              // los productos nuevos empujan a los anteriores fuera de la vitrina
+              const sale = i === 0 ? anim(f, m.ultimo - ANT + j * 2, 12, 0, 1, SALE) : 0;
+              const x = [0.2, 0.5, 0.8][j];
+              const alto = altoFoto * [0.82, 1, 0.82][j];
               return (
-                <div
-                  key={p.nombre}
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    fontFamily: F.titulo,
-                    fontStyle: "italic",
-                    fontWeight: 500,
-                    fontSize: 64 * u,
-                    color: C.tinta,
-                    transform: `translateY(${(1 - entra) * 70 - sale * 70}%)`,
+                <Producto
+                  key={`${v.nombre}-${foto}`}
+                  archivo={foto}
+                  alto={alto}
+                  semilla={i * 3 + j}
+                  estilo={{
+                    left: escenario.width * x,
+                    bottom: escenario.height * 0.08,
+                    transform: `translateX(calc(-50% + ${-sale * 260 * u}px)) translateY(${(1 - entra) * 50 * u}px) scale(${0.94 + entra * 0.06})`,
                     opacity: entra * (1 - sale),
+                    zIndex: j === 1 ? 2 : 1,
                   }}
-                >
-                  {p.nombre}
-                </div>
+                />
               );
-            })}
-          </div>
+            });
+          })}
         </div>
-        {/* sombra del piso */}
+      </Camara>
+      <div style={{ position: "absolute", ...(vertical ? { left: 85 * u, top: 170 * u } : { left: 130 * u, top: H / 2 - 320 * u }) }}>
+          <Aparece desde={m.contador - 10} estilo={{ fontFamily: F.texto, fontSize: 26 * u, color: C.oroSombra, letterSpacing: "0.04em" }}>
+            El catálogo
+          </Aparece>
+          <div style={{ transform: `translateY(${empuje(f, m.pasillos - ANT, -8 * u)}px)` }}>
+            <span style={{ fontFamily: F.titulo, fontWeight: 600, fontSize: (vertical ? 230 : 250) * u, lineHeight: 1, letterSpacing: "-0.03em", ...estiloOro(f, 0.4) }}>{n}</span>
+            <Revelar texto="productos" desde={m.contador + 6} estilo={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 62 * u, color: C.tinta, marginTop: -6 * u }} />
+          </div>
+          <Revelar texto="en 15 pasillos" desde={m.pasillos - ANT} oro estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 62 * u }} />
+        </div>
+
+        {/* Cinta de pasillos: cada uno entra empujando al anterior */}
         <div
           style={{
             position: "absolute",
-            left: "12%",
-            right: "12%",
-            bottom: escenario.height * 0.06,
-            height: 60 * u,
-            background: "radial-gradient(50% 50% at 50% 50%, rgba(60,45,20,0.22), transparent 70%)",
+            left: vertical ? 85 * u : 130 * u,
+            right: vertical ? 0 : W * 0.52,
+            top: vertical ? H * 0.39 : H / 2 + 170 * u,
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 12 * u,
           }}
-        />
-        {PASILLOS.map((p, i) => {
-          const ini = m.pasillo0 + i * m.cadaPasillo;
-          const ultimo = i === PASILLOS.length - 1;
-          if (f < ini - 2 || (!ultimo && f > ini + m.cadaPasillo + 2)) return null;
-          return p.fotos.map((foto, j) => {
-            const entra = anim(f, ini + j * 3, 16);
-            const sale = ultimo ? 0 : anim(f, ini + m.cadaPasillo - 8 + j * 2, 9, 0, 1, SALE);
-            const x = [0.2, 0.5, 0.8][j];
-            const alto = altoFoto * [0.82, 1, 0.82][j];
+        >
+          {PASILLOS_TODOS.map((p, i) => {
+            const t = anim(f, m.pasillos + i * 1.6, 14);
+            const activo = (p === "Almacén" && f >= m.primero - ANT && f < m.ultimo - ANT) || (p === "Perfumería" && f >= m.ultimo - ANT);
             return (
-              <Producto
-                key={`${p.nombre}-${foto}`}
-                archivo={foto}
-                alto={alto}
-                semilla={i * 3 + j}
-                estilo={{
-                  left: escenario.width * x,
-                  bottom: escenario.height * 0.1,
-                  transform: `translateX(-50%) translateY(${(1 - entra) * 50 * u - sale * 40 * u}px) scale(${0.94 + entra * 0.06})`,
-                  opacity: entra * (1 - sale),
-                  zIndex: j === 1 ? 2 : 1,
+              <span
+                key={p}
+                style={{
+                  fontFamily: F.texto,
+                  fontSize: 22 * u,
+                  padding: `${8 * u}px ${16 * u}px`,
+                  borderRadius: 999,
+                  border: `1px solid ${activo ? C.oro : "rgba(31,27,22,0.14)"}`,
+                  background: activo ? `linear-gradient(140deg, ${C.oroClaro}, ${C.oro})` : "rgba(255,255,255,0.55)",
+                  color: C.tinta,
+                  opacity: t,
+                  transform: `translateX(${(1 - t) * 40 * u}px) scale(${activo ? 1.06 : 1})`,
                 }}
-              />
+              >
+                {p}
+              </span>
             );
-          });
-        })}
-        {/* marcas de avance por pasillo */}
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, display: "flex", justifyContent: "center", gap: 14 * u }}>
-          {PASILLOS.map((p, i) => (
-            <span
-              key={p.nombre}
-              style={{ width: i === k ? 44 * u : 14 * u, height: 4 * u, borderRadius: 4 * u, background: i <= k ? C.oro : "rgba(31,27,22,0.15)", transition: "none" }}
-            />
-          ))}
+          })}
         </div>
-      </div>
     </Escena>
   );
 };
@@ -254,81 +264,97 @@ export const Buscar: React.FC = () => {
   const f = useCurrentFrame();
   const { W, H, u, vertical } = useDisenio();
   const m = M.buscar;
-  const altoTel = (vertical ? 1120 : 920) * u;
-  const anchoTel = (altoTel - altoTel * 0.036) * (390 / 664) + altoTel * 0.036;
-  const pos = vertical ? { left: (W - anchoTel) / 2, top: H - altoTel - 120 * u } : { left: W * 0.62 - anchoTel / 2, top: (H - altoTel) / 2 + 10 * u };
+  const altoTel = (vertical ? 1080 : 920) * u;
+  const anchoTel = anchoTelefono(altoTel);
+  const pos = vertical ? { left: (W - anchoTel) / 2, top: H - altoTel - 110 * u } : { left: W * 0.64 - anchoTel / 2, top: (H - altoTel) / 2 + 10 * u };
   const toques = [
-    { x: 318, y: 467, foto: "yerba-chamigo.webp" },
-    { x: 318, y: 557, foto: "yerba-mate-mateando-500-g.webp" },
+    { x: 100, y: 335, en: m.toque1, foto: "yerba-chamigo.webp" },
+    { x: 283, y: 335, en: m.toque2, foto: "yerba-mate-mateando-500-g.webp" },
   ];
-  const destino = puntoTel(altoTel, 299, 32);
-  const cuenta = m.toques.filter((t) => f >= t + m.vuelo).length;
+  const vuelo = 24;
+  const destino = puntoTel(altoTel, 300, 32);
+  const cuenta = toques.filter((t) => f >= t.en + vuelo).length;
+  // El teléfono entra desde la derecha y empuja al texto hacia la izquierda
+  const corre = vertical ? 0 : empuje(f, m.busca - 10, -24 * u, 24);
   return (
     <Escena duracion={E.buscar.dur} fondo={<FondoLapis deriva={E.buscar.desde} />}>
       <PolvoOro semilla="buscar" cantidad={26} />
-      <Bloque
-        paso="01 · Elegí"
-        titulo={["Buscá y sumalo", "con un toque."]}
-        sub="Por pasillo, por nombre o en la lista completa. Cada producto vuela directo a tu ticket."
-        ancho={vertical ? W - 170 * u : 640 * u}
-        estilo={vertical ? { left: 85 * u, top: 170 * u } : { left: 130 * u, top: H / 2 - 230 * u }}
-      />
-      <Telefono alto={altoTel} capturas={[{ src: "tel-buscar.png", desde: 0 }]} estilo={pos} entrada={4}>
-        {toques.map((t, i) => {
-          const p = puntoTel(altoTel, t.x, t.y);
-          const en = m.toques[i];
-          const v = anim(f, en + 2, m.vuelo - 2, 0, 1, SUAVE);
-          const visible = f >= en + 2 && f <= en + m.vuelo + 2;
-          const x = p.x + (destino.x - p.x) * v;
-          const y = p.y + (destino.y - p.y) * v - Math.sin(v * Math.PI) * 140 * u;
-          const tam = 120 * u * (1 - v * 0.7);
-          return (
-            <React.Fragment key={i}>
-              <Toque x={p.x} y={p.y} en={en} tam={84 * u} />
-              {visible && (
-                <Img
-                  src={staticFile(`sanbenito/productos/${t.foto}`)}
-                  style={{
-                    position: "absolute",
-                    left: x - tam / 2,
-                    top: y - tam / 2,
-                    height: tam,
-                    filter: "drop-shadow(0 10px 12px rgba(0,0,0,0.35))",
-                    opacity: interpolate(v, [0, 0.85, 1], [1, 1, 0]),
-                  }}
-                />
-              )}
-            </React.Fragment>
-          );
-        })}
-        {/* contador del ticket */}
-        <div
-          style={{
-            position: "absolute",
-            left: destino.x - 17 * u,
-            top: destino.y - 17 * u,
-            width: 34 * u,
-            height: 34 * u,
-            borderRadius: "50%",
-            background: `linear-gradient(140deg, ${C.oroClaro}, ${C.oro})`,
-            color: C.tinta,
-            fontFamily: F.texto,
-            fontWeight: 600,
-            fontSize: 20 * u,
-            display: "grid",
-            placeItems: "center",
-            transform: `scale(${1 + (cuenta ? Math.max(0, 0.35 - anim(f, m.toques[cuenta - 1] + m.vuelo, 10, 0, 0.35)) : 0)})`,
-            boxShadow: "0 0 0 3px rgba(15,39,71,0.9)",
-          }}
+      <Camara focos={[{ en: m.toque1 - 16, x: pos.left + anchoTel / 2, y: H * 0.45, zoom: 1.06, dur: 34 }]}>
+        <Telefono
+          alto={altoTel}
+          capturas={[{ src: "tel-buscar.png", desde: 0 }]}
+          estilo={pos}
+          entrada={m.busca - 14}
+          giros={[{ en: m.toque1 - 20, y: -4, x: 2 }]}
+          focos={[
+            { en: m.busca, x: 0.5, y: 0.22, zoom: 1.3 },
+            { en: m.toque1 - 16, x: 0.5, y: 0.4, zoom: 1, dur: 18 },
+          ]}
         >
-          {cuenta}
+          {toques.map((t, i) => {
+            const p = puntoTel(altoTel, t.x, t.y);
+            const v = anim(f, t.en + 2, vuelo - 2, 0, 1, SUAVE);
+            const visible = f >= t.en + 2 && f <= t.en + vuelo + 2;
+            const x = p.x + (destino.x - p.x) * v;
+            const y = p.y + (destino.y - p.y) * v - Math.sin(v * Math.PI) * 140 * u;
+            const tam = 140 * u * (1 - v * 0.75);
+            return (
+              <React.Fragment key={i}>
+                <Toque x={p.x} y={p.y} en={t.en} tam={90 * u} />
+                {visible && (
+                  <Img
+                    src={staticFile(`sanbenito/productos/${t.foto}`)}
+                    style={{ position: "absolute", left: x - tam / 2, top: y - tam / 2, height: tam, filter: "drop-shadow(0 10px 12px rgba(0,0,0,0.35))", opacity: interpolate(v, [0, 0.85, 1], [1, 1, 0]) }}
+                  />
+                )}
+              </React.Fragment>
+            );
+          })}
+          <div
+            style={{
+              position: "absolute",
+              left: destino.x - 18 * u,
+              top: destino.y - 18 * u,
+              width: 36 * u,
+              height: 36 * u,
+              borderRadius: "50%",
+              background: `linear-gradient(140deg, ${C.oroClaro}, ${C.oro})`,
+              color: C.tinta,
+              fontFamily: F.texto,
+              fontWeight: 600,
+              fontSize: 20 * u,
+              display: cuenta ? "grid" : "none",
+              placeItems: "center",
+              transform: `scale(${1 + Math.max(0, 0.35 - anim(f, (cuenta > 1 ? m.toque2 : m.toque1) + vuelo, 10, 0, 0.35))})`,
+              boxShadow: "0 0 0 3px rgba(15,39,71,0.9)",
+            }}
+          >
+            {cuenta}
+          </div>
+        </Telefono>
+      </Camara>
+      <div style={{ position: "absolute", transform: `translateX(${corre}px)`, ...(vertical ? { left: 85 * u, top: 160 * u } : { left: 130 * u, top: H / 2 - 230 * u }) }}>
+          <Bloque
+            paso="01 · Elegí"
+            titulo={["Buscá lo que", "necesitás."]}
+            sub="Por pasillo, por nombre o en la lista. Un toque y vuela a tu ticket."
+            desde={m.busca - 12}
+            ancho={vertical ? W - 170 * u : 620 * u}
+            estilo={{ position: "relative" }}
+          />
         </div>
-      </Telefono>
     </Escena>
   );
 };
 
 /* ================= 5. El ticket ================= */
+
+/** Lugar de la ficha de datos (escena Registro): el ticket viaja hasta ahí y se transforma en ella. */
+function rectFicha(W: number, H: number, u: number, vertical: boolean) {
+  const ancho = (vertical ? 820 : 700) * u;
+  const alto = (vertical ? 980 : 820) * u;
+  return { x: vertical ? (W - ancho) / 2 : W * 0.64 - ancho / 2, y: vertical ? H - alto - 150 * u : (H - alto) / 2, ancho, alto };
+}
 
 const LINEAS: { izq: string; der?: string; tipo?: "titulo" | "centro" | "corte" | "total" | "promo" | "chico" }[] = [
   { izq: "SAN BENITO", tipo: "titulo" },
@@ -336,8 +362,7 @@ const LINEAS: { izq: string; der?: string; tipo?: "titulo" | "centro" | "corte" 
   { izq: "EMILIO CIVIT 93 · LAS CATITAS", tipo: "chico" },
   { izq: "REMO FALSIANI 55 · LA DORMIDA", tipo: "chico" },
   { izq: "", tipo: "corte" },
-  { izq: "PEDIDO N.º", der: "261128-001" },
-  { izq: "CLIENTE", der: "ANA PÉREZ" },
+  { izq: "PEDIDO N.º", der: "261129-001" },
   { izq: "", tipo: "corte" },
   { izq: "2 x $ 1.490", tipo: "chico" },
   { izq: "YERBA MATE CHAMIGO", der: "$ 2.980" },
@@ -376,29 +401,42 @@ export const Ticket: React.FC = () => {
   const f = useCurrentFrame();
   const { W, H, u, vertical } = useDisenio();
   const m = M.ticket;
+  const dur = E.ticket.dur;
   const ancho = (vertical ? 720 : 560) * u;
   const fs = ancho / 24;
   const alturaLinea = fs * 1.55;
   const altoPapel = LINEAS.length * alturaLinea + fs * 7.5;
   const ranura = vertical ? H - 170 * u : H - 70 * u;
   const x = vertical ? (W - ancho) / 2 : W * 0.64 - ancho / 2;
-  // El papel sale de a tirones, como una impresora térmica
-  const p = anim(f, m.imprime, m.fin - m.imprime, 0, 1, (t) => t);
+  const fin = m.imprime + 92;
+  const p = anim(f, m.imprime - ANT, fin - m.imprime, 0, 1, (t) => t);
   const tirones = p + Math.sin(p * Math.PI * 22) * 0.004;
-  const salido = Math.min(altoPapel, altoPapel * tirones + (f > m.fin ? anim(f, m.fin, 30, 0, 24 * u) : 0));
-  const brilloTotal = anim(f, m.total, 16) * (1 - anim(f, m.total + 30, 30));
+  const salido = Math.min(altoPapel, altoPapel * tirones);
+  const glowPromo = anim(f, m.promo - ANT, 12) * (1 - anim(f, m.promo + 30, 24));
+  const glowTotal = anim(f, m.total - ANT, 14) * (1 - anim(f, m.total + 40, 30));
+  // Transformación: al final el ticket se suelta, viaja y se vuelve la ficha de datos de la escena siguiente
+  const viaje = anim(f, dur - 30, 30, 0, 1, SUAVE);
+  const ficha = rectFicha(W, H, u, vertical);
+  const top0 = ranura - altoPapel - 40 * u + 40 * u;
+  const dx = (ficha.x + ficha.ancho / 2 - (x + ancho / 2)) * viaje;
+  const dy = (ficha.y + ficha.alto / 2 - (top0 + altoPapel / 2)) * viaje;
+  const esc = 1 + (Math.min(ficha.ancho / ancho, ficha.alto / altoPapel) - 1) * viaje;
+  // el papel que sale empuja el texto hacia arriba
+  const subeTexto = vertical ? empuje(f, m.imprime + 30, -60 * u, 40) : 0;
   return (
-    <Escena duracion={E.ticket.dur} fondo={<FondoLapis deriva={E.ticket.desde} claro />}>
+    <Escena duracion={dur} fondo={<FondoLapis deriva={E.ticket.desde} claro />}>
       <PolvoOro semilla="ticket" cantidad={24} />
-      <Bloque
-        paso="02 · Armá tu ticket"
-        titulo={["Tu ticket,", "como en la caja."]}
-        sub="El total al instante, con las promociones aplicadas. Copialo, envialo o mandalo por WhatsApp."
-        ancho={vertical ? W - 170 * u : 620 * u}
-        estilo={vertical ? { left: 85 * u, top: 150 * u } : { left: 130 * u, top: H / 2 - 230 * u }}
-      />
-      {/* papel que sale de la ranura */}
-      <div style={{ position: "absolute", left: x - 30 * u, width: ancho + 60 * u, top: ranura - altoPapel - 40 * u, height: altoPapel + 40 * u, overflow: "hidden" }}>
+      <div style={{ position: "absolute", transform: `translateY(${subeTexto}px)`, opacity: 1 - viaje * 0.6, ...(vertical ? { left: 85 * u, top: 150 * u } : { left: 130 * u, top: H / 2 - 230 * u }) }}>
+        <Bloque
+          paso="02 · Armá tu ticket"
+          titulo={["Se arma solo,", "como en la caja."]}
+          sub="Promociones aplicadas y el total al instante."
+          desde={m.imprime - 10}
+          ancho={vertical ? W - 170 * u : 620 * u}
+          estilo={{ position: "relative" }}
+        />
+      </div>
+      <div style={{ position: "absolute", left: x - 30 * u, width: ancho + 60 * u, top: ranura - altoPapel - 40 * u, height: altoPapel + 40 * u, overflow: viaje > 0 ? "visible" : "hidden", zIndex: 3 }}>
         <div
           style={{
             position: "absolute",
@@ -406,8 +444,8 @@ export const Ticket: React.FC = () => {
             width: ancho,
             top: 40 * u + altoPapel - salido,
             height: altoPapel,
-            transform: `rotate(${(f > m.fin ? anim(f, m.fin, 40, 0, -1.2, SUAVE) : 0)}deg)`,
-            transformOrigin: "50% 100%",
+            transform: `translate(${dx}px, ${dy}px) scale(${esc}) rotate(${(f > fin ? anim(f, fin, 30, 0, -1.2, SUAVE) : 0) * (1 - viaje)}deg)`,
+            transformOrigin: "50% 50%",
           }}
         >
           <div
@@ -423,59 +461,54 @@ export const Ticket: React.FC = () => {
               fontSize: fs,
               color: "#2a2622",
               textShadow: "0 0 0.6px rgba(42,38,34,0.55)",
-              WebkitMaskImage: `conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)`,
+              borderRadius: viaje * 30 * u,
+              WebkitMaskImage: viaje > 0 ? undefined : `conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)`,
               WebkitMaskSize: `${fs * 0.9}px 100%`,
               WebkitMaskPosition: "50% 0",
             }}
           >
-            {LINEAS.map((l, i) => {
-              if (l.tipo === "corte") {
-                return <div key={i} style={{ height: alturaLinea, borderTop: `${Math.max(1, fs * 0.08)}px dashed rgba(42,38,34,0.55)`, marginTop: alturaLinea * 0.5 }} />;
-              }
-              const centro = l.tipo === "titulo" || l.tipo === "centro" || l.tipo === "chico";
-              return (
-                <div
-                  key={i}
-                  style={{
-                    height: alturaLinea,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: centro ? "center" : "space-between",
-                    gap: fs * 0.4,
-                    fontWeight: l.tipo === "titulo" || l.tipo === "total" ? 700 : 400,
-                    fontSize: l.tipo === "titulo" ? fs * 1.45 : l.tipo === "total" ? fs * 1.25 : l.tipo === "chico" ? fs * 0.82 : fs,
-                    letterSpacing: l.tipo === "titulo" ? "0.3em" : undefined,
-                    color: l.tipo === "promo" ? "#7a1a2a" : undefined,
-                    position: "relative",
-                  }}
-                >
-                  {l.tipo === "total" && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        inset: `-${fs * 0.2}px -${fs * 0.6}px`,
-                        background: `linear-gradient(90deg, transparent, rgba(201,164,76,0.35), transparent)`,
-                        opacity: brilloTotal,
-                      }}
-                    />
-                  )}
-                  <span style={{ position: "relative" }}>{l.izq}</span>
-                  {l.der && (
-                    <>
-                      <span style={{ flex: 1, borderBottom: `${Math.max(1, fs * 0.08)}px dotted rgba(42,38,34,0.45)`, transform: `translateY(${fs * 0.3}px)` }} />
-                      <span style={{ position: "relative" }}>{l.der}</span>
-                    </>
-                  )}
-                </div>
-              );
-            })}
-            <div style={{ marginTop: fs * 1.2 }}>
-              <CodigoBarras ancho={ancho * 0.62} alto={fs * 2.2} />
+            <div style={{ opacity: 1 - anim(f, dur - 30, 14) }}>
+              {LINEAS.map((l, i) => {
+                if (l.tipo === "corte") {
+                  return <div key={i} style={{ height: alturaLinea, borderTop: `${Math.max(1, fs * 0.08)}px dashed rgba(42,38,34,0.55)`, marginTop: alturaLinea * 0.5 }} />;
+                }
+                const centro = l.tipo === "titulo" || l.tipo === "centro" || l.tipo === "chico";
+                const brillo = l.tipo === "promo" ? glowPromo : l.tipo === "total" ? glowTotal : 0;
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      height: alturaLinea,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: centro ? "center" : "space-between",
+                      gap: fs * 0.4,
+                      fontWeight: l.tipo === "titulo" || l.tipo === "total" ? 700 : 400,
+                      fontSize: l.tipo === "titulo" ? fs * 1.45 : l.tipo === "total" ? fs * 1.25 : l.tipo === "chico" ? fs * 0.82 : fs,
+                      letterSpacing: l.tipo === "titulo" ? "0.3em" : undefined,
+                      color: l.tipo === "promo" ? "#7a1a2a" : undefined,
+                      position: "relative",
+                      transform: `scale(${1 + brillo * 0.04})`,
+                    }}
+                  >
+                    {brillo > 0 && <div style={{ position: "absolute", inset: `-${fs * 0.2}px -${fs * 0.6}px`, background: "linear-gradient(90deg, transparent, rgba(201,164,76,0.45), transparent)", opacity: brillo }} />}
+                    <span style={{ position: "relative" }}>{l.izq}</span>
+                    {l.der && (
+                      <>
+                        <span style={{ flex: 1, borderBottom: `${Math.max(1, fs * 0.08)}px dotted rgba(42,38,34,0.45)`, transform: `translateY(${fs * 0.3}px)` }} />
+                        <span style={{ position: "relative" }}>{l.der}</span>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+              <div style={{ marginTop: fs * 1.2 }}>
+                <CodigoBarras ancho={ancho * 0.62} alto={fs * 2.2} />
+              </div>
             </div>
           </div>
         </div>
       </div>
-      {/* ranura de la impresora */}
       <div
         style={{
           position: "absolute",
@@ -486,79 +519,204 @@ export const Ticket: React.FC = () => {
           borderRadius: 17 * u,
           background: "linear-gradient(180deg, #0b1526, #050b16)",
           boxShadow: `0 1px 0 ${C.oro}, 0 -1px 0 rgba(241,221,160,0.4), 0 20px 40px rgba(0,0,0,0.5)`,
-          opacity: anim(f, 0, 16),
+          opacity: anim(f, 0, 16) * (1 - viaje),
+          zIndex: 4,
         }}
       />
     </Escena>
   );
 };
 
-/* ================= 6. Envío y aviso ================= */
+/* ================= 6. Registro con domicilio ================= */
 
-export const Envio: React.FC = () => {
+const CAMPOS = [
+  { etiqueta: "Nombre y apellido", valor: "Ana Pérez", clave: "nombre" as const },
+  { etiqueta: "Celular (WhatsApp)", valor: "263 4123456", clave: "celular" as const },
+  { etiqueta: "Domicilio", valor: "Belgrano 450 · Las Catitas", clave: "domicilio" as const },
+];
+
+/** Lugar de la pantalla del teléfono de la escena Envío (la ficha se achica hasta ahí). */
+function rectTelEnvio(W: number, H: number, u: number, vertical: boolean) {
+  const alto = (vertical ? 1000 : 900) * u;
+  const ancho = anchoTelefono(alto);
+  return { x: vertical ? (W - ancho) / 2 - 60 * u : W * 0.25 - ancho / 2, y: vertical ? H - alto - 110 * u : (H - alto) / 2 + 10 * u, ancho, alto };
+}
+
+export const Registro: React.FC = () => {
   const f = useCurrentFrame();
   const { W, H, u, vertical } = useDisenio();
-  const m = M.envio;
-  const altoTel = (vertical ? 1000 : 900) * u;
-  const anchoTel = (altoTel - altoTel * 0.036) * (390 / 664) + altoTel * 0.036;
-  const pos = vertical ? { left: (W - anchoTel) / 2 - 60 * u, top: H - altoTel - 110 * u } : { left: W * 0.25 - anchoTel / 2, top: (H - altoTel) / 2 + 10 * u };
-  const boton = puntoTel(altoTel, 195, 528);
-  const aviso = anim(f, m.listo + 6, 20);
+  const m = M.registro;
+  const dur = E.registro.dur;
+  const r = rectFicha(W, H, u, vertical);
+  // La ficha nace del ticket (papel) y se vuelve la hoja de datos de lapislázuli…
+  const nace = anim(f, 0, 26, 0, 1, SUAVE);
+  // …y al final se achica hasta la pantalla del teléfono de la escena siguiente
+  const va = anim(f, dur - 28, 28, 0, 1, SUAVE);
+  const tel = rectTelEnvio(W, H, u, vertical);
+  const cx = r.x + r.ancho / 2 + (tel.x + tel.ancho / 2 - (r.x + r.ancho / 2)) * va;
+  const cy = r.y + r.alto / 2 + (tel.y + tel.alto / 2 - (r.y + r.alto / 2)) * va;
+  const ancho = r.ancho + (tel.ancho - r.ancho) * va;
+  const alto = r.alto + (tel.alto - r.alto) * va;
+  const fs = 30 * u;
+  const guardado = anim(f, m.guardado - ANT, 18);
   return (
-    <Escena duracion={E.envio.dur} fondo={<FondoMarfil />}>
-      <Telefono
-        alto={altoTel}
-        estilo={pos}
-        entrada={2}
-        capturas={[
-          { src: "tel-ticket.png", desde: 0 },
-          { src: "tel-enviado.png", desde: m.enviado },
-          { src: "tel-listo.png", desde: m.listo },
-        ]}
-      >
-        <Toque x={boton.x} y={boton.y} en={m.toque} tam={110 * u} />
-      </Telefono>
-      <div style={{ position: "absolute", ...(vertical ? { left: 85 * u, top: 160 * u, width: W - 170 * u } : { left: W * 0.47, top: H / 2 - 260 * u, width: 800 * u }) }}>
+    <Escena duracion={dur} fondo={<FondoMarfil />}>
+      <div style={{ position: "absolute", opacity: 1 - va, ...(vertical ? { left: 85 * u, top: 150 * u } : { left: 130 * u, top: H / 2 - 250 * u }) }}>
         <Bloque
-          paso="03 · Envialo"
-          titulo={["Envialo al negocio", "y pasá a retirar."]}
-          sub="Sin cuentas ni contraseñas: tu nombre, DNI y celular quedan guardados en tu teléfono."
+          paso="Una sola vez"
+          titulo={["Tus datos,", "con domicilio."]}
+          sub="Nombre, celular y dónde vivís: quedan guardados en tu teléfono para los próximos pedidos."
           claro
-          ancho={vertical ? W - 170 * u : 760 * u}
+          desde={8}
+          ancho={vertical ? W - 170 * u : 640 * u}
           estilo={{ position: "relative" }}
         />
-        <Aparece desde={m.listo} estilo={{ marginTop: 26 * u, fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 44 * u, color: C.oroSombra }}>
-          Te avisamos cuando tu pedido está listo.
-        </Aparece>
       </div>
-      {/* mensaje del negocio por WhatsApp */}
       <div
         style={{
           position: "absolute",
-          ...(vertical ? { right: 60 * u, top: H - altoTel + 120 * u, width: 620 * u } : { left: W * 0.47, top: H / 2 + 250 * u, width: 620 * u }),
-          background: "#FFFFFF",
-          borderRadius: 26 * u,
-          padding: `${22 * u}px ${28 * u}px`,
-          boxShadow: "0 24px 60px -20px rgba(31,27,22,0.35), 0 0 0 1px rgba(201,164,76,0.35)",
-          transform: `translateY(${(1 - aviso) * 30 * u}px) scale(${0.96 + aviso * 0.04})`,
-          opacity: aviso,
-          fontFamily: F.texto,
-          color: C.tinta,
+          left: cx - ancho / 2,
+          top: cy - alto / 2,
+          width: ancho,
+          height: alto,
+          borderRadius: (30 + va * 60) * u,
+          overflow: "hidden",
+          background: `linear-gradient(180deg, rgba(251,248,241,${1 - nace}), rgba(251,248,241,${1 - nace})), radial-gradient(120% 90% at 30% 10%, #1d4a80, ${C.lapisHondo} 60%, ${C.lapisNoche})`,
+          boxShadow: "0 40px 90px -30px rgba(3,8,18,0.6), 0 0 0 1px rgba(201,164,76,0.3)",
+          transform: `scale(${0.92 + nace * 0.08})`,
+          padding: `${50 * u}px ${54 * u}px`,
+          color: C.marfil,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 * u, fontSize: 22 * u, color: C.tinta2 }}>
-          <span style={{ width: 12 * u, height: 12 * u, borderRadius: "50%", background: "#25A35A" }} />
-          Mensaje de San Benito · ahora
-        </div>
-        <div style={{ marginTop: 10 * u, fontSize: 28 * u, lineHeight: 1.4 }}>
-          Hola Ana, tu pedido N.º 261128-001 ya está listo. Podés pasar a retirarlo. ¡Gracias por elegirnos!
+        <div style={{ opacity: nace * (1 - anim(f, dur - 28, 12)) }}>
+          <div style={{ fontFamily: F.titulo, fontSize: 70 * u, lineHeight: 1 }}>Tus datos</div>
+          <div style={{ fontFamily: F.texto, fontSize: 22 * u, color: "rgba(247,243,234,0.6)", marginTop: 10 * u }}>Van impresos en el ticket para que el negocio sepa de quién es el pedido</div>
+          <div style={{ marginTop: 36 * u, display: "flex", flexDirection: "column", gap: 22 * u }}>
+            {CAMPOS.map((c, i) => {
+              const en = m[c.clave] - ANT;
+              const t = anim(f, en, 14);
+              // se escribe letra por letra, cuando la voz lo nombra
+              const letras = Math.floor(anim(f, en + 4, 18, 0, c.valor.length, (x) => x));
+              const sigue = CAMPOS[i + 1];
+              const empujado = sigue ? empuje(f, m[sigue.clave] - ANT, -6 * u, 16) : 0;
+              return (
+                <div key={c.clave} style={{ opacity: 0.35 + t * 0.65, transform: `translateY(${(1 - t) * 24 * u + empujado}px)` }}>
+                  <div style={{ fontFamily: F.texto, fontSize: 20 * u, color: "rgba(247,243,234,0.6)", marginBottom: 8 * u }}>{c.etiqueta}</div>
+                  <div
+                    style={{
+                      height: 64 * u,
+                      borderRadius: 12 * u,
+                      border: `${1.5 * u}px solid ${t > 0.5 && f < (sigue ? m[sigue.clave] - ANT : m.guardado) ? C.oro : "rgba(247,243,234,0.2)"}`,
+                      background: "rgba(255,255,255,0.05)",
+                      display: "flex",
+                      alignItems: "center",
+                      padding: `0 ${20 * u}px`,
+                      fontFamily: F.texto,
+                      fontSize: fs,
+                    }}
+                  >
+                    {c.valor.slice(0, letras)}
+                    {t > 0 && letras < c.valor.length && <span style={{ width: 2 * u, height: fs * 1.1, background: C.oroClaro, marginLeft: 2 * u }} />}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div
+            style={{
+              marginTop: 34 * u,
+              height: 70 * u,
+              borderRadius: 14 * u,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 14 * u,
+              fontFamily: F.texto,
+              fontWeight: 500,
+              fontSize: 28 * u,
+              color: C.tinta,
+              background: `linear-gradient(140deg, ${C.oroSombra}, ${C.oroClaro} 30%, ${C.oro} 55%, ${C.oroClaro} 85%)`,
+              transform: `scale(${1 + guardado * 0.03 - anim(f, m.guardado + 14, 10, 0, 0.03)})`,
+            }}
+          >
+            {guardado > 0.5 ? "✓ Guardado en tu teléfono" : "Listo, volver al ticket"}
+          </div>
         </div>
       </div>
     </Escena>
   );
 };
 
-/* ================= 7. Ofertas ================= */
+/* ================= 7. Envío y aviso ================= */
+
+export const Envio: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.envio;
+  const tel = rectTelEnvio(W, H, u, vertical);
+  const boton = puntoTel(tel.alto, 195, 595);
+  const aviso = anim(f, m.mensaje - ANT, 20);
+  const burbuja = vertical ? { right: 60 * u, top: H * 0.36, width: 640 * u } : { left: W * 0.47, top: H / 2 + 230 * u, width: 640 * u };
+  return (
+    <Escena duracion={E.envio.dur} fondo={<FondoMarfil />}>
+      <Camara
+        focos={[
+          { en: m.mensaje - 18, x: vertical ? W * 0.55 : W * 0.6, y: vertical ? H * 0.42 : H * 0.72, zoom: 1.08, dur: 30 },
+          { en: m.listo - 8, x: tel.x + tel.ancho / 2, y: tel.y + tel.alto * 0.8, zoom: 1.12, dur: 30 },
+        ]}
+      >
+        <Telefono
+          alto={tel.alto}
+          estilo={{ left: tel.x, top: tel.y }}
+          entrada={-30}
+          giros={[{ en: 0, y: 8, x: 3 }]}
+          capturas={[
+            { src: "tel-registro.png", desde: 0 },
+            { src: "tel-enviado.png", desde: m.toque + 6 },
+            { src: "tel-listo.png", desde: m.listo - ANT },
+          ]}
+          focos={[{ en: m.listo, x: 0.5, y: 0.95, zoom: 1.25 }]}
+        >
+          <Toque x={boton.x} y={boton.y} en={m.toque} tam={110 * u} />
+        </Telefono>
+        <div
+          style={{
+            position: "absolute",
+            ...burbuja,
+            background: "#FFFFFF",
+            borderRadius: 26 * u,
+            padding: `${22 * u}px ${28 * u}px`,
+            boxShadow: "0 24px 60px -20px rgba(31,27,22,0.35), 0 0 0 1px rgba(37,163,90,0.35)",
+            transform: `translateY(${(1 - aviso) * 30 * u}px) scale(${0.96 + aviso * 0.04})`,
+            opacity: aviso,
+            fontFamily: F.texto,
+            color: C.tinta,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 12 * u, fontSize: 22 * u, color: C.tinta2 }}>
+            <span style={{ width: 26 * u, height: 26 * u, borderRadius: "50%", background: "#25A35A", display: "grid", placeItems: "center", color: "#fff", fontSize: 16 * u }}>✓</span>
+            WhatsApp · San Benito · ahora
+          </div>
+          <div style={{ marginTop: 10 * u, fontSize: 28 * u, lineHeight: 1.4 }}>Hola Ana, tu pedido N.º 261129-001 ya está listo. Podés pasar a retirarlo. ¡Gracias por elegirnos!</div>
+        </div>
+      </Camara>
+      <div style={{ position: "absolute", transform: `translateY(${empuje(f, m.mensaje - ANT, -30 * u)}px)`, ...(vertical ? { left: 85 * u, top: 150 * u, width: W - 170 * u } : { left: W * 0.47, top: H / 2 - 280 * u, width: 800 * u }) }}>
+          <Bloque
+            paso="03 · Envialo"
+            titulo={["Lo enviás", "y te avisamos."]}
+            sub="Sin cuentas ni contraseñas. El pedido llega al negocio con tus datos."
+            claro
+            desde={m.toque - 10}
+            ancho={vertical ? W - 170 * u : 760 * u}
+            estilo={{ position: "relative" }}
+          />
+          <Revelar texto="Listo para retirar." desde={m.listo - ANT} oro estilo={{ marginTop: 26 * u, fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 52 * u }} />
+        </div>
+    </Escena>
+  );
+};
+
+/* ================= 8. Ofertas ================= */
 
 const Etiqueta: React.FC<{ foto: string; nombre: string; llevando: string; precio: string; desde: number; estilo: React.CSSProperties }> = ({
   foto,
@@ -616,15 +774,18 @@ export const Ofertas: React.FC = () => {
   const { W, H, u, vertical } = useDisenio();
   const m = M.ofertas;
   const afiches = ["yerba-chamigo.webp", "promo-fideos-pure.webp", "pollo-cuarto-trasero.webp"];
-  const altoAfiche = (vertical ? 560 : 560) * u;
-  const centro = vertical ? { x: W / 2, y: H * 0.46 } : { x: W * 0.72, y: H * 0.52 };
+  const altoAfiche = 560 * u;
+  const centro = vertical ? { x: W / 2, y: H * 0.46 } : { x: W * 0.72, y: H * 0.5 };
   return (
     <Escena duracion={E.ofertas.dur} fondo={<FondoTerciopelo />}>
       <PolvoOro semilla="ofertas" cantidad={22} intensidad={0.7} />
       {afiches.map((a, i) => {
-        const t = anim(f, m.afiches + i * 6, 24);
+        // cada afiche entra y empuja a los anteriores hacia los costados
+        const t = anim(f, m.afiches - ANT + i * 7, 24);
+        // el primero queda al centro hasta que llega el segundo y lo corre a su lugar
+        const abre = i === 0 ? empuje(f, m.afiches - ANT + 7, 1, 18) : 1;
         const giro = [-9, 0, 9][i];
-        const dx = [-1, 0, 1][i] * altoAfiche * (vertical ? 0.42 : 0.46);
+        const dx = [-1, 0, 1][i] * altoAfiche * (vertical ? 0.42 : 0.46) * abre;
         return (
           <Img
             key={a}
@@ -645,8 +806,9 @@ export const Ofertas: React.FC = () => {
       })}
       <Bloque
         paso="Ofertas"
-        titulo={["Ofertas que se notan."]}
-        sub="Precios por cantidad que el ticket aplica solo, y las promociones de la semana."
+        titulo={["Las ofertas", "de la semana."]}
+        sub="Y precios por cantidad que el ticket aplica solo."
+        desde={m.afiches - 10}
         ancho={vertical ? W - 170 * u : 760 * u}
         estilo={vertical ? { left: 85 * u, top: 150 * u } : { left: 130 * u, top: 150 * u }}
       />
@@ -655,66 +817,282 @@ export const Ofertas: React.FC = () => {
         nombre="Yerba mate Chamigo · 500 g"
         llevando="Llevando 2"
         precio="$ 2.690"
-        desde={m.etiquetas[0]}
-        estilo={vertical ? { left: 85 * u, top: H - 560 * u } : { left: 130 * u, top: H - 520 * u }}
+        desde={m.etiquetas - ANT}
+        estilo={{
+          ...(vertical ? { left: 85 * u, top: H - 560 * u } : { left: 130 * u, top: H - 520 * u }),
+          translate: `0 ${empuje(f, m.etiquetas + 12, -18 * u)}px`,
+        }}
       />
       <Etiqueta
         foto="pollo-cuarto-trasero.webp"
         nombre="Pollo cuarto trasero · 1 kg"
         llevando="Llevando 3"
         precio="$ 9.990"
-        desde={m.etiquetas[1]}
+        desde={m.etiquetas + 12}
         estilo={vertical ? { left: 85 * u, top: H - 330 * u } : { left: 130 * u, top: H - 290 * u }}
       />
     </Escena>
   );
 };
 
-/* ================= 8. El negocio (AGL) ================= */
+/* ================= 9. De día o de noche, y de fiesta ================= */
+
+/** La notebook de esta escena y la del panel AGL están en el mismo lugar: una se vuelve la otra. */
+function rectPortatil(W: number, H: number, u: number, vertical: boolean) {
+  const ancho = vertical ? W - 140 * u : 1060 * u;
+  return { left: vertical ? 70 * u : W - ancho - 120 * u, top: vertical ? H * 0.42 : H / 2 - (ancho / 1.6) / 2 - 40 * u, ancho };
+}
+
+const FECHAS = [
+  { src: "pc-navidad.png", nombre: "Navidad" },
+  { src: "pc-patria.png", nombre: "25 de Mayo" },
+  { src: "pc-halloween.png", nombre: "Halloween" },
+];
+
+const Confeti: React.FC<{ en: number; x: number; y: number }> = ({ en, x, y }) => {
+  const f = useCurrentFrame();
+  const { u } = useDisenio();
+  if (f < en || f > en + 60) return null;
+  const t = (f - en) / 30;
+  const colores = [C.oroClaro, C.oro, "#74ACDF", "#F7F7F2", C.carmesi, "#2E8A5C"];
+  return (
+    <>
+      {Array.from({ length: 46 }, (_, i) => {
+        const a = random(`c${i}`) * Math.PI * 2;
+        const v = (300 + random(`v${i}`) * 500) * u;
+        const px = x + Math.cos(a) * v * t;
+        const py = y + Math.sin(a) * v * t + 500 * u * t * t;
+        return (
+          <span
+            key={i}
+            style={{
+              position: "absolute",
+              left: px,
+              top: py,
+              width: 12 * u,
+              height: 20 * u,
+              background: colores[i % colores.length],
+              transform: `rotate(${a * 57 + f * 12}deg) scaleY(${Math.cos(f / 3 + i)})`,
+              opacity: 1 - Math.max(0, t - 1.2),
+            }}
+          />
+        );
+      })}
+    </>
+  );
+};
+
+export const Temas: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.temas;
+  const r = rectPortatil(W, H, u, vertical);
+  const entreFechas = Math.round((m.fiesta - m.fecha) / 3);
+  const fechas = FECHAS.map((x, i) => ({ ...x, en: m.fecha - ANT + i * entreFechas }));
+  const icono = anim(f, m.noche - ANT, 20, 0, 1, SUAVE);
+  // el botón del sol y la luna, sobre la notebook (donde está en la página)
+  const boton = { x: r.left + r.ancho * 0.82, y: r.top + r.ancho * 0.028 + r.ancho * 0.018 + ((r.ancho - r.ancho * 0.036) / 1.6) * 0.035 };
+  return (
+    <Escena duracion={E.temas.dur} fondo={<FondoLapis deriva={E.temas.desde} />}>
+      <PolvoOro semilla="temas" cantidad={24} />
+      <Camara
+        focos={[
+          { en: m.noche - 16, x: boton.x, y: boton.y + 120 * u, zoom: 1.08, dur: 24 },
+          { en: m.noche + 22, x: W / 2, y: H / 2, zoom: 1, dur: 30 },
+          { en: m.fiesta - 6, x: r.left + r.ancho / 2, y: r.top + r.ancho * 0.3, zoom: 1.05, dur: 30 },
+        ]}
+      >
+        <Portatil
+          ancho={r.ancho}
+          estilo={{ left: r.left, top: r.top }}
+          entrada={m.dia - 16}
+          oscuro={f >= m.noche}
+          titulo="sanbenito · Productos"
+          capturas={[
+            { src: "pc-claro-gondola.png", desde: 0 },
+            // la página clara se vuelve oscura en círculo desde el botón, como en el sitio
+            { src: "pc-oscuro-gondola.png", desde: m.noche - ANT, circulo: { x: 0.82, y: 0.035 } },
+            ...fechas.map((x) => ({ src: x.src, desde: x.en })),
+          ]}
+        />
+        {/* El botón del sol y la luna */}
+        <div
+          style={{
+            position: "absolute",
+            left: boton.x - 34 * u,
+            top: boton.y - 34 * u,
+            width: 68 * u,
+            height: 68 * u,
+            borderRadius: 18 * u,
+            display: "grid",
+            placeItems: "center",
+            background: "rgba(15,39,71,0.55)",
+            backdropFilter: "blur(10px)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 30px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.15)",
+            opacity: anim(f, m.dia, 12) * (1 - anim(f, m.fecha - 10, 12)),
+            transform: `scale(${1 + anim(f, m.noche - ANT - 4, 6, 0, -0.12) + anim(f, m.noche - ANT + 2, 10, 0, 0.12)})`,
+          }}
+        >
+          <svg viewBox="0 0 24 24" width={36 * u} height={36 * u} fill="none" stroke={C.oro} strokeWidth="1.8" strokeLinecap="round">
+            <g style={{ transformOrigin: "12px 12px", transform: `rotate(${icono * 90}deg) scale(${1 - icono})` }} opacity={1 - icono}>
+              <circle cx="12" cy="12" r="4.2" />
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+                <line key={a} x1="12" y1="2.6" x2="12" y2="4.6" transform={`rotate(${a} 12 12)`} />
+              ))}
+            </g>
+            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5Z" opacity={icono} style={{ transformOrigin: "12px 12px", transform: `scale(${icono})` }} />
+          </svg>
+        </div>
+        <Confeti en={m.fiesta - 2} x={r.left + r.ancho / 2} y={r.top + r.ancho * 0.18} />
+      </Camara>
+      <div style={{ position: "absolute", ...(vertical ? { left: 85 * u, top: 150 * u, width: W - 170 * u } : { left: 120 * u, top: H / 2 - 260 * u, width: 560 * u }) }}>
+          <Aparece desde={m.dia - 10} estilo={{ fontFamily: F.texto, fontSize: 26 * u, letterSpacing: "0.04em", color: C.oro, marginBottom: 22 * u }}>
+            A tu gusto
+          </Aparece>
+          <div style={{ transform: `translateY(${empuje(f, m.fecha - ANT, -12 * u)}px)` }}>
+            <Revelar texto="De día" desde={m.dia - ANT} estilo={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 92 * u, lineHeight: 1.02, color: C.marfil }} />
+            <Revelar texto="o de noche," desde={m.noche - ANT} oro estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 92 * u, lineHeight: 1.02 }} />
+          </div>
+          <Revelar texto="y de fiesta." desde={m.fecha - ANT} estilo={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 92 * u, lineHeight: 1.02, color: C.marfil }} />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 * u, marginTop: 34 * u }}>
+            {fechas.map((x, i) => {
+              const t = anim(f, x.en, 14);
+              const activo = f >= x.en && (i === fechas.length - 1 || f < fechas[i + 1].en);
+              return (
+                <span
+                  key={x.nombre}
+                  style={{
+                    fontFamily: F.texto,
+                    fontSize: 24 * u,
+                    padding: `${8 * u}px ${18 * u}px`,
+                    borderRadius: 999,
+                    border: `1px solid ${activo ? C.oro : "rgba(247,243,234,0.2)"}`,
+                    background: activo ? "rgba(201,164,76,0.18)" : "rgba(255,255,255,0.04)",
+                    color: C.marfil,
+                    opacity: t,
+                    transform: `translateY(${(1 - t) * 16 * u}px)`,
+                  }}
+                >
+                  {x.nombre}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+    </Escena>
+  );
+};
+
+/* ================= 10. El negocio (AGL) ================= */
 
 export const Negocio: React.FC = () => {
   const f = useCurrentFrame();
   const { W, H, u, vertical } = useDisenio();
   const m = M.negocio;
-  const ancho = vertical ? W - 120 * u : 1080 * u;
-  const pos = vertical ? { left: 60 * u, top: H * 0.45 } : { left: W - ancho - 110 * u, top: H / 2 - (ancho / 1.6) / 2 - 10 * u };
-  const altoImg = ancho / 1.6;
-  const verPrecios = anim(f, m.precios, 16, 0, 1, SUAVE);
+  const r = rectPortatil(W, H, u, vertical);
+  // La foto nueva: entra, se le quita el fondo y se vuelve un sólido 3D que gira
+  const foto = vertical ? { x: W * 0.5, y: H * 0.6, alto: 640 * u } : { x: W * 0.27, y: H * 0.66, alto: 470 * u };
+  const entraFoto = anim(f, m.fotos - ANT, 22);
+  const recorte = anim(f, m.recorte - ANT, 26, 0, 1, SUAVE);
+  const tres = anim(f, m.tres - 10, 30, 0, 1, SUAVE);
+  const altoFoto = foto.alto;
+  const anchoFoto = altoFoto * 0.72;
+  const texto = vertical ? { left: 85 * u, top: 150 * u, width: W - 170 * u } : { left: 120 * u, top: 130 * u, width: 560 * u };
   return (
     <Escena duracion={E.negocio.dur} fondo={<FondoMarfil />}>
-      <Bloque
-        paso="Del otro lado del mostrador"
-        titulo={["El negocio,", "siempre al día."]}
-        sub="Cada pedido llega con los datos del cliente. Precios, ofertas y fotos se cambian al instante."
-        claro
-        ancho={vertical ? W - 170 * u : 560 * u}
-        estilo={vertical ? { left: 85 * u, top: 160 * u } : { left: 130 * u, top: H / 2 - 260 * u }}
-      />
-      <div style={{ opacity: 1 - verPrecios }}>
-        <Navegador
-          ancho={ancho}
-          titulo="San Benito · AGL · Pedidos"
-          capturas={[{ src: "pc-agl-pedidos.png", desde: 0 }]}
-          foco={{ x: 0.2146, y: 0.661, zoom: 1.45, desde: 14, dur: 46 }}
-          estilo={pos}
-        >
-          <Toque x={ancho * 0.2146} y={altoImg * 0.661} en={m.toque} tam={70 * u} />
-        </Navegador>
-      </div>
-      <div style={{ opacity: verPrecios }}>
-        <Navegador
-          ancho={ancho}
-          titulo="San Benito · AGL · Productos y precios"
-          capturas={[{ src: "pc-agl-precios.png", desde: 0 }]}
-          foco={{ x: 0.36, y: 0.46, zoom: 1.2, desde: m.precios, dur: 50 }}
-          estilo={{ ...pos, opacity: 1, transform: "none" }}
+      <Camara
+        focos={[
+          { en: m.precios - 10, x: r.left + r.ancho * 0.5, y: r.top + r.ancho * 0.3, zoom: 1.06, dur: 30 },
+          { en: m.fotos - 12, x: foto.x, y: foto.y, zoom: 1.06, dur: 30 },
+          { en: m.tres + 30, x: W / 2, y: H / 2, zoom: 1, dur: 40 },
+        ]}
+      >
+        <Portatil
+          ancho={r.ancho}
+          estilo={{ left: r.left, top: r.top + (vertical ? empuje(f, m.fotos - ANT - 6, 1150 * u, 26) : 0) }}
+          entrada={-30}
+          titulo="sanbenito · AGL"
+          capturas={[
+            { src: "pc-agl-pedidos.png", desde: 0 },
+            { src: "pc-agl-precios.png", desde: m.precios - ANT },
+            { src: "pc-agl-foto.png", desde: m.tres - ANT },
+          ]}
+          focos={[
+            { en: m.precios, x: 0.42, y: 0.3, zoom: 1.35 },
+            { en: m.fotos - 10, x: 0.5, y: 0.5, zoom: 1, dur: 18 },
+          ]}
         />
-      </div>
+        {/* La foto del celular del dueño, sobre fondo blanco… */}
+        <div
+          style={{
+            position: "absolute",
+            left: foto.x - anchoFoto / 2,
+            top: foto.y - altoFoto / 2,
+            width: anchoFoto,
+            height: altoFoto,
+            opacity: entraFoto,
+            transform: `translateY(${(1 - entraFoto) * 60 * u}px) rotate(${(1 - entraFoto) * -6 + (1 - recorte) * -2}deg)`,
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: 18 * u,
+              background: "#fff",
+              boxShadow: `0 30px 60px -20px rgba(31,27,22,${0.4 * (1 - recorte)})`,
+              opacity: 1 - recorte,
+              border: `${10 * u}px solid #fff`,
+            }}
+          />
+          {/* …que se recorta: el fondo se va detrás de una línea dorada */}
+          <Img
+            src={staticFile("sanbenito/fotos/aceite-morixe-original.jpg")}
+            style={{ position: "absolute", inset: 12 * u, width: `calc(100% - ${24 * u}px)`, height: `calc(100% - ${24 * u}px)`, objectFit: "cover", clipPath: `inset(${recorte * 100}% 0 0 0)`, opacity: 1 - tres }}
+          />
+          <Img
+            src={staticFile("sanbenito/productos/aceite-de-girasol-morixe-900-ml.webp")}
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              height: "88%",
+              transform: "translate(-50%, -50%)",
+              clipPath: `inset(0 0 ${(1 - recorte) * 100}% 0)`,
+              filter: "drop-shadow(0 20px 20px rgba(31,27,22,0.3))",
+              opacity: 1 - tres,
+            }}
+          />
+          {recorte > 0 && recorte < 1 && (
+            <div style={{ position: "absolute", left: -10 * u, right: -10 * u, top: `${recorte * 100}%`, height: 3 * u, background: `linear-gradient(90deg, transparent, ${C.oroClaro}, ${C.oro}, ${C.oroClaro}, transparent)`, boxShadow: `0 0 18px ${C.oro}` }} />
+          )}
+          {/* …y la foto recortada se vuelve un sólido que gira */}
+          {tres > 0 && (
+            <div style={{ position: "absolute", left: -anchoFoto * 0.4, top: -altoFoto * 0.1, opacity: tres }}>
+              <ProductoGiratorio ancho={Math.round(anchoFoto * 1.8)} alto={Math.round(altoFoto * 1.2)} pieza={{ archivo: "aceite-de-girasol-morixe-900-ml.webp", forma: "cilindro" }} aparece={tres} />
+            </div>
+          )}
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: -64 * u, textAlign: "center", fontFamily: F.texto, fontSize: 24 * u, color: C.tinta2, opacity: entraFoto }}>
+            {tres > 0.5 ? "Así se ve en la tienda, en 3D" : recorte > 0.5 ? "Fondo quitado automáticamente" : "Foto nueva desde el celular"}
+          </div>
+        </div>
+      </Camara>
+      <div style={{ position: "absolute", ...texto, transform: `translateY(${vertical ? 0 : empuje(f, m.fotos - ANT, -20 * u)}px)` }}>
+          <Bloque
+            paso="AGL · El panel del negocio"
+            titulo={["Precios, ofertas", "y fotos nuevas."]}
+            sub="Cada foto se recorta sola y aparece en 3D, igual que en la tienda."
+            claro
+            desde={m.panel - 10}
+            ancho={texto.width}
+            estilo={{ position: "relative" }}
+          />
+        </div>
     </Escena>
   );
 };
 
-/* ================= 9. Ubicación ================= */
+/* ================= 11. Ubicación ================= */
 
 const Pin: React.FC<{ x: number; y: number; en: number; tam: number }> = ({ x, y, en, tam }) => {
   const f = useCurrentFrame();
@@ -763,7 +1141,7 @@ export const Ubicacion: React.FC = () => {
   const a = { x: mapa.width * 0.26, y: mapa.height * 0.56 };
   const b = { x: mapa.width * 0.76, y: mapa.height * 0.42 };
   const dibujo = anim(f, 8, 60, 0, 1, SUAVE);
-  const ruta = anim(f, m.pines[1] + 10, 40, 0, 1, SUAVE);
+  const ruta = anim(f, m.pinB + 10, 40, 0, 1, SUAVE);
   const caminos = [
     `M0 ${mapa.height * 0.7} C ${mapa.width * 0.3} ${mapa.height * 0.62}, ${mapa.width * 0.6} ${mapa.height * 0.5}, ${mapa.width} ${mapa.height * 0.38}`,
     `M${mapa.width * 0.15} 0 C ${mapa.width * 0.2} ${mapa.height * 0.4}, ${mapa.width * 0.3} ${mapa.height * 0.7}, ${mapa.width * 0.22} ${mapa.height}`,
@@ -771,95 +1149,65 @@ export const Ubicacion: React.FC = () => {
     `M0 ${mapa.height * 0.25} C ${mapa.width * 0.35} ${mapa.height * 0.3}, ${mapa.width * 0.55} ${mapa.height * 0.2}, ${mapa.width} ${mapa.height * 0.12}`,
   ];
   const etiqueta = (p: { x: number; y: number }, pueblo: string, calle: string, en: number) => {
-    const t = anim(f, en + 8, 20);
+    const t = anim(f, en + 6, 20);
     return (
-      <div
-        style={{
-          position: "absolute",
-          left: p.x,
-          top: p.y + 22 * u,
-          transform: `translateX(-50%) translateY(${(1 - t) * 16 * u}px)`,
-          opacity: t,
-          textAlign: "center",
-          whiteSpace: "nowrap",
-        }}
-      >
-        <div style={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 58 * u, color: C.marfil, lineHeight: 1.05 }}>{pueblo}</div>
+      <div style={{ position: "absolute", left: p.x, top: p.y + 22 * u, transform: `translateX(-50%) translateY(${(1 - t) * 16 * u}px)`, opacity: t, textAlign: "center", whiteSpace: "nowrap" }}>
+        <Revelar texto={pueblo} desde={en + 4} estilo={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 58 * u, color: C.marfil, lineHeight: 1.05 }} />
         <div style={{ fontFamily: F.texto, fontSize: 28 * u, color: "rgba(247,243,234,0.75)", marginTop: 6 * u }}>{calle}</div>
       </div>
     );
   };
+  // la cámara va a cada sucursal cuando se la nombra
+  const focos = [
+    { en: m.pinA - 12, x: mapa.left + a.x, y: mapa.top + a.y, zoom: 1.14, dur: 30 },
+    { en: m.pinB - 12, x: mapa.left + b.x, y: mapa.top + b.y, zoom: 1.14, dur: 34 },
+    { en: m.pinB + 40, x: W / 2, y: H / 2, zoom: 1, dur: 40 },
+  ];
   return (
     <Escena duracion={E.ubicacion.dur} fondo={<FondoLapis deriva={E.ubicacion.desde} />}>
       <PolvoOro semilla="ubicacion" cantidad={22} />
-      <Bloque
-        paso="Dónde estamos"
-        titulo={["Te esperamos."]}
-        sub="Pasá a retirar tu pedido por cualquiera de nuestras dos sucursales, en Mendoza."
-        ancho={vertical ? W - 170 * u : 620 * u}
-        estilo={vertical ? { left: 85 * u, top: 170 * u } : { left: 130 * u, top: H / 2 - 200 * u }}
-      />
-      <div style={{ position: "absolute", ...mapa }}>
-        <svg width={mapa.width} height={mapa.height} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-          {/* grilla grabada */}
-          {Array.from({ length: 9 }, (_, i) => (
-            <line
-              key={`v${i}`}
-              x1={(mapa.width / 8) * i}
-              y1={0}
-              x2={(mapa.width / 8) * i}
-              y2={mapa.height * dibujo}
-              stroke={C.oro}
-              strokeOpacity={0.12}
-              strokeWidth={1}
-            />
-          ))}
-          {Array.from({ length: 6 }, (_, i) => (
-            <line
-              key={`h${i}`}
-              x1={0}
-              y1={(mapa.height / 5) * i}
-              x2={mapa.width * dibujo}
-              y2={(mapa.height / 5) * i}
-              stroke={C.oro}
-              strokeOpacity={0.12}
-              strokeWidth={1}
-            />
-          ))}
-          {caminos.map((d, i) => (
+      <Camara focos={focos}>
+        <div style={{ position: "absolute", ...mapa }}>
+          <svg width={mapa.width} height={mapa.height} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+            {Array.from({ length: 9 }, (_, i) => (
+              <line key={`v${i}`} x1={(mapa.width / 8) * i} y1={0} x2={(mapa.width / 8) * i} y2={mapa.height * dibujo} stroke={C.oro} strokeOpacity={0.12} strokeWidth={1} />
+            ))}
+            {Array.from({ length: 6 }, (_, i) => (
+              <line key={`h${i}`} x1={0} y1={(mapa.height / 5) * i} x2={mapa.width * dibujo} y2={(mapa.height / 5) * i} stroke={C.oro} strokeOpacity={0.12} strokeWidth={1} />
+            ))}
+            {caminos.map((d, i) => (
+              <path key={i} d={d} fill="none" stroke={C.oro} strokeOpacity={0.45} strokeWidth={i === 0 ? 2.5 * u : 1.4 * u} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - anim(f, 10 + i * 6, 50, 0, 1, SUAVE)} />
+            ))}
             <path
-              key={i}
-              d={d}
+              d={`M${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.min(a.y, b.y) - mapa.height * 0.18} ${b.x} ${b.y}`}
               fill="none"
-              stroke={C.oro}
-              strokeOpacity={0.45}
-              strokeWidth={i === 0 ? 2.5 * u : 1.4 * u}
-              pathLength={1}
-              strokeDasharray={1}
-              strokeDashoffset={1 - anim(f, 10 + i * 6, 50, 0, 1, SUAVE)}
+              stroke={C.oroClaro}
+              strokeWidth={3 * u}
+              strokeDasharray={`${10 * u} ${12 * u}`}
+              strokeDashoffset={-f * 0.8}
+              opacity={ruta}
+              style={{ clipPath: `inset(0 ${(1 - ruta) * 100}% 0 0)` }}
             />
-          ))}
-          <path
-            d={`M${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.min(a.y, b.y) - mapa.height * 0.18} ${b.x} ${b.y}`}
-            fill="none"
-            stroke={C.oroClaro}
-            strokeWidth={3 * u}
-            strokeDasharray={`${10 * u} ${12 * u}`}
-            strokeDashoffset={-f * 0.8}
-            opacity={ruta}
-            style={{ clipPath: `inset(0 ${(1 - ruta) * 100}% 0 0)` }}
-          />
-        </svg>
-        <Pin x={a.x} y={a.y} en={m.pines[0]} tam={54 * u} />
-        <Pin x={b.x} y={b.y} en={m.pines[1]} tam={54 * u} />
-        {etiqueta(a, "Las Catitas", "Emilio Civit 93", m.pines[0])}
-        {etiqueta(b, "La Dormida", "Remo Falsiani 55", m.pines[1])}
-      </div>
+          </svg>
+          <Pin x={a.x} y={a.y} en={m.pinA - ANT} tam={54 * u} />
+          <Pin x={b.x} y={b.y} en={m.pinB - ANT} tam={54 * u} />
+          {etiqueta(a, "Las Catitas", "Emilio Civit 93", m.pinA - ANT)}
+          {etiqueta(b, "La Dormida", "Remo Falsiani 55", m.pinB - ANT)}
+        </div>
+      </Camara>
+      <Bloque
+          paso="Dónde estamos"
+          titulo={["Te esperamos."]}
+          sub="Pasá a retirar tu pedido por cualquiera de nuestras dos sucursales, en Mendoza."
+          desde={6}
+          ancho={vertical ? W - 170 * u : 620 * u}
+          estilo={vertical ? { left: 85 * u, top: 170 * u } : { left: 130 * u, top: H / 2 - 200 * u }}
+        />
     </Escena>
   );
 };
 
-/* ================= 10. Cierre ================= */
+/* ================= 12. Cierre ================= */
 
 export const Cierre: React.FC = () => {
   const f = useCurrentFrame();
@@ -867,61 +1215,44 @@ export const Cierre: React.FC = () => {
   const m = M.cierre;
   const tam = (vertical ? 170 : 186) * u;
   const pasos = ["Elegí", "Armá tu ticket", "Retirá"];
-  const apagado = anim(f, m.final, E.cierre.dur - m.final, 0, 1, SUAVE);
+  const final = E.cierre.dur - 40;
+  const apagado = anim(f, final, 40, 0, 1, SUAVE);
+  const base = m.eslogan + 26;
+  // cada paso entra y empuja el bloque hacia arriba
+  const sube = pasos.reduce((s, _, i) => s + empuje(f, base + i * 14, -6 * u, 14), 0);
   return (
     <Escena duracion={E.cierre.dur} fondo={<FondoLapis deriva={E.cierre.desde} />}>
       <PolvoOro semilla="cierre" cantidad={50} />
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", textAlign: "center", opacity: 1 - apagado }}>
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", textAlign: "center", opacity: 1 - apagado, transform: `translateY(${sube}px)` }}>
         <div style={{ fontFamily: F.titulo, fontWeight: 500, fontSize: tam, lineHeight: 1.05, color: C.marfil, whiteSpace: "nowrap" }}>
           {"San Benito".split("").map((l, i) => {
-            const t = anim(f, 8 + i * 2.2, 30);
+            const t = anim(f, m.letras - 8 + i * 2.2, 30);
             return (
               <span key={i} style={{ display: "inline-block", overflow: "hidden", verticalAlign: "top", paddingTop: "0.05em" }}>
-                <span style={{ display: "inline-block", transform: `translateY(${(1 - t) * 105}%)`, opacity: t }}>{l === " " ? " " : l}</span>
+                <span style={{ display: "inline-block", transform: `translateY(${(1 - t) * 105}%)`, opacity: t }}>{l === " " ? "\u00a0" : l}</span>
               </span>
             );
           })}
         </div>
-        <Revelar texto="Tu mejor elección" desde={34} oro estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: tam * 0.36 }} />
-        <Filete desde={46} ancho={(vertical ? 420 : 520) * u} estilo={{ margin: `${40 * u}px 0` }} />
+        <Revelar texto="Tu mejor elección" desde={m.eslogan - ANT} oro estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: tam * 0.36 }} />
+        <Filete desde={m.eslogan + 10} ancho={(vertical ? 420 : 520) * u} estilo={{ margin: `${40 * u}px 0` }} />
         <div style={{ display: "flex", alignItems: "center", gap: 26 * u, flexWrap: "wrap", justifyContent: "center" }}>
           {pasos.map((p, i) => {
-            const t = anim(f, m.pasos[i], 18);
+            const t = anim(f, base + i * 14, 18);
             return (
               <React.Fragment key={p}>
                 {i > 0 && <span style={{ width: 10 * u, height: 10 * u, transform: "rotate(45deg)", background: C.oro, opacity: t }} />}
-                <span
-                  style={{
-                    fontFamily: F.titulo,
-                    fontWeight: 500,
-                    fontSize: (vertical ? 58 : 62) * u,
-                    color: C.marfil,
-                    opacity: t,
-                    transform: `translateY(${(1 - t) * 16 * u}px)`,
-                  }}
-                >
-                  {p}
-                </span>
+                <span style={{ fontFamily: F.titulo, fontWeight: 500, fontSize: (vertical ? 58 : 62) * u, color: C.marfil, opacity: t, transform: `translateY(${(1 - t) * 16 * u}px)` }}>{p}</span>
               </React.Fragment>
             );
           })}
         </div>
-        <Aparece desde={124} estilo={{ fontFamily: F.texto, fontSize: 32 * u, color: C.oroClaro, marginTop: 44 * u, letterSpacing: "0.03em" }}>
+        <Aparece desde={base + 60} estilo={{ fontFamily: F.texto, fontSize: 32 * u, color: C.oroClaro, marginTop: 44 * u, letterSpacing: "0.03em" }}>
           Hacé tu pedido desde la web de San Benito
         </Aparece>
         <Aparece
-          desde={142}
-          estilo={{
-            fontFamily: F.texto,
-            fontSize: 28 * u,
-            lineHeight: 1.6,
-            color: "rgba(247,243,234,0.72)",
-            marginTop: 22 * u,
-            display: "flex",
-            flexDirection: vertical ? "column" : "row",
-            gap: vertical ? 0 : 30 * u,
-            alignItems: "center",
-          }}
+          desde={base + 76}
+          estilo={{ fontFamily: F.texto, fontSize: 28 * u, lineHeight: 1.6, color: "rgba(247,243,234,0.72)", marginTop: 22 * u, display: "flex", flexDirection: vertical ? "column" : "row", gap: vertical ? 0 : 30 * u, alignItems: "center" }}
         >
           <span>Las Catitas · Emilio Civit 93</span>
           {!vertical && <span style={{ color: C.oro }}>|</span>}
@@ -931,3 +1262,6 @@ export const Cierre: React.FC = () => {
     </Escena>
   );
 };
+
+// ENTRA se usa en las piezas de apoyo
+void ENTRA;

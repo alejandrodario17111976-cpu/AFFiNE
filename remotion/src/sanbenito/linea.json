@@ -1,29 +1,208 @@
 {
   "fps": 30,
   "compas": 80,
-  "duracion": 1950,
+  "duracion": 2390,
   "solape": 12,
   "escenas": {
-    "apertura": { "desde": 0, "dur": 160 },
-    "carrusel": { "desde": 160, "dur": 160 },
-    "catalogo": { "desde": 320, "dur": 240 },
-    "buscar": { "desde": 560, "dur": 160 },
-    "ticket": { "desde": 720, "dur": 240 },
-    "envio": { "desde": 960, "dur": 240 },
-    "ofertas": { "desde": 1200, "dur": 160 },
-    "negocio": { "desde": 1360, "dur": 160 },
-    "ubicacion": { "desde": 1520, "dur": 160 },
-    "cierre": { "desde": 1680, "dur": 270 }
+    "apertura": {
+      "desde": 0,
+      "dur": 160
+    },
+    "carrusel": {
+      "desde": 160,
+      "dur": 160
+    },
+    "catalogo": {
+      "desde": 320,
+      "dur": 200
+    },
+    "buscar": {
+      "desde": 520,
+      "dur": 160
+    },
+    "ticket": {
+      "desde": 680,
+      "dur": 200
+    },
+    "registro": {
+      "desde": 880,
+      "dur": 200
+    },
+    "envio": {
+      "desde": 1080,
+      "dur": 160
+    },
+    "ofertas": {
+      "desde": 1240,
+      "dur": 160
+    },
+    "temas": {
+      "desde": 1400,
+      "dur": 200
+    },
+    "negocio": {
+      "desde": 1600,
+      "dur": 280
+    },
+    "ubicacion": {
+      "desde": 1880,
+      "dur": 240
+    },
+    "cierre": {
+      "desde": 2120,
+      "dur": 270
+    }
   },
   "momentos": {
-    "apertura": { "filete": 10, "letras": 18, "eslogan": 46 },
-    "catalogo": { "contador": 8, "pasillo0": 40, "cadaPasillo": 32 },
-    "buscar": { "toques": [52, 92], "vuelo": 26 },
-    "ticket": { "imprime": 16, "fin": 136, "total": 150 },
-    "envio": { "toque": 44, "enviado": 52, "listo": 132 },
-    "ofertas": { "etiquetas": [30, 46], "afiches": 14 },
-    "negocio": { "toque": 46, "precios": 92 },
-    "ubicacion": { "pines": [56, 76] },
-    "cierre": { "pasos": [64, 80, 96], "final": 250 }
+    "apertura": {
+      "letras": 36,
+      "eslogan": 64,
+      "internet": 113
+    },
+    "carrusel": {
+      "titulo": 16,
+      "tres": 45,
+      "mano": 102
+    },
+    "catalogo": {
+      "contador": 16,
+      "pasillos": 84,
+      "primero": 116,
+      "ultimo": 136
+    },
+    "buscar": {
+      "busca": 16,
+      "toque1": 60,
+      "toque2": 100
+    },
+    "ticket": {
+      "imprime": 20,
+      "promo": 59,
+      "total": 98
+    },
+    "registro": {
+      "nombre": 61,
+      "celular": 76,
+      "domicilio": 106,
+      "guardado": 133
+    },
+    "envio": {
+      "toque": 20,
+      "mensaje": 76,
+      "listo": 101
+    },
+    "ofertas": {
+      "afiches": 21,
+      "etiquetas": 76
+    },
+    "temas": {
+      "dia": 21,
+      "noche": 33,
+      "fecha": 78,
+      "fiesta": 146
+    },
+    "negocio": {
+      "panel": 27,
+      "precios": 76,
+      "fotos": 125,
+      "recorte": 155,
+      "tres": 201
+    },
+    "ubicacion": {
+      "pinA": 38,
+      "pinB": 115
+    },
+    "cierre": {
+      "letras": 16,
+      "eslogan": 51
+    }
+  },
+  "voz": [
+    {
+      "escena": "apertura",
+      "archivo": "apertura.wav",
+      "desde": 16,
+      "dur": 116
+    },
+    {
+      "escena": "carrusel",
+      "archivo": "carrusel.wav",
+      "desde": 176,
+      "dur": 100
+    },
+    {
+      "escena": "catalogo",
+      "archivo": "catalogo.wav",
+      "desde": 336,
+      "dur": 146
+    },
+    {
+      "escena": "buscar",
+      "archivo": "buscar.wav",
+      "desde": 536,
+      "dur": 99
+    },
+    {
+      "escena": "ticket",
+      "archivo": "ticket.wav",
+      "desde": 696,
+      "dur": 111
+    },
+    {
+      "escena": "registro",
+      "archivo": "registro.wav",
+      "desde": 896,
+      "dur": 153
+    },
+    {
+      "escena": "envio",
+      "archivo": "envio.wav",
+      "desde": 1096,
+      "dur": 119
+    },
+    {
+      "escena": "ofertas",
+      "archivo": "ofertas.wav",
+      "desde": 1256,
+      "dur": 119
+    },
+    {
+      "escena": "temas",
+      "archivo": "temas.wav",
+      "desde": 1416,
+      "dur": 147
+    },
+    {
+      "escena": "negocio",
+      "archivo": "negocio.wav",
+      "desde": 1616,
+      "dur": 213
+    },
+    {
+      "escena": "ubicacion",
+      "archivo": "ubicacion.wav",
+      "desde": 1896,
+      "dur": 177
+    },
+    {
+      "escena": "cierre",
+      "archivo": "cierre.wav",
+      "desde": 2136,
+      "dur": 56
+    }
+  ],
+  "guion": {
+    "apertura": "Bienvenidos a San Benito. Tu mejor elección, ahora también en internet.",
+    "carrusel": "Todo el almacén en tres dimensiones, como si lo tuvieras en la mano.",
+    "catalogo": "Ciento setenta y siete productos, en quince pasillos, del almacén a la perfumería.",
+    "buscar": "Buscá lo que necesitás, y agregalo al ticket con un solo toque.",
+    "ticket": "El ticket se arma solo, con las promociones aplicadas y el total al instante.",
+    "registro": "La primera vez, completás tu nombre, tu número de celular y tu domicilio. Se guarda en tu teléfono.",
+    "envio": "Lo enviás al negocio, y te avisamos por guásap cuando está listo para retirar.",
+    "ofertas": "Las ofertas de la semana, y precios por cantidad que el ticket aplica solo.",
+    "temas": "De día o de noche, a tu gusto. Y en cada fecha especial, la página se viste de fiesta.",
+    "negocio": "Desde su panel, el negocio actualiza precios y ofertas, y sube fotos nuevas que se recortan solas y aparecen en tres dimensiones.",
+    "ubicacion": "Te esperamos en Las Catitas, en Emilio Civit noventa y tres, y en La Dormida, en Remo Falsiani cincuenta y cinco.",
+    "cierre": "San Benito. Tu mejor elección."
   }
 }

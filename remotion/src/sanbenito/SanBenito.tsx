@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { anim, cargarFuentes, SUAVE } from "./base";
 import { Barrido, MarcoOro } from "./piezas";
-import { Apertura, Buscar, Catalogo, Carrusel, Cierre, Envio, Negocio, Ofertas, Ticket, Ubicacion } from "./escenas/Escenas";
+import { Apertura, Buscar, Catalogo, Carrusel, Cierre, Envio, Negocio, Ofertas, Registro, Temas, Ticket, Ubicacion } from "./escenas/Escenas";
 import L from "./linea.json";
 
 cargarFuentes();
@@ -13,8 +13,10 @@ const ESCENAS: { id: keyof typeof L.escenas; C: React.FC }[] = [
   { id: "catalogo", C: Catalogo },
   { id: "buscar", C: Buscar },
   { id: "ticket", C: Ticket },
+  { id: "registro", C: Registro },
   { id: "envio", C: Envio },
   { id: "ofertas", C: Ofertas },
+  { id: "temas", C: Temas },
   { id: "negocio", C: Negocio },
   { id: "ubicacion", C: Ubicacion },
   { id: "cierre", C: Cierre },

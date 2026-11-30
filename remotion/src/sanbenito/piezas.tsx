@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { anim, Aparece, C, ENTRA, F, Revelar, SUAVE, useDisenio } from "./base";
+import L from "./linea.json";
 
 /* ---------- Bloque de texto de cada escena ---------- */
 
@@ -45,9 +46,28 @@ export const Bloque: React.FC<{
   );
 };
 
-/* ---------- Teléfono con una captura real del sitio ---------- */
+/* ---------- Teléfono realista con una captura real del sitio ---------- */
 
 export const PROPORCION_TEL = 390 / 664;
+/** Barra de estado arriba de la página (hora, señal, batería), como en un teléfono de verdad. */
+const BARRA = 0.066;
+
+export type Foco = { en: number; x: number; y: number; zoom: number; dur?: number };
+
+/** Cámara dentro de la pantalla: se acerca a cada punto en su momento (x, y de 0 a 1 de la captura). */
+function camaraPantalla(f: number, focos: Foco[] | undefined) {
+  if (!focos || focos.length === 0) return { x: 0.5, y: 0.5, zoom: 1 };
+  let actual = { x: 0.5, y: 0.5, zoom: 1 };
+  for (const k of focos) {
+    const t = anim(f, k.en, k.dur ?? 22, 0, 1, SUAVE);
+    actual = {
+      x: actual.x + (k.x - actual.x) * t,
+      y: actual.y + (k.y - actual.y) * t,
+      zoom: actual.zoom + (k.zoom - actual.zoom) * t,
+    };
+  }
+  return actual;
+}
 
 export const Telefono: React.FC<{
   alto: number;
@@ -55,58 +75,302 @@ export const Telefono: React.FC<{
   estilo?: React.CSSProperties;
   children?: React.ReactNode;
   entrada?: number;
-}> = ({ alto, capturas, estilo, children, entrada = 0 }) => {
+  /** Giro del teléfono en 3D (grados): [hasta, en el cuadro]. */
+  giros?: { en: number; y: number; x?: number }[];
+  focos?: Foco[];
+}> = ({ alto, capturas, estilo, children, entrada = 0, giros, focos }) => {
   const f = useCurrentFrame();
-  const bisel = alto * 0.018;
-  const altoPantalla = alto - bisel * 2;
-  const anchoPantalla = altoPantalla * PROPORCION_TEL;
+  const marco = alto * 0.016;
+  const altoPantalla = alto - marco * 2;
+  const anchoPantalla = (altoPantalla * (1 - BARRA)) * PROPORCION_TEL;
+  const radio = alto * 0.072;
   const t = anim(f, entrada, 26);
+  let gy = -12;
+  let gx = 4;
+  for (const g of giros ?? []) {
+    const k = anim(f, g.en, 30, 0, 1, SUAVE);
+    gy += (g.y - gy) * k;
+    gx += ((g.x ?? gx) - gx) * k;
+  }
+  // el giro respira apenas, y entra desde más girado
+  gy += (1 - t) * -22 + Math.sin(f / 46) * 2.2;
+  gx += Math.sin(f / 61) * 0.8;
+  const cam = camaraPantalla(f, focos);
+  // reflejo que se mueve con el giro
+  const reflejo = 30 + gy * 1.6 + Math.sin(f / 90) * 6;
+  const boton = (lado: "izq" | "der", top: number, largo: number) => (
+    <span
+      style={{
+        position: "absolute",
+        [lado === "izq" ? "left" : "right"]: -alto * 0.004,
+        top: alto * top,
+        width: alto * 0.006,
+        height: alto * largo,
+        borderRadius: alto * 0.004,
+        background: "linear-gradient(90deg, #2c2e33, #a9adb3 50%, #3a3c41)",
+        boxShadow: "0 1px 2px rgba(0,0,0,0.5)",
+      }}
+    />
+  );
   return (
     <div
       style={{
         position: "absolute",
-        width: anchoPantalla + bisel * 2,
+        width: anchoPantalla + marco * 2,
         height: alto,
-        borderRadius: alto * 0.075,
-        padding: bisel,
-        background: "linear-gradient(140deg, #3a3d44 0%, #15171b 45%, #2b2e34 100%)",
-        boxShadow: `0 ${alto * 0.05}px ${alto * 0.09}px rgba(3,8,18,0.55), inset 0 0 0 ${Math.max(1, alto * 0.002)}px rgba(255,255,255,0.18)`,
-        transform: `translateY(${(1 - t) * alto * 0.12 + Math.sin(f / 28) * alto * 0.006}px) rotate(${(1 - t) * -2 + Math.sin(f / 41) * 0.35}deg)`,
+        perspective: alto * 3.2,
+        transform: `translateY(${(1 - t) * alto * 0.12 + Math.sin(f / 28) * alto * 0.005}px)`,
         opacity: t,
         ...estilo,
       }}
     >
-      <div style={{ position: "relative", width: anchoPantalla, height: altoPantalla, borderRadius: alto * 0.058, overflow: "hidden", background: C.lapisNoche }}>
-        {capturas.map((c, i) => {
-          const o = i === 0 ? 1 : anim(f, c.desde, 12, 0, 1, SUAVE);
-          return (
-            <Img
-              key={c.src}
-              src={staticFile(`sanbenito/capturas/${c.src}`)}
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: o }}
-            />
-          );
-        })}
-        {children}
-        {/* reflejo del vidrio */}
+      {/* sombra en el piso, separada del teléfono */}
+      <div
+        style={{
+          position: "absolute",
+          left: "8%",
+          right: "8%",
+          bottom: -alto * 0.05,
+          height: alto * 0.06,
+          borderRadius: "50%",
+          background: "radial-gradient(50% 50% at 50% 50%, rgba(2,6,14,0.55), transparent 70%)",
+          filter: `blur(${alto * 0.012}px)`,
+          transform: `translateX(${-gy * alto * 0.002}px)`,
+        }}
+      />
+      <div style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d", transform: `rotateY(${gy}deg) rotateX(${gx}deg)` }}>
+        {boton("izq", 0.17, 0.045)}
+        {boton("izq", 0.25, 0.085)}
+        {boton("izq", 0.35, 0.085)}
+        {boton("der", 0.28, 0.13)}
+        {/* marco de titanio */}
         <div
           style={{
             position: "absolute",
             inset: 0,
-            background: "linear-gradient(115deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 30%, transparent 45%)",
-            pointerEvents: "none",
+            borderRadius: radio,
+            background: `linear-gradient(${135 + gy}deg, rgba(255,255,255,0.6), transparent 16%, transparent 80%, rgba(255,255,255,0.28)), linear-gradient(160deg, #a3a6ab 0%, #4d5056 20%, #26282d 50%, #575a60 80%, #a8abb0 100%)`,
+            boxShadow: `0 ${alto * 0.05}px ${alto * 0.09}px rgba(3,8,18,0.5), 0 ${alto * 0.01}px ${alto * 0.02}px rgba(3,8,18,0.35), inset 0 0 0 ${Math.max(1, alto * 0.0015)}px rgba(255,255,255,0.25), inset 0 0 0 ${alto * 0.005}px #101114`,
           }}
         />
+        {/* pantalla */}
+        <div
+          style={{
+            position: "absolute",
+            inset: marco,
+            borderRadius: radio - marco,
+            overflow: "hidden",
+            background: "#000",
+            boxShadow: "0 0 0 2px #050506",
+          }}
+        >
+          {/* barra de estado */}
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              height: altoPantalla * BARRA,
+              background: "linear-gradient(180deg, #0a1628, #13233b)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: `0 ${anchoPantalla * 0.09}px`,
+              color: "#fff",
+              fontFamily: F.texto,
+              fontWeight: 600,
+              fontSize: altoPantalla * 0.022,
+              zIndex: 5,
+            }}
+          >
+            <span>9:41</span>
+            <span style={{ display: "flex", gap: altoPantalla * 0.008, alignItems: "center" }}>
+              {[0.4, 0.6, 0.8, 1].map((h, i) => (
+                <span key={i} style={{ width: altoPantalla * 0.005, height: altoPantalla * 0.016 * h, background: "#fff", borderRadius: 1 }} />
+              ))}
+              <span
+                style={{
+                  marginLeft: altoPantalla * 0.008,
+                  width: altoPantalla * 0.038,
+                  height: altoPantalla * 0.018,
+                  borderRadius: altoPantalla * 0.005,
+                  border: `${Math.max(1, altoPantalla * 0.0018)}px solid rgba(255,255,255,0.8)`,
+                  padding: 1.5,
+                  display: "flex",
+                }}
+              >
+                <span style={{ flex: 0.78, background: "#fff", borderRadius: 2 }} />
+              </span>
+            </span>
+          </div>
+          {/* isla de la cámara */}
+          <span
+            style={{
+              position: "absolute",
+              top: altoPantalla * 0.012,
+              left: "50%",
+              width: anchoPantalla * 0.3,
+              height: altoPantalla * 0.034,
+              transform: "translateX(-50%)",
+              borderRadius: 999,
+              background: "#000",
+              zIndex: 6,
+            }}
+          />
+          {/* página, con su cámara propia */}
+          <div style={{ position: "absolute", left: 0, right: 0, top: altoPantalla * BARRA, bottom: 0, overflow: "hidden" }}>
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                transform: `scale(${cam.zoom})`,
+                transformOrigin: `${cam.x * 100}% ${cam.y * 100}%`,
+              }}
+            >
+              {capturas.map((c, i) => {
+                // cada pantalla nueva entra empujando hacia arriba a la anterior
+                const entra = i === 0 ? 1 : anim(f, c.desde, 14, 0, 1, SUAVE);
+                const siguiente = capturas[i + 1];
+                const sale = siguiente ? anim(f, siguiente.desde, 14, 0, 1, SUAVE) : 0;
+                return (
+                  <Img
+                    key={c.src}
+                    src={staticFile(`sanbenito/capturas/${c.src}`)}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      objectPosition: "top",
+                      transform: `translateY(${(1 - entra) * 18 - sale * 10}%)`,
+                      clipPath: i === 0 ? undefined : `inset(${(1 - entra) * 100}% 0 0 0)`,
+                    }}
+                  />
+                );
+              })}
+              {children}
+            </div>
+          </div>
+          {/* vidrio: reflejo diagonal que sigue al giro y brillo del borde */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: `linear-gradient(115deg, transparent ${reflejo - 22}%, rgba(255,255,255,0.13) ${reflejo}%, rgba(255,255,255,0.03) ${reflejo + 12}%, transparent ${reflejo + 24}%)`,
+              boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07), inset 0 0 40px rgba(0,0,0,0.25)",
+              pointerEvents: "none",
+              zIndex: 7,
+            }}
+          />
+        </div>
       </div>
     </div>
   );
 };
 
-/** Convierte un punto de la captura del celular (en px CSS de 390×664) a px dentro de la pantalla. */
+/** Convierte un punto de la captura del celular (en px CSS de 390×664) a px dentro de la página del teléfono. */
 export const puntoTel = (altoTelefono: number, x: number, y: number) => {
-  const bisel = altoTelefono * 0.018;
-  const altoPantalla = altoTelefono - bisel * 2;
-  return { x: (x / 390) * altoPantalla * PROPORCION_TEL, y: (y / 664) * altoPantalla };
+  const marco = altoTelefono * 0.016;
+  const altoPantalla = altoTelefono - marco * 2;
+  const altoPagina = altoPantalla * (1 - BARRA);
+  return { x: (x / 390) * altoPagina * PROPORCION_TEL, y: (y / 664) * altoPagina };
+};
+
+/** Ancho total del teléfono para un alto dado. */
+export const anchoTelefono = (alto: number) => {
+  const marco = alto * 0.016;
+  return (alto - marco * 2) * (1 - BARRA) * PROPORCION_TEL + marco * 2;
+};
+
+/* ---------- Notebook realista con el sitio abierto ---------- */
+
+export const Portatil: React.FC<{
+  ancho: number;
+  capturas: { src: string; desde: number; circulo?: { x: number; y: number } }[];
+  titulo: string;
+  oscuro?: boolean;
+  focos?: Foco[];
+  estilo?: React.CSSProperties;
+  children?: React.ReactNode;
+  entrada?: number;
+}> = ({ ancho, capturas, titulo, oscuro = false, focos, estilo, children, entrada = 0 }) => {
+  const f = useCurrentFrame();
+  const { u } = useDisenio();
+  const bisel = ancho * 0.018;
+  const barra = ancho * 0.028;
+  const altoImg = (ancho - bisel * 2) / 1.6;
+  const altoTapa = altoImg + barra + bisel * 2;
+  const t = anim(f, entrada, 26);
+  const cam = camaraPantalla(f, focos);
+  return (
+    <div style={{ position: "absolute", width: ancho, transform: `translateY(${(1 - t) * 60 * u}px)`, opacity: t, perspective: ancho * 2.4, ...estilo }}>
+      {/* tapa: aluminio con bisel negro y cámara */}
+      <div
+        style={{
+          position: "relative",
+          width: ancho,
+          height: altoTapa,
+          borderRadius: `${ancho * 0.022}px ${ancho * 0.022}px ${ancho * 0.006}px ${ancho * 0.006}px`,
+          background: "linear-gradient(180deg, #c9ccd1, #9b9fa5)",
+          padding: ancho * 0.004,
+          transform: "rotateX(3deg)",
+          transformOrigin: "50% 100%",
+          boxShadow: "0 40px 80px -30px rgba(3,8,18,0.55)",
+        }}
+      >
+        <div style={{ position: "absolute", inset: ancho * 0.004, borderRadius: ancho * 0.019, background: "#0b0c0e", padding: bisel }}>
+          <span style={{ position: "absolute", top: bisel * 0.35, left: "50%", width: bisel * 0.35, height: bisel * 0.35, borderRadius: "50%", background: "#1d2430", boxShadow: "inset 0 0 2px #5a6b85", transform: "translateX(-50%)" }} />
+          <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", borderRadius: ancho * 0.004, background: oscuro ? "#0c111a" : "#f4f1ea" }}>
+            {/* barra del navegador */}
+            <div style={{ height: barra, display: "flex", alignItems: "center", gap: barra * 0.25, padding: `0 ${barra * 0.45}px`, background: oscuro ? "#141a24" : "#e9e5dc", borderBottom: `1px solid ${oscuro ? "#222b38" : "#d6d0c3"}` }}>
+              {["#E46A5E", "#E5B84C", "#6CBF6A"].map((c) => (
+                <span key={c} style={{ width: barra * 0.26, height: barra * 0.26, borderRadius: "50%", background: c }} />
+              ))}
+              <span style={{ marginLeft: barra * 0.5, flex: 0.55, padding: `${barra * 0.08}px ${barra * 0.45}px`, borderRadius: 999, background: oscuro ? "#0c111a" : "#fbf9f4", color: oscuro ? "#9aa6b8" : "#6b6459", fontFamily: F.texto, fontSize: barra * 0.38, whiteSpace: "nowrap", overflow: "hidden" }}>
+                {titulo}
+              </span>
+            </div>
+            <div style={{ position: "relative", height: altoImg, overflow: "hidden" }}>
+              <div style={{ position: "absolute", inset: 0, transform: `scale(${cam.zoom})`, transformOrigin: `${cam.x * 100}% ${cam.y * 100}%` }}>
+                {capturas.map((c, i) => {
+                  const k = i === 0 ? 1 : anim(f, c.desde, c.circulo ? 26 : 16, 0, 1, SUAVE);
+                  const recorte = c.circulo
+                    ? `circle(${k * 130}% at ${c.circulo.x * 100}% ${c.circulo.y * 100}%)`
+                    : `inset(0 0 0 ${(1 - k) * 100}%)`;
+                  return (
+                    <Img
+                      key={c.src}
+                      src={staticFile(`sanbenito/capturas/${c.src}`)}
+                      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", clipPath: i === 0 ? undefined : recorte }}
+                    />
+                  );
+                })}
+                {children}
+              </div>
+              {/* reflejo de la pantalla */}
+              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(120deg, rgba(255,255,255,0.07), transparent 35%)", pointerEvents: "none" }} />
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* base de aluminio con la muesca para abrirla */}
+      <div
+        style={{
+          position: "relative",
+          width: ancho * 1.12,
+          left: -ancho * 0.06,
+          height: ancho * 0.026,
+          borderRadius: `0 0 ${ancho * 0.03}px ${ancho * 0.03}px`,
+          background: "linear-gradient(180deg, #e3e5e8 0%, #b8bcc2 45%, #8c9096 100%)",
+          boxShadow: "0 18px 30px -10px rgba(3,8,18,0.6)",
+        }}
+      >
+        <span style={{ position: "absolute", left: "50%", top: 0, width: ancho * 0.14, height: ancho * 0.009, transform: "translateX(-50%)", borderRadius: `0 0 ${ancho * 0.01}px ${ancho * 0.01}px`, background: "linear-gradient(180deg, #9ea2a8, #c3c6cb)" }} />
+      </div>
+    </div>
+  );
 };
 
 /* ---------- Ventana de navegador (computadora) ---------- */
@@ -118,67 +382,47 @@ export const Navegador: React.FC<{
   foco?: { x: number; y: number; zoom: number; desde: number; dur: number };
   estilo?: React.CSSProperties;
   children?: React.ReactNode;
-}> = ({ ancho, capturas, titulo, foco, estilo, children }) => {
+}> = ({ ancho, capturas, titulo, foco, estilo, children }) => (
+  <Portatil
+    ancho={ancho}
+    capturas={capturas}
+    titulo={titulo}
+    estilo={estilo}
+    focos={foco ? [{ en: foco.desde, dur: foco.dur, x: foco.x, y: foco.y, zoom: foco.zoom }] : undefined}
+  >
+    {children}
+  </Portatil>
+);
+
+/* ---------- Cámara de la escena: sigue lo importante ---------- */
+
+/** Encuadre de toda la escena: se acerca y se desplaza hacia cada punto (en px de la escena) en su momento. */
+export const Camara: React.FC<{ focos: { en: number; x: number; y: number; zoom: number; dur?: number }[]; children: React.ReactNode }> = ({ focos, children }) => {
   const f = useCurrentFrame();
-  const { u } = useDisenio();
-  const barra = Math.max(28, ancho * 0.03);
-  const altoImg = ancho / 1.6;
-  const z = foco ? anim(f, foco.desde, foco.dur, 1, foco.zoom, SUAVE) : 1;
-  const t = anim(f, 0, 26);
+  const { W, H } = useDisenio();
+  let c = { x: W / 2, y: H / 2, zoom: 1 };
+  for (const k of focos) {
+    const t = anim(f, k.en, k.dur ?? 30, 0, 1, SUAVE);
+    c = { x: c.x + (k.x - c.x) * t, y: c.y + (k.y - c.y) * t, zoom: c.zoom + (k.zoom - c.zoom) * t };
+  }
+  // el punto de interés queda centrado sin dejar ver los bordes de la escena
+  const tx = Math.min(0, Math.max(W - W * c.zoom, W / 2 - c.x * c.zoom));
+  const ty = Math.min(0, Math.max(H - H * c.zoom, H / 2 - c.y * c.zoom));
   return (
-    <div
-      style={{
-        position: "absolute",
-        width: ancho,
-        borderRadius: 16 * u,
-        overflow: "hidden",
-        background: "#0d1a2e",
-        boxShadow: "0 40px 90px rgba(3,8,18,0.45), 0 0 0 1px rgba(201,164,76,0.25)",
-        transform: `translateY(${(1 - t) * 60 * u}px)`,
-        opacity: t,
-        ...estilo,
-      }}
-    >
-      <div style={{ height: barra, display: "flex", alignItems: "center", gap: barra * 0.28, padding: `0 ${barra * 0.5}px`, background: "#0a1424" }}>
-        {["#E46A5E", "#E5B84C", "#6CBF6A"].map((c) => (
-          <span key={c} style={{ width: barra * 0.32, height: barra * 0.32, borderRadius: "50%", background: c, opacity: 0.85 }} />
-        ))}
-        <span
-          style={{
-            marginLeft: barra * 0.4,
-            padding: `${barra * 0.08}px ${barra * 0.5}px`,
-            borderRadius: 999,
-            background: "rgba(247,243,234,0.08)",
-            color: "rgba(247,243,234,0.7)",
-            fontFamily: F.texto,
-            fontSize: barra * 0.42,
-          }}
-        >
-          {titulo}
-        </span>
-      </div>
-      <div style={{ position: "relative", width: ancho, height: altoImg, overflow: "hidden" }}>
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            transform: `scale(${z})`,
-            transformOrigin: foco ? `${foco.x * 100}% ${foco.y * 100}%` : "50% 50%",
-          }}
-        >
-          {capturas.map((c, i) => (
-            <Img
-              key={c.src}
-              src={staticFile(`sanbenito/capturas/${c.src}`)}
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: i === 0 ? 1 : anim(f, c.desde, 14, 0, 1, SUAVE) }}
-            />
-          ))}
-          {children}
-        </div>
-      </div>
-    </div>
+    <AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${c.zoom})` }}>{children}</AbsoluteFill>
   );
 };
+
+/* ---------- Empuje encadenado ---------- */
+
+/** Cuando llega algo nuevo, lo anterior se corre (con un pequeño rebote) para hacerle lugar. */
+export function empuje(f: number, en: number, distancia: number, dur = 20) {
+  return interpolate(f, [en, en + dur * 0.55, en + dur], [0, distancia * 1.06, distancia], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: SUAVE,
+  });
+}
 
 /* ---------- Toque (anillo dorado donde se aprieta) ---------- */
 
@@ -224,7 +468,7 @@ export const Toque: React.FC<{ x: number; y: number; en: number; tam?: number }>
 export const MarcoOro: React.FC = () => {
   const f = useCurrentFrame();
   const { u } = useDisenio();
-  const o = anim(f, 8, 30, 0, 0.55, SUAVE) * (1 - anim(f, 1925, 25, 0, 1, SUAVE));
+  const o = anim(f, 8, 30, 0, 0.55, SUAVE) * (1 - anim(f, L.duracion - 25, 25, 0, 1, SUAVE));
   const m = 26 * u;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>

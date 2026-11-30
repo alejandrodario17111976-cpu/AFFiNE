@@ -115,16 +115,18 @@ function Solido({ textura, forma }: { textura: THREE.Texture; forma: Forma }) {
   );
 }
 
-function Camara({ f, vertical }: { f: number; vertical: boolean }) {
+function Camara({ f, vertical, acercar, corrimiento }: { f: number; vertical: boolean; acercar: number; corrimiento: number }) {
   const { camera } = useThree();
-  // Dolly lento hacia el mostrador
-  const z = (vertical ? 23.5 : 21) - f * 0.014;
+  // Dolly lento hacia el mostrador; cuando la voz dice "en la mano", la cámara se acerca
+  // y sigue al producto que está al frente (lo importante de la toma)
+  const z = (vertical ? 23.5 : 21) - f * 0.014 - acercar * (vertical ? 9.5 : 8.5);
   camera.position.set(
-    Math.sin(f / 120) * 0.9,
-    (vertical ? 5.2 : 4.4) - f * 0.004,
+    Math.sin(f / 120) * 0.9 - acercar * corrimiento * 0.75,
+    (vertical ? 5.2 : 4.4) - f * 0.004 - acercar * 1.6,
     z,
   );
-  camera.lookAt(0, vertical ? 0.4 : -0.6, 0);
+  // al acercarse, la cámara se corre hacia la izquierda: el mostrador queda a la derecha, lejos del título
+  camera.lookAt(-acercar * corrimiento * 0.75, (vertical ? 0.4 : -0.6) + acercar * 0.5, 2.2 * acercar);
   return null;
 }
 
@@ -134,12 +136,14 @@ function Mostrador({
   f,
   vertical,
   corrimiento,
+  acercar,
 }: {
   texturas: THREE.Texture[];
   piezas: Pieza[];
   f: number;
   vertical: boolean;
   corrimiento: number;
+  acercar: number;
 }) {
   const radio = Math.max(2.8, piezas.length * 0.62);
   // Llega girando y frena hasta su vuelta lenta (como en el sitio)
@@ -148,7 +152,7 @@ function Mostrador({
   return (
     <>
       <Entorno />
-      <Camara f={f} vertical={vertical} />
+      <Camara f={f} vertical={vertical} acercar={acercar} corrimiento={corrimiento} />
       <ambientLight intensity={0.45} color="#FFF4E0" />
       <directionalLight position={[3, 5, 4]} intensity={2.4} color="#FFF1DA" />
       <directionalLight
@@ -227,6 +231,8 @@ export const MostradorGiratorio: React.FC<{
   desfase?: number;
   /** Corre el mostrador hacia un costado (en unidades de la escena) sin recortar el lienzo. */
   corrimiento?: number;
+  /** 0 = toma general, 1 = cámara pegada al producto del frente. */
+  acercar?: number;
 }> = ({
   ancho,
   alto,
@@ -234,6 +240,7 @@ export const MostradorGiratorio: React.FC<{
   piezas = MOSTRADOR,
   desfase = 0,
   corrimiento = 0,
+  acercar = 0,
 }) => {
   const f = useCurrentFrame() + desfase;
   const archivos = useMemo(() => piezas.map((p) => p.archivo), [piezas]);
@@ -252,8 +259,43 @@ export const MostradorGiratorio: React.FC<{
           f={f}
           vertical={vertical}
           corrimiento={corrimiento}
+          acercar={acercar}
         />
       )}
+    </ThreeCanvas>
+  );
+};
+
+/**
+ * Un solo producto en 3D (el de la foto nueva subida en AGL), girando sobre un disco de piedra.
+ * `aparece` (0 a 1) lo hace crecer desde la foto plana hasta el sólido completo.
+ */
+export const ProductoGiratorio: React.FC<{ ancho: number; alto: number; pieza: Pieza; aparece: number }> = ({ ancho, alto, pieza, aparece }) => {
+  const f = useCurrentFrame();
+  const archivos = useMemo(() => [pieza.archivo], [pieza.archivo]);
+  const texturas = useTexturas(archivos);
+  return (
+    <ThreeCanvas width={ancho} height={alto} gl={{ antialias: true, alpha: true }} camera={{ fov: 30, position: [0, 0.6, 9] }}>
+      <Entorno />
+      <ambientLight intensity={0.5} color="#FFF4E0" />
+      <directionalLight position={[3, 5, 4]} intensity={2.4} color="#FFF1DA" />
+      <directionalLight position={[-5, 2.5, -3]} intensity={1.2} color="#B9CBEA" />
+      <directionalLight position={[3, 3.5, -4.5]} intensity={1.8} color="#FFE3B0" />
+      {texturas && (
+        <group rotation-y={f * 0.035 - 0.6} scale={[1, 1, Math.max(0.02, aparece)]} position-y={-0.1}>
+          <Solido textura={texturas[0]} forma={pieza.forma} />
+        </group>
+      )}
+      <group position={[0, -1.42, 0]} scale={0.55 + 0.45 * aparece}>
+        <mesh>
+          <cylinderGeometry args={[1.7, 1.74, 0.16, 96]} />
+          <meshPhysicalMaterial color={C.marfil} roughness={0.28} clearcoat={0.8} clearcoatRoughness={0.18} />
+        </mesh>
+        <mesh position={[0, 0.085, 0]} rotation-x={Math.PI / 2}>
+          <torusGeometry args={[1.69, 0.025, 12, 120]} />
+          <meshStandardMaterial color={C.oro} metalness={1} roughness={0.22} />
+        </mesh>
+      </group>
     </ThreeCanvas>
   );
 };

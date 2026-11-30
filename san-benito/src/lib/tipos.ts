@@ -91,6 +91,8 @@ export interface Negocio {
   tiktok: string;
   /** Correo electrónico del negocio (por ejemplo, una cuenta de Gmail) */
   email: string;
+  /** Avisos para los clientes, uno por renglón (feriados, horarios especiales, novedades). */
+  avisos: string;
   locale: string;
   moneda: string;
 }

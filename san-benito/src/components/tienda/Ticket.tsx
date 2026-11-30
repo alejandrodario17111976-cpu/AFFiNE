@@ -280,10 +280,10 @@ function PanelTicket() {
               >
                 <div className="text-center">
                   <p className="text-[22px] font-bold tracking-[0.14em] uppercase [overflow-wrap:anywhere]">{negocio.nombre}</p>
-                  <p className="mt-0.5 text-[13px] [overflow-wrap:anywhere]">{negocio.eslogan}</p>
+                  <p className="mt-0.5 text-[13px] whitespace-pre-line [overflow-wrap:anywhere]">{negocio.eslogan}</p>
                   {temporada && <p className="mt-1 text-[12px] font-bold uppercase">*** {temporada.saludo} ***</p>}
                   {negocio.sucursales.map((s) => (
-                    <p key={`${s.nombre}${s.direccion}`} className="text-[11px] uppercase">
+                    <p key={`${s.nombre}${s.direccion}`} className="text-[11px] whitespace-pre-line uppercase [overflow-wrap:anywhere]">
                       {s.direccion}
                       {s.nombre ? ` · ${s.nombre}` : ""}
                     </p>

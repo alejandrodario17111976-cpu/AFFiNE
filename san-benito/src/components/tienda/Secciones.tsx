@@ -9,7 +9,8 @@ import { enlaceMapa, estaEnOferta, urlMedio } from "@/lib/formato";
 import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import TarjetaProducto from "./TarjetaProducto";
-import { IconoCamara, IconoCerrar, IconoCorreo, IconoMensaje, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
+import { IconoCamara, IconoCampana, IconoCerrar, IconoCorreo, IconoMensaje, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
+import { listaAvisos } from "./Avisos";
 
 export function Ofertas({ tienda }: { tienda: Tienda }) {
   const { textos } = tienda;
@@ -169,12 +170,14 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
     negocio.tiktok && { nombre: "TikTok", texto: `@${negocio.tiktok}`, href: `https://www.tiktok.com/@${negocio.tiktok}` },
   ].filter(Boolean) as { nombre: string; texto: string; href: string }[];
   const hayContacto = Boolean(negocio.telefono || negocio.whatsapp || negocio.email);
+  const avisos = listaAvisos(negocio.avisos);
+  const columnas = [negocio.sucursales.length > 0, hayContacto, redes.length > 0, avisos.length > 0].filter(Boolean).length;
 
   return (
     <footer id="contacto" className="grano relative bg-lapis-noche text-marfil">
       <div className="mx-auto max-w-[1440px] px-4 pt-24 md:px-8 md:pt-32">
         <p className="font-titulo text-[clamp(3.25rem,8vw,7.5rem)] leading-[0.95] tracking-[-0.02em] [overflow-wrap:anywhere]">{negocio.nombre}</p>
-        <p className="mt-3 font-titulo texto-oro text-[clamp(1.75rem,3vw,2.75rem)] font-semibold [overflow-wrap:anywhere]">{negocio.eslogan}</p>
+        <p className="mt-3 font-titulo texto-oro text-[clamp(1.75rem,3vw,2.75rem)] font-semibold whitespace-pre-line [overflow-wrap:anywhere]">{negocio.eslogan}</p>
         {temporada && (
           <p className="mt-5 inline-flex items-center gap-3 font-titulo text-[clamp(1.4rem,2.4vw,2rem)] text-marfil">
             <span aria-hidden className="filete-temporada h-px w-10" />
@@ -185,7 +188,7 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
         )}
         {textos.pieTexto && <p className="mt-6 max-w-md leading-relaxed text-marfil/70">{textos.pieTexto}</p>}
 
-        <div className="mt-16 grid gap-10 border-t border-oro/20 pt-12 md:grid-cols-3">
+        <div className={`mt-16 grid gap-10 border-t border-oro/20 pt-12 md:grid-cols-2 ${columnas > 3 ? "xl:grid-cols-4" : "lg:grid-cols-3"}`}>
           {negocio.sucursales.length > 0 && (
             <Columna icono={IconoUbicacion} titulo="Ubicación">
               {negocio.sucursales.map((s) => (
@@ -194,7 +197,7 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
                     href={enlaceMapa(s.direccion, s.nombre, negocio.provincia)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`text-lg ${claseEnlace}`}
+                    className={`text-lg whitespace-pre-line [overflow-wrap:anywhere] ${claseEnlace}`}
                   >
                     {s.direccion}
                   </a>
@@ -245,11 +248,23 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
               ))}
             </Columna>
           )}
+          {avisos.length > 0 && (
+            <Columna icono={IconoCampana} titulo="Avisos">
+              <ul className="flex flex-col gap-2">
+                {avisos.map((a, i) => (
+                  <li key={`${i}${a}`} className="flex items-start gap-2 text-lg leading-snug [overflow-wrap:anywhere]">
+                    <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-oro" />
+                    {a}
+                  </li>
+                ))}
+              </ul>
+            </Columna>
+          )}
         </div>
       </div>
       <div className="mx-auto mt-20 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-marfil/10 px-4 py-6 text-sm text-marfil/50 md:px-8">
         <span>
-          © {negocio.nombre} · {negocio.eslogan}
+          © {negocio.nombre} · {negocio.eslogan.replace(/\s*\n\s*/g, " ")}
         </span>
         {vistaPrevia ? (
           <span>Vista previa</span>

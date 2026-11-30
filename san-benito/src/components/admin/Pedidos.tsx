@@ -6,13 +6,16 @@ import { scale, spring, useTempoTransition } from "@animate-ui/react/utils/motio
 import { dniConPuntos, whatsappDe } from "@/lib/clientes";
 import { formatearPrecio } from "@/lib/formato";
 import { sonar } from "@/lib/sonidos";
-import type { ClienteRegistrado, EstadoPedido, Negocio, Pedido } from "@/lib/tipos";
+import type { Cliente, ClienteRegistrado, EstadoPedido, Negocio, Pedido, Producto } from "@/lib/tipos";
+import { armarPedido, fechaCorta, horaCorta, leerPedidoDeTexto, type PedidoLeido, type Respuesta } from "@/lib/armar-pedido";
 import { FUENTE_TICKET } from "@/lib/fuentes";
 
 export interface AccionesPedidos {
   verPedidos: (clave: string) => Promise<Pedido[] | null>;
   cambiarEstadoPedido: (clave: string, numero: string, estado: EstadoPedido) => Promise<Pedido | null>;
   verClientes: (clave: string) => Promise<ClienteRegistrado[] | null>;
+  /** Guardar un pedido que llegó por otro lado (por ejemplo, un mensaje de WhatsApp). */
+  cargarPedido?: (clave: string, pedido: Pedido) => Promise<Respuesta<Pedido>>;
 }
 
 const ETIQUETA: Record<EstadoPedido, string> = { pendiente: "Pendiente", listo: "Listo", entregado: "Entregado" };
@@ -102,7 +105,7 @@ function TarjetaPedido({
       <div className="ticket-papel a-imprimir relative rounded-[6px] px-4 pt-4 pb-5 text-[12px] leading-snug uppercase" style={{ fontFamily: FUENTE_TICKET }}>
         <div className="text-center">
           <p className="text-[17px] font-bold tracking-[0.14em]">{negocio.nombre}</p>
-          <p className="text-[11px] normal-case">{negocio.eslogan}</p>
+          <p className="text-[11px] whitespace-pre-line normal-case">{negocio.eslogan}</p>
         </div>
         <Corte />
         <Fila izquierda="Pedido N.º" derecha={p.numero} fuerte />
@@ -211,14 +214,32 @@ function TarjetaPedido({
 type Filtro = EstadoPedido | "todos";
 
 /** Registro de pedidos: llegan solos (se revisa cada 10 segundos) y suena una campanita con cada uno nuevo. */
-export function PanelPedidos({ clave, acciones, negocio }: { clave: string; acciones: AccionesPedidos; negocio: Negocio }) {
+export function PanelPedidos({
+  clave,
+  acciones,
+  negocio,
+  productos = [],
+}: {
+  clave: string;
+  acciones: AccionesPedidos;
+  negocio: Negocio;
+  productos?: Producto[];
+}) {
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
+  const [problema, setProblema] = useState("");
+  const [cargando, setCargando] = useState(false);
   const [filtro, setFiltro] = useState<Filtro>("pendiente");
   const [ahora, setAhora] = useState(() => Date.now());
   const conocidos = useRef<Set<string> | null>(null);
 
   const cargar = useCallback(async () => {
-    const lista = await acciones.verPedidos(clave).catch(() => null);
+    let lista: Pedido[] | null = null;
+    try {
+      lista = await acciones.verPedidos(clave);
+      setProblema("");
+    } catch (e) {
+      setProblema(e instanceof Error ? e.message : "No se pudieron leer los pedidos.");
+    }
     if (!lista) return;
     const previos = conocidos.current;
     const nuevos = previos ? lista.filter((p) => !previos.has(p.numero) && p.estado === "pendiente") : [];
@@ -267,6 +288,15 @@ export function PanelPedidos({ clave, acciones, negocio }: { clave: string; acci
         <div>
           <h2 className="font-titulo text-3xl tracking-[-0.02em] md:text-4xl">Pedidos</h2>
           <p className="mt-1 text-sm text-tinta-3">Se actualiza solo cada 10 segundos</p>
+          {acciones.cargarPedido && !cargando && (
+            <button
+              type="button"
+              onClick={() => setCargando(true)}
+              className="mt-3 inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#1d6b3a]/30 bg-[#e3f3e8] px-4 text-sm font-medium text-[#1d6b3a] transition-colors hover:bg-[#d3ecdb]"
+            >
+              <span aria-hidden className="text-base leading-none">+</span> Cargar pedido de WhatsApp
+            </button>
+          )}
         </div>
         <div className="flex flex-wrap gap-1 rounded-xl border border-tinta/10 bg-papel p-1">
           {(["pendiente", "listo", "entregado", "todos"] as Filtro[]).map((f) => (
@@ -284,7 +314,28 @@ export function PanelPedidos({ clave, acciones, negocio }: { clave: string; acci
         </div>
       </div>
 
-      {pedidos === null ? (
+      {cargando && acciones.cargarPedido && (
+        <CargarDeWhatsApp
+          negocio={negocio}
+          productos={productos}
+          numerosUsados={new Set((pedidos ?? []).map((p) => p.numero))}
+          guardar={(p) => acciones.cargarPedido!(clave, p)}
+          cerrar={(guardado) => {
+            setCargando(false);
+            if (guardado) {
+              sonar("pedido");
+              setFiltro("pendiente");
+              void cargar();
+            }
+          }}
+        />
+      )}
+
+      {problema && pedidos === null ? (
+        <div className="rounded-2xl border border-carmesi/30 bg-carmesi/5 p-6 text-tinta-2" role="alert">
+          {problema}
+        </div>
+      ) : pedidos === null ? (
         <p className="text-tinta-2">Cargando pedidos…</p>
       ) : visibles.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-tinta/15 p-10 text-center text-tinta-2">
@@ -302,6 +353,186 @@ export function PanelPedidos({ clave, acciones, negocio }: { clave: string; acci
         </ul>
       )}
     </section>
+  );
+}
+
+const claseEntrada =
+  "h-10 w-full rounded-lg border border-tinta/15 bg-papel px-3 text-sm text-tinta outline-none transition-colors focus:border-oro";
+
+const CAMPOS_CLIENTE: [keyof Cliente, string][] = [
+  ["nombre", "Nombre"],
+  ["apellido", "Apellido"],
+  ["dni", "DNI"],
+  ["telefono", "Celular"],
+  ["domicilio", "Domicilio"],
+  ["localidad", "Localidad"],
+];
+
+/**
+ * El negocio pega el mensaje de pedido que le llegó por WhatsApp (el que arma el ticket de la
+ * página) y queda cargado como un pedido más, con su ticket y sus datos.
+ */
+function CargarDeWhatsApp({
+  negocio,
+  productos,
+  numerosUsados,
+  guardar,
+  cerrar,
+}: {
+  negocio: Negocio;
+  productos: Producto[];
+  numerosUsados: Set<string>;
+  guardar: (p: Pedido) => Promise<Respuesta<Pedido>>;
+  cerrar: (guardado: boolean) => void;
+}) {
+  const [texto, setTexto] = useState("");
+  const [leido, setLeido] = useState<PedidoLeido | null>(null);
+  const [cliente, setCliente] = useState<Cliente | null>(null);
+  const [numero, setNumero] = useState("");
+  const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const precio = (v: number) => formatearPrecio(v, negocio);
+
+  const leer = () => {
+    const r = leerPedidoDeTexto(texto, productos, negocio);
+    if (!r.ok) {
+      setError(r.error);
+      sonar("error");
+      return;
+    }
+    const ahora = new Date();
+    setError("");
+    setLeido(r.valor);
+    setCliente(r.valor.cliente);
+    setNumero(r.valor.numero || `${fechaCorta(ahora)}-${horaCorta(ahora)}`);
+  };
+
+  const confirmar = async () => {
+    if (!leido || !cliente || guardando) return;
+    const limpio = Object.fromEntries(Object.entries(cliente).map(([k, v]) => [k, String(v).trim()])) as unknown as Cliente;
+    limpio.dni = limpio.dni.replace(/\D/g, "");
+    if (!limpio.nombre) return setError("Falta el nombre del cliente.");
+    if (!numero.trim()) return setError("Falta el número del pedido.");
+    if (numerosUsados.has(numero.trim())) return setError(`El pedido N.º ${numero.trim()} ya está cargado.`);
+    setGuardando(true);
+    setError("");
+    const r = await guardar(armarPedido(numero.trim(), limpio, leido.lineas));
+    setGuardando(false);
+    if (!r.ok) {
+      setError(r.error);
+      sonar("error");
+      return;
+    }
+    cerrar(true);
+  };
+
+  const total = leido?.lineas.reduce((s, l) => s + l.subtotal, 0) ?? 0;
+
+  return (
+    <div className="mb-6 rounded-2xl border border-[#1d6b3a]/25 bg-papel p-4 shadow-suave md:p-6">
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <h3 className="font-medium">Cargar pedido de WhatsApp</h3>
+          <p className="mt-1 text-sm text-tinta-2">
+            {leido
+              ? "Revisá los datos y tocá Guardar pedido. Podés completar lo que falte."
+              : "En WhatsApp, mantené apretado el mensaje del pedido, tocá Copiar y pegalo acá."}
+          </p>
+        </div>
+        <button type="button" onClick={() => cerrar(false)} className="cursor-pointer text-sm text-tinta-3 hover:text-tinta">
+          Cancelar
+        </button>
+      </div>
+
+      {!leido ? (
+        <>
+          <textarea
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            rows={8}
+            aria-label="Mensaje del pedido"
+            placeholder={"Hola San Benito, quiero hacer este pedido (N.º …):\n\n- 2 x …"}
+            className="w-full rounded-lg border border-tinta/15 bg-crema/40 p-3 font-mono text-[13px] leading-relaxed text-tinta outline-none [field-sizing:content] focus:border-oro"
+          />
+          <button
+            type="button"
+            onClick={leer}
+            disabled={!texto.trim()}
+            className="mt-3 h-10 cursor-pointer rounded-lg bg-lapis-hondo px-5 text-sm font-medium text-marfil disabled:cursor-default disabled:opacity-40"
+          >
+            Leer pedido
+          </button>
+        </>
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
+          <div className="grid content-start gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5 sm:col-span-2">
+              <span className="text-xs text-tinta-2">Pedido N.º</span>
+              <input value={numero} onChange={(e) => setNumero(e.target.value)} className={`${claseEntrada} tabular-nums`} />
+            </label>
+            {CAMPOS_CLIENTE.map(([campo, etiqueta]) => (
+              <label key={campo} className="flex flex-col gap-1.5">
+                <span className="text-xs text-tinta-2">{etiqueta}</span>
+                <input
+                  value={cliente?.[campo] ?? ""}
+                  inputMode={campo === "dni" || campo === "telefono" ? "numeric" : undefined}
+                  onChange={(e) => setCliente((c) => (c ? { ...c, [campo]: e.target.value } : c))}
+                  className={claseEntrada}
+                />
+              </label>
+            ))}
+          </div>
+          <div className="rounded-xl bg-crema/50 p-4 text-sm">
+            <ul className="flex flex-col gap-2">
+              {leido.lineas.map((l, i) => (
+                <li key={i} className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="tabular-nums">{l.cantidad} ×</span> {l.nombre}
+                    {l.presentacion && <span className="text-tinta-3"> ({l.presentacion})</span>}
+                    {!l.id && <span className="ml-1.5 rounded bg-oro/20 px-1.5 py-0.5 text-[11px] text-tinta-2">no está en la tienda</span>}
+                  </span>
+                  <span className="shrink-0 tabular-nums">{precio(l.subtotal)}</span>
+                </li>
+              ))}
+            </ul>
+            {leido.sinLeer.length > 0 && (
+              <p className="mt-3 text-[13px] text-carmesi">
+                No pude leer {leido.sinLeer.length === 1 ? "este renglón" : "estos renglones"}: {leido.sinLeer.join(" · ")}
+              </p>
+            )}
+            <p className="mt-3 flex justify-between border-t border-tinta/10 pt-3 font-medium">
+              <span>Total</span>
+              <span className="tabular-nums">{precio(total)}</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 lg:col-span-2">
+            <button
+              type="button"
+              onClick={confirmar}
+              disabled={guardando}
+              className="boton-oro h-11 cursor-pointer rounded-lg px-5 text-sm font-medium text-tinta disabled:opacity-60"
+            >
+              {guardando ? "Guardando…" : "Guardar pedido"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLeido(null);
+                setError("");
+              }}
+              className="h-11 cursor-pointer rounded-lg border border-tinta/15 px-4 text-sm text-tinta-2 hover:bg-crema"
+            >
+              Pegar otro mensaje
+            </button>
+          </div>
+        </div>
+      )}
+      {error && (
+        <p className="mt-3 text-sm text-carmesi" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+import { whatsappDe } from "./clientes";
 import { FUENTES_TEXTO, FUENTES_TITULOS } from "./fuentes";
 import {
   COLORES_CATEGORIA,
@@ -71,7 +72,8 @@ function obj(v: unknown, donde: string): Record<string, unknown> {
 }
 
 function texto(v: unknown, donde: string, { max = 120, requerido = true } = {}) {
-  const s = typeof v === "string" ? v.trim() : v == null ? "" : String(v).trim();
+  // Los renglones (Enter) se conservan; se limpian los espacios de más al final de cada uno
+  const s = (typeof v === "string" ? v : v == null ? "" : String(v)).replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").trim();
   if (requerido && !s) throw new ErrorDatos(`${donde} no puede quedar vacío.`);
   if (s.length > max) throw new ErrorDatos(`${donde} es demasiado largo (máximo ${max} caracteres).`);
   return s;
@@ -113,7 +115,17 @@ function normalizarNegocio(v: unknown): Negocio {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new ErrorDatos("El correo electrónico no es válido. Escribilo completo, por ejemplo sanbenito@gmail.com.");
   }
-  const whatsapp = texto(n.whatsapp, "WhatsApp", { ...LIBRE, requerido: false }).replace(/\D/g, "");
+  const digitosWhatsapp = texto(n.whatsapp, "WhatsApp", { ...LIBRE, requerido: false }).replace(/\D/g, "");
+  if (digitosWhatsapp.length > 13) {
+    throw new ErrorDatos(
+      "En WhatsApp va un solo número, con código de país (por ejemplo 5492616054584). Si tenés otro número, ponelo en Teléfono.",
+    );
+  }
+  if (digitosWhatsapp && digitosWhatsapp.replace(/^0/, "").length < 10) {
+    throw new ErrorDatos("El WhatsApp tiene que llevar la característica: por ejemplo 261 6054584 o 5492616054584.");
+  }
+  // "261 6054584" o "0261 6054584" se completan con el código de país para que el enlace de WhatsApp funcione
+  const whatsapp = digitosWhatsapp ? whatsappDe(digitosWhatsapp) : "";
   const instagram = texto(n.instagram, "Instagram", { ...LIBRE, requerido: false }).replace(/^@/, "");
   if (instagram && !/^[A-Za-z0-9._]+$/.test(instagram)) {
     throw new ErrorDatos("Instagram solo puede tener letras, números, puntos y guiones bajos.");
@@ -154,6 +166,7 @@ function normalizarNegocio(v: unknown): Negocio {
     facebook,
     tiktok,
     email,
+    avisos: texto(n.avisos, "Avisos", { ...LIBRE, requerido: false }).replace(/\n{3,}/g, "\n\n"),
     locale: texto(n.locale, "Formato regional", { max: 12 }),
     moneda,
   };

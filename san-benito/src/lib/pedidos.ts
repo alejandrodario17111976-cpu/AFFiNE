@@ -1,50 +1,24 @@
 import { enCola, escribirJson, leerJson } from "./almacen";
+import { armarLineas, armarPedido, fechaCorta, type Respuesta } from "./armar-pedido";
 import { validarCliente } from "./clientes";
-import { precioPara } from "./formato";
 import { getTienda } from "./tienda";
-import type { ClienteRegistrado, EstadoPedido, LineaPedido, Pedido } from "./tipos";
+import type { ClienteRegistrado, EstadoPedido, Pedido } from "./tipos";
 
 const PEDIDOS = "pedidos.json";
 const CLIENTES = "clientes.json";
 const MAXIMO_GUARDADO = 2000;
-const ZONA = "America/Argentina/Mendoza";
 
 export type Entrada = { cliente: unknown; items: unknown };
-export type Respuesta<T> = { ok: true; valor: T } | { ok: false; error: string };
-
-/** "261126" para el 26/11/2026 en la hora de Argentina. */
-function fechaCorta(d: Date) {
-  const partes = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, year: "2-digit", month: "2-digit", day: "2-digit" }).formatToParts(d);
-  const v = (t: string) => partes.find((p) => p.type === t)?.value ?? "00";
-  return `${v("year")}${v("month")}${v("day")}`;
-}
+export type { Respuesta };
 
 export async function crearPedido(entrada: Entrada): Promise<Respuesta<Pedido>> {
   const c = validarCliente(entrada.cliente as never);
   if (!c.ok) return { ok: false, error: c.error };
-  if (!Array.isArray(entrada.items) || entrada.items.length === 0) return { ok: false, error: "El ticket está vacío" };
-  if (entrada.items.length > 80) return { ok: false, error: "El pedido tiene demasiados productos" };
-
   const tienda = await getTienda();
-  const porId = new Map(tienda.productos.map((p) => [p.id, p]));
-  const lineas: LineaPedido[] = [];
-  for (const item of entrada.items as { id?: unknown; cantidad?: unknown }[]) {
-    const producto = porId.get(String(item?.id ?? ""));
-    const cantidad = Math.round(Number(item?.cantidad));
-    if (!producto || !producto.disponible || !producto.visible) return { ok: false, error: "Un producto del ticket ya no está disponible. Revisá el ticket" };
-    if (!Number.isFinite(cantidad) || cantidad < 1 || cantidad > 99) return { ok: false, error: "Revisá las cantidades del ticket" };
-    // Los precios salen siempre de la tienda, nunca de lo que manda el navegador
-    const subtotal = precioPara(producto, cantidad);
-    lineas.push({
-      id: producto.id,
-      nombre: producto.nombre,
-      presentacion: producto.presentacion,
-      cantidad,
-      precioUnitario: producto.precio,
-      subtotal,
-      ahorro: producto.precio * cantidad - subtotal,
-    });
-  }
+  // Los precios salen siempre de la tienda, nunca de lo que manda el navegador
+  const armadas = armarLineas(tienda.productos, entrada.items);
+  if (!armadas.ok) return armadas;
+  const lineas = armadas.valor;
 
   return enCola(async () => {
     const pedidos = await leerJson<Pedido[]>(PEDIDOS, []);
@@ -57,17 +31,7 @@ export async function crearPedido(entrada: Entrada): Promise<Respuesta<Pedido>> 
 
     const dia = fechaCorta(ahora);
     const delDia = pedidos.filter((p) => p.numero.startsWith(`${dia}-`)).length;
-    const pedido: Pedido = {
-      numero: `${dia}-${String(delDia + 1).padStart(3, "0")}`,
-      creado: ahora.toISOString(),
-      estado: "pendiente",
-      listoEn: null,
-      entregadoEn: null,
-      cliente: c.cliente,
-      lineas,
-      total: lineas.reduce((s, l) => s + l.subtotal, 0),
-      ahorro: lineas.reduce((s, l) => s + l.ahorro, 0),
-    };
+    const pedido = armarPedido(`${dia}-${String(delDia + 1).padStart(3, "0")}`, c.cliente, lineas, ahora);
     await escribirJson(PEDIDOS, [...pedidos, pedido].slice(-MAXIMO_GUARDADO));
 
     const clientes = await leerJson<Record<string, ClienteRegistrado>>(CLIENTES, {});

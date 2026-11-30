@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Tienda from "@/components/tienda/Tienda";
 import EditorAdmin, { type Acciones } from "@/components/admin/EditorAdmin";
@@ -7,6 +7,8 @@ import type { Tienda as DatosTienda } from "@/lib/tipos";
 import { documentoCompleto } from "./pagina.mjs";
 import { SCRIPT_TEMA } from "@/lib/tema-script";
 import { codigo, usarCapacidad, type CapacidadArtifact, type CapacidadAssets } from "./capacidades";
+import { crearAccionesPedidos, crearServicioPedidos } from "./pedidos";
+import type { ServicioPedidos } from "@/components/tienda/carrito";
 
 /**
  * La tienda publicada en claude.ai. Los datos viajan dentro de la página (en
@@ -115,6 +117,9 @@ function crearAcciones(alGuardar: (t: DatosTienda) => void): Acciones {
       }
     },
     // Las fotos subidas se conservan aunque un producto deje de usarlas (borrarlas no tiene vuelta atrás)
+
+    // Pedidos y clientes, guardados en la base de datos de la página (solo la dueña y los editores los ven)
+    pedidos: crearAccionesPedidos(),
   };
 }
 
@@ -136,6 +141,22 @@ function VistaPrevia() {
   const [puede, setPuede] = useState<boolean | null>(null);
   const acciones = useMemo(() => crearAcciones(setTienda), []);
   const publica = useMemo(() => ({ ...tienda, productos: tienda.productos.filter((p) => p.visible) }), [tienda]);
+  // "Enviar pedido al negocio" solo para quien puede guardar en la página; el resto lo manda por WhatsApp
+  const [servicio, setServicio] = useState<ServicioPedidos | null>(null);
+  const productos = useRef(tienda.productos);
+  useEffect(() => {
+    productos.current = tienda.productos;
+  }, [tienda.productos]);
+
+  useEffect(() => {
+    let vigente = true;
+    void crearServicioPedidos(() => productos.current).then((s) => {
+      if (vigente) setServicio(s);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!agl) return;
@@ -165,7 +186,7 @@ function VistaPrevia() {
       />
     );
   }
-  return <Tienda tienda={publica} vistaPrevia onAgl={() => setAgl(true)} />;
+  return <Tienda tienda={publica} vistaPrevia servicio={servicio} onAgl={() => setAgl(true)} />;
 }
 
 const raiz = document.getElementById("raiz");

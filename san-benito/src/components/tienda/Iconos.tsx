@@ -47,6 +47,13 @@ export const IconoCerrar = (p: P) => (
   </Base>
 );
 
+export const IconoCampana = (p: P) => (
+  <Base {...p}>
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z" />
+    <path d="M10 20.5a2 2 0 0 0 4 0" />
+  </Base>
+);
+
 export const IconoCorreo = (p: P) => (
   <Base {...p}>
     <rect x="3" y="5.5" width="18" height="13" rx="2" />

@@ -15,7 +15,7 @@ import { SCRIPT_TEMA } from "@/lib/tema-script";
 export async function generateMetadata(): Promise<Metadata> {
   const { negocio } = await getTienda();
   return {
-    title: `${negocio.nombre} — ${negocio.eslogan}`,
+    title: `${negocio.nombre} — ${negocio.eslogan.replace(/\s*\n\s*/g, " ")}`,
     description: `Productos, precios y ofertas de ${negocio.nombre}. Armá tu pedido y envialo al negocio.`,
   };
 }

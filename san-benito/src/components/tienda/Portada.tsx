@@ -10,6 +10,7 @@ import { scrollPortada } from "@/components/escena/compartido";
 import { IconoFlecha } from "./Iconos";
 import { ColgantesPortada, FormaColgante, useTemporada } from "./Temporada";
 import { Contador } from "./Detalles";
+import { AvisosPortada } from "./Avisos";
 import Vidrio from "./Vidrio";
 
 /** true en celulares (menos de 768 px de ancho). En el servidor arranca en false. */
@@ -126,6 +127,11 @@ export default function Portada({
               </Vidrio>
             </div>
           )}
+          {negocio.avisos?.trim() && (
+            <div className="portada-entra">
+              <AvisosPortada texto={negocio.avisos} />
+            </div>
+          )}
           <p className="portada-dato text-sm text-marfil/60 tabular-nums">
             <Contador valor={productos.length} /> productos · <Contador valor={conProductos.length} />{" "}
             {conProductos.length === 1 ? "pasillo" : "pasillos"}
@@ -133,7 +139,7 @@ export default function Portada({
           <h1 className="portada-titulo mt-4 font-titulo text-[clamp(4rem,10vw,9.5rem)] leading-[0.9] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">
             {negocio.nombre}
           </h1>
-          <p className="portada-eslogan mt-3 font-titulo texto-oro text-[clamp(1.9rem,3.4vw,3rem)] leading-tight font-semibold [overflow-wrap:anywhere]">
+          <p className="portada-eslogan mt-3 font-titulo texto-oro text-[clamp(1.9rem,3.4vw,3rem)] leading-tight font-semibold whitespace-pre-line [overflow-wrap:anywhere]">
             {negocio.eslogan}
           </p>
           {textos.portadaTexto && (

@@ -1,0 +1,242 @@
+import { precioPara } from "./formato";
+import { ESTADOS_PEDIDO, type Cliente, type EstadoPedido, type LineaPedido, type Negocio, type Pedido, type Producto } from "./tipos";
+
+/*
+ * Lo que comparten el servidor y la página publicada en claude.ai para armar un pedido:
+ * las líneas con los precios de la tienda, el número y la lectura de un pedido que llegó
+ * por WhatsApp. Sin nada del servidor (archivos), así se puede usar en el navegador.
+ */
+
+export type Respuesta<T> = { ok: true; valor: T } | { ok: false; error: string };
+
+const ZONA = "America/Argentina/Mendoza";
+
+/** "261126" para el 26/11/2026 en la hora de Argentina. */
+export function fechaCorta(d: Date) {
+  const partes = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, year: "2-digit", month: "2-digit", day: "2-digit" }).formatToParts(d);
+  const v = (t: string) => partes.find((p) => p.type === t)?.value ?? "00";
+  return `${v("year")}${v("month")}${v("day")}`;
+}
+
+/** "1542" para las 15:42 en la hora de Argentina. */
+export function horaCorta(d: Date) {
+  const partes = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d);
+  const v = (t: string) => partes.find((p) => p.type === t)?.value ?? "00";
+  return `${v("hour")}${v("minute")}`;
+}
+
+/** Las líneas del pedido con los precios de la tienda (nunca los que manda el navegador). */
+export function armarLineas(productos: Producto[], items: unknown): Respuesta<LineaPedido[]> {
+  if (!Array.isArray(items) || items.length === 0) return { ok: false, error: "El ticket está vacío" };
+  if (items.length > 80) return { ok: false, error: "El pedido tiene demasiados productos" };
+  const porId = new Map(productos.map((p) => [p.id, p]));
+  const lineas: LineaPedido[] = [];
+  for (const item of items as { id?: unknown; cantidad?: unknown }[]) {
+    const producto = porId.get(String(item?.id ?? ""));
+    const cantidad = Math.round(Number(item?.cantidad));
+    if (!producto || !producto.disponible || !producto.visible) return { ok: false, error: "Un producto del ticket ya no está disponible. Revisá el ticket" };
+    if (!Number.isFinite(cantidad) || cantidad < 1 || cantidad > 99) return { ok: false, error: "Revisá las cantidades del ticket" };
+    const subtotal = precioPara(producto, cantidad);
+    lineas.push({
+      id: producto.id,
+      nombre: producto.nombre,
+      presentacion: producto.presentacion,
+      cantidad,
+      precioUnitario: producto.precio,
+      subtotal,
+      ahorro: producto.precio * cantidad - subtotal,
+    });
+  }
+  return { ok: true, valor: lineas };
+}
+
+export function armarPedido(numero: string, cliente: Cliente, lineas: LineaPedido[], creado = new Date()): Pedido {
+  return {
+    numero,
+    creado: creado.toISOString(),
+    estado: "pendiente",
+    listoEn: null,
+    entregadoEn: null,
+    cliente,
+    lineas,
+    total: lineas.reduce((s, l) => s + l.subtotal, 0),
+    ahorro: lineas.reduce((s, l) => s + l.ahorro, 0),
+  };
+}
+
+/* ---------- Datos que vienen de afuera (otra persona los pudo escribir) ---------- */
+
+const txt = (v: unknown, max = 200) => (typeof v === "string" ? v.slice(0, max) : "");
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+const fechaONulo = (v: unknown) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v : null);
+
+/** Un pedido leído de la base de datos, revisado campo por campo. null si no tiene forma de pedido. */
+export function limpiarPedido(v: unknown): Pedido | null {
+  if (!v || typeof v !== "object") return null;
+  const p = v as Record<string, unknown>;
+  const numero = txt(p.numero, 40);
+  const creado = fechaONulo(p.creado);
+  if (!numero || !creado || !Array.isArray(p.lineas)) return null;
+  const c = (p.cliente && typeof p.cliente === "object" ? p.cliente : {}) as Record<string, unknown>;
+  const lineas: LineaPedido[] = p.lineas.slice(0, 120).flatMap((l) => {
+    if (!l || typeof l !== "object") return [];
+    const x = l as Record<string, unknown>;
+    const nombre = txt(x.nombre);
+    const cantidad = Math.round(num(x.cantidad));
+    if (!nombre || cantidad < 1) return [];
+    return [
+      {
+        id: txt(x.id, 80),
+        nombre,
+        presentacion: txt(x.presentacion, 80),
+        cantidad,
+        precioUnitario: num(x.precioUnitario),
+        subtotal: num(x.subtotal),
+        ahorro: num(x.ahorro),
+      },
+    ];
+  });
+  const estado = ESTADOS_PEDIDO.includes(p.estado as EstadoPedido) ? (p.estado as EstadoPedido) : "pendiente";
+  return {
+    numero,
+    creado,
+    estado,
+    listoEn: fechaONulo(p.listoEn),
+    entregadoEn: fechaONulo(p.entregadoEn),
+    cliente: {
+      nombre: txt(c.nombre, 60),
+      apellido: txt(c.apellido, 60),
+      dni: txt(c.dni, 12).replace(/\D/g, ""),
+      telefono: txt(c.telefono, 30),
+      domicilio: txt(c.domicilio, 120),
+      localidad: txt(c.localidad, 80),
+    },
+    lineas,
+    total: num(p.total) || lineas.reduce((s, l) => s + l.subtotal, 0),
+    ahorro: num(p.ahorro),
+  };
+}
+
+/* ---------- Pedido que llegó por WhatsApp ---------- */
+
+const plano = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** "$ 2.400,50" → 2400.5, según el formato regional de la tienda. */
+export function leerPrecio(texto: string, locale: string) {
+  const decimal = new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? ",";
+  const limpio = texto.replace(/[^\d.,-]/g, "");
+  const normal = decimal === "," ? limpio.replace(/\./g, "").replace(",", ".") : limpio.replace(/,/g, "");
+  const n = Number(normal);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+export interface PedidoLeido {
+  numero: string;
+  cliente: Cliente;
+  lineas: LineaPedido[];
+  /** Renglones que parecían productos pero no se pudieron leer. */
+  sinLeer: string[];
+  /** Cuántas líneas coinciden con un producto de la tienda. */
+  conocidas: number;
+}
+
+/**
+ * Lee el mensaje de pedido que arma el ticket (el que el cliente manda por WhatsApp) y lo
+ * convierte en un pedido. Tolera lo que agrega WhatsApp al copiar ([fecha] Nombre:, asteriscos).
+ */
+export function leerPedidoDeTexto(texto: string, productos: Producto[], negocio: Negocio): Respuesta<PedidoLeido> {
+  const renglones = texto
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((r) => r.replace(/^\s*\[[^\]]{3,40}\]\s*[^:]{1,60}:\s*(?=Hola|-|•|\*)/i, "").replace(/[*_~]/g, "").trim());
+
+  const numero = /\bN(?:\.\s*[º°o]|[º°])\s*(\d[\w-]{2,30})/.exec(texto)?.[1] ?? "";
+
+  const porNombre = new Map<string, Producto>();
+  for (const p of productos) {
+    porNombre.set(plano(p.presentacion ? `${p.nombre} (${p.presentacion})` : p.nombre), p);
+    if (!porNombre.has(plano(p.nombre))) porNombre.set(plano(p.nombre), p);
+  }
+
+  const lineas: LineaPedido[] = [];
+  const sinLeer: string[] = [];
+  let conocidas = 0;
+  const FILA = /^[-•·]\s*(\d{1,3})\s*[x×]\s*(.+):\s*([^:()]*\d[^:()]*?)\s*(?:\(\s*ahorro\s*([^)]*)\))?\s*$/i;
+  for (const r of renglones) {
+    if (!/^[-•·]\s*\d/.test(r)) continue;
+    const m = FILA.exec(r);
+    if (!m) {
+      sinLeer.push(r);
+      continue;
+    }
+    const cantidad = Number(m[1]);
+    const nombreTexto = m[2].trim();
+    const subtotalTexto = leerPrecio(m[3], negocio.locale);
+    const ahorroTexto = m[4] ? leerPrecio(m[4], negocio.locale) : 0;
+    const producto = porNombre.get(plano(nombreTexto));
+    if (producto) conocidas++;
+    const subtotal = Number.isFinite(subtotalTexto) ? subtotalTexto : producto ? precioPara(producto, cantidad) : NaN;
+    if (!cantidad || !Number.isFinite(subtotal)) {
+      sinLeer.push(r);
+      continue;
+    }
+    lineas.push({
+      id: producto?.id ?? "",
+      nombre: producto?.nombre ?? nombreTexto,
+      presentacion: producto?.presentacion ?? "",
+      cantidad,
+      precioUnitario: producto?.precio ?? Math.round((subtotal + (Number.isFinite(ahorroTexto) ? ahorroTexto : 0)) / cantidad),
+      subtotal,
+      ahorro: Number.isFinite(ahorroTexto) ? ahorroTexto : 0,
+    });
+  }
+  if (lineas.length === 0) {
+    return { ok: false, error: "No encontré productos en el mensaje. Pegá el mensaje completo del pedido, con los renglones que empiezan con «-»." };
+  }
+
+  const campos = new Map<string, string>();
+  for (const r of renglones) {
+    const m = /^(nombre|apellido|cliente|dni|celular|tel[eé]fono|whatsapp|domicilio|direcci[oó]n|localidad|barrio)\s*:\s*(.+)$/i.exec(r);
+    if (m) campos.set(plano(m[1]).replace("telefono", "celular").replace("whatsapp", "celular").replace("direccion", "domicilio").replace("barrio", "localidad"), m[2].trim());
+  }
+  let nombre = campos.get("nombre") ?? "";
+  let apellido = campos.get("apellido") ?? "";
+  const completo = campos.get("cliente");
+  if (completo && !nombre && !apellido) {
+    // Formato anterior: "Cliente: Ana María Pérez" → el último nombre es el apellido
+    const partes = completo.split(/\s+/);
+    apellido = partes.length > 1 ? (partes.pop() ?? "") : "";
+    nombre = partes.join(" ");
+  }
+  let domicilio = campos.get("domicilio") ?? "";
+  let localidad = campos.get("localidad") ?? "";
+  if (domicilio && !localidad && domicilio.includes(",")) {
+    // Formato anterior: "Domicilio: Emilio Civit 93, Las Catitas"
+    const i = domicilio.lastIndexOf(",");
+    localidad = domicilio.slice(i + 1).trim();
+    domicilio = domicilio.slice(0, i).trim();
+  }
+  return {
+    ok: true,
+    valor: {
+      numero,
+      cliente: {
+        nombre,
+        apellido,
+        dni: (campos.get("dni") ?? "").replace(/\D/g, "").slice(0, 8),
+        telefono: campos.get("celular") ?? "",
+        domicilio,
+        localidad,
+      },
+      lineas,
+      sinLeer,
+      conocidas,
+    },
+  };
+}

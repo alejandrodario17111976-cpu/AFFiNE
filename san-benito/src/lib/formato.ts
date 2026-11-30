@@ -99,7 +99,10 @@ export function simboloMoneda(locale: string, moneda: string) {
 
 /** Enlace a Google Maps para una dirección. */
 export function enlaceMapa(direccion: string, localidad: string, provincia: string) {
-  const q = [direccion, localidad, provincia, "Argentina"].filter(Boolean).join(", ");
+  const q = [direccion, localidad, provincia, "Argentina"]
+    .map((p) => p.replace(/\s*\n\s*/g, ", ").trim())
+    .filter(Boolean)
+    .join(", ");
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
 

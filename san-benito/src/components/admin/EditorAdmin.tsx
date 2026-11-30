@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
 import Link from "next/link";
 import { descuento, formatearPrecio, urlMedio } from "@/lib/formato";
 import { formaEnvase, procesarFoto, type FotoProcesada } from "@/lib/procesar-foto";
@@ -25,6 +25,8 @@ import {
   type Textos,
   type Tienda,
 } from "@/lib/tipos";
+import { IconoCampana } from "@/components/tienda/Iconos";
+import { listaAvisos } from "@/components/tienda/Avisos";
 
 export type ModoAcceso = "libre" | "clave" | "sin-configurar";
 export type Resultado = { ok: true } | { ok: false; error: string };
@@ -113,6 +115,39 @@ const nuevoUid = () => `f${(contador++).toString(36)}`;
 
 const claseCampo =
   "h-10 w-full rounded-lg border border-tinta/15 bg-papel px-3 text-sm text-tinta outline-none transition-colors focus:border-oro disabled:opacity-50";
+
+const claseArea =
+  "min-h-10 w-full resize-none rounded-lg border border-tinta/15 bg-papel px-3 py-2 text-sm leading-relaxed text-tinta outline-none transition-colors [field-sizing:content] focus:border-oro disabled:opacity-50";
+
+/** Caja de texto de varios renglones: Enter agrega un renglón y la caja crece con lo que se escribe. */
+function AreaTexto({ className = "", value, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    // Los navegadores sin «field-sizing» se ajustan a mano
+    if (!el || CSS.supports("field-sizing", "content")) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, [value]);
+  return <textarea ref={ref} value={value} rows={props.rows ?? 2} enterKeyHint="enter" className={`${claseArea} ${className}`} {...props} />;
+}
+
+/**
+ * En los campos de un solo renglón, Enter pasa al campo siguiente (en el celular, el teclado muestra
+ * «Siguiente»). En las cajas de varios renglones, Enter agrega un renglón, como siempre.
+ */
+function enterPasaAlSiguiente(e: KeyboardEvent<HTMLElement>) {
+  const campo = e.target as HTMLElement;
+  if (e.key !== "Enter" || e.nativeEvent.isComposing || !(campo instanceof HTMLInputElement)) return;
+  if (["checkbox", "radio", "file", "button", "submit", "color", "range"].includes(campo.type)) return;
+  e.preventDefault();
+  const campos = [...e.currentTarget.querySelectorAll<HTMLElement>("input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])")];
+  const siguiente = campos[campos.indexOf(campo) + 1];
+  if (siguiente) {
+    siguiente.focus();
+    siguiente.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } else campo.blur();
+}
 
 function Campo({ etiqueta, children, className = "" }: { etiqueta: string; children: ReactNode; className?: string }) {
   return (
@@ -292,7 +327,9 @@ export default function EditorAdmin({
     imagenes: new Set(inicial.productos.map((p) => p.imagen).filter(Boolean)),
     afiches: new Set(inicial.afiches.map((a) => a.imagen)),
   }));
-  const [negocio, setNegocio] = useState<Negocio>(inicial.negocio);
+  // Los datos guardados antes de existir los avisos no los traen
+  const [negocio, setNegocio] = useState<Negocio>(() => ({ ...inicial.negocio, avisos: inicial.negocio.avisos ?? "", email: inicial.negocio.email ?? "" }));
+  const avisosCargados = useMemo(() => listaAvisos(negocio.avisos), [negocio.avisos]);
   const [apariencia, setApariencia] = useState<Apariencia>(inicial.apariencia);
   const [textos, setTextos] = useState<Textos>(inicial.textos);
   const [secciones, setSecciones] = useState<Secciones>(inicial.secciones);
@@ -1015,7 +1052,9 @@ export default function EditorAdmin({
           </section>
         )}
 
-        {pestaña === "pedidos" && acciones.pedidos && <PanelPedidos clave={clave} acciones={acciones.pedidos} negocio={negocio} />}
+        {pestaña === "pedidos" && acciones.pedidos && (
+          <PanelPedidos clave={clave} acciones={acciones.pedidos} negocio={negocio} productos={filas.map((f) => f.p)} />
+        )}
         {pestaña === "clientes" && acciones.pedidos && <PanelClientes clave={clave} acciones={acciones.pedidos} />}
 
         {pestaña === "afiches" && (
@@ -1417,7 +1456,7 @@ export default function EditorAdmin({
                 <p className="text-[56px] leading-none tracking-[-0.03em]" style={{ fontFamily: familiaTitulos(apariencia.fuenteTitulos) }}>
                   {negocio.nombre}
                 </p>
-                <p className="mt-2 text-2xl text-oro" style={{ fontFamily: familiaTitulos(apariencia.fuenteTitulos) }}>
+                <p className="mt-2 text-2xl whitespace-pre-line text-oro" style={{ fontFamily: familiaTitulos(apariencia.fuenteTitulos) }}>
                   {negocio.eslogan}
                 </p>
                 <p className="mt-4 max-w-lg text-marfil/75" style={{ fontFamily: familiaTexto(apariencia.fuenteTexto) }}>
@@ -1433,18 +1472,59 @@ export default function EditorAdmin({
         )}
 
         {pestaña === "negocio" && (
-          <section>
-            <Titulo texto="Esto aparece al final de la página. Los campos vacíos no se muestran. Con el WhatsApp cargado, el ticket se envía como pedido.">
+          <section onKeyDown={enterPasaAlSiguiente}>
+            <Titulo texto="Esto aparece al final de la página. Los campos vacíos no se muestran. Con el WhatsApp cargado, el ticket se envía como pedido. En Avisos, Horarios, Eslogan y Dirección, Enter agrega un renglón; en los demás campos, Enter pasa al siguiente.">
               Datos del negocio
             </Titulo>
             <div className="flex flex-col gap-4">
+              <Tarjeta className="border-oro/40">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-oro/15 text-oro">
+                    <IconoCampana className="text-lg" />
+                  </span>
+                  <h3 className="font-medium">Avisos</h3>
+                  {avisosCargados.length > 0 && (
+                    <span className="rounded-full bg-oro/15 px-2.5 py-0.5 text-xs text-tinta tabular-nums">
+                      {avisosCargados.length} {avisosCargados.length === 1 ? "aviso" : "avisos"}
+                    </span>
+                  )}
+                </div>
+                <p className="mb-3 text-sm text-tinta-2">
+                  Escribí un aviso por renglón: apretá Enter para empezar el siguiente. Se muestran arriba de todo en la página, uno por vez,
+                  y todos juntos en el pie. Para sacar un aviso, borrá su renglón.
+                </p>
+                <AreaTexto
+                  aria-label="Avisos"
+                  value={negocio.avisos}
+                  rows={3}
+                  placeholder={"Ej.: El lunes 8 de diciembre abrimos de 9:00 a 13:00 hs.\n¡Llegaron los pan dulces y las sidras!"}
+                  onChange={(e) => {
+                    setNegocio((n) => ({ ...n, avisos: e.target.value }));
+                    marcar();
+                  }}
+                  className="min-h-24 text-base"
+                />
+                {avisosCargados.length > 1 && (
+                  <ol className="mt-3 flex flex-col gap-1.5">
+                    {avisosCargados.map((a, i) => (
+                      <li key={`${i}${a}`} className="flex items-start gap-2 text-sm text-tinta-2">
+                        <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-lapis-hondo text-[11px] text-marfil tabular-nums">
+                          {i + 1}
+                        </span>
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{a}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </Tarjeta>
               <Tarjeta>
                 <h3 className="mb-3 font-medium">Ubicación</h3>
                 <ul className="flex flex-col gap-3">
                   {negocio.sucursales.map((suc: Sucursal, i: number) => (
                     <li key={i} className="grid items-end gap-3 md:grid-cols-[1fr_1fr_auto]">
                       <Campo etiqueta="Dirección">
-                        <input
+                        <AreaTexto
+                          rows={1}
                           value={suc.direccion}
                           onChange={(e) => {
                             setNegocio((n) => ({
@@ -1453,7 +1533,6 @@ export default function EditorAdmin({
                             }));
                             marcar();
                           }}
-                          className={claseCampo}
                         />
                       </Campo>
                       <Campo etiqueta="Localidad">
@@ -1502,21 +1581,37 @@ export default function EditorAdmin({
                   </Campo>
                 </div>
               </Tarjeta>
+              <Tarjeta className="grid gap-3 md:grid-cols-2">
+                {(
+                  [
+                    ["horarios", "Horarios (Enter agrega un renglón)"],
+                    ["eslogan", "Eslogan (Enter agrega un renglón)"],
+                  ] as const
+                ).map(([campo, etiqueta]) => (
+                  <Campo key={campo} etiqueta={etiqueta}>
+                    <AreaTexto
+                      value={negocio[campo]}
+                      onChange={(e) => {
+                        setNegocio((n) => ({ ...n, [campo]: e.target.value }));
+                        marcar();
+                      }}
+                    />
+                  </Campo>
+                ))}
+              </Tarjeta>
               <Tarjeta className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {(
                   [
                     ["telefono", "Teléfono"],
-                    ["whatsapp", "WhatsApp (con código de país, ej: 5492634123456)"],
-                    ["horarios", "Horarios"],
+                    ["whatsapp", "WhatsApp (un solo número, ej: 261 6054584)"],
                     ["instagram", "Instagram (usuario, sin @)"],
                     ["facebook", "Facebook (dirección de la página)"],
                     ["tiktok", "TikTok (usuario, sin @)"],
                     ["email", "Correo electrónico (Gmail)"],
                     ["nombre", "Nombre del negocio"],
-                    ["eslogan", "Eslogan"],
                     ["moneda", "Moneda (ej: ARS)"],
                     ["locale", "Formato regional (ej: es-AR)"],
-                  ] as [Exclude<keyof Negocio, "sucursales">, string][]
+                  ] as [Exclude<keyof Negocio, "sucursales" | "avisos" | "horarios" | "eslogan">, string][]
                 ).map(([campo, etiqueta]) => (
                   <Campo key={campo} etiqueta={etiqueta}>
                     <input
@@ -1525,6 +1620,7 @@ export default function EditorAdmin({
                       inputMode={campo === "email" ? "email" : undefined}
                       autoComplete={campo === "email" ? "email" : undefined}
                       placeholder={campo === "email" ? "sanbenito@gmail.com" : undefined}
+                      enterKeyHint="next"
                       onChange={(e) => {
                         setNegocio((n) => ({ ...n, [campo]: e.target.value }));
                         marcar();

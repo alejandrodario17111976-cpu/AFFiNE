@@ -115,15 +115,18 @@ CLAVE_AGL=<el PIN de AGL> npm run vista-previa
 
 ## Publicar el sitio (con enlace para compartir)
 
-Para que cualquiera entre con un enlace y los pedidos lleguen a AGL, el sitio tiene que correr en un servidor con disco. La forma más simple es Railway (u otro hosting con Docker):
+Para que cualquiera entre con un enlace y los pedidos lleguen a AGL, el sitio tiene que correr en un servidor con disco. Está listo para Railway (`Dockerfile` y `railway.json` en esta carpeta):
 
 1. Crear una cuenta en [railway.com](https://railway.com) e iniciar sesión con GitHub.
-2. **New Project → Deploy from GitHub repo** → elegir este repositorio. En **Settings → Root Directory** poner `san-benito` (usa el `Dockerfile` que ya está).
-3. **Variables**: agregar `ADMIN_PASSWORD` con la contraseña de AGL. Conviene que sea larga y distinta del PIN de la página de claude.ai: este panel muestra los DNI y celulares de los clientes. Después de 6 intentos fallidos, esa conexión espera 15 minutos.
-4. **Volume**: agregar un volumen montado en `/datos` (ahí quedan precios, pedidos, clientes y fotos; sobrevive a cada actualización).
-5. **Settings → Networking → Generate Domain**: ese es el enlace para compartir (por ejemplo `san-benito.up.railway.app`). También se puede conectar un dominio propio.
+2. **New Project → Deploy from GitHub repo** → elegir este repositorio.
+3. En el servicio, **Settings**:
+   - **Source → Root Directory**: `san-benito`.
+   - **Source → Branch**: la rama donde está el sitio (`claude/remotion-setup-dwtzlf`).
+4. **Variables**: agregar `ADMIN_PASSWORD` con la contraseña de AGL (la usan el dueño y los empleados). Conviene que sea larga y distinta del PIN de la página de claude.ai: este panel muestra los DNI y celulares de los clientes. Después de 6 intentos fallidos, esa conexión espera 15 minutos.
+5. **Volume** (clic derecho en el servicio → Attach volume): montado en `/datos`. Ahí quedan precios, pedidos, clientes y fotos; sobrevive a cada actualización.
+6. **Settings → Networking → Generate Domain**: el enlace para compartir (por ejemplo `san-benito.up.railway.app`). Para una dirección propia: **Custom Domain**, y en el sitio donde se compró el dominio se agrega el registro CNAME que indica Railway.
 
-La primera vez, los datos que vienen en `data/` se copian solos al volumen.
+La primera vez, los datos que vienen en `data/` (productos, precios, fotos y afiches) se copian solos al volumen. Después, todo se cambia desde AGL en `/admin`.
 
 ### Sin Docker
 

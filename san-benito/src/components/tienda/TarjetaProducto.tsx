@@ -187,17 +187,21 @@ export function FilaProducto({ producto }: { producto: Producto }) {
 export function EtiquetaPrecio({ producto, grande = false }: { producto: Producto; grande?: boolean }) {
   const { precio } = useCarrito();
   const off = descuento(producto);
+  const texto = precio(producto.precio);
+  // En celulares angostos (320 px) y con precios largos ($ 47.000) la letra baja un poco: el precio nunca se corta
+  const largo = texto.replace(/\s/g, "").length >= 7;
+  const tam = grande ? "text-4xl" : largo ? "text-[22px] min-[360px]:text-[26px]" : "text-[25px] min-[360px]:text-[30px]";
   return (
-    <div className="etiqueta-precio destello inline-flex flex-col overflow-hidden rounded-md px-3 pt-1.5 pb-2">
+    <div className="etiqueta-precio destello inline-flex max-w-full flex-col overflow-hidden rounded-md px-3 pt-1.5 pb-2">
       {producto.precioAnterior && off > 0 && (
         <span className="text-xs text-tinta-3 tabular-nums line-through decoration-carmesi">
           {precio(producto.precioAnterior)}
         </span>
       )}
       <span
-        className={`font-titulo leading-none font-semibold tracking-[-0.01em] text-tinta tabular-nums ${grande ? "text-4xl" : "text-[30px]"}`}
+        className={`font-titulo leading-none font-semibold tracking-[-0.01em] whitespace-nowrap text-tinta tabular-nums ${tam}`}
       >
-        {precio(producto.precio)}
+        {texto}
       </span>
     </div>
   );

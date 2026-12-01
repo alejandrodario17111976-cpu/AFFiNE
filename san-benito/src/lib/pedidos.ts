@@ -1,5 +1,5 @@
 import { enCola, escribirJson, leerJson } from "./almacen";
-import { armarLineas, armarPedido, fechaCorta, pagoDelPedido, type Respuesta } from "./armar-pedido";
+import { armarLineas, armarPedido, fechaCorta, limpiarPedido, pagoDelPedido, type Respuesta } from "./armar-pedido";
 import { validarCliente } from "./clientes";
 import { getTienda } from "./tienda";
 import type { ClienteRegistrado, EstadoPedido, Pedido } from "./tipos";
@@ -80,4 +80,34 @@ export async function cambiarEstado(numero: string, estado: EstadoPedido) {
 export async function listarClientes() {
   const clientes = await leerJson<Record<string, ClienteRegistrado>>(CLIENTES, {});
   return Object.values(clientes).sort((a, b) => b.actualizado.localeCompare(a.actualizado));
+}
+
+/**
+ * Un pedido que llegó por otro lado (por ejemplo, el mensaje de WhatsApp que el negocio pega en AGL).
+ * Se guarda igual que los que manda la página, con su cliente en la lista de clientes.
+ */
+export async function cargarPedidoExterno(entrada: unknown): Promise<Respuesta<Pedido>> {
+  const pedido = limpiarPedido(entrada);
+  if (!pedido || pedido.lineas.length === 0) return { ok: false, error: "El pedido no tiene productos." };
+  if (!pedido.cliente.nombre) return { ok: false, error: "Falta el nombre del cliente." };
+  return enCola(async () => {
+    const pedidos = await leerJson<Pedido[]>(PEDIDOS, []);
+    if (pedidos.some((p) => p.numero === pedido.numero)) {
+      return { ok: false as const, error: `El pedido N.º ${pedido.numero} ya está cargado.` };
+    }
+    await escribirJson(PEDIDOS, [...pedidos, pedido].slice(-MAXIMO_GUARDADO));
+    const clave = pedido.cliente.dni || pedido.cliente.telefono.replace(/\D/g, "");
+    if (clave) {
+      const clientes = await leerJson<Record<string, ClienteRegistrado>>(CLIENTES, {});
+      const previo = clientes[clave];
+      clientes[clave] = {
+        ...pedido.cliente,
+        creado: previo?.creado ?? pedido.creado,
+        actualizado: pedido.creado,
+        pedidos: (previo?.pedidos ?? 0) + 1,
+      };
+      await escribirJson(CLIENTES, clientes);
+    }
+    return { ok: true as const, valor: pedido };
+  });
 }

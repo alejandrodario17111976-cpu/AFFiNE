@@ -347,7 +347,7 @@ export function PanelPedidos({
           {filtro === "pendiente" ? "No hay pedidos pendientes" : "No hay pedidos en esta lista"}
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visibles.map((p) => (
             <ViewTransition key={p.numero} enter="vt-entra" exit="vt-sale" update="vt-mueve" default="none">
               <li>

@@ -5,6 +5,7 @@ import { getTienda } from "@/lib/tienda";
 import EditorAdmin, { type ModoAcceso } from "@/components/admin/EditorAdmin";
 import {
   borrarImagen,
+  cargarPedido,
   cambiarEstadoPedido,
   guardarTienda,
   subirImagen,
@@ -35,7 +36,7 @@ async function Panel() {
         verificarClave,
         subirImagen,
         borrarImagen,
-        pedidos: { verPedidos, cambiarEstadoPedido, verClientes },
+        pedidos: { verPedidos, cambiarEstadoPedido, verClientes, cargarPedido },
       }}
     />
   );

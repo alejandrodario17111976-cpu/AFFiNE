@@ -10,7 +10,7 @@ import { asegurarDatos, rutaDatos } from "@/lib/almacen";
 import { ETIQUETA_CACHE, RUTA_TIENDA } from "@/lib/tienda";
 import { ARCHIVO_IMAGEN, crearId, ErrorDatos, normalizarTienda } from "@/lib/validar";
 import * as pedidosServidor from "@/lib/pedidos";
-import { ESTADOS_PEDIDO, type EstadoPedido } from "@/lib/tipos";
+import { ESTADOS_PEDIDO, type EstadoPedido, type Pedido } from "@/lib/tipos";
 
 export type Resultado = { ok: true } | { ok: false; error: string };
 export type ResultadoImagen = { ok: true; archivo: string } | { ok: false; error: string };
@@ -179,6 +179,11 @@ export async function cambiarEstadoPedido(clave: string, numero: string, estado:
   if ((await comprobar(clave)) !== true) return null;
   if (!ESTADOS_PEDIDO.includes(estado)) return null;
   return pedidosServidor.cambiarEstado(String(numero), estado);
+}
+
+export async function cargarPedido(clave: string, pedido: Pedido) {
+  if ((await comprobar(clave)) !== true) return { ok: false as const, error: "La contraseña no es correcta." };
+  return pedidosServidor.cargarPedidoExterno(pedido);
 }
 
 export async function verClientes(clave: string) {

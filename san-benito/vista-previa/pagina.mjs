@@ -34,6 +34,7 @@ export function cuerpoPagina(tienda) {
   const datos = JSON.stringify(tienda).replace(/</g, "\\u003c");
   return `<meta charset="utf-8">
 <title>${escapar(tienda?.negocio?.nombre || "San Benito")}</title>
+<link rel="artifact-thumbnail" href="miniatura.jpg">
 <link rel="stylesheet" href="${urlFuentes(tienda?.apariencia)}">
 <link rel="stylesheet" href="estilos.css">
 <div id="raiz"></div>

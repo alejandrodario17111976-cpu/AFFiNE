@@ -69,6 +69,8 @@ cpSync(join(raiz, "public/texturas"), join(dist, "texturas"), { recursive: true 
 cpSync(join(raiz, "public/sonidos"), join(dist, "sonidos"), { recursive: true });
 cpSync(join(raiz, "public/capturas"), join(dist, "capturas"), { recursive: true });
 cpSync(join(raiz, "public/adornos"), join(dist, "adornos"), { recursive: true });
+// Imagen de la tarjeta de la página (galería y vista previa del enlace)
+if (existsSync(join(aca, "miniatura.jpg"))) cpSync(join(aca, "miniatura.jpg"), join(dist, "miniatura.jpg"));
 
 // La página, con los datos de la tienda adentro (AGL los cambia publicando una versión nueva)
 const tienda = JSON.parse(readFileSync(process.env.DATOS_TIENDA || join(raiz, "data/tienda.json"), "utf8"));

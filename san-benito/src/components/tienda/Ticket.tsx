@@ -15,7 +15,8 @@ import { FUENTE_TICKET } from "@/lib/fuentes";
 import { guardarUltimoPedido, useMiCliente, useUltimoPedido } from "@/lib/mis-datos";
 import { sonar } from "@/lib/sonidos";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
-import type { Pedido } from "@/lib/tipos";
+import { NOMBRES_PAGO, type MetodoPago, type Pedido } from "@/lib/tipos";
+import { enDolares } from "@/lib/formato";
 import { textoPedido, useCarrito, type LineaTicket } from "./carrito";
 import { lanzarConfeti } from "./Efectos";
 import { FormularioCliente } from "./MisDatos";
@@ -46,6 +47,8 @@ function CodigoBarras({ valor }: { valor: string }) {
 const dos = (n: number) => String(n).padStart(2, "0");
 
 /** Una fila del ticket: texto a la izquierda, importe a la derecha y puntos de relleno al medio. */
+const CLAVE_PAGO = "san-benito-pago";
+
 function Fila({ izquierda, derecha, fuerte = false }: { izquierda: string; derecha: string; fuerte?: boolean }) {
   return (
     <div className={`flex items-baseline gap-1 ${fuerte ? "font-bold" : ""}`}>
@@ -94,6 +97,27 @@ function PanelTicket() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const [ahora] = useState(() => new Date());
+  // Cómo va a pagar (se recuerda en este teléfono para la próxima)
+  const metodos = negocio.pagos ?? [];
+  const [pago, setPago] = useState<MetodoPago | undefined>(() => {
+    try {
+      const guardado = window.localStorage.getItem(CLAVE_PAGO) as MetodoPago | null;
+      return guardado && metodos.includes(guardado) ? guardado : undefined;
+    } catch {
+      return undefined;
+    }
+  });
+  const elegirPago = (m: MetodoPago) => {
+    const nuevo = pago === m ? undefined : m;
+    setPago(nuevo);
+    sonar("menu");
+    try {
+      if (nuevo) window.localStorage.setItem(CLAVE_PAGO, nuevo);
+      else window.localStorage.removeItem(CLAVE_PAGO);
+    } catch {
+      /* sin almacenamiento: se elige de nuevo la próxima vez */
+    }
+  };
   const reducir = useShouldReduceMotion();
   const entrar = useTempoTransition(motionTransition.sheet);
   const salir = useTempoTransition(motionTransition.dismiss);
@@ -111,6 +135,14 @@ function PanelTicket() {
     ? enviado.lineas.map((l) => ({ ...l, unitario: l.precioUnitario, editable: false }))
     : lineas.map(desdeCarrito);
   const totalVista = enviado ? enviado.total : total;
+  const pagoVista = enviado ? enviado.pago : pago;
+  const cotizacionVista = enviado ? enviado.cotizacionUsd : negocio.cotizacionUsd;
+  // Total en dólares: si eligió pagar en USD, o como referencia si el negocio los acepta
+  const usdVista = enviado
+    ? enviado.pago === "usd" && enviado.cotizacionUsd
+      ? enDolares(enviado.total, { locale: negocio.locale, pagos: ["usd"], cotizacionUsd: enviado.cotizacionUsd })
+      : null
+    : enDolares(total, negocio);
   const ahorroVista = enviado ? enviado.ahorro : ahorro;
   const unidadesVista = enviado ? enviado.lineas.reduce((s, l) => s + l.cantidad, 0) : unidades;
 
@@ -143,8 +175,10 @@ function PanelTicket() {
         negocio,
         enviado.numero,
         enviado.cliente,
+        enviado.pago,
+        enviado.cotizacionUsd,
       )
-    : textoPedido(lineas, total, negocio, numero, cliente);
+    : textoPedido(lineas, total, negocio, numero, cliente, pago);
   const enlaceWhatsapp = negocio.whatsapp ? `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(texto)}` : null;
 
   const copiar = async () => {
@@ -172,7 +206,7 @@ function PanelTicket() {
     if (!servicio || !cliente || enviando) return;
     setEnviando(true);
     setError("");
-    const r = await servicio.enviar({ cliente, items: lineas.map((l) => ({ id: l.producto.id, cantidad: l.cantidad })) });
+    const r = await servicio.enviar({ cliente, items: lineas.map((l) => ({ id: l.producto.id, cantidad: l.cantidad })), pago });
     setEnviando(false);
     if (!r.ok) {
       sonar("error");
@@ -341,7 +375,7 @@ function PanelTicket() {
                                   type="button"
                                   onClick={() => quitar(l.id)}
                                   aria-label={`Quitar una unidad de ${l.nombre}`}
-                                  className="flex size-7 cursor-pointer items-center justify-center hover:bg-black/5"
+                                  className="relative flex size-7 cursor-pointer items-center justify-center after:absolute after:-inset-2 hover:bg-black/5"
                                 >
                                   <IconoMenos />
                                 </button>
@@ -350,7 +384,7 @@ function PanelTicket() {
                                   type="button"
                                   onClick={() => agregar(l.id)}
                                   aria-label={`Agregar una unidad de ${l.nombre}`}
-                                  className="flex size-7 cursor-pointer items-center justify-center hover:bg-black/5"
+                                  className="relative flex size-7 cursor-pointer items-center justify-center after:absolute after:-inset-2 hover:bg-black/5"
                                 >
                                   <IconoMas />
                                 </button>
@@ -372,6 +406,17 @@ function PanelTicket() {
                   <span className="font-bold">Total</span>
                   <PrecioAnimado valor={totalVista} className="text-[28px] font-bold" />
                 </div>
+                {(usdVista || pagoVista) && (
+                  <div className="mt-1 text-[13px] uppercase">
+                    {usdVista && (pagoVista === "usd" || !pagoVista) && (
+                      <Fila izquierda={pagoVista === "usd" ? "Total en dólares" : "En dólares"} derecha={usdVista} fuerte={pagoVista === "usd"} />
+                    )}
+                    {pagoVista && <Fila izquierda="Pago" derecha={NOMBRES_PAGO[pagoVista].replace(/ \(.*\)$/, "")} />}
+                    {usdVista && pagoVista === "usd" && cotizacionVista ? (
+                      <p className="text-right text-[11px] normal-case opacity-70">1 US$ = {precio(cotizacionVista)}</p>
+                    ) : null}
+                  </div>
+                )}
                 {estado && (
                   <>
                     <Corte />
@@ -405,6 +450,41 @@ function PanelTicket() {
               <p role="alert" className="rounded-lg bg-carmesi/30 px-3 py-2 text-sm">
                 {error}
               </p>
+            )}
+
+            {!enviado && metodos.length > 0 && (
+              <div className="px-1 pb-1">
+                <p id="como-pagas" className="mb-1.5 text-xs text-marfil/60">
+                  ¿Cómo vas a pagar?
+                </p>
+                <div role="radiogroup" aria-labelledby="como-pagas" className="flex flex-wrap gap-1.5">
+                  {metodos.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="radio"
+                      aria-checked={pago === m}
+                      onClick={() => elegirPago(m)}
+                      className={`h-10 cursor-pointer rounded-full border px-3.5 text-[14px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${
+                        pago === m ? "border-oro bg-oro font-medium text-tinta" : "border-marfil/20 text-marfil/85 hover:bg-white/5"
+                      }`}
+                    >
+                      {NOMBRES_PAGO[m]}
+                    </button>
+                  ))}
+                </div>
+                {pago === "usd" && usdVista && (
+                  <p className="mt-1.5 text-xs text-marfil/70">
+                    Total en dólares: <span className="font-medium text-oro-claro tabular-nums">{usdVista}</span>
+                    <span className="text-marfil/50"> · 1 US$ = {precio(negocio.cotizacionUsd)}</span>
+                  </p>
+                )}
+                {(pago === "transferencia" || pago === "mercadopago") && negocio.aliasPago && (
+                  <p className="mt-1.5 text-xs text-marfil/70">
+                    Alias: <span className="font-medium text-oro-claro [overflow-wrap:anywhere] select-all">{negocio.aliasPago}</span>
+                  </p>
+                )}
+              </div>
             )}
 
             {enviado ? (

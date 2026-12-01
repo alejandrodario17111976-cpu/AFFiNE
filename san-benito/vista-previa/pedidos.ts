@@ -1,8 +1,8 @@
 import type { AccionesPedidos } from "@/components/admin/Pedidos";
 import type { ServicioPedidos } from "@/components/tienda/carrito";
-import { armarLineas, armarPedido, fechaCorta, horaCorta, limpiarPedido } from "@/lib/armar-pedido";
+import { armarLineas, armarPedido, fechaCorta, horaCorta, limpiarPedido, pagoDelPedido } from "@/lib/armar-pedido";
 import { validarCliente } from "@/lib/clientes";
-import type { ClienteRegistrado, EstadoPedido, Pedido, Producto } from "@/lib/tipos";
+import type { ClienteRegistrado, EstadoPedido, Negocio, Pedido, Producto } from "@/lib/tipos";
 import { codigo, usarCapacidad } from "./capacidades";
 
 /*
@@ -179,7 +179,7 @@ export function crearAccionesPedidos(): AccionesPedidos {
  * El servicio para "Enviar pedido al negocio", solo si quien mira la página puede guardar
  * (la dueña o alguien invitado como Colaborador). Si no, null: el ticket ofrece WhatsApp.
  */
-export async function crearServicioPedidos(productos: () => Producto[]): Promise<ServicioPedidos | null> {
+export async function crearServicioPedidos(productos: () => Producto[], negocio: () => Negocio): Promise<ServicioPedidos | null> {
   const db = await usarCapacidad<BaseDeDatos>("db");
   const usuario = await usarCapacidad<Usuario>("user");
   if (!db || !usuario) return null;
@@ -195,7 +195,7 @@ export async function crearServicioPedidos(productos: () => Producto[]): Promise
   };
 
   return {
-    enviar: async ({ cliente, items }) => {
+    enviar: async ({ cliente, items, pago }) => {
       const c = validarCliente(cliente);
       if (!c.ok) return { ok: false, error: c.error };
       const armadas = armarLineas(productos(), items);
@@ -206,7 +206,7 @@ export async function crearServicioPedidos(productos: () => Producto[]): Promise
         const recientes = mios.lista.filter((p) => ahora.getTime() - new Date(p.creado).getTime() < 10 * 60 * 1000);
         if (recientes.length >= 5) return { ok: false, error: "Ya mandaste varios pedidos seguidos. Esperá unos minutos" };
         const numero = `${fechaCorta(ahora)}-${horaCorta(ahora)}${String(Math.floor(Math.random() * 90) + 10)}`;
-        const pedido = armarPedido(numero, c.cliente, armadas.valor, ahora);
+        const pedido = armarPedido(numero, c.cliente, armadas.valor, ahora, pagoDelPedido(pago, negocio()));
         const cambio = { lista: { [numero]: pedido } };
         if (mios.existe) await miDoc().update(cambio);
         else await miDoc().set(cambio);

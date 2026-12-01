@@ -4,10 +4,10 @@ import { startTransition, useCallback, useEffect, useRef, useState, ViewTransiti
 import { motion } from "motion/react";
 import { scale, spring, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { dniConPuntos, whatsappDe } from "@/lib/clientes";
-import { formatearPrecio } from "@/lib/formato";
+import { enDolares, formatearPrecio } from "@/lib/formato";
 import { sonar } from "@/lib/sonidos";
-import type { Cliente, ClienteRegistrado, EstadoPedido, Negocio, Pedido, Producto } from "@/lib/tipos";
-import { armarPedido, fechaCorta, horaCorta, leerPedidoDeTexto, type PedidoLeido, type Respuesta } from "@/lib/armar-pedido";
+import { NOMBRES_PAGO, type Cliente, type ClienteRegistrado, type EstadoPedido, type Negocio, type Pedido, type Producto } from "@/lib/tipos";
+import { armarPedido, fechaCorta, horaCorta, leerPedidoDeTexto, pagoDelPedido, type PedidoLeido, type Respuesta } from "@/lib/armar-pedido";
 import { FUENTE_TICKET } from "@/lib/fuentes";
 
 export interface AccionesPedidos {
@@ -152,6 +152,11 @@ function TarjetaPedido({
           <span>Total</span>
           <span className="tabular-nums">{precio(p.total)}</span>
         </div>
+        {p.pago === "usd" && p.cotizacionUsd ? (
+          <Fila izquierda="Total en dólares" derecha={enDolares(p.total, { locale: negocio.locale, pagos: ["usd"], cotizacionUsd: p.cotizacionUsd }) ?? ""} fuerte />
+        ) : null}
+        {p.pago && <Fila izquierda="Pago" derecha={NOMBRES_PAGO[p.pago].replace(/ \(.*\)$/, "")} />}
+        {p.pago === "usd" && p.cotizacionUsd ? <p className="text-right text-[10px] normal-case opacity-70">1 US$ = {precio(p.cotizacionUsd)}</p> : null}
         <p className="mt-2 text-center text-[11px]">*** {ETIQUETA[p.estado]} ***</p>
       </div>
 
@@ -357,7 +362,7 @@ export function PanelPedidos({
 }
 
 const claseEntrada =
-  "h-10 w-full rounded-lg border border-tinta/15 bg-papel px-3 text-sm text-tinta outline-none transition-colors focus:border-oro";
+  "h-10 w-full rounded-lg border border-tinta/15 bg-papel px-3 text-base text-tinta outline-none md:text-sm transition-colors focus:border-oro";
 
 const CAMPOS_CLIENTE: [keyof Cliente, string][] = [
   ["nombre", "Nombre"],
@@ -416,7 +421,7 @@ function CargarDeWhatsApp({
     if (numerosUsados.has(numero.trim())) return setError(`El pedido N.º ${numero.trim()} ya está cargado.`);
     setGuardando(true);
     setError("");
-    const r = await guardar(armarPedido(numero.trim(), limpio, leido.lineas));
+    const r = await guardar(armarPedido(numero.trim(), limpio, leido.lineas, new Date(), pagoDelPedido(leido.pago, negocio)));
     setGuardando(false);
     if (!r.ok) {
       setError(r.error);
@@ -452,7 +457,7 @@ function CargarDeWhatsApp({
             rows={8}
             aria-label="Mensaje del pedido"
             placeholder={"Hola San Benito, quiero hacer este pedido (N.º …):\n\n- 2 x …"}
-            className="w-full rounded-lg border border-tinta/15 bg-crema/40 p-3 font-mono text-[13px] leading-relaxed text-tinta outline-none [field-sizing:content] focus:border-oro"
+            className="w-full rounded-lg border border-tinta/15 bg-crema/40 p-3 font-mono text-base leading-relaxed md:text-[13px] text-tinta outline-none [field-sizing:content] focus:border-oro"
           />
           <button
             type="button"
@@ -504,6 +509,15 @@ function CargarDeWhatsApp({
               <span>Total</span>
               <span className="tabular-nums">{precio(total)}</span>
             </p>
+            {leido.pago && (
+              <p className="mt-1 flex justify-between text-tinta-2">
+                <span>Pago</span>
+                <span>
+                  {NOMBRES_PAGO[leido.pago]}
+                  {leido.pago === "usd" && enDolares(total, negocio) ? ` · ${enDolares(total, negocio)}` : ""}
+                </span>
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap gap-2 lg:col-span-2">
             <button
@@ -565,7 +579,7 @@ export function PanelClientes({ clave, acciones }: { clave: string; acciones: Ac
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre, DNI, celular o domicilio"
-          className="h-10 w-full max-w-xs rounded-lg border border-tinta/15 bg-papel px-3 text-sm outline-none focus:border-oro"
+          className="h-10 w-full max-w-xs rounded-lg border border-tinta/15 bg-papel px-3 text-base outline-none md:text-sm focus:border-oro"
         />
       </div>
       <div className="overflow-x-auto rounded-2xl border border-tinta/8 bg-papel">

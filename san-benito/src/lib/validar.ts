@@ -3,6 +3,7 @@ import { FUENTES_TEXTO, FUENTES_TITULOS } from "./fuentes";
 import {
   COLORES_CATEGORIA,
   ENVASES,
+  METODOS_PAGO,
   type Afiche,
   type Apariencia,
   type Categoria,
@@ -69,6 +70,26 @@ const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function obj(v: unknown, donde: string): Record<string, unknown> {
   if (!v || typeof v !== "object" || Array.isArray(v)) throw new ErrorDatos(`${donde}: formato inválido.`);
   return v as Record<string, unknown>;
+}
+
+/** Cotización del dólar en pesos: "1.250,50", "1250.5" o un número. 0 si no hay. */
+export function cotizacion(v: unknown) {
+  let n = typeof v === "number" ? v : NaN;
+  if (typeof v === "string" && v.trim()) {
+    const limpio = v.replace(/[^\d.,]/g, "");
+    // con coma decimal (1.250,50) o con punto decimal (1250.50)
+    n = Number(
+      /,\d{1,2}$/.test(limpio) || /^\d{1,3}(\.\d{3})+$/.test(limpio)
+        ? limpio.replace(/\./g, "").replace(",", ".") // 1.250,50 o 1.250
+        : limpio.replace(/,/g, ""), // 1250.50 o 1,250
+    );
+  }
+  if (v == null || v === "" || (typeof v === "number" && v === 0) || (typeof v === "string" && !v.trim())) return 0;
+  if (typeof v === "string" && !/\d/.test(v)) n = NaN;
+  if (!Number.isFinite(n) || n < 0 || n > 100_000_000) {
+    throw new ErrorDatos("La cotización del dólar no es válida. Escribí cuántos pesos vale 1 dólar, por ejemplo 1250.");
+  }
+  return Math.round(n * 100) / 100;
 }
 
 function texto(v: unknown, donde: string, { max = 120, requerido = true } = {}) {
@@ -167,6 +188,10 @@ function normalizarNegocio(v: unknown): Negocio {
     tiktok,
     email,
     avisos: texto(n.avisos, "Avisos", { ...LIBRE, requerido: false }).replace(/\n{3,}/g, "\n\n"),
+    // Datos guardados antes de existir los métodos de pago: efectivo
+    pagos: Array.isArray(n.pagos) ? METODOS_PAGO.filter((m) => (n.pagos as unknown[]).includes(m)) : ["efectivo"],
+    cotizacionUsd: cotizacion(n.cotizacionUsd),
+    aliasPago: texto(n.aliasPago, "Alias o CBU", { ...LIBRE, requerido: false }).replace(/\s+/g, " "),
     locale: texto(n.locale, "Formato regional", { max: 12 }),
     moneda,
   };

@@ -144,13 +144,18 @@ function VistaPrevia() {
   // "Enviar pedido al negocio" solo para quien puede guardar en la página; el resto lo manda por WhatsApp
   const [servicio, setServicio] = useState<ServicioPedidos | null>(null);
   const productos = useRef(tienda.productos);
+  const negocio = useRef(tienda.negocio);
   useEffect(() => {
     productos.current = tienda.productos;
-  }, [tienda.productos]);
+    negocio.current = tienda.negocio;
+  }, [tienda.productos, tienda.negocio]);
 
   useEffect(() => {
     let vigente = true;
-    void crearServicioPedidos(() => productos.current).then((s) => {
+    void crearServicioPedidos(
+      () => productos.current,
+      () => negocio.current,
+    ).then((s) => {
       if (vigente) setServicio(s);
     });
     return () => {

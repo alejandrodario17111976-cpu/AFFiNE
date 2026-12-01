@@ -2,21 +2,24 @@
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
 import Link from "next/link";
-import { descuento, formatearPrecio, urlMedio } from "@/lib/formato";
+import { descuento, enDolares, formatearPrecio, urlMedio } from "@/lib/formato";
 import { formaEnvase, procesarFoto, type FotoProcesada } from "@/lib/procesar-foto";
 import { DATOS_TEMPORADAS, proximasTemporadas, TEMPORADAS, temporadaDelDia, type EleccionTemporada } from "@/lib/temporadas";
 import { FUENTES_TEXTO, FUENTES_TITULOS, familiaTexto, familiaTitulos } from "@/lib/fuentes";
 import { estiloMarca } from "@/lib/marca";
 import { PanelClientes, PanelPedidos, type AccionesPedidos } from "./Pedidos";
-import { APARIENCIA_INICIAL } from "@/lib/validar";
+import { APARIENCIA_INICIAL, cotizacion } from "@/lib/validar";
 import {
   COLORES_CATEGORIA,
   ENVASES,
+  METODOS_PAGO,
+  NOMBRES_PAGO,
   NOMBRES_COLOR,
   NOMBRES_ENVASE,
   type Afiche,
   type Apariencia,
   type Categoria,
+  type MetodoPago,
   type Negocio,
   type Producto,
   type Promo,
@@ -25,7 +28,7 @@ import {
   type Textos,
   type Tienda,
 } from "@/lib/tipos";
-import { IconoCampana } from "@/components/tienda/Iconos";
+import { IconoCampana, IconoPago } from "@/components/tienda/Iconos";
 import { listaAvisos } from "@/components/tienda/Avisos";
 
 export type ModoAcceso = "libre" | "clave" | "sin-configurar";
@@ -114,10 +117,10 @@ const nuevoUid = () => `f${(contador++).toString(36)}`;
 /* ---------- Piezas de formulario ---------- */
 
 const claseCampo =
-  "h-10 w-full rounded-lg border border-tinta/15 bg-papel px-3 text-sm text-tinta outline-none transition-colors focus:border-oro disabled:opacity-50";
+  "h-10 w-full rounded-lg border border-tinta/15 bg-papel px-3 text-base text-tinta outline-none md:text-sm transition-colors focus:border-oro disabled:opacity-50";
 
 const claseArea =
-  "min-h-10 w-full resize-none rounded-lg border border-tinta/15 bg-papel px-3 py-2 text-sm leading-relaxed text-tinta outline-none transition-colors [field-sizing:content] focus:border-oro disabled:opacity-50";
+  "min-h-10 w-full resize-none rounded-lg border border-tinta/15 bg-papel px-3 py-2 text-base leading-relaxed md:text-sm text-tinta outline-none transition-colors [field-sizing:content] focus:border-oro disabled:opacity-50";
 
 /** Caja de texto de varios renglones: Enter agrega un renglón y la caja crece con lo que se escribe. */
 function AreaTexto({ className = "", value, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string }) {
@@ -328,7 +331,25 @@ export default function EditorAdmin({
     afiches: new Set(inicial.afiches.map((a) => a.imagen)),
   }));
   // Los datos guardados antes de existir los avisos no los traen
-  const [negocio, setNegocio] = useState<Negocio>(() => ({ ...inicial.negocio, avisos: inicial.negocio.avisos ?? "", email: inicial.negocio.email ?? "" }));
+  const [negocio, setNegocio] = useState<Negocio>(() => ({
+    ...inicial.negocio,
+    avisos: inicial.negocio.avisos ?? "",
+    email: inicial.negocio.email ?? "",
+    pagos: inicial.negocio.pagos ?? ["efectivo"],
+    cotizacionUsd: inicial.negocio.cotizacionUsd ?? 0,
+    aliasPago: inicial.negocio.aliasPago ?? "",
+  }));
+  // La cotización se escribe como texto ("1.250,50") y se guarda como número
+  const [cotizacionTexto, setCotizacionTexto] = useState(() =>
+    inicial.negocio.cotizacionUsd ? String(inicial.negocio.cotizacionUsd).replace(".", ",") : "",
+  );
+  const cotizacionValida = (() => {
+    try {
+      return cotizacion(cotizacionTexto) >= 0;
+    } catch {
+      return false;
+    }
+  })();
   const avisosCargados = useMemo(() => listaAvisos(negocio.avisos), [negocio.avisos]);
   const [apariencia, setApariencia] = useState<Apariencia>(inicial.apariencia);
   const [textos, setTextos] = useState<Textos>(inicial.textos);
@@ -1518,6 +1539,98 @@ export default function EditorAdmin({
                 )}
               </Tarjeta>
               <Tarjeta>
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-oro/15 text-oro">
+                    <IconoPago className="text-lg" />
+                  </span>
+                  <h3 className="font-medium">Métodos de pago</h3>
+                </div>
+                <p className="mb-3 text-sm text-tinta-2">
+                  Tocá los que aceptás. Se muestran al final de la página y en el ticket, donde el cliente elige cómo va a pagar.
+                </p>
+                <div role="group" aria-label="Métodos de pago" className="flex flex-wrap gap-2">
+                  {METODOS_PAGO.map((m: MetodoPago) => {
+                    const activo = negocio.pagos.includes(m);
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        aria-pressed={activo}
+                        onClick={() => {
+                          setNegocio((n) => ({
+                            ...n,
+                            pagos: activo ? n.pagos.filter((x) => x !== m) : METODOS_PAGO.filter((x) => x === m || n.pagos.includes(x)),
+                          }));
+                          marcar();
+                        }}
+                        className={`flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm transition-[background-color,border-color,color] duration-150 active:scale-[0.97] ${
+                          activo ? "border-lapis-hondo bg-lapis-hondo text-marfil" : "border-tinta/15 bg-papel text-tinta-2 hover:border-tinta/30"
+                        }`}
+                      >
+                        <span
+                          aria-hidden
+                          className={`flex size-4 items-center justify-center rounded-full border text-[10px] leading-none ${activo ? "border-oro bg-oro text-tinta" : "border-tinta/25"}`}
+                        >
+                          {activo ? "✓" : ""}
+                        </span>
+                        {NOMBRES_PAGO[m]}
+                      </button>
+                    );
+                  })}
+                </div>
+                {(negocio.pagos.includes("usd") || negocio.pagos.includes("transferencia") || negocio.pagos.includes("mercadopago")) && (
+                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                    {negocio.pagos.includes("usd") && (
+                      <Campo etiqueta="Cotización del dólar: cuántos pesos vale 1 US$">
+                        <div className="flex items-center gap-2">
+                          <span className="shrink-0 text-sm text-tinta-2 tabular-nums">1 US$ =</span>
+                          <input
+                            value={cotizacionTexto}
+                            inputMode="decimal"
+                            enterKeyHint="next"
+                            placeholder="Ej: 1250"
+                            aria-invalid={!cotizacionValida}
+                            onChange={(e) => {
+                              const texto = e.target.value;
+                              setCotizacionTexto(texto);
+                              try {
+                                const valor = cotizacion(texto);
+                                setNegocio((n) => ({ ...n, cotizacionUsd: valor }));
+                                marcar();
+                              } catch {
+                                /* mientras el número no sea válido, se avisa abajo y no se guarda */
+                              }
+                            }}
+                            className={`${claseCampo} tabular-nums ${cotizacionValida ? "" : "border-carmesi"}`}
+                          />
+                        </div>
+                        <span className={`text-xs ${cotizacionValida ? "text-tinta-3" : "text-carmesi"}`}>
+                          {!cotizacionValida
+                            ? "Escribí solo el número, por ejemplo 1250 o 1.250,50."
+                            : negocio.cotizacionUsd > 0
+                              ? `Con esta cotización, un pedido de ${formatearPrecio(10000, negocio)} son ${enDolares(10000, negocio)}.`
+                              : "Sin cotización, el cliente ve que aceptás dólares pero no el total en US$."}
+                        </span>
+                      </Campo>
+                    )}
+                    {(negocio.pagos.includes("transferencia") || negocio.pagos.includes("mercadopago")) && (
+                      <Campo etiqueta="Alias o CBU para transferencias (opcional)">
+                        <input
+                          value={negocio.aliasPago}
+                          enterKeyHint="next"
+                          placeholder="Ej: sanbenito.almacen"
+                          onChange={(e) => {
+                            setNegocio((n) => ({ ...n, aliasPago: e.target.value }));
+                            marcar();
+                          }}
+                          className={claseCampo}
+                        />
+                      </Campo>
+                    )}
+                  </div>
+                )}
+              </Tarjeta>
+              <Tarjeta>
                 <h3 className="mb-3 font-medium">Ubicación</h3>
                 <ul className="flex flex-col gap-3">
                   {negocio.sucursales.map((suc: Sucursal, i: number) => (
@@ -1609,9 +1722,9 @@ export default function EditorAdmin({
                     ["tiktok", "TikTok (usuario, sin @)"],
                     ["email", "Correo electrónico (Gmail)"],
                     ["nombre", "Nombre del negocio"],
-                    ["moneda", "Moneda (ej: ARS)"],
+                    ["moneda", "Moneda de los precios (ej: ARS)"],
                     ["locale", "Formato regional (ej: es-AR)"],
-                  ] as [Exclude<keyof Negocio, "sucursales" | "avisos" | "horarios" | "eslogan">, string][]
+                  ] as [Exclude<keyof Negocio, "sucursales" | "avisos" | "horarios" | "eslogan" | "pagos" | "cotizacionUsd" | "aliasPago">, string][]
                 ).map(([campo, etiqueta]) => (
                   <Campo key={campo} etiqueta={etiqueta}>
                     <input

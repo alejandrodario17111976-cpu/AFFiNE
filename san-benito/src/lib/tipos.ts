@@ -93,6 +93,12 @@ export interface Negocio {
   email: string;
   /** Avisos para los clientes, uno por renglón (feriados, horarios especiales, novedades). */
   avisos: string;
+  /** Formas de pago que acepta el negocio. */
+  pagos: MetodoPago[];
+  /** Cuántos pesos vale 1 dólar para cobrar en USD (0: no se muestra el total en dólares). */
+  cotizacionUsd: number;
+  /** Alias o CBU para transferencias y Mercado Pago (opcional). */
+  aliasPago: string;
   locale: string;
   moneda: string;
 }
@@ -181,6 +187,17 @@ export interface LineaPedido {
   ahorro: number;
 }
 
+export const METODOS_PAGO = ["efectivo", "usd", "transferencia", "mercadopago", "debito", "credito"] as const;
+export type MetodoPago = (typeof METODOS_PAGO)[number];
+export const NOMBRES_PAGO: Record<MetodoPago, string> = {
+  efectivo: "Efectivo (pesos)",
+  usd: "Dólares (USD)",
+  transferencia: "Transferencia",
+  mercadopago: "Mercado Pago",
+  debito: "Tarjeta de débito",
+  credito: "Tarjeta de crédito",
+};
+
 export const ESTADOS_PEDIDO = ["pendiente", "listo", "entregado"] as const;
 export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
 
@@ -195,6 +212,10 @@ export interface Pedido {
   lineas: LineaPedido[];
   total: number;
   ahorro: number;
+  /** Cómo dijo que va a pagar el cliente (si eligió). */
+  pago?: MetodoPago;
+  /** Cotización del dólar al momento del pedido, para cobrar en USD. */
+  cotizacionUsd?: number;
 }
 
 export interface ClienteRegistrado extends Cliente {

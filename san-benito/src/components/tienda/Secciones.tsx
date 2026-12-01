@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { scale, spring, transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
-import type { Afiche, Tienda } from "@/lib/tipos";
-import { enlaceMapa, estaEnOferta, urlMedio } from "@/lib/formato";
+import { NOMBRES_PAGO, type Afiche, type Tienda } from "@/lib/tipos";
+import { enlaceMapa, estaEnOferta, formatearPrecio, urlMedio } from "@/lib/formato";
 import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import TarjetaProducto from "./TarjetaProducto";
-import { IconoCamara, IconoCampana, IconoCerrar, IconoCorreo, IconoMensaje, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
+import { IconoCamara, IconoCampana, IconoCerrar, IconoCorreo, IconoMensaje, IconoPago, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
 import { listaAvisos } from "./Avisos";
 
 export function Ofertas({ tienda }: { tienda: Tienda }) {
@@ -171,7 +171,8 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
   ].filter(Boolean) as { nombre: string; texto: string; href: string }[];
   const hayContacto = Boolean(negocio.telefono || negocio.whatsapp || negocio.email);
   const avisos = listaAvisos(negocio.avisos);
-  const columnas = [negocio.sucursales.length > 0, hayContacto, redes.length > 0, avisos.length > 0].filter(Boolean).length;
+  const pagos = negocio.pagos ?? [];
+  const columnas = [negocio.sucursales.length > 0, hayContacto, redes.length > 0, avisos.length > 0, pagos.length > 0].filter(Boolean).length;
 
   return (
     <footer id="contacto" className="grano relative bg-lapis-noche text-marfil">
@@ -188,7 +189,7 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
         )}
         {textos.pieTexto && <p className="mt-6 max-w-md leading-relaxed text-marfil/70">{textos.pieTexto}</p>}
 
-        <div className={`mt-16 grid gap-10 border-t border-oro/20 pt-12 md:grid-cols-2 ${columnas > 3 ? "xl:grid-cols-4" : "lg:grid-cols-3"}`}>
+        <div className={`mt-16 grid gap-10 border-t border-oro/20 pt-12 md:grid-cols-2 ${columnas > 4 ? "lg:grid-cols-3 2xl:grid-cols-5" : columnas > 3 ? "xl:grid-cols-4" : "lg:grid-cols-3"}`}>
           {negocio.sucursales.length > 0 && (
             <Columna icono={IconoUbicacion} titulo="Ubicación">
               {negocio.sucursales.map((s) => (
@@ -246,6 +247,28 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
                   </span>
                 </a>
               ))}
+            </Columna>
+          )}
+          {pagos.length > 0 && (
+            <Columna icono={IconoPago} titulo="Medios de pago">
+              <ul className="flex flex-col gap-1.5">
+                {pagos.map((m) => (
+                  <li key={m} className="flex items-start gap-2 text-lg leading-snug">
+                    <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-oro" />
+                    <span>
+                      {NOMBRES_PAGO[m]}
+                      {m === "usd" && negocio.cotizacionUsd > 0 && (
+                        <span className="block text-sm text-marfil/60 tabular-nums">1 US$ = {formatearPrecio(negocio.cotizacionUsd, negocio)}</span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {negocio.aliasPago && (pagos.includes("transferencia") || pagos.includes("mercadopago")) && (
+                <p className="mt-1 text-sm text-marfil/70 [overflow-wrap:anywhere]">
+                  Alias: <span className="text-marfil select-all">{negocio.aliasPago}</span>
+                </p>
+              )}
             </Columna>
           )}
           {avisos.length > 0 && (

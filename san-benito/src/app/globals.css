@@ -98,6 +98,35 @@ footer[id] {
   scroll-margin-top: var(--alto-encabezado);
 }
 
+/* En el celular: sin el destello gris al tocar, sin la demora del doble toque y sin
+   seleccionar el texto de un botón al mantenerlo apretado */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+label,
+summary,
+input,
+select,
+textarea,
+[role="button"],
+[role="radio"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+[role="radio"],
+[role="tab"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea {
+  caret-color: var(--sb-acento);
+}
+
 ::selection {
   background: color-mix(in oklab, var(--sb-acento) 45%, white);
   color: #1f1b16;
@@ -167,8 +196,13 @@ input[type="search"]::-webkit-search-cancel-button {
     0 6px 16px -6px color-mix(in oklab, var(--sb-acento) 60%, transparent);
   transition: filter 150ms var(--curva);
 }
-.boton-oro:hover {
-  filter: brightness(1.06) saturate(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .boton-oro:hover {
+    filter: brightness(1.06) saturate(1.05);
+  }
+}
+.boton-oro:active {
+  filter: brightness(0.96);
 }
 .texto-oro {
   background: var(--oro-metal);
@@ -363,8 +397,10 @@ input[type="search"]::-webkit-search-cancel-button {
   background-color: color-mix(in oklab, var(--sb-principal) 82%, #ffffff 4%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
-[data-tema="oscuro"] .tienda .boton-lapis:hover {
-  background-color: color-mix(in oklab, var(--sb-principal) 88%, #ffffff 12%);
+@media (hover: hover) and (pointer: fine) {
+  [data-tema="oscuro"] .tienda .boton-lapis:hover {
+    background-color: color-mix(in oklab, var(--sb-principal) 88%, #ffffff 12%);
+  }
 }
 [data-tema="oscuro"] .tienda .escenario-producto {
   background:

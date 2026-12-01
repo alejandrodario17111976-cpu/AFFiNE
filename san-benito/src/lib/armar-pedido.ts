@@ -1,5 +1,16 @@
 import { precioPara } from "./formato";
-import { ESTADOS_PEDIDO, type Cliente, type EstadoPedido, type LineaPedido, type Negocio, type Pedido, type Producto } from "./tipos";
+import {
+  ESTADOS_PEDIDO,
+  METODOS_PAGO,
+  NOMBRES_PAGO,
+  type Cliente,
+  type EstadoPedido,
+  type LineaPedido,
+  type MetodoPago,
+  type Negocio,
+  type Pedido,
+  type Producto,
+} from "./tipos";
 
 /*
  * Lo que comparten el servidor y la página publicada en claude.ai para armar un pedido:
@@ -50,8 +61,25 @@ export function armarLineas(productos: Producto[], items: unknown): Respuesta<Li
   return { ok: true, valor: lineas };
 }
 
-export function armarPedido(numero: string, cliente: Cliente, lineas: LineaPedido[], creado = new Date()): Pedido {
+/**
+ * La forma de pago que eligió el cliente, solo si el negocio la acepta. Si es en dólares,
+ * queda guardada la cotización del momento (para cobrar lo mismo aunque después cambie).
+ */
+export function pagoDelPedido(pago: unknown, negocio: Pick<Negocio, "pagos" | "cotizacionUsd">) {
+  const metodo = METODOS_PAGO.find((m) => m === pago && (negocio.pagos ?? []).includes(m));
+  if (!metodo) return {};
+  return metodo === "usd" && negocio.cotizacionUsd > 0 ? { pago: metodo, cotizacionUsd: negocio.cotizacionUsd } : { pago: metodo };
+}
+
+export function armarPedido(
+  numero: string,
+  cliente: Cliente,
+  lineas: LineaPedido[],
+  creado = new Date(),
+  pago: { pago?: MetodoPago; cotizacionUsd?: number } = {},
+): Pedido {
   return {
+    ...pago,
     numero,
     creado: creado.toISOString(),
     estado: "pendiente",
@@ -114,7 +142,21 @@ export function limpiarPedido(v: unknown): Pedido | null {
     lineas,
     total: num(p.total) || lineas.reduce((s, l) => s + l.subtotal, 0),
     ahorro: num(p.ahorro),
+    ...(METODOS_PAGO.includes(p.pago as MetodoPago) ? { pago: p.pago as MetodoPago } : {}),
+    ...(num(p.cotizacionUsd) > 0 ? { cotizacionUsd: num(p.cotizacionUsd) } : {}),
   };
+}
+
+/** "Dólares (USD) — US$ 12,50" → "usd". Acepta también "dólar", "transferencia", "débito", etc. */
+export function leerPago(texto: string): MetodoPago | undefined {
+  const t = plano(texto);
+  if (/usd|dolar|u\$s|us\$/.test(t)) return "usd";
+  if (/mercado ?pago/.test(t)) return "mercadopago";
+  if (/transfer/.test(t)) return "transferencia";
+  if (/debito/.test(t)) return "debito";
+  if (/credito/.test(t)) return "credito";
+  if (/efectivo|pesos/.test(t)) return "efectivo";
+  return METODOS_PAGO.find((m) => t.startsWith(plano(NOMBRES_PAGO[m])));
 }
 
 /* ---------- Pedido que llegó por WhatsApp ---------- */
@@ -139,6 +181,7 @@ export function leerPrecio(texto: string, locale: string) {
 export interface PedidoLeido {
   numero: string;
   cliente: Cliente;
+  pago?: MetodoPago;
   lineas: LineaPedido[];
   /** Renglones que parecían productos pero no se pudieron leer. */
   sinLeer: string[];
@@ -202,7 +245,7 @@ export function leerPedidoDeTexto(texto: string, productos: Producto[], negocio:
 
   const campos = new Map<string, string>();
   for (const r of renglones) {
-    const m = /^(nombre|apellido|cliente|dni|celular|tel[eé]fono|whatsapp|domicilio|direcci[oó]n|localidad|barrio)\s*:\s*(.+)$/i.exec(r);
+    const m = /^(nombre|apellido|cliente|dni|celular|tel[eé]fono|whatsapp|domicilio|direcci[oó]n|localidad|barrio|pago|forma de pago)\s*:\s*(.+)$/i.exec(r);
     if (m) campos.set(plano(m[1]).replace("telefono", "celular").replace("whatsapp", "celular").replace("direccion", "domicilio").replace("barrio", "localidad"), m[2].trim());
   }
   let nombre = campos.get("nombre") ?? "";
@@ -222,10 +265,12 @@ export function leerPedidoDeTexto(texto: string, productos: Producto[], negocio:
     localidad = domicilio.slice(i + 1).trim();
     domicilio = domicilio.slice(0, i).trim();
   }
+  const pagoTexto = campos.get("pago") ?? campos.get("forma de pago");
   return {
     ok: true,
     valor: {
       numero,
+      ...(pagoTexto && leerPago(pagoTexto) ? { pago: leerPago(pagoTexto) } : {}),
       cliente: {
         nombre,
         apellido,

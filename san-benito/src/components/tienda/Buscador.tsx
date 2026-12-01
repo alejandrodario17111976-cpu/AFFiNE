@@ -124,7 +124,7 @@ export default function Buscador({
           onBlur={() => setAbierto(false)}
           onKeyDown={tecla}
           placeholder="Buscar, por ejemplo yerba o jabón"
-          className="h-full w-full bg-transparent text-sm outline-none placeholder:text-tinta-3"
+          className="h-full w-full bg-transparent text-base outline-none placeholder:text-tinta-3 sm:text-sm"
         />
         {valor && (
           <button

@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import type { Cliente, EstadoPedido, Negocio, Pedido, Producto } from "@/lib/tipos";
+import { NOMBRES_PAGO, type Cliente, type EstadoPedido, type MetodoPago, type Negocio, type Pedido, type Producto } from "@/lib/tipos";
 import { dniConPuntos } from "@/lib/clientes";
-import { formatearPrecio, precioPara } from "@/lib/formato";
+import { enDolares, formatearPrecio, precioPara } from "@/lib/formato";
 import { sonar } from "@/lib/sonidos";
 
 const CLAVE = "san-benito-ticket";
@@ -21,6 +21,7 @@ export interface ServicioPedidos {
   enviar: (entrada: {
     cliente: Cliente;
     items: { id: string; cantidad: number }[];
+    pago?: MetodoPago;
   }) => Promise<{ ok: true; valor: Pedido } | { ok: false; error: string }>;
   consultar: (numero: string, dni: string) => Promise<{ estado: EstadoPedido; listoEn: string | null } | null>;
 }
@@ -182,8 +183,11 @@ export function textoPedido(
   negocio: Negocio,
   numero: string,
   cliente: Cliente | null,
+  pago?: MetodoPago,
+  cotizacionUsd = negocio.cotizacionUsd,
 ) {
   const f = (v: number) => formatearPrecio(v, negocio);
+  const usd = pago === "usd" ? enDolares(total, negocio, cotizacionUsd) : null;
   const filas = lineas.map(
     (l) =>
       `- ${l.cantidad} x ${l.producto.nombre}${l.producto.presentacion ? ` (${l.producto.presentacion})` : ""}: ${f(l.subtotal)}` +
@@ -195,6 +199,7 @@ export function textoPedido(
     ...filas,
     "",
     `Total: ${f(total)}`,
+    ...(pago ? [`Pago: ${NOMBRES_PAGO[pago]}${usd ? ` — ${usd}` : ""}`] : []),
     ...(cliente
       ? [
           "",

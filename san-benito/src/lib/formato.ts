@@ -27,6 +27,17 @@ export function formatearPrecio(valor: number, negocio: Pick<Negocio, "locale" |
   return f.format(valor);
 }
 
+/**
+ * Un importe en pesos pasado a dólares con la cotización del negocio: "US$ 12,50".
+ * null si el negocio no cobra en dólares o no cargó la cotización.
+ */
+export function enDolares(valor: number, negocio: Pick<Negocio, "locale" | "pagos" | "cotizacionUsd">, cotizacion = negocio.cotizacionUsd) {
+  if (!cotizacion || cotizacion <= 0 || !(negocio.pagos ?? []).includes("usd")) return null;
+  // Se redondea hacia arriba al centavo: nunca se cobra menos que el precio en pesos
+  const usd = Math.ceil((valor / cotizacion) * 100) / 100;
+  return formatearPrecio(usd, { locale: negocio.locale, moneda: "USD" });
+}
+
 /** Porcentaje de descuento redondeado, o 0 si no está en oferta. */
 export function descuento(p: Pick<Producto, "precio" | "precioAnterior">) {
   if (!p.precioAnterior || p.precioAnterior <= p.precio) return 0;

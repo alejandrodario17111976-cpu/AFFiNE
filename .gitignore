@@ -114,3 +114,7 @@ storageState.json
 
 # Material de estudio privado del skill cartoon-3d-short (el skill pide no publicarlo)
 .claude/skills/cartoon-3d-short/references/
+
+# Impeccable: preferencias locales y caché del control de diseño
+.impeccable/config.local.json
+.impeccable/hook.cache.json

@@ -120,7 +120,7 @@ export default function Encabezado({
             </a>
           ))}
         </nav>
-        <div ref={panel} className="relative ml-auto flex items-center gap-2">
+        <div ref={panel} className="relative ml-auto flex shrink-0 items-center gap-2">
           <motion.button
             key={`ticket-${golpe}`}
             type="button"
@@ -133,7 +133,7 @@ export default function Encabezado({
             aria-label={`Abrir ticket, ${unidades} ${unidades === 1 ? "producto" : "productos"}`}
           >
             <IconoTicket className="text-lg" />
-            <span>Ticket</span>
+            <span className="hidden min-[360px]:inline">Ticket</span>
             <motion.span
               key={unidades}
               initial={reducir ? { opacity: 0 } : { opacity: 0, transform: "translateY(-6px)" }}
@@ -150,7 +150,7 @@ export default function Encabezado({
             onClick={alternarTema}
             aria-label={oscuro ? "Pasar al modo claro" : "Pasar al modo oscuro"}
             title={oscuro ? "Modo claro" : "Modo oscuro"}
-            className="relative hidden size-10 cursor-pointer items-center justify-center rounded-[10px] border border-marfil/15 text-xl text-oro sm:flex"
+            className="relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-marfil/15 text-xl text-oro"
           >
             <IconoTema oscuro={oscuro} />
           </Vidrio>
@@ -202,18 +202,6 @@ export default function Encabezado({
                 >
                   <IconoPersona className="text-lg text-oro" />
                   {cliente ? `Mis datos · ${cliente.nombre}` : "Mis datos"}
-                </button>
-                <button
-                  type="button"
-                  role="menuitemcheckbox"
-                  aria-checked={oscuro}
-                  onClick={alternarTema}
-                  className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[15px] text-marfil/85 hover:bg-marfil/5"
-                >
-                  <span className="text-lg text-oro">
-                    <IconoTema oscuro={oscuro} />
-                  </span>
-                  {oscuro ? "Modo oscuro activado" : "Modo oscuro"}
                 </button>
                 <button
                   type="button"

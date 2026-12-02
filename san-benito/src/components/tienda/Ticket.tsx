@@ -258,7 +258,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
         exit={{ opacity: 0, transition: { delay: 0.25 } }}
       >
         {/* Impresora: carcasa de metal con la ranura de salida del papel */}
-        <div className="relative z-10 mx-3 mt-3 rounded-2xl bg-[linear-gradient(180deg,#2b3340,#11151c)] px-4 pt-3 pb-5 text-marfil shadow-[0_18px_40px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)]">
+        <div className="tono-fijo relative z-10 mx-3 mt-3 rounded-2xl bg-[linear-gradient(180deg,#2b3340,#11151c)] px-4 pt-3 pb-5 text-marfil shadow-[0_18px_40px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)]">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-sm text-marfil/70">
               <motion.span
@@ -283,11 +283,13 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
           <div className="absolute inset-x-5 bottom-2 h-2 rounded-full bg-black shadow-[inset_0_2px_3px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.08)]" />
         </div>
 
+        {/* Todo el ticket se desliza junto: el papel entero y, abajo, lo que no es urgente */}
+        <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
         <AnimatePresence mode="wait" initial={false}>
           {paso === "datos" ? (
             <motion.div
               key="datos"
-              className="grano relative mx-3 mt-3 min-h-0 flex-1 overflow-y-auto rounded-2xl border border-oro/25 bg-lapis-hondo p-5 text-marfil"
+              className="grano relative mx-3 mt-3 rounded-2xl border border-oro/25 bg-lapis-hondo p-5 text-marfil"
               initial={{ opacity: 0, transform: "translateY(12px)" }}
               animate={{ opacity: 1, transform: "translateY(0px)", transition: cambio }}
               exit={{ opacity: 0, transform: "translateY(12px)", transition: cambio }}
@@ -306,13 +308,13 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
           ) : (
             <motion.div
               key="ticket"
-              className="-mt-3 min-h-0 flex-1 overflow-hidden px-7"
+              className="-mt-3 overflow-hidden px-7"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, transition: cambio }}
             >
               <motion.div
-                className="ticket-papel borde-ticket relative max-h-full overflow-y-auto px-5 pt-8 pb-12"
+                className="ticket-papel borde-ticket relative px-5 pt-8 pb-12"
                 style={{ fontFamily: FUENTE_TICKET }}
                 initial={oculto}
                 animate={{ transform: "translateY(0%)", opacity: 1, transition: { duration: reducir ? 0.2 : 0.9, ease: [0.25, 1, 0.5, 1] } }}
@@ -445,90 +447,20 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
           )}
         </AnimatePresence>
 
-        {paso === "ticket" && hayAlgo && (
+        {paso === "ticket" && (
           <motion.div
-            className="mx-3 mb-3 flex flex-col gap-2 rounded-2xl bg-lapis-noche/90 p-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] text-marfil shadow-flotante backdrop-blur"
-            initial={{ opacity: 0, transform: "translateY(12px)" }}
-            animate={{ opacity: 1, transform: "translateY(0px)", transition: { ...entrar, delay: 0.35 } }}
+            className="tono-fijo mx-3 mt-4 flex flex-col gap-2 rounded-2xl bg-lapis-noche/90 p-3 text-marfil"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { ...entrar, delay: 0.5 } }}
             exit={{ opacity: 0, transition: salir }}
           >
-            {error && (
-              <p role="alert" className="rounded-lg bg-carmesi/30 px-3 py-2 text-sm">
-                {error}
-              </p>
-            )}
-
-            {!enviado && metodos.length > 0 && (
-              <div className="px-1 pb-1">
-                <p id="como-pagas" className="mb-1.5 text-xs text-marfil/60">
-                  ¿Cómo vas a pagar?
-                </p>
-                <div role="radiogroup" aria-labelledby="como-pagas" className="flex flex-wrap gap-1.5">
-                  {metodos.map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      role="radio"
-                      aria-checked={pago === m}
-                      onClick={() => elegirPago(m)}
-                      className={`h-10 cursor-pointer rounded-full border px-3.5 text-[14px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${
-                        pago === m ? "border-oro bg-oro font-medium text-tinta" : "border-marfil/20 text-marfil/85 hover:bg-white/5"
-                      }`}
-                    >
-                      {NOMBRES_PAGO[m]}
-                    </button>
-                  ))}
-                </div>
-                {pago === "usd" && usdVista && (
-                  <p className="mt-1.5 text-xs text-marfil/70">
-                    Total en dólares: <span className="font-medium text-oro-claro tabular-nums">{usdVista}</span>
-                    <span className="text-marfil/50"> · 1 US$ = {precio(negocio.cotizacionUsd)}</span>
-                  </p>
-                )}
-                {(pago === "transferencia" || pago === "mercadopago") && negocio.aliasPago && (
-                  <p className="mt-1.5 text-xs text-marfil/70">
-                    Alias: <span className="font-medium text-oro-claro [overflow-wrap:anywhere] select-all">{negocio.aliasPago}</span>
-                  </p>
-                )}
-              </div>
-            )}
-
-            {enviado ? (
-              <p className="px-1 text-sm text-marfil/80">
-                {estado === "listo"
-                  ? "Tu pedido está listo. Pasá a retirarlo"
-                  : `Recibimos tu pedido. Te avisamos por WhatsApp al ${enviado.cliente.telefono} cuando esté listo`}
-              </p>
-            ) : !cliente ? (
-              <motion.button
-                type="button"
-                onClick={() => setPaso("datos")}
-                whileTap={{ scale: scale.press, transition: presion }}
-                className="boton-oro flex h-12 cursor-pointer items-center justify-center rounded-[10px] font-medium text-tinta"
-              >
-                Continuar con mis datos
-              </motion.button>
-            ) : servicio ? (
-              <motion.button
-                type="button"
-                onClick={enviar}
-                disabled={enviando}
-                whileTap={{ scale: scale.press, transition: presion }}
-                className="boton-oro flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] font-medium text-tinta disabled:opacity-70"
-              >
-                {enviando ? "Enviando…" : "Enviar pedido al negocio"}
-              </motion.button>
-            ) : null}
-
-            {(cliente || enviado) && (
+            {servicio && cliente && !enviado && (
               <div className="grid grid-cols-2 gap-2">
                 <motion.button
                   type="button"
                   onClick={copiar}
                   whileTap={{ scale: scale.press, transition: presion }}
-                  className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] text-sm font-medium ${
-                    servicio && !enviado ? "border border-marfil/20 hover:bg-white/5" : "boton-oro text-tinta"
-                  } ${enlaceWhatsapp ? "" : "col-span-2"}`}
+                  className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5 ${enlaceWhatsapp ? "" : "col-span-2"}`}
                 >
                   <IconoCopiar />
                   {copiado === "si" ? "Copiado" : copiado === "error" ? "No se pudo" : "Copiar ticket"}
@@ -547,36 +479,134 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                 )}
               </div>
             )}
-
-            <div className="flex items-center justify-between px-1 pt-1 text-sm text-marfil/60">
-              {cliente && !enviado ? (
-                <button type="button" onClick={() => setPaso("datos")} className="cursor-pointer hover:text-marfil">
-                  {cliente.nombre} {cliente.apellido} · cambiar
-                </button>
-              ) : (
-                <span />
-              )}
-              {enviado ? (
-                <span />
-              ) : (
-                <button type="button" onClick={() => vaciar()} className="cursor-pointer hover:text-marfil">
-                  Vaciar ticket
-                </button>
-              )}
-            </div>
-
-            <BotonSeguir onClick={seguirComprando}>Seguir comprando</BotonSeguir>
+            {hayAlgo && (
+              <div className="flex items-center justify-between gap-3 px-1 py-1 text-sm text-marfil/65">
+                {cliente && !enviado ? (
+                  <button type="button" onClick={() => setPaso("datos")} className="min-w-0 cursor-pointer truncate text-left hover:text-marfil">
+                    {cliente.nombre} {cliente.apellido} · cambiar
+                  </button>
+                ) : (
+                  <span />
+                )}
+                {!enviado && (
+                  <button type="button" onClick={() => vaciar()} className="shrink-0 cursor-pointer hover:text-marfil">
+                    Vaciar ticket
+                  </button>
+                )}
+              </div>
+            )}
+            <BotonSeguir onClick={seguirComprando}>{hayAlgo ? "Seguir comprando" : "Ver los productos"}</BotonSeguir>
           </motion.div>
         )}
+        </div>
 
-        {paso === "ticket" && !hayAlgo && (
+        {/* Abajo, siempre a mano: cómo pagar y el botón principal */}
+        {paso === "ticket" && hayAlgo && (
           <motion.div
-            className="mx-3 mb-3 rounded-2xl bg-lapis-noche/90 p-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] text-marfil shadow-flotante backdrop-blur"
+            className="tono-fijo mx-3 mb-3 flex flex-col gap-2.5 rounded-2xl bg-lapis-noche/95 p-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] text-marfil shadow-flotante backdrop-blur"
             initial={{ opacity: 0, transform: "translateY(12px)" }}
             animate={{ opacity: 1, transform: "translateY(0px)", transition: { ...entrar, delay: 0.35 } }}
             exit={{ opacity: 0, transition: salir }}
           >
-            <BotonSeguir onClick={seguirComprando}>Ver los productos</BotonSeguir>
+            {error && (
+              <p role="alert" className="rounded-lg bg-carmesi/30 px-3 py-2 text-sm">
+                {error}
+              </p>
+            )}
+
+            {!enviado && metodos.length > 0 && (
+              <div>
+                <p id="como-pagas" className="mb-1.5 px-1 text-xs text-marfil/65">
+                  ¿Cómo vas a pagar?
+                </p>
+                {/* Una sola fila que se desliza de costado, así el ticket queda a la vista */}
+                <div
+                  role="radiogroup"
+                  aria-labelledby="como-pagas"
+                  className="-mx-3 flex snap-x scroll-px-3 gap-1.5 overflow-x-auto px-3 pb-0.5 [mask-image:linear-gradient(to_right,black_82%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  {metodos.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="radio"
+                      aria-checked={pago === m}
+                      onClick={() => elegirPago(m)}
+                      className={`h-10 shrink-0 cursor-pointer snap-start rounded-full border px-3.5 text-[14px] whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${
+                        pago === m ? "border-oro bg-oro font-medium text-tinta" : "border-marfil/20 text-marfil/85 hover:bg-white/5"
+                      }`}
+                    >
+                      {NOMBRES_PAGO[m]}
+                    </button>
+                  ))}
+                </div>
+                {pago === "usd" && usdVista && (
+                  <p className="mt-1.5 px-1 text-xs text-marfil/70">
+                    Total en dólares: <span className="font-medium text-oro-claro tabular-nums">{usdVista}</span>
+                    <span className="text-marfil/50"> · 1 US$ = {precio(negocio.cotizacionUsd)}</span>
+                  </p>
+                )}
+                {(pago === "transferencia" || pago === "mercadopago") && negocio.aliasPago && (
+                  <p className="mt-1.5 px-1 text-xs text-marfil/70">
+                    Alias: <span className="font-medium text-oro-claro [overflow-wrap:anywhere] select-all">{negocio.aliasPago}</span>
+                  </p>
+                )}
+              </div>
+            )}
+
+            {enviado && (
+              <p className="px-1 text-sm text-marfil/85">
+                {estado === "listo"
+                  ? "Tu pedido está listo. Pasá a retirarlo"
+                  : `Recibimos tu pedido. Te avisamos por WhatsApp al ${enviado.cliente.telefono} cuando esté listo`}
+              </p>
+            )}
+            {!enviado && !cliente && (
+              <motion.button
+                type="button"
+                onClick={() => setPaso("datos")}
+                whileTap={{ scale: scale.press, transition: presion }}
+                className="boton-oro flex h-12 cursor-pointer items-center justify-center rounded-[10px] font-medium text-tinta"
+              >
+                Continuar con mis datos
+              </motion.button>
+            )}
+            {!enviado && cliente && servicio && (
+              <motion.button
+                type="button"
+                onClick={enviar}
+                disabled={enviando}
+                whileTap={{ scale: scale.press, transition: presion }}
+                className="boton-oro flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] font-medium text-tinta disabled:opacity-70"
+              >
+                {enviando ? "Enviando…" : "Enviar pedido al negocio"}
+              </motion.button>
+            )}
+            {((cliente && !servicio) || enviado) && (
+              <div className="grid grid-cols-2 gap-2">
+                <motion.button
+                  type="button"
+                  onClick={copiar}
+                  whileTap={{ scale: scale.press, transition: presion }}
+                  className={`boton-oro flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] text-sm font-medium text-tinta ${enlaceWhatsapp ? "" : "col-span-2"}`}
+                >
+                  <IconoCopiar />
+                  {copiado === "si" ? "Copiado" : copiado === "error" ? "No se pudo" : "Copiar ticket"}
+                </motion.button>
+                {enlaceWhatsapp && (
+                  <motion.a
+                    href={enlaceWhatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => sonar("pedido")}
+                    whileTap={{ scale: scale.press, transition: presion }}
+                    className="flex h-12 items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5"
+                  >
+                    <IconoMensaje /> WhatsApp
+                  </motion.a>
+                )}
+              </div>
+            )}
           </motion.div>
         )}
       </motion.aside>

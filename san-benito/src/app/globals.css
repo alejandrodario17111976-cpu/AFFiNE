@@ -376,7 +376,7 @@ input[type="search"]::-webkit-search-cancel-button {
   --marfil-tienda: var(--c-marfil);
   --shadow-flotante: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
 }
-[data-tema="oscuro"] .tienda :is(.grano, .terciopelo, .tono-fijo, .etiqueta-precio, .ticket-papel) {
+[data-tema="oscuro"] .tienda :is(.grano, .terciopelo, .tono-fijo, .etiqueta-precio, .ticket-papel, .boton-oro) {
   --c-marfil: var(--sb-fondo);
   --c-papel: color-mix(in oklab, var(--sb-fondo) 35%, #ffffff);
   --c-crema: color-mix(in oklab, var(--sb-fondo) 90%, #8a7550);
@@ -392,7 +392,7 @@ input[type="search"]::-webkit-search-cancel-button {
    (la tienda en modo oscuro y lo que conserva su tono), igual que las clases de Tailwind */
 :root,
 .marca,
-[data-tema="oscuro"] .tienda :is(.grano, .terciopelo, .tono-fijo, .etiqueta-precio, .ticket-papel) {
+[data-tema="oscuro"] .tienda :is(.grano, .terciopelo, .tono-fijo, .etiqueta-precio, .ticket-papel, .boton-oro) {
   --color-marfil: var(--c-marfil);
   --color-papel: var(--c-papel);
   --color-crema: var(--c-crema);

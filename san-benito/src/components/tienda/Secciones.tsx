@@ -5,50 +5,17 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { scale, spring, transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { NOMBRES_PAGO, type Afiche, type Tienda } from "@/lib/tipos";
-import { enlaceMapa, estaEnOferta, formatearPrecio, urlMedio } from "@/lib/formato";
+import { enlaceMapa, formatearPrecio, urlMedio } from "@/lib/formato";
 import Valoracion, { EnlaceOpinion, type EnvioValoracion } from "./Valoracion";
+import VitrinaOfertas from "./VitrinaOfertas";
 import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
-import TarjetaProducto from "./TarjetaProducto";
 import { IconoCamara, IconoCampana, IconoCerrar, IconoCorreo, IconoMensaje, IconoPago, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
 import { listaAvisos } from "./Avisos";
 
+/** Las ofertas, en la vitrina grande (una a la vez, con las vecinas a los costados). */
 export function Ofertas({ tienda }: { tienda: Tienda }) {
-  const { textos } = tienda;
-  const porCategoria = new Map(tienda.categorias.map((c) => [c.id, c]));
-  const ofertas = tienda.productos.filter((p) => p.disponible && estaEnOferta(p));
-  if (ofertas.length === 0) return null;
-
-  return (
-    <section id="ofertas" className="papel relative border-t border-tinta/8 bg-papel">
-      <div className="mx-auto max-w-[1440px] px-4 py-24 md:px-8 md:py-32">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <div>
-            <div className="flex items-start gap-3">
-              <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em] text-tinta">
-                {textos.ofertasTitulo}
-              </h2>
-              <AdornoTitulo />
-            </div>
-            {textos.ofertasTexto && (
-              <p className="mt-3 max-w-[36rem] text-lg leading-relaxed text-tinta-2">{textos.ofertasTexto}</p>
-            )}
-          </div>
-          <p className="flex items-center gap-2 text-sm text-tinta-3 tabular-nums">
-            <span className="terciopelo size-2 rounded-full" aria-hidden />
-            {ofertas.length} {ofertas.length === 1 ? "producto en oferta" : "productos en oferta"}
-          </p>
-        </div>
-        <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
-          {ofertas.map((p) => (
-            <li key={p.id}>
-              <TarjetaProducto producto={p} categoria={porCategoria.get(p.categoria)} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
+  return <VitrinaOfertas tienda={tienda} />;
 }
 
 /** Afiche ampliado, para leerlo bien en el celular. */

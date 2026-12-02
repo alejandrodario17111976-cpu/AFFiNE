@@ -775,3 +775,14 @@ html.cambiando-tema::view-transition-new(root) {
   }
 }
 
+
+/* Vitrina de ofertas y ficha: el producto flota apenas, como en una vidriera */
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-3.5%) rotate(1deg);
+  }
+}

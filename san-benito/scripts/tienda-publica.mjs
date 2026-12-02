@@ -24,7 +24,7 @@ const git = (...args) => execFileSync("git", args, { cwd: raiz, encoding: "utf8"
 /** Archivo de una foto de AGL ya pasada (las primeras 51 tienen nombre de producto; las nuevas, agl-<id>). */
 const archivoDe = (id, conocidas) => conocidas[id] ?? `agl-${id.toLowerCase()}.webp`;
 const MAPA = join(raiz, "data/imagenes-agl.json");
-export const URL_PUBLICA = "https://alejandrodario17111976-cpu.github.io/AFFiNE/";
+export const URL_PUBLICA = "https://san-benito-web.netlify.app/";
 export const ENLACE_AGL = "https://claude.ai/artifact/MFV5Bm52B73549uRyTnPmw";
 
 function datosDe(html) {

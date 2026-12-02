@@ -89,7 +89,12 @@ export function documentoPublico(tienda, url) {
 <style>${RESET}</style>
 </head>
 <body>
-${cuerpoPagina(tienda).replace(/^<meta charset="utf-8">\n<title>[^\n]*<\/title>\n<link rel="artifact-thumbnail"[^\n]*\n/, "")}</body>
+${cuerpoPagina(tienda).replace(/^<meta charset="utf-8">\n<title>[^\n]*<\/title>\n<link rel="artifact-thumbnail"[^\n]*\n/, "")}
+<!-- Formulario de valoraciones: Netlify lo detecta al publicar y guarda lo que mandan los clientes -->
+<form name="valoraciones" data-netlify="true" netlify-honeypot="bot-field" hidden>
+<input type="hidden" name="form-name" value="valoraciones"><input name="estrellas"><input name="sucursal"><textarea name="comentario"></textarea><input name="nombre"><input name="bot-field">
+</form>
+</body>
 </html>
 `;
 }

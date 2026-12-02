@@ -17,6 +17,7 @@ import { useCarrito } from "./carrito";
 import { listaAvisos } from "./Avisos";
 import { useTemporada } from "./Temporada";
 import { useFicha } from "./ficha";
+import Valoracion, { type EnvioValoracion } from "./Valoracion";
 import { IconoBuscar, IconoCampana, IconoCerrar, IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
 
 /** El titular de la portada: el beneficio, en menos de 8 palabras. */
@@ -261,10 +262,12 @@ function Bento({
   tienda,
   conteo,
   verPasillo,
+  envioValoraciones,
 }: {
   tienda: DatosTienda;
   conteo: Map<string, number>;
   verPasillo: (id: string) => void;
+  envioValoraciones: EnvioValoracion;
 }) {
   const { negocio, productos, categorias, textos } = tienda;
   const f = (v: number) => formatearPrecio(v, negocio);
@@ -436,6 +439,9 @@ function Bento({
                   ))}
                 </ul>
                 {negocio.horarios && <p className="mt-6 border-t border-sz-linea pt-4 text-sm whitespace-pre-line text-sz-gris">{negocio.horarios}</p>}
+                <div id="valoracion" className="mt-6 border-t border-sz-linea pt-6">
+                  <Valoracion negocio={negocio} envio={envioValoraciones} tono="claro" />
+                </div>
               </article>
             </Revelar>
           )}
@@ -706,7 +712,12 @@ function Pie({ tienda, agl }: { tienda: DatosTienda; agl: Agl }) {
 
 /* ---------- La tienda ---------- */
 
-export default function TiendaSuiza({ tienda, hrefAgl, onAgl }: { tienda: DatosTienda } & Agl) {
+export default function TiendaSuiza({
+  tienda,
+  hrefAgl,
+  onAgl,
+  envioValoraciones = "whatsapp",
+}: { tienda: DatosTienda; envioValoraciones?: EnvioValoracion } & Agl) {
   const [filtro, setFiltro] = useState("todas");
   const conteo = useMemo(() => {
     const m = new Map<string, number>();
@@ -729,7 +740,7 @@ export default function TiendaSuiza({ tienda, hrefAgl, onAgl }: { tienda: DatosT
       <Encabezado nombre={tienda.negocio.nombre} agl={{ hrefAgl, onAgl }} />
       <main>
         <Portada tienda={tienda} irAProductos={irAProductos} />
-        <Bento tienda={tienda} conteo={conteo} verPasillo={verPasillo} />
+        <Bento tienda={tienda} conteo={conteo} verPasillo={verPasillo} envioValoraciones={envioValoraciones} />
         <Catalogo tienda={tienda} filtro={filtro} setFiltro={setFiltro} conteo={conteo} />
       </main>
       <Pie tienda={tienda} agl={{ hrefAgl, onAgl }} />

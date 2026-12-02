@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { scale, spring, transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { NOMBRES_PAGO, type Afiche, type Tienda } from "@/lib/tipos";
 import { enlaceMapa, estaEnOferta, formatearPrecio, urlMedio } from "@/lib/formato";
+import Valoracion, { type EnvioValoracion } from "./Valoracion";
 import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import TarjetaProducto from "./TarjetaProducto";
@@ -161,7 +162,18 @@ function Columna({
 
 const claseEnlace = "underline decoration-marfil/30 underline-offset-4 transition-colors hover:decoration-oro";
 
-export function Pie({ tienda, vistaPrevia = false, enlaceAgl }: { tienda: Tienda; vistaPrevia?: boolean; enlaceAgl?: string }) {
+export function Pie({
+  tienda,
+  vistaPrevia = false,
+  enlaceAgl,
+  envioValoraciones = "whatsapp",
+}: {
+  tienda: Tienda;
+  vistaPrevia?: boolean;
+  enlaceAgl?: string;
+  /** Adónde llegan las valoraciones con estrellas (Netlify en la tienda pública). */
+  envioValoraciones?: EnvioValoracion;
+}) {
   const temporada = useTemporada();
   const { negocio, textos } = tienda;
   const redes = [
@@ -211,6 +223,9 @@ export function Pie({ tienda, vistaPrevia = false, enlaceAgl }: { tienda: Tienda
                   {negocio.horarios}
                 </p>
               )}
+              <div id="valoracion" className="mt-4 border-t border-marfil/10 pt-5">
+                <Valoracion negocio={negocio} envio={envioValoraciones} tono="oscuro" />
+              </div>
             </Columna>
           )}
           {hayContacto && (

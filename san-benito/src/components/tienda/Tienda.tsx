@@ -22,6 +22,7 @@ import Ticket from "./Ticket";
 import { estiloTemporada, ParticulasTemporada, ProveedorTemporada, useTemporada } from "./Temporada";
 import { Chispas, Marquesina } from "./Detalles";
 import TiendaSuiza from "./TiendaSuiza";
+import type { EnvioValoracion } from "./Valoracion";
 import FichaProducto from "./FichaProducto";
 import { ProveedorFicha } from "./ficha";
 
@@ -78,6 +79,7 @@ export default function Tienda({
   enlaceAgl,
   onAgl,
   servicio = null,
+  envioValoraciones = "whatsapp",
 }: {
   tienda: DatosTienda;
   vistaPrevia?: boolean;
@@ -87,6 +89,8 @@ export default function Tienda({
   servicio?: ServicioPedidos | null;
   /** En la vista previa, AGL abre el panel dentro de la misma página. */
   onAgl?: () => void;
+  /** Adónde llegan las valoraciones con estrellas: Netlify (tienda pública) o WhatsApp. */
+  envioValoraciones?: EnvioValoracion;
 }) {
   const raiz = useRef<HTMLDivElement>(null);
   const [filtro, setFiltro] = useState("todas");
@@ -168,7 +172,7 @@ export default function Tienda({
             <ProveedorTemporada eleccion={apariencia.temporada}>
               <ProveedorFicha existe={existeProducto}>
                 <RaizSuiza destacado={apariencia.colorDestacado}>
-                  <TiendaSuiza tienda={tienda} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} />
+                  <TiendaSuiza tienda={tienda} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} envioValoraciones={envioValoraciones} />
                   <FichaProducto tienda={tienda} />
                   <Ticket />
                   <EstadoMiPedido />
@@ -205,7 +209,7 @@ export default function Tienda({
               {secciones.pasillos && <Pasillos tienda={tienda} irAPasillo={irAPasillo} />}
               {secciones.comoComprar && <ComoComprar tienda={tienda} />}
             </main>
-            <Pie tienda={tienda} vistaPrevia={vistaPrevia} enlaceAgl={enlaceAgl} />
+            <Pie tienda={tienda} vistaPrevia={vistaPrevia} enlaceAgl={enlaceAgl} envioValoraciones={envioValoraciones} />
             <FichaProducto tienda={tienda} />
             <Ticket />
             <EstadoMiPedido />

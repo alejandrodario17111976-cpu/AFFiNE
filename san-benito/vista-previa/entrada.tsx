@@ -196,7 +196,14 @@ function VistaPrevia() {
       />
     );
   }
-  return <Tienda tienda={publica} vistaPrevia enlaceAgl={ENLACE_AGL || undefined} servicio={servicio} onAgl={() => setAgl(true)} />;
+  return <Tienda
+      tienda={publica}
+      vistaPrevia
+      enlaceAgl={ENLACE_AGL || undefined}
+      servicio={servicio}
+      onAgl={() => setAgl(true)}
+      envioValoraciones={ENLACE_AGL ? "netlify" : "whatsapp"}
+    />;
 }
 
 const raiz = document.getElementById("raiz");

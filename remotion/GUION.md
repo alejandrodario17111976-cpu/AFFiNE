@@ -2,7 +2,7 @@
 
 **Objetivo:** presentar la nueva página de San Benito e invitar a la gente a entrar y hacer su pedido.
 **Tono:** alegre, cercano, rioplatense. Presentación con entusiasmo, no lectura.
-**Duración:** alrededor de 88 segundos, en 13 escenas. Sale en dos formatos: horizontal 16:9 y vertical 9:16, para historias, Reels y TikTok.
+**Duración:** alrededor de 113 segundos, en 16 escenas. Sale en dos formatos: horizontal 16:9 y vertical 9:16, para historias, Reels y TikTok.
 **Voz:** locutora rioplatense (Daniela), con un ritmo ágil y un tono y medio más aguda: suena sonriente.
 **Música:** original, en Re mayor a 90 bpm. Tiene pulso de bombo en negras, palmas en los tiempos 2 y 4 y vibráfono. Todos los cortes caen en el tiempo.
 **Look:** lapislázuli y oro. La gradación tiene sombras frías, luces doradas, una curva suave, viñeta y grano fino.
@@ -11,7 +11,7 @@ Regla de oro: **lo que la voz nombra aparece en pantalla en ese mismo cuadro.** 
 
 Los **subtítulos animados** van palabra por palabra. La palabra que se dice va en oro y las demás aparecen con un saltito. Además se entrega `subtitulos_es.srt`, para subirlo aparte a las redes.
 
-**Para que lo grabe otra persona:** el guion de locución (texto, tiempos y pronunciación) está en el documento "Guion de locución · Video San Benito". Con los 13 archivos grabados, `python3 audio-sanbenito/narracion.py --grabada <carpeta>` usa esa voz y recalcula los tiempos y los subtítulos.
+**Para que lo grabe otra persona:** el guion de locución (texto, tiempos y pronunciación) está en el documento "Guion de locución · Video San Benito". Con los 16 archivos grabados, `python3 audio-sanbenito/narracion.py --grabada <carpeta>` usa esa voz y recalcula los tiempos y los subtítulos.
 
 ---
 
@@ -50,7 +50,23 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Dos toques en "Agregar".
 - **Sonido:** toque y "agregar".
 
-## 5 · El ticket
+## 5 · La ficha de cada producto
+
+- **Voz:** ¡Tocá cualquier producto y mirá su ficha completa: la foto grande, el precio, las promos y cuántos llevás!
+- **En pantalla:**
+  - Toque en el nombre de la Yerba Chamigo y se abre su ficha.
+  - La cámara baja al precio y a las promos por cantidad.
+  - Dos toques en "+" (3 unidades) y "Agregar al ticket".
+- **Sonido:** toque, "vista" al abrir y "agregar".
+
+## 6 · Seguir comprando
+
+- **Voz:** ¿Te olvidaste de algo? Tocá seguir comprando, volvés a los productos, ¡y tu ticket te espera!
+- **En pantalla:**
+  - El ticket entero hasta abajo y el botón "Seguir comprando".
+  - Se vuelve a los productos con el ticket guardado arriba.
+
+## 7 · El ticket
 
 - **Voz:** ¡Y el ticket se arma solito! Con las promociones aplicadas y el total al instante.
 - **En pantalla:**
@@ -59,23 +75,24 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - El total se ilumina.
 - **Sonido:** impresora térmica; caja registradora ("¡ka-ching!") en el total.
 
-## 6 · Registro
+## 8 · Registro
 
 - **Voz:** La primera vez ponés tu nombre, tu DNI, tu número de celular y tu domicilio, ¡y queda guardado en tu teléfono!
 - **En pantalla:**
   - La ficha de datos se completa campo por campo: nombre, DNI, celular y domicilio.
   - Aparece "Guardado en tu teléfono".
 
-## 7 · Envío
+## 9 · Cómo pagás y envío
 
-- **Voz:** Lo enviás al negocio, ¡y te avisamos por WhatsApp apenas esté listo para retirar!
+- **Voz:** Elegí cómo pagás: efectivo, dólares, transferencia o Mercado Pago. Lo enviás al negocio, ¡y te avisamos por WhatsApp apenas esté listo!
 - **En pantalla:**
-  - Toque en "Enviar pedido".
-  - Llega el mensaje de WhatsApp.
-  - Aparece el aviso "¡Tu pedido está listo para retirar!".
-- **Sonido:** envío, notificación y campanita de "listo".
+  - "¿Cómo vas a pagar?" en el ticket; toque en "Dólares (USD)".
+  - Las etiquetas de los medios de pago, con Dólares elegido.
+  - Toque en "Enviar pedido al negocio" y el ticket enviado.
+  - Llega el mensaje de WhatsApp y el aviso "¡Tu pedido está listo para retirar!".
+- **Sonido:** toques, envío, notificación y campanita de "listo".
 
-## 8 · Pedidos en AGL
+## 10 · Pedidos en AGL
 
 - **Voz:** Del otro lado, el negocio recibe tu pedido en AGL: el ticket, con todos tus datos. ¡Un toque y queda listo!
 - **En pantalla:**
@@ -84,12 +101,12 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Un toque en "¡Pedido Listo!" y cae el sello "¡LISTO!".
 - **Sonido:** pedido nuevo, vista, toque y campanita de "listo".
 
-## 9 · Ofertas
+## 11 · Ofertas
 
 - **Voz:** ¡Ofertas todas las semanas! Y precios por cantidad, que el ticket aplica solo.
 - **En pantalla:** afiches de ofertas sobre terciopelo y etiquetas de precio por cantidad.
 
-## 10 · Temas y fechas especiales
+## 12 · Temas y fechas especiales
 
 - **Voz:** ¿De día o de noche? ¡Como más te guste! Y en cada fecha especial, ¡la página se viste de fiesta!
 - **En pantalla:**
@@ -97,7 +114,7 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Desfilan Navidad, 25 de Mayo y Halloween.
   - Los adornos 3D de cada fecha.
 
-## 11 · El panel del negocio (AGL)
+## 13 · El panel del negocio (AGL)
 
 - **Voz:** Desde su panel, el negocio cambia precios y ofertas al toque, ¡y sube fotos que se recortan solas y aparecen en tres dimensiones!
 - **En pantalla:**
@@ -105,19 +122,28 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - La foto se vuelve un producto 3D.
 - **Sonido:** obturador de cámara en "fotos".
 
-## 12 · Dónde estamos
+## 14 · Tu opinión
+
+- **Voz:** ¿Qué te pareció? ¡Dejanos tu opinión con estrellas, y contanos qué te gustó y qué podemos mejorar!
+- **En pantalla:**
+  - La sección "Tu opinión nos hace mejores".
+  - Cinco estrellas doradas que se encienden una por una.
+  - Se marcan "La atención", "Los precios" y "La variedad", y "Los horarios" para mejorar.
+- **Sonido:** un brillo por cada estrella.
+
+## 15 · Dónde estamos
 
 - **Voz:** ¡Te esperamos en Las Catitas, en Emilio Civit 93, y en La Dormida, en Remo Falsiani 55!
 - **En pantalla:** mapa con los dos pines, que caen cuando se nombra cada sucursal.
 
-## 13 · Cierre
+## 16 · Cierre
 
-- **Voz:** San Benito, tu mejor elección. ¡Entrá ya y conocé la nueva página!
+- **Voz:** San Benito, tu mejor elección. ¡Entrá ya a san benito web punto nétlifai punto app!
 - **En pantalla:**
   - "San Benito" en grande y "Tu mejor elección".
   - Elegí · Armá tu ticket · Retirá.
-  - El botón dorado "¡Entrá y conocé la nueva página!".
-  - Las dos direcciones.
+  - "¡Entrá ya!" y la dirección en una cápsula dorada: san-benito-web.netlify.app.
+  - Las dos direcciones de los locales.
 - **Sonido:** impacto de cine en el logo, brillos y cadencia final de la música.
 
 ---

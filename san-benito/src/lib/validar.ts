@@ -3,12 +3,14 @@ import { FUENTES_TEXTO, FUENTES_TITULOS } from "./fuentes";
 import {
   COLORES_CATEGORIA,
   ENVASES,
+  ESTILOS_TIENDA,
   METODOS_PAGO,
   type Afiche,
   type Apariencia,
   type Categoria,
   type ColorCategoria,
   type Envase,
+  type EstiloTienda,
   type Negocio,
   type Producto,
   type Promo,
@@ -27,6 +29,7 @@ export const APARIENCIA_INICIAL: Apariencia = {
   fuenteTitulos: "cormorant",
   fuenteTexto: "jost",
   temporada: "auto",
+  estilo: "clasico",
 };
 
 export const TEXTOS_INICIALES: Textos = {
@@ -280,6 +283,7 @@ function normalizarApariencia(v: unknown): Apariencia {
       a.temporada === "ninguna" || (TEMPORADAS as readonly unknown[]).includes(a.temporada)
         ? (a.temporada as Apariencia["temporada"])
         : "auto",
+    estilo: ESTILOS_TIENDA.includes(a.estilo as EstiloTienda) ? (a.estilo as EstiloTienda) : "clasico",
   };
 }
 

@@ -21,6 +21,7 @@ import ComoComprar from "./ComoComprar";
 import Ticket from "./Ticket";
 import { estiloTemporada, ParticulasTemporada, ProveedorTemporada, useTemporada } from "./Temporada";
 import { Chispas, Marquesina } from "./Detalles";
+import TiendaSuiza from "./TiendaSuiza";
 
 /** La raíz de la tienda: lleva la marca, la fecha especial (data-temporada y sus colores) y el tema. */
 function Raiz({ estilo, children, refRaiz }: { estilo: React.CSSProperties; children: React.ReactNode; refRaiz: React.RefObject<HTMLDivElement | null> }) {
@@ -32,6 +33,18 @@ function Raiz({ estilo, children, refRaiz }: { estilo: React.CSSProperties; chil
       className="tienda marca relative bg-marfil font-texto text-tinta"
       style={{ ...estilo, ...estiloTemporada(t) }}
     >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * La raíz del estilo suizo: sin la clase "tienda" (así no le llegan el modo oscuro ni los adornos
+ * de temporada) y con un solo color de acento, el destacado que se elige en AGL.
+ */
+function RaizSuiza({ destacado, children }: { destacado: string; children: React.ReactNode }) {
+  return (
+    <div className="tienda-suiza marca relative min-h-dvh" style={{ "--sb-destacado": destacado } as React.CSSProperties}>
       {children}
     </div>
   );
@@ -77,6 +90,7 @@ export default function Tienda({
   const [filtro, setFiltro] = useState("todas");
   const { negocio, productos, apariencia, secciones, textos, afiches } = tienda;
   const marca = useMemo(() => marca3D(apariencia), [apariencia]);
+  const suizo = apariencia.estilo === "suizo";
   const fuentesListas = useFuentesListas(marca.titulos, marca.texto);
 
   // Scroll suave con inercia en computadoras (en el celular queda el nativo).
@@ -142,6 +156,25 @@ export default function Tienda({
     },
     { scope: raiz },
   );
+
+  if (suizo) {
+    return (
+      <ReducedMotionConfig>
+        <ProveedorMarca value={marca}>
+          <CarritoProvider productos={productos} negocio={negocio} servicio={servicio}>
+            <ProveedorTemporada eleccion={apariencia.temporada}>
+              <RaizSuiza destacado={apariencia.colorDestacado}>
+                <TiendaSuiza tienda={tienda} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} />
+                <Ticket />
+                <EstadoMiPedido />
+                <CapaEfectos />
+              </RaizSuiza>
+            </ProveedorTemporada>
+          </CarritoProvider>
+        </ProveedorMarca>
+      </ReducedMotionConfig>
+    );
+  }
 
   return (
     <ReducedMotionConfig>

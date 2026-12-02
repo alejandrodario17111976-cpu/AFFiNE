@@ -108,6 +108,9 @@ export interface Afiche {
   titulo: string;
 }
 
+export const ESTILOS_TIENDA = ["clasico", "suizo"] as const;
+export type EstiloTienda = (typeof ESTILOS_TIENDA)[number];
+
 export interface Apariencia {
   /** Azul lapislázuli: portada, encabezado y pie. */
   colorPrincipal: string;
@@ -121,6 +124,8 @@ export interface Apariencia {
   fuenteTexto: string;
   /** Decoración de fechas especiales: "auto" (según el día), "ninguna" o una fija. */
   temporada: EleccionTemporada;
+  /** "clasico": lapislázuli, oro y 3D. "suizo": minimal, blanco, un solo color de acento (el destacado). */
+  estilo: EstiloTienda;
 }
 
 export interface PasoCompra {

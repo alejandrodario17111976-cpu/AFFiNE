@@ -70,6 +70,15 @@
   --font-sans: var(--sb-fuente-texto);
 
   --ease-sb: var(--curva);
+
+  /* Estilo suizo (minimal): tinta, grises, una línea fina y un solo acento */
+  --color-sz-tinta: var(--sz-tinta);
+  --color-sz-gris: var(--sz-gris);
+  --color-sz-linea: var(--sz-linea);
+  --color-sz-superficie: var(--sz-superficie);
+  --color-sz-acento: var(--sz-acento);
+  --color-sz-acento-hondo: var(--sz-acento-hondo);
+  --font-sz: var(--sz-fuente);
   --shadow-suave: 0 1px 2px rgba(31, 27, 22, 0.06);
   --shadow-flotante: 0 12px 32px -8px rgba(31, 27, 22, 0.18);
 }
@@ -688,3 +697,81 @@ html.cambiando-tema::view-transition-new(root) {
 .tienda input[role="combobox"]:focus-visible {
   outline: none;
 }
+
+/* ---------- Estilo suizo (minimal) ----------
+ * Fondo blanco, tinta casi negra, grises neutros y un solo color de acento (el "destacado" de AGL).
+ * Una sola letra (Instrument Sans) y la de máquina de escribir solo en el ticket. Lo que se reutiliza
+ * del estilo clásico (ticket, registro, avisos) toma estos colores porque se pisan las variables. */
+.tienda-suiza {
+  --sz-tinta: #111111;
+  --sz-gris: #636363;
+  --sz-linea: #e4e4e4;
+  --sz-superficie: #f4f4f4;
+  --sz-acento: var(--sb-destacado);
+  --sz-acento-hondo: color-mix(in oklab, var(--sb-destacado) 78%, #000000);
+  --sz-fuente: "Instrument Sans Variable", "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --sb-principal: #111111;
+  --sb-acento: var(--sb-destacado);
+  --sb-fondo: #ffffff;
+  --sb-fuente-titulos: var(--sz-fuente);
+  --sb-fuente-texto: var(--sz-fuente);
+  background: #ffffff;
+  color: var(--sz-tinta);
+  font-family: var(--sz-fuente);
+  font-feature-settings: "ss01", "cv11";
+}
+.tienda-suiza ::selection {
+  background: var(--sz-acento);
+  color: #ffffff;
+}
+.tienda-suiza .boton-oro {
+  background: var(--sz-acento);
+  background-image: none;
+  box-shadow: none;
+  color: #ffffff;
+  transition: background-color 160ms var(--curva), transform 160ms var(--curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tienda-suiza .boton-oro:hover {
+    filter: none;
+    background: var(--sz-acento-hondo);
+  }
+}
+.tienda-suiza .boton-oro:active {
+  filter: none;
+  background: var(--sz-acento-hondo);
+  transform: scale(0.98);
+}
+.tienda-suiza .texto-oro {
+  background: none;
+  color: var(--sz-acento);
+}
+.tienda-suiza .terciopelo {
+  background: var(--sz-acento);
+  background-image: none;
+}
+.tienda-suiza .grano::before,
+.tienda-suiza .grano::after {
+  display: none;
+}
+
+/* Aparición al hacer scroll: sube 24 px y aparece; quieto si la persona pidió menos movimiento */
+.revelar-sz {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 720ms var(--curva),
+    transform 720ms var(--curva);
+}
+.revelar-sz.visto {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .revelar-sz {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+

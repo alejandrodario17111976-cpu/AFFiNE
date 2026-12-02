@@ -19,6 +19,7 @@ import {
   type Afiche,
   type Apariencia,
   type Categoria,
+  type EstiloTienda,
   type MetodoPago,
   type Negocio,
   type Producto,
@@ -1361,12 +1362,54 @@ export default function EditorAdmin({
             <Titulo texto="Los colores y las fuentes se aplican a todo el sitio, incluidas las etiquetas de los productos 3D.">
               Colores y fuentes
             </Titulo>
+            <Tarjeta>
+              <h3 className="mb-1 font-medium">Estilo de la página</h3>
+              <p className="mb-3 text-sm text-tinta-2">
+                Cambia el diseño completo de la tienda. Los productos, precios y pedidos son los mismos en los dos.
+              </p>
+              <div role="radiogroup" aria-label="Estilo de la página" className="grid gap-2 sm:grid-cols-2">
+                {(
+                  [
+                    ["clasico", "Clásico", "Lapislázuli, oro, productos en 3D y adornos de cada fecha."],
+                    ["suizo", "Suizo minimal", "Blanco, letras negras y un solo color: el destacado."],
+                  ] as [EstiloTienda, string, string][]
+                ).map(([id, nombre, detalle]) => {
+                  const elegido = apariencia.estilo === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={elegido}
+                      onClick={() => {
+                        setApariencia((a) => ({ ...a, estilo: id }));
+                        marcar();
+                      }}
+                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition-[background-color,border-color] duration-150 active:scale-[0.99] ${
+                        elegido ? "border-lapis-hondo bg-lapis-hondo/5" : "border-tinta/15 bg-papel hover:border-tinta/30"
+                      }`}
+                    >
+                      <span
+                        aria-hidden
+                        className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border ${elegido ? "border-lapis-hondo" : "border-tinta/25"}`}
+                      >
+                        {elegido && <span className="size-2.5 rounded-full bg-lapis-hondo" />}
+                      </span>
+                      <span>
+                        <span className="block font-medium">{nombre}</span>
+                        <span className="mt-1 block text-sm text-tinta-2">{detalle}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Tarjeta>
             <Tarjeta className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {(
                 [
                   ["colorPrincipal", "Principal (portada, encabezado y pie)"],
                   ["colorAcento", "Acento (botones y precios)"],
-                  ["colorDestacado", "Destacado (ofertas)"],
+                  ["colorDestacado", apariencia.estilo === "suizo" ? "Destacado (el único color del estilo suizo)" : "Destacado (ofertas)"],
                   ["colorFondo", "Fondo de las secciones claras"],
                 ] as [keyof Apariencia, string][]
               ).map(([campo, nombre]) => (

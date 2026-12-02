@@ -18,6 +18,10 @@ const GOOGLE = {
 
 /** Fuentes de Google Fonts (el único servidor de fuentes que permite la página) según la apariencia elegida. */
 export function urlFuentes(apariencia) {
+  // Estilo suizo: una sola letra para todo (Instrument Sans) y la del ticket
+  if (apariencia?.estilo === "suizo") {
+    return `https://fonts.googleapis.com/css2?family=${GOOGLE.instrument}&family=Courier+Prime:wght@400;700&display=swap`;
+  }
   const familias = [
     GOOGLE[apariencia?.fuenteTitulos] ?? GOOGLE.cormorant,
     GOOGLE[apariencia?.fuenteTexto] ?? GOOGLE.jost,

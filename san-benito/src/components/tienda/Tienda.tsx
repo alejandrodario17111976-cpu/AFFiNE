@@ -60,11 +60,14 @@ function useFuentesListas(titulos: string, texto: string) {
 export default function Tienda({
   tienda,
   vistaPrevia = false,
+  enlaceAgl,
   onAgl,
   servicio = null,
 }: {
   tienda: DatosTienda;
   vistaPrevia?: boolean;
+  /** Dirección de AGL cuando vive en otro lado (la tienda pública lleva al AGL de claude.ai). */
+  enlaceAgl?: string;
   /** Registro de pedidos en el servidor (no existe en la vista previa). */
   servicio?: ServicioPedidos | null;
   /** En la vista previa, AGL abre el panel dentro de la misma página. */
@@ -152,7 +155,7 @@ export default function Tienda({
             >
               Ir a los productos
             </a>
-            <Encabezado enlaces={enlaces} hrefAgl={vistaPrevia ? undefined : "/admin"} onAgl={onAgl} />
+            <Encabezado enlaces={enlaces} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} />
             <main>
               <Portada tienda={tienda} irAPasillo={irAPasillo} />
               <Gondola tienda={tienda} filtro={filtro} setFiltro={setFiltro} />
@@ -162,7 +165,7 @@ export default function Tienda({
               {secciones.pasillos && <Pasillos tienda={tienda} irAPasillo={irAPasillo} />}
               {secciones.comoComprar && <ComoComprar tienda={tienda} />}
             </main>
-            <Pie tienda={tienda} vistaPrevia={vistaPrevia} />
+            <Pie tienda={tienda} vistaPrevia={vistaPrevia} enlaceAgl={enlaceAgl} />
             <Ticket />
             <EstadoMiPedido />
             <CapaEfectos />

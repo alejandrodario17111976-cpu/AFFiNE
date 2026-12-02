@@ -9,7 +9,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { cuerpoPagina } from "./pagina.mjs";
+import { cuerpoPagina, documentoPublico } from "./pagina.mjs";
 
 const aca = dirname(fileURLToPath(import.meta.url));
 const raiz = join(aca, "..");
@@ -57,6 +57,7 @@ await build({
     "process.env.NEXT_PUBLIC_BASE_ADORNOS": '"adornos"',
     "process.env.NEXT_PUBLIC_BASE_TEXTURAS": '"texturas"',
     "process.env.CLAVE_AGL_HASH": JSON.stringify(huella),
+    "process.env.ENLACE_AGL": JSON.stringify(process.env.ENLACE_AGL ?? ""),
   },
   logLevel: "warning",
   tsconfig: join(raiz, "tsconfig.json"),
@@ -74,5 +75,12 @@ if (existsSync(join(aca, "miniatura.jpg"))) cpSync(join(aca, "miniatura.jpg"), j
 
 // La página, con los datos de la tienda adentro (AGL los cambia publicando una versión nueva)
 const tienda = JSON.parse(readFileSync(process.env.DATOS_TIENDA || join(raiz, "data/tienda.json"), "utf8"));
-writeFileSync(join(dist, "index.html"), cuerpoPagina(tienda));
+if (process.env.SITIO_PUBLICO_URL) {
+  // Tienda pública (GitHub Pages): documento completo, ícono y sin procesar con Jekyll
+  writeFileSync(join(dist, "index.html"), documentoPublico(tienda, process.env.SITIO_PUBLICO_URL));
+  writeFileSync(join(dist, ".nojekyll"), "");
+  cpSync(join(raiz, "src/app/favicon.ico"), join(dist, "favicon.ico"));
+} else {
+  writeFileSync(join(dist, "index.html"), cuerpoPagina(tienda));
+}
 console.log("Vista previa lista en", dist, huella ? "(AGL con PIN)" : "(AGL sin PIN)");

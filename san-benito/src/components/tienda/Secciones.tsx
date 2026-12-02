@@ -161,7 +161,7 @@ function Columna({
 
 const claseEnlace = "underline decoration-marfil/30 underline-offset-4 transition-colors hover:decoration-oro";
 
-export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrevia?: boolean }) {
+export function Pie({ tienda, vistaPrevia = false, enlaceAgl }: { tienda: Tienda; vistaPrevia?: boolean; enlaceAgl?: string }) {
   const temporada = useTemporada();
   const { negocio, textos } = tienda;
   const redes = [
@@ -289,7 +289,11 @@ export function Pie({ tienda, vistaPrevia = false }: { tienda: Tienda; vistaPrev
         <span>
           © {negocio.nombre} · {negocio.eslogan.replace(/\s*\n\s*/g, " ")}
         </span>
-        {vistaPrevia ? (
+        {enlaceAgl ? (
+          <a href={enlaceAgl} className="tracking-[0.18em] hover:text-marfil">
+            AGL
+          </a>
+        ) : vistaPrevia ? (
           <span>Vista previa</span>
         ) : (
           <Link href="/admin" className="tracking-[0.18em] hover:text-marfil">

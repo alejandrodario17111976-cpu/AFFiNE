@@ -19,6 +19,11 @@ import type { ServicioPedidos } from "@/components/tienda/carrito";
 
 /** Huella PBKDF2 del PIN de AGL ("pbkdf2$iteraciones$sal$hash"); la pone el armado desde CLAVE_AGL. */
 const HUELLA = process.env.CLAVE_AGL_HASH ?? "";
+/**
+ * En la tienda pública (GitHub Pages) no se puede guardar: el botón AGL lleva a la página de
+ * claude.ai, donde AGL sí guarda. La pone el armado con ENLACE_AGL; vacío en la página de claude.ai.
+ */
+const ENLACE_AGL = process.env.ENLACE_AGL ?? "";
 const SESION = "san-benito-agl";
 
 /** Los datos de la tienda vienen dentro de la página (no se repiten en el código: es más liviano). */
@@ -191,7 +196,7 @@ function VistaPrevia() {
       />
     );
   }
-  return <Tienda tienda={publica} vistaPrevia servicio={servicio} onAgl={() => setAgl(true)} />;
+  return <Tienda tienda={publica} vistaPrevia enlaceAgl={ENLACE_AGL || undefined} servicio={servicio} onAgl={() => setAgl(true)} />;
 }
 
 const raiz = document.getElementById("raiz");

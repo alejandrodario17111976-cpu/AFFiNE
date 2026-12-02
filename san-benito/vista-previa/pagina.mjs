@@ -47,3 +47,46 @@ export function cuerpoPagina(tienda) {
 export function documentoCompleto(tienda) {
   return `<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>${RESET}</style></head><body>\n${cuerpoPagina(tienda)}\n</body></html>`;
 }
+
+/**
+ * La tienda pública (GitHub Pages): documento completo con título, descripción e imagen para
+ * que el enlace se vea lindo al compartirlo por WhatsApp o en redes. `url` es la dirección pública.
+ */
+export function documentoPublico(tienda, url) {
+  const n = tienda?.negocio ?? {};
+  const nombre = escapar(n.nombre || "San Benito");
+  const unaLinea = (t) => String(t ?? "").replace(/\s*\n\s*/g, " ").trim();
+  const descripcion = escapar(
+    [unaLinea(n.eslogan), unaLinea(tienda?.textos?.portadaTexto), (n.sucursales ?? []).map((s) => unaLinea(s.nombre)).filter(Boolean).join(" y ")]
+      .filter(Boolean)
+      .join(" · "),
+  );
+  const imagen = escapar(new URL("miniatura.jpg", url).href);
+  return `<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${nombre} — ${escapar(unaLinea(n.eslogan) || "Tu mejor elección")}</title>
+<meta name="description" content="${descripcion}">
+<meta name="theme-color" content="#0f2238">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="${nombre}">
+<meta property="og:title" content="${nombre}">
+<meta property="og:description" content="${descripcion}">
+<meta property="og:url" content="${escapar(url)}">
+<meta property="og:image" content="${imagen}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<link rel="canonical" href="${escapar(url)}">
+<style>${RESET}</style>
+</head>
+<body>
+${cuerpoPagina(tienda).replace(/^<meta charset="utf-8">\n<title>[^\n]*<\/title>\n<link rel="artifact-thumbnail"[^\n]*\n/, "")}</body>
+</html>
+`;
+}
+

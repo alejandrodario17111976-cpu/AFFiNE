@@ -3,7 +3,8 @@
 /*
  * Ficha de un producto: se abre al tocar la foto o el nombre. Foto grande, precio, precios por
  * cantidad, cuántas unidades llevar, dónde se retira y cómo se paga, los detalles y otros
- * productos del mismo pasillo. Usa los mismos colores que el resto de la tienda (y del estilo suizo).
+ * productos del mismo pasillo. Usa los mismos colores que el resto de la tienda (y del estilo suizo);
+ * la foto va sobre el color de su propio paquete, como en la vitrina de ofertas.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -17,6 +18,8 @@ import { useCarrito } from "./carrito";
 import { lanzarVuelo } from "./Efectos";
 import { useFicha } from "./ficha";
 import { EtiquetaPrecio, Promos } from "./TarjetaProducto";
+import { palabraDe } from "./VitrinaOfertas";
+import { useColorFoto } from "@/lib/color-foto";
 import { IconoCerrar, IconoCheck, IconoMas, IconoMenos, IconoPago, IconoReloj, IconoTicket, IconoUbicacion } from "./Iconos";
 
 const CURVA = [0.16, 1, 0.3, 1] as const;
@@ -28,6 +31,57 @@ function Foto({ producto, className = "" }: { producto: Producto; className?: st
   ) : (
     <span aria-hidden className="font-titulo text-6xl text-tinta-3">
       {producto.nombre.slice(0, 1)}
+    </span>
+  );
+}
+
+/**
+ * La foto grande, presentada como en una vitrina: el fondo toma el color del paquete, detrás va la
+ * primera palabra del nombre en grande, un arco más oscuro, un brillo y el producto flotando.
+ */
+function Escenario({ producto, off, oferta }: { producto: Producto; off: number; oferta: boolean }) {
+  const reducir = useShouldReduceMotion();
+  const color = useColorFoto(producto.imagen ? urlMedio("imagenes", producto.imagen) : undefined, "#C9A44C");
+  const palabra = palabraDe(producto);
+  const mezcla = (n: number) => `color-mix(in oklab, ${color} ${n}%, var(--color-papel))`;
+  return (
+    <div
+      className="tono-fijo @container relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl transition-[background-color] duration-700 ease-sb"
+      style={{ backgroundColor: mezcla(30) }}
+    >
+      {palabra.length > 2 && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-[4%] text-center font-titulo leading-[0.85] font-bold tracking-[-0.02em] whitespace-nowrap select-none"
+          style={{ fontSize: `${Math.min(26, 150 / palabra.length)}cqw`, color: mezcla(72), opacity: 0.55 }}
+        >
+          {palabra}
+        </span>
+      )}
+      <span aria-hidden className="absolute inset-x-[17%] top-[24%] bottom-[9%] rounded-t-full rounded-b-[22px] transition-[background-color] duration-700 ease-sb" style={{ backgroundColor: mezcla(60) }} />
+      <span aria-hidden className="absolute inset-x-[22%] bottom-[8%] h-[16%] rounded-[50%] blur-2xl" style={{ backgroundColor: color, opacity: 0.5 }} />
+      <span aria-hidden className="absolute bottom-[12%] left-1/2 h-[4%] w-[42%] -translate-x-1/2 rounded-[50%] bg-black/25 blur-md" />
+      <div className={`relative mt-[8%] h-[70%] w-[70%] ${reducir ? "" : "animate-[flotar_5s_ease-in-out_infinite]"}`}>
+        <Foto producto={producto} className="h-full w-full drop-shadow-[0_18px_22px_rgba(31,27,22,0.28)]" />
+      </div>
+      {(off > 0 || oferta) && (
+        <span className="terciopelo absolute top-4 left-4 rounded-md px-2.5 py-1 text-sm font-medium text-marfil tabular-nums">{off > 0 ? `−${off}%` : "Oferta"}</span>
+      )}
+      {producto.imagen && producto.fotoIlustrativa && <span className="absolute bottom-3 left-4 text-xs text-tinta-2">Imagen ilustrativa</span>}
+    </div>
+  );
+}
+
+/** Foto chica de "Más del pasillo", también sobre el color de su paquete. */
+function Miniatura({ producto }: { producto: Producto }) {
+  const color = useColorFoto(producto.imagen ? urlMedio("imagenes", producto.imagen) : undefined, "#C9A44C");
+  return (
+    <span
+      className="tono-fijo relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl p-3 transition-[box-shadow,background-color] duration-300 group-hover:shadow-flotante"
+      style={{ backgroundColor: `color-mix(in oklab, ${color} 24%, var(--color-papel))` }}
+    >
+      <span aria-hidden className="absolute inset-x-[20%] bottom-[10%] h-[14%] rounded-[50%] blur-xl" style={{ backgroundColor: color, opacity: 0.45 }} />
+      <Foto producto={producto} className="relative h-full w-full transition-transform duration-300 ease-sb group-hover:-translate-y-1" />
     </span>
   );
 }
@@ -181,15 +235,7 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
               <div className="grid gap-6 px-5 pt-5 pb-8 md:grid-cols-2 md:gap-10 md:px-8 md:pt-8">
                 {/* La foto, grande */}
                 <div className="md:sticky md:top-0 md:self-start">
-                  <div className="escenario-producto relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-[radial-gradient(120%_90%_at_50%_20%,var(--color-papel),var(--color-crema))] p-8 md:p-12">
-                    <Foto producto={producto} className="h-full w-full drop-shadow-[0_16px_20px_rgba(31,27,22,0.2)]" />
-                    {(off > 0 || oferta) && (
-                      <span className="terciopelo absolute top-4 left-4 rounded-md px-2.5 py-1 text-sm font-medium text-marfil tabular-nums">
-                        {off > 0 ? `−${off}%` : "Oferta"}
-                      </span>
-                    )}
-                    {producto.imagen && producto.fotoIlustrativa && <span className="absolute bottom-3 left-4 text-xs text-tinta-3">Imagen ilustrativa</span>}
-                  </div>
+                  <Escenario producto={producto} off={off} oferta={oferta} />
                 </div>
 
                 {/* Los datos */}
@@ -283,9 +329,7 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
                           onClick={() => abrir(p.id)}
                           className="group flex w-full cursor-pointer flex-col rounded-xl text-left transition-transform duration-150 active:scale-[0.98]"
                         >
-                          <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_50%_20%,var(--color-papel),var(--color-crema))] p-3 transition-shadow duration-200 group-hover:shadow-flotante">
-                            <Foto producto={p} className="h-full w-full" />
-                          </span>
+                          <Miniatura producto={p} />
                           <span className="mt-2 line-clamp-2 text-sm leading-snug">{p.nombre}</span>
                           <span className="mt-1 text-[15px] font-semibold tabular-nums">{carrito.precio(p.precio)}</span>
                         </button>

@@ -25,7 +25,7 @@ const CURVA = [0.16, 1, 0.3, 1] as const;
 const CADA = 6500;
 
 /** La palabra grande de fondo: la primera del nombre ("Yerba", "Fideos", "Pollo"…). */
-const palabraDe = (p: Producto) => (p.nombre.split(/\s+/)[0] ?? "").replace(/[^\p{L}]/gu, "").toUpperCase();
+export const palabraDe = (p: Producto) => (p.nombre.split(/\s+/)[0] ?? "").replace(/[^\p{L}]/gu, "").toUpperCase();
 
 function Foto({ p, className = "" }: { p: Producto; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- fotos recortadas servidas desde /medios
@@ -137,7 +137,8 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
         if (e.key === "ArrowLeft") tocar(-1);
       }}
       onPointerEnter={(e) => e.pointerType === "mouse" && setQuieta(true)}
-      className="relative overflow-hidden border-t border-tinta/8 transition-[background-color] duration-700 ease-sb"
+      // tono-fijo: también en modo oscuro es una franja del color del paquete, como en una vitrina
+      className="tono-fijo relative overflow-hidden border-t border-tinta/8 text-tinta transition-[background-color] duration-700 ease-sb"
       style={{ backgroundColor: fondo }}
     >
       {/* luz suave de arriba y grano de papel */}

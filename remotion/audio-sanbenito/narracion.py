@@ -54,12 +54,16 @@ GUION = [
      {"variedad": "contador", "pasillos": "pasillos", "almacen": "primero", "perfumeria": "ultimo"}, 200),
     ("buscar", "Escribí las primeras letras, elegí de la lista, ¡y sumalo al ticket con un solo toque!",
      {"escribi": "busca", "sumalo": "toque1", "toque": "toque2"}, 160),
+    ("ficha", "¡Tocá cualquier producto y mirá su ficha completa: la foto grande, el precio, las promos y cuántos llevás!",
+     {"toca": "toque", "ficha": "ficha", "precio": "precio", "llevas": "cantidad"}, 200),
+    ("seguir", "¿Te olvidaste de algo? Tocá seguir comprando, volvés a los productos, ¡y tu ticket te espera!",
+     {"olvidaste": "pregunta", "seguir": "toque", "productos": "vuelve", "espera": "espera"}, 160),
     ("ticket", "¡Y el ticket se arma solito! Con las promociones aplicadas y el total al instante.",
      {"ticket": "imprime", "promociones": "promo", "total": "total"}, 200),
     ("registro", "La primera vez ponés tu nombre, tu DNI, tu número de celular y tu domicilio, ¡y queda guardado en tu teléfono!",
      {"nombre": "nombre", "dni": "dni", "numero": "celular", "domicilio": "domicilio", "guardado": "guardado"}, 160),
-    ("envio", "Lo enviás al negocio, ¡y te avisamos por guásap apenas esté listo para retirar!",
-     {"envias": "toque", "guasap": "mensaje", "listo": "listo"}, 160),
+    ("envio", "Elegí cómo pagás: efectivo, dólares, transferencia o Mercado Pago. Lo enviás al negocio, ¡y te avisamos por guásap apenas esté listo!",
+     {"pagas": "pagos", "dolares": "dolares", "envias": "toque", "guasap": "mensaje", "listo": "listo"}, 200),
     ("pedidos", "Del otro lado, el negocio recibe tu pedido en a ge ele: el ticket, con todos tus datos. ¡Un toque y queda listo!",
      {"recibe": "llega", "ticket": "ticket", "datos": "datos", "toque": "toque"}, 200),
     ("ofertas", "¡Ofertas todas las semanas! Y precios por cantidad, que el ticket aplica solo.",
@@ -68,10 +72,12 @@ GUION = [
      {"dia": "dia", "noche": "noche", "fecha": "fecha", "fiesta": "fiesta"}, 200),
     ("negocio", "Desde su panel, el negocio cambia precios y ofertas al toque, ¡y sube fotos que se recortan solas y aparecen en tres dimensiones!",
      {"panel": "panel", "precios": "precios", "fotos": "fotos", "recortan": "recorte", "dimensiones": "tres"}, 240),
+    ("opiniones", "¿Qué te pareció? ¡Dejanos tu opinión con estrellas, y contanos qué te gustó y qué podemos mejorar!",
+     {"parecio": "pregunta", "estrellas": "estrellas", "gusto": "gusto", "mejorar": "mejorar"}, 200),
     ("ubicacion", "¡Te esperamos en Las Catitas, en Emilio Civit noventa y tres, y en La Dormida, en Remo Falsiani cincuenta y cinco!",
      {"catitas": "pinA", "dormida": "pinB"}, 160),
-    ("cierre", "San Benito, tu mejor elección. ¡Entrá ya y conocé la nueva página!",
-     {"san": "letras", "eleccion": "eslogan", "entra": "cta"}, 240),
+    ("cierre", "San Benito, tu mejor elección. ¡Entrá ya a san benito web punto nétlifai punto app!",
+     {"san": "letras", "eleccion": "eslogan", "entra": "cta", "web": "url"}, 270),
 ]
 
 
@@ -161,6 +167,7 @@ EN_PANTALLA = [
     (["guasap"], "WhatsApp"),
     (["de", "ene", "i"], "DNI"),
     (["a", "ge", "ele"], "AGL"),
+    (["san", "benito", "web", "punto", "netlifai", "punto", "app"], "san-benito-web.netlify.app"),
 ]
 
 

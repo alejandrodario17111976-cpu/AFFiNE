@@ -23,6 +23,7 @@ import {
 import { anchoTelefono, Bloque, Camara, empuje, Portatil, puntoTel, Telefono, Toque } from "../piezas";
 import { MostradorGiratorio, ProductoGiratorio } from "./Carrusel3D";
 import L from "../linea.json";
+import Z from "../zonas.json";
 
 /*
  * Cada escena sigue la voz en off (linea.json → momentos): cuando la voz nombra algo,
@@ -39,6 +40,147 @@ const E = L.escenas;
 const M = L.momentos;
 /** Un poco antes de la palabra, así la entrada termina justo cuando se la oye. */
 const ANT = 4;
+
+/**
+ * Etiquetas que aparecen cuando la voz nombra cada cosa. La que se está nombrando se enciende en oro
+ * (o, con «elegido», queda encendida la que se elige).
+ */
+const Etiquetas: React.FC<{ items: { texto: string; en: number }[]; claro?: boolean; elegido?: number; estilo?: React.CSSProperties }> = ({
+  items,
+  claro = false,
+  elegido,
+  estilo,
+}) => {
+  const f = useCurrentFrame();
+  const { u } = useDisenio();
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 12 * u, ...estilo }}>
+      {items.map((x, i) => {
+        const t = anim(f, x.en, 18, 0, 1, REBOTE);
+        const activo = elegido !== undefined ? i === elegido && f >= x.en : f >= x.en && (i === items.length - 1 || f < items[i + 1].en);
+        return (
+          <span
+            key={x.texto}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 12 * u,
+              fontFamily: F.texto,
+              fontSize: 26 * u,
+              padding: `${10 * u}px ${22 * u}px`,
+              borderRadius: 999,
+              border: `${1.5 * u}px solid ${activo ? C.oro : claro ? "rgba(31,27,22,0.16)" : "rgba(247,243,234,0.2)"}`,
+              background: activo ? "rgba(201,164,76,0.2)" : claro ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.04)",
+              color: claro ? C.tinta : C.marfil,
+              opacity: Math.min(1, t),
+              transform: `translateY(${(1 - Math.min(1, t)) * 16 * u}px) scale(${0.9 + 0.1 * t})`,
+            }}
+          >
+            <span style={{ width: 10 * u, height: 10 * u, transform: "rotate(45deg)", background: activo ? C.oro : "rgba(201,164,76,0.45)" }} />
+            {x.texto}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+/* Estrella dorada con relieve (la misma de «Tu opinión» en la página): diez caras iluminadas
+   desde arriba a la izquierda, borde oscuro y un brillo. */
+const CENTRO_E = { x: 50, y: 53 };
+const puntoE = (r: number, a: number) => ({ x: CENTRO_E.x + r * Math.cos((a * Math.PI) / 180), y: CENTRO_E.y + r * Math.sin((a * Math.PI) / 180) });
+const PUNTAS_E = [0, 1, 2, 3, 4].map((i) => puntoE(47, -90 + 72 * i));
+const VALLES_E = [0, 1, 2, 3, 4].map((i) => puntoE(19.5, -54 + 72 * i));
+const CONTORNO_E = `M${PUNTAS_E.map((q, i) => `${q.x.toFixed(2)},${q.y.toFixed(2)} L${VALLES_E[i].x.toFixed(2)},${VALLES_E[i].y.toFixed(2)}`).join(" L")}Z`;
+const mezclar = (a: string, b: string, t: number) => {
+  const h = (c: string) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+  const [x, y] = [h(a), h(b)];
+  return `rgb(${x.map((v, k) => Math.round(v * t + y[k] * (1 - t))).join(",")})`;
+};
+const CARAS_E = [0, 1, 2, 3, 4].flatMap((i) => {
+  const cara = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const medio = { x: (a.x + b.x) / 2 - CENTRO_E.x, y: (a.y + b.y) / 2 - CENTRO_E.y };
+    let n = { x: b.y - a.y, y: -(b.x - a.x) };
+    if (n.x * medio.x + n.y * medio.y < 0) n = { x: -n.x, y: -n.y };
+    const t = 0.12 + 0.88 * (0.5 + 0.5 * Math.cos(Math.atan2(n.y, n.x) - (-125 * Math.PI) / 180));
+    return { puntos: [CENTRO_E, a, b].map((q) => `${q.x.toFixed(2)},${q.y.toFixed(2)}`).join(" "), oro: mezclar("#FFF3C4", "#9C6512", t), vacia: mezclar("#3A5478", "#132A48", t) };
+  };
+  return [cara(PUNTAS_E[i], VALLES_E[i]), cara(VALLES_E[(i + 4) % 5], PUNTAS_E[i])];
+});
+
+const EstrellaOro: React.FC<{ tam: number; llena: number; destello?: number }> = ({ tam, llena, destello = 0 }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ position: "relative", width: tam, height: tam }}>
+      <svg viewBox="0 0 100 100" width={tam} height={tam} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+        {CARAS_E.map((c, i) => (
+          <polygon key={i} points={c.puntos} fill={c.vacia} />
+        ))}
+        <path d={CONTORNO_E} fill="none" stroke="rgba(247,243,234,0.28)" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+      <svg
+        viewBox="0 0 100 100"
+        width={tam}
+        height={tam}
+        style={{
+          position: "absolute",
+          inset: 0,
+          overflow: "visible",
+          opacity: Math.min(1, llena * 1.4),
+          transform: `scale(${0.35 + 0.65 * llena}) rotate(${(1 - llena) * -25}deg)`,
+          transformOrigin: "50% 53%",
+          filter: `drop-shadow(0 ${tam * 0.04}px ${tam * 0.04}px rgba(40,25,0,0.45))`,
+        }}
+      >
+        <defs>
+          <radialGradient id="brilloEstrella">
+            <stop offset="0%" stopColor="white" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="white" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {CARAS_E.map((c, i) => (
+          <polygon key={i} points={c.puntos} fill={c.oro} />
+        ))}
+        <path d={CONTORNO_E} fill="none" stroke="#6A440B" strokeWidth="1.6" strokeLinejoin="round" />
+        <ellipse cx="38" cy="34" rx="15" ry="8" transform="rotate(-28 38 34)" fill="url(#brilloEstrella)" opacity={0.7 + 0.3 * Math.sin(f / 9)} />
+      </svg>
+      {destello > 0 &&
+        [0, 1, 2, 3, 4, 5].map((k) => {
+          const a = ((-90 + k * 60) * Math.PI) / 180;
+          return (
+            <span
+              key={k}
+              style={{
+                position: "absolute",
+                left: tam / 2 + Math.cos(a) * tam * 0.62 * destello - tam * 0.04,
+                top: tam * 0.53 + Math.sin(a) * tam * 0.62 * destello - tam * 0.04,
+                width: tam * 0.08,
+                height: tam * 0.08,
+                borderRadius: "50%",
+                background: C.oroClaro,
+                opacity: 1 - destello,
+              }}
+            />
+          );
+        })}
+    </div>
+  );
+};
+
+/** Fila de cinco estrellas que se llenan una tras otra desde «en». */
+const Estrellas: React.FC<{ en: number; tam: number; gap: number }> = ({ en, tam, gap }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ display: "flex", gap }}>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const desde = en + i * 5;
+        const llena = interpolate(f, [desde, desde + 7, desde + 11], [0, 1.15, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        const destello = f >= desde + 4 && f <= desde + 22 ? (f - desde - 4) / 18 : 0;
+        return <EstrellaOro key={i} tam={tam} llena={llena} destello={destello} />;
+      })}
+    </div>
+  );
+};
 
 /* ================= 1. Apertura ================= */
 
@@ -385,6 +527,146 @@ export const Buscar: React.FC = () => {
   );
 };
 
+/* ================= 4 bis. La ficha de cada producto ================= */
+
+/** Teléfono de las escenas Buscar, Ficha y Seguir: el mismo lugar, así se sigue la historia. */
+function lugarTel(W: number, H: number, u: number, vertical: boolean) {
+  const alto = (vertical ? 1080 : 920) * u;
+  const ancho = anchoTelefono(alto);
+  return { alto, ancho, pos: vertical ? { left: (W - ancho) / 2, top: H - alto - 110 * u } : { left: W * 0.64 - ancho / 2, top: (H - alto) / 2 + 10 * u } };
+}
+
+export const Ficha: React.FC = () => {
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.ficha;
+  const { alto, ancho, pos } = lugarTel(W, H, u, vertical);
+  const toca = m.ficha - 14;
+  const mas1 = m.cantidad - 6;
+  const mas2 = m.cantidad + 4;
+  const agrega = m.cantidad + 18;
+  const pNombre = puntoTel(alto, Z.nombreProducto.x, Z.nombreProducto.y);
+  const pMas = puntoTel(alto, Z.mas.x, Z.mas.y);
+  const pAgregar = puntoTel(alto, Z.agregarFicha.x, Z.agregarFicha.y);
+  return (
+    <Escena duracion={E.ficha.dur} fondo={<FondoLapis deriva={E.ficha.desde} />}>
+      <PolvoOro semilla="ficha" cantidad={24} />
+      <Camara focos={[{ en: m.precio - 10, x: pos.left + ancho / 2, y: H * 0.5, zoom: 1.05, dur: 30 }]}>
+        <Telefono
+          alto={alto}
+          estilo={pos}
+          entrada={-30}
+          giros={[{ en: m.ficha, y: -6, x: 2 }]}
+          capturas={[
+            { src: "tel-tarjeta.jpg", desde: 0 },
+            { src: "tel-ficha.jpg", desde: toca + 6 },
+            { src: "tel-ficha-precio.jpg", desde: m.precio - ANT - 8 },
+            { src: "tel-ficha-3.jpg", desde: mas2 + 4, fundido: true },
+            { src: "tel-ficha-ok.jpg", desde: agrega + 4, fundido: true },
+          ]}
+          focos={[
+            { en: toca - 18, x: 0.72, y: 0.5, zoom: 1.2, dur: 16 },
+            { en: toca + 6, x: 0.5, y: 0.35, zoom: 1.06, dur: 20 },
+            { en: m.precio - 6, x: 0.3, y: 0.25, zoom: 1.28, dur: 20 },
+            { en: m.cantidad - 16, x: 0.5, y: 0.58, zoom: 1.32, dur: 16 },
+          ]}
+        >
+          <Toque x={pNombre.x} y={pNombre.y} en={toca} tam={90 * u} />
+          <Toque x={pMas.x} y={pMas.y} en={mas1} tam={70 * u} />
+          <Toque x={pMas.x} y={pMas.y} en={mas2} tam={70 * u} />
+          <Toque x={pAgregar.x} y={pAgregar.y} en={agrega} tam={90 * u} />
+        </Telefono>
+      </Camara>
+      <div style={{ position: "absolute", ...(vertical ? { left: 85 * u, top: 160 * u } : { left: 130 * u, top: H / 2 - 250 * u }) }}>
+        <Bloque
+          paso="Cada producto"
+          titulo={["Tocá y mirá", "su ficha."]}
+          sub="Foto grande, precio, promos por cantidad y cuántos llevás."
+          desde={m.toque - 10}
+          ancho={vertical ? W - 170 * u : 620 * u}
+          estilo={{ position: "relative" }}
+        />
+        <Etiquetas
+          items={[
+            { texto: "Foto grande", en: m.ficha - ANT },
+            { texto: "Precio y promos", en: m.precio - ANT },
+            { texto: "Cuántos llevás", en: m.cantidad - ANT },
+          ]}
+          estilo={{ marginTop: 34 * u, maxWidth: vertical ? W - 170 * u : 620 * u }}
+        />
+      </div>
+    </Escena>
+  );
+};
+
+/* ================= 4 ter. Seguir comprando ================= */
+
+export const Seguir: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.seguir;
+  const { alto, ancho, pos } = lugarTel(W, H, u, vertical);
+  const k = puntoTel(alto, 1, 0).x; // px del video por px de la página
+  const pSeguir = puntoTel(alto, Z.seguir.x, Z.seguir.y);
+  const pTicket = puntoTel(alto, Z.botonTicket.x, Z.botonTicket.y);
+  const anillo = anim(f, m.espera - ANT, 16);
+  return (
+    <Escena duracion={E.seguir.dur} fondo={<FondoLapis deriva={E.seguir.desde} />}>
+      <PolvoOro semilla="seguir" cantidad={22} />
+      <Camara focos={[{ en: m.espera - 10, x: pos.left + ancho * 0.55, y: pos.top + alto * 0.25, zoom: 1.08, dur: 26 }]}>
+        <Telefono
+          alto={alto}
+          estilo={pos}
+          entrada={-30}
+          giros={[{ en: m.toque, y: -4, x: 2 }]}
+          capturas={[
+            { src: "tel-ticket-abajo.jpg", desde: 0 },
+            { src: "tel-volver.jpg", desde: m.toque + 8 },
+          ]}
+          focos={[
+            { en: -30, x: 0.5, y: 0.66, zoom: 1.16, dur: 1 },
+            { en: m.toque + 8, x: 0.5, y: 0.4, zoom: 1, dur: 20 },
+            { en: m.espera - 10, x: 0.56, y: 0.04, zoom: 1.5, dur: 22 },
+          ]}
+        >
+          <Toque x={pSeguir.x} y={pSeguir.y} en={m.toque} tam={100 * u} />
+          {/* el ticket quedó guardado: un anillo dorado late alrededor del botón */}
+          <div
+            style={{
+              position: "absolute",
+              left: pTicket.x - 66 * k,
+              top: pTicket.y - 24 * k,
+              width: 132 * k,
+              height: 48 * k,
+              borderRadius: 14 * k,
+              border: `${2.5 * k}px solid ${C.oroClaro}`,
+              boxShadow: `0 0 ${16 * k}px rgba(241,221,160,0.85)`,
+              opacity: anillo * (0.75 + 0.25 * Math.sin(f / 5)),
+              transform: `scale(${1.3 - 0.3 * anillo})`,
+            }}
+          />
+        </Telefono>
+      </Camara>
+      <div style={{ position: "absolute", ...(vertical ? { left: 85 * u, top: 160 * u } : { left: 130 * u, top: H / 2 - 250 * u }) }}>
+        <Bloque
+          paso="¿Te olvidaste de algo?"
+          titulo={["Seguí comprando,", "tu ticket te espera."]}
+          sub="Un toque en «Seguir comprando» y volvés a los productos con todo guardado."
+          desde={m.pregunta - 12}
+          ancho={vertical ? W - 170 * u : 680 * u}
+          estilo={{ position: "relative" }}
+        />
+        <Etiquetas
+          items={[
+            { texto: "Volvés a los productos", en: m.vuelve - ANT },
+            { texto: "Tu ticket, guardado", en: m.espera - ANT },
+          ]}
+          estilo={{ marginTop: 34 * u, maxWidth: vertical ? W - 170 * u : 680 * u }}
+        />
+      </div>
+    </Escena>
+  );
+};
+
 /* ================= 5. El ticket ================= */
 
 /** Lugar de la ficha de datos (escena Registro): el ticket viaja hasta ahí y se transforma en ella. */
@@ -693,14 +975,15 @@ export const Envio: React.FC = () => {
   const { W, H, u, vertical } = useDisenio();
   const m = M.envio;
   const tel = rectTelEnvio(W, H, u, vertical);
-  const boton = puntoTel(tel.alto, 195, 595);
+  const boton = puntoTel(tel.alto, Z.enviar.x, Z.enviar.y);
+  const dolares = puntoTel(tel.alto, Z.usd.x, Z.usd.y);
   const aviso = anim(f, m.mensaje - ANT, 20);
-  const burbuja = vertical ? { right: 60 * u, top: H * 0.36, width: 640 * u } : { left: W * 0.47, top: H / 2 + 230 * u, width: 640 * u };
+  const burbuja = vertical ? { right: 60 * u, top: H * 0.52, width: 640 * u } : { left: W * 0.47, top: H / 2 + 230 * u, width: 640 * u };
   return (
     <Escena duracion={E.envio.dur} fondo={<FondoMarfil />}>
       <Camara
         focos={[
-          { en: m.mensaje - 18, x: vertical ? W * 0.55 : W * 0.6, y: vertical ? H * 0.42 : H * 0.72, zoom: 1.08, dur: 30 },
+          { en: m.mensaje - 18, x: vertical ? W * 0.55 : W * 0.6, y: vertical ? H * 0.58 : H * 0.72, zoom: 1.08, dur: 30 },
           { en: m.listo - 8, x: tel.x + tel.ancho / 2, y: tel.y + tel.alto * 0.8, zoom: 1.12, dur: 30 },
         ]}
       >
@@ -710,12 +993,19 @@ export const Envio: React.FC = () => {
           entrada={-30}
           giros={[{ en: 0, y: 8, x: 3 }]}
           capturas={[
-            { src: "tel-registro.jpg", desde: 0 },
+            { src: "tel-pagos.jpg", desde: 0 },
+            { src: "tel-pagos-usd.jpg", desde: m.dolares + 2, fundido: true },
             { src: "tel-enviado.jpg", desde: m.toque + 6 },
             { src: "tel-listo.jpg", desde: m.listo - ANT },
           ]}
-          focos={[{ en: m.listo, x: 0.5, y: 0.95, zoom: 1.25 }]}
+          focos={[
+            { en: m.pagos - 8, x: 0.5, y: 0.88, zoom: 1.38, dur: 20 },
+            { en: m.toque - 16, x: 0.5, y: 0.86, zoom: 1.15, dur: 14 },
+            { en: m.toque + 8, x: 0.5, y: 0.5, zoom: 1, dur: 18 },
+            { en: m.listo, x: 0.5, y: 0.95, zoom: 1.25 },
+          ]}
         >
+          <Toque x={dolares.x} y={dolares.y} en={m.dolares - 2} tam={80 * u} />
           <Toque x={boton.x} y={boton.y} en={m.toque} tam={110 * u} />
         </Telefono>
         <div
@@ -736,18 +1026,29 @@ export const Envio: React.FC = () => {
             <span style={{ width: 26 * u, height: 26 * u, borderRadius: "50%", background: "#25A35A", display: "grid", placeItems: "center", color: "#fff", fontSize: 16 * u }}>✓</span>
             WhatsApp · San Benito · ahora
           </div>
-          <div style={{ marginTop: 10 * u, fontSize: 28 * u, lineHeight: 1.4 }}>Hola Ana, tu pedido N.º 261129-001 ya está listo. Podés pasar a retirarlo. ¡Gracias por elegirnos!</div>
+          <div style={{ marginTop: 10 * u, fontSize: 28 * u, lineHeight: 1.4 }}>Hola Ana, tu pedido N.º 261202-001 ya está listo. Podés pasar a retirarlo. ¡Gracias por elegirnos!</div>
         </div>
       </Camara>
       <div style={{ position: "absolute", transform: `translateY(${empuje(f, m.mensaje - ANT, -30 * u)}px)`, ...(vertical ? { left: 85 * u, top: 150 * u, width: W - 170 * u } : { left: W * 0.47, top: H / 2 - 280 * u, width: 800 * u }) }}>
           <Bloque
-            paso="03 · Envialo"
-            titulo={["Lo enviás", "y te avisamos."]}
+            paso="03 · Pagá y envialo"
+            titulo={["Elegí cómo pagás", "y te avisamos."]}
             sub="Sin cuentas ni contraseñas. El pedido llega al negocio con tus datos."
             claro
-            desde={m.toque - 10}
+            desde={m.pagos - 14}
             ancho={vertical ? W - 170 * u : 760 * u}
             estilo={{ position: "relative" }}
+          />
+          <Etiquetas
+            claro
+            elegido={1}
+            items={[
+              { texto: "Efectivo", en: m.pagos + 10 },
+              { texto: "Dólares", en: m.dolares - ANT },
+              { texto: "Transferencia", en: m.dolares + 18 },
+              { texto: "Mercado Pago", en: m.dolares + 36 },
+            ]}
+            estilo={{ marginTop: 30 * u, maxWidth: vertical ? W - 170 * u : 760 * u }}
           />
           <Revelar texto="Listo para retirar." desde={m.listo - ANT} oro estilo={{ marginTop: 26 * u, fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 52 * u }} />
         </div>
@@ -1350,6 +1651,71 @@ export const Ubicacion: React.FC = () => {
   );
 };
 
+/* ================= 11 bis. Tu opinión ================= */
+
+export const Opiniones: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.opiniones;
+  const { alto, pos } = lugarTel(W, H, u, vertical);
+  const p5 = puntoTel(alto, Z.estrella5.x, Z.estrella5.y);
+  const pChip = puntoTel(alto, Z.chipAtencion.x, Z.chipAtencion.y);
+  const excelente = anim(f, m.estrellas + 26, 14);
+  return (
+    <Escena duracion={E.opiniones.dur} fondo={<FondoLapis deriva={E.opiniones.desde} />}>
+      <PolvoOro semilla="opiniones" cantidad={34} />
+      <Telefono
+        alto={alto}
+        estilo={pos}
+        entrada={m.pregunta - 18}
+        giros={[{ en: m.estrellas, y: -6, x: 2 }]}
+        capturas={[
+          { src: "tel-opinion.jpg", desde: 0 },
+          { src: "tel-opinion-5.jpg", desde: m.estrellas + 4, fundido: true },
+          { src: "tel-opinion-chips.jpg", desde: m.gusto - ANT - 6 },
+          { src: "tel-opinion-gracias.jpg", desde: m.mejorar + 34 },
+        ]}
+        focos={[
+          { en: m.estrellas - 14, x: 0.6, y: 0.48, zoom: 1.3, dur: 16 },
+          { en: m.gusto - 10, x: 0.4, y: 0.3, zoom: 1.12, dur: 18 },
+          { en: m.mejorar + 34, x: 0.5, y: 0.5, zoom: 1, dur: 18 },
+        ]}
+      >
+        <Toque x={p5.x} y={p5.y} en={m.estrellas - 2} tam={80 * u} />
+        <Toque x={pChip.x} y={pChip.y} en={m.gusto - 2} tam={80 * u} />
+      </Telefono>
+      <div style={{ position: "absolute", ...(vertical ? { left: 85 * u, top: 150 * u, width: W - 170 * u } : { left: 130 * u, top: H / 2 - 300 * u, width: 700 * u }) }}>
+        <Bloque
+          paso="Tu opinión"
+          titulo={["Contanos", "qué te pareció."]}
+          sub={vertical ? undefined : "Estrellas, lo que más te gustó y lo que podemos mejorar. Lo lee el dueño."}
+          desde={m.pregunta - 12}
+          ancho={vertical ? W - 170 * u : 700 * u}
+          estilo={{ position: "relative" }}
+        />
+        <div style={{ marginTop: (vertical ? 30 : 40) * u, display: "flex", alignItems: "center", gap: 24 * u, flexWrap: "wrap" }}>
+          <Estrellas en={m.estrellas - ANT} tam={(vertical ? 92 : 104) * u} gap={10 * u} />
+          <span style={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 54 * u, color: C.oroClaro, opacity: excelente, transform: `translateX(${(1 - excelente) * -20 * u}px)` }}>
+            ¡Excelente!
+          </span>
+        </div>
+        {!vertical && (
+          <div style={{ marginTop: 34 * u, display: "flex", flexDirection: "column", gap: 16 * u }}>
+            <Etiquetas
+              elegido={0}
+              items={[
+                { texto: "Lo mejor: la atención", en: m.gusto - ANT },
+                { texto: "Los precios", en: m.gusto + 6 },
+              ]}
+            />
+            <Etiquetas elegido={0} items={[{ texto: "Para mejorar: los horarios", en: m.mejorar - ANT }]} />
+          </div>
+        )}
+      </div>
+    </Escena>
+  );
+};
+
 /* ================= 12. Cierre ================= */
 
 export const Cierre: React.FC = () => {
@@ -1390,26 +1756,29 @@ export const Cierre: React.FC = () => {
             );
           })}
         </div>
-        {/* "¡Entrá ya y conocé la nueva página!": la invitación aparece cuando la voz la dice */}
+        {/* "¡Entrá ya a…!": la invitación y la dirección de la página aparecen cuando la voz las dice */}
+        <Aparece desde={Math.max(m.cta - ANT, base + 30)} estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 50 * u, color: C.oroClaro, marginTop: 40 * u }}>
+          ¡Entrá ya!
+        </Aparece>
         <Aparece
-          desde={Math.max(m.cta - ANT, base + 40)}
+          desde={Math.max(m.url - ANT, base + 40)}
           estilo={{
             fontFamily: F.texto,
             fontWeight: 600,
-            fontSize: 34 * u,
+            fontSize: (vertical ? 38 : 42) * u,
             color: C.lapisNoche,
-            marginTop: 44 * u,
-            letterSpacing: "0.02em",
-            padding: `${16 * u}px ${40 * u}px`,
+            marginTop: 18 * u,
+            letterSpacing: "0.01em",
+            padding: `${18 * u}px ${44 * u}px`,
             borderRadius: 999,
             backgroundImage: `linear-gradient(105deg, ${C.oroSombra} 0%, ${C.oro} 24%, ${C.oroClaro} 46%, ${C.oro} 70%, ${C.oroSombra} 100%)`,
             boxShadow: `0 ${14 * u}px ${30 * u}px -${10 * u}px rgba(0,0,0,0.55)`,
           }}
         >
-          ¡Entrá y conocé la nueva página!
+          san-benito-web.netlify.app
         </Aparece>
         <Aparece
-          desde={Math.max(m.cta - ANT, base + 40) + 16}
+          desde={Math.max(m.url - ANT, base + 40) + 18}
           estilo={{ fontFamily: F.texto, fontSize: 28 * u, lineHeight: 1.6, color: "rgba(247,243,234,0.72)", marginTop: 22 * u, display: "flex", flexDirection: vertical ? "column" : "row", gap: vertical ? 0 : 30 * u, alignItems: "center" }}
         >
           <span>Las Catitas · Emilio Civit 93</span>

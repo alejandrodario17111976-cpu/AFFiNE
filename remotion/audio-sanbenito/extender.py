@@ -13,7 +13,7 @@ largo = L["duracion"] / L["fps"]
 musica, _ = read_wav(os.path.join(AQUI, "musica.wav"))
 n = ns(COMPAS)
 extra = int(round((largo - musica.shape[1] / SR) / COMPAS))
-extra = max(0, min(10, extra))
+extra = max(0, min(24, extra))
 desde, hasta = 12 * n, 18 * n  # compases 13 a 18
 # se repiten los compases 13 a 18 (y otra vez desde el 13 si hace falta más)
 bloque = musica[:, desde:hasta]

@@ -126,6 +126,11 @@ def efectos():
     eventos.append((en("catalogo", "ultimo", -4), "pestana", -10))
     for momento in ("toque1", "toque2"):
         eventos += [(en("buscar", momento, -1), "menu", -12), (en("buscar", momento, 2), "agregar", -8), (en("buscar", momento, 24), "vista", -12)]
+    # Ficha del producto: toque en el nombre, se abre, dos toques en «+» y «Agregar al ticket»
+    eventos += [(en("ficha", "ficha", -15), "menu", -11), (en("ficha", "ficha", -6), "vista", -12)]
+    eventos += [(en("ficha", "cantidad", -7), "mas", -12), (en("ficha", "cantidad", 3), "mas", -12), (en("ficha", "cantidad", 17), "agregar", -8)]
+    # Seguir comprando: toque, vuelve a los productos y el ticket guardado brilla
+    eventos += [(en("seguir", "toque", -1), "menu", -11), (en("seguir", "toque", 8), "vista", -13), (en("seguir", "espera", -4), "brillo", -12)]
     eventos.append((en("ticket", "imprime", -12), "ticket-abrir", -10))
     for k in range(3):
         eventos.append((en("ticket", "imprime", -4 + k * 30), "impresion", -7))
@@ -133,6 +138,7 @@ def efectos():
     for momento in ("nombre", "dni", "celular", "domicilio"):
         eventos.append((en("registro", momento, -2), "mas", -14))
     eventos.append((en("registro", "guardado", -2), "registro", -9))
+    eventos += [(en("envio", "pagos", -2), "pestana", -12), (en("envio", "dolares", -3), "menu", -11)]
     eventos += [(en("envio", "toque", -1), "menu", -11), (en("envio", "toque", 6), "pedido", -6), (en("envio", "mensaje", -2), "nuevo", -10), (en("envio", "listo", -2), "listo", -7)]
     # AGL · Pedidos: llega el pedido, se mira el ticket y un toque lo marca listo
     eventos += [(en("pedidos", "llega", -2), "nuevo", -9), (en("pedidos", "datos", -4), "vista", -12), (en("pedidos", "toque", -1), "menu", -11), (en("pedidos", "toque", 4), "listo", -8)]
@@ -142,6 +148,11 @@ def efectos():
     eventos.append((en("temas", "fecha", -4), "pestana", -11))
     eventos.append((en("temas", "fiesta", -2), "listo", -12))
     eventos += [(en("negocio", "precios", -2), "vista", -12), (en("negocio", "fotos", -4), "nuevo", -11), (en("negocio", "recorte", -4), "registro", -12), (en("negocio", "tres", -6), "mas", -10)]
+    # Tu opinión: las cinco estrellas se encienden una tras otra, y los toques en lo mejor y lo que hay que mejorar
+    eventos.append((en("opiniones", "estrellas", -6), "brillo", -10))
+    for k in range(5):
+        eventos.append((en("opiniones", "estrellas", -2 + k * 5), "mas", -15))
+    eventos += [(en("opiniones", "gusto", -3), "pestana", -11), (en("opiniones", "mejorar", -3), "pestana", -11), (en("opiniones", "mejorar", 34), "listo", -13)]
     for momento in ("pinA", "pinB"):
         eventos.append((en("ubicacion", momento, 8), "pestana", -6))
 
@@ -152,6 +163,7 @@ def efectos():
     eventos.append((en("cierre", "letras", -6), "impacto", -6))
     eventos.append((en("cierre", "letras", 0), "brillo", -9))
     eventos.append((en("cierre", "cta", -2), "brillo", -11))
+    eventos.append((en("cierre", "url", -4), "brillo", -10))
     eventos.append((en("negocio", "fotos", 0), "obturador", -8))
 
     sintes = {"caja": caja_registradora, "brillo": brillo, "impacto": impacto, "obturador": obturador}

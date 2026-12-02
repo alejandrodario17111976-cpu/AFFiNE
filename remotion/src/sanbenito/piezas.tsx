@@ -71,7 +71,8 @@ function camaraPantalla(f: number, focos: Foco[] | undefined) {
 
 export const Telefono: React.FC<{
   alto: number;
-  capturas: { src: string; desde: number }[];
+  /** fundido: la pantalla cambia apenas (por ejemplo, un número), así que aparece sin empujar a la anterior. */
+  capturas: { src: string; desde: number; fundido?: boolean }[];
   estilo?: React.CSSProperties;
   children?: React.ReactNode;
   entrada?: number;
@@ -230,9 +231,9 @@ export const Telefono: React.FC<{
             >
               {capturas.map((c, i) => {
                 // cada pantalla nueva entra empujando hacia arriba a la anterior
-                const entra = i === 0 ? 1 : anim(f, c.desde, 14, 0, 1, SUAVE);
+                const entra = i === 0 ? 1 : anim(f, c.desde, c.fundido ? 8 : 14, 0, 1, SUAVE);
                 const siguiente = capturas[i + 1];
-                const sale = siguiente ? anim(f, siguiente.desde, 14, 0, 1, SUAVE) : 0;
+                const sale = siguiente && !siguiente.fundido ? anim(f, siguiente.desde, 14, 0, 1, SUAVE) : 0;
                 return (
                   <Img
                     key={c.src}
@@ -244,8 +245,9 @@ export const Telefono: React.FC<{
                       height: "100%",
                       objectFit: "cover",
                       objectPosition: "top",
-                      transform: `translateY(${(1 - entra) * 18 - sale * 10}%)`,
-                      clipPath: i === 0 ? undefined : `inset(${(1 - entra) * 100}% 0 0 0)`,
+                      transform: c.fundido ? `translateY(${-sale * 10}%)` : `translateY(${(1 - entra) * 18 - sale * 10}%)`,
+                      clipPath: i === 0 || c.fundido ? undefined : `inset(${(1 - entra) * 100}% 0 0 0)`,
+                      opacity: c.fundido ? entra : 1,
                     }}
                   />
                 );

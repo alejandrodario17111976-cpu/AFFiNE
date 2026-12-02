@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { scale, spring, transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { NOMBRES_PAGO, type Afiche, type Tienda } from "@/lib/tipos";
 import { enlaceMapa, estaEnOferta, formatearPrecio, urlMedio } from "@/lib/formato";
-import Valoracion, { type EnvioValoracion } from "./Valoracion";
+import Valoracion, { EnlaceOpinion, type EnvioValoracion } from "./Valoracion";
 import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import TarjetaProducto from "./TarjetaProducto";
@@ -223,9 +223,7 @@ export function Pie({
                   {negocio.horarios}
                 </p>
               )}
-              <div id="valoracion" className="mt-4 border-t border-marfil/10 pt-5">
-                <Valoracion negocio={negocio} envio={envioValoraciones} tono="oscuro" />
-              </div>
+              <EnlaceOpinion tono="oscuro" />
             </Columna>
           )}
           {hayContacto && (
@@ -299,6 +297,10 @@ export function Pie({
             </Columna>
           )}
         </div>
+
+        <section id="opinion" aria-label="Tu opinión" className="mt-16 scroll-mt-24 md:mt-20">
+          <Valoracion negocio={negocio} envio={envioValoraciones} tono="oscuro" />
+        </section>
       </div>
       <div className="mx-auto mt-20 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-marfil/10 px-4 py-6 text-sm text-marfil/50 md:px-8">
         <span>

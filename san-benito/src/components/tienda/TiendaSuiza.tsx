@@ -17,7 +17,7 @@ import { useCarrito } from "./carrito";
 import { listaAvisos } from "./Avisos";
 import { useTemporada } from "./Temporada";
 import { useFicha } from "./ficha";
-import Valoracion, { type EnvioValoracion } from "./Valoracion";
+import Valoracion, { EnlaceOpinion, type EnvioValoracion } from "./Valoracion";
 import { IconoBuscar, IconoCampana, IconoCerrar, IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
 
 /** El titular de la portada: el beneficio, en menos de 8 palabras. */
@@ -439,9 +439,7 @@ function Bento({
                   ))}
                 </ul>
                 {negocio.horarios && <p className="mt-6 border-t border-sz-linea pt-4 text-sm whitespace-pre-line text-sz-gris">{negocio.horarios}</p>}
-                <div id="valoracion" className="mt-6 border-t border-sz-linea pt-6">
-                  <Valoracion negocio={negocio} envio={envioValoraciones} tono="claro" />
-                </div>
+                <EnlaceOpinion tono="claro" />
               </article>
             </Revelar>
           )}
@@ -469,6 +467,13 @@ function Bento({
               </article>
             </Revelar>
           )}
+
+          {/* Tu opinión: a lo ancho */}
+          <Revelar className="col-span-4 md:col-span-12">
+            <section id="opinion" aria-label="Tu opinión" className="scroll-mt-24">
+              <Valoracion negocio={negocio} envio={envioValoraciones} tono="claro" />
+            </section>
+          </Revelar>
         </div>
       </div>
     </section>

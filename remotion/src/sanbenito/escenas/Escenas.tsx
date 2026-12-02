@@ -978,7 +978,8 @@ export const Envio: React.FC = () => {
   const boton = puntoTel(tel.alto, Z.enviar.x, Z.enviar.y);
   const dolares = puntoTel(tel.alto, Z.usd.x, Z.usd.y);
   const aviso = anim(f, m.mensaje - ANT, 20);
-  const burbuja = vertical ? { right: 60 * u, top: H * 0.52, width: 640 * u } : { left: W * 0.47, top: H / 2 + 230 * u, width: 640 * u };
+  // En vertical la cámara se acerca al teléfono: la burbuja queda más adentro para no cortarse
+  const burbuja = vertical ? { right: 130 * u, top: H * 0.5, width: 560 * u } : { left: W * 0.47, top: H / 2 + 230 * u, width: 640 * u };
   return (
     <Escena duracion={E.envio.dur} fondo={<FondoMarfil />}>
       <Camara
@@ -1026,7 +1027,7 @@ export const Envio: React.FC = () => {
             <span style={{ width: 26 * u, height: 26 * u, borderRadius: "50%", background: "#25A35A", display: "grid", placeItems: "center", color: "#fff", fontSize: 16 * u }}>✓</span>
             WhatsApp · San Benito · ahora
           </div>
-          <div style={{ marginTop: 10 * u, fontSize: 28 * u, lineHeight: 1.4 }}>Hola Ana, tu pedido N.º 261202-001 ya está listo. Podés pasar a retirarlo. ¡Gracias por elegirnos!</div>
+          <div style={{ marginTop: 10 * u, fontSize: 28 * u, lineHeight: 1.4 }}>Hola Ana, ¡tu pedido ya está listo! Podés pasar a retirarlo cuando quieras. ¡Gracias por elegirnos!</div>
         </div>
       </Camara>
       <div style={{ position: "absolute", transform: `translateY(${empuje(f, m.mensaje - ANT, -30 * u)}px)`, ...(vertical ? { left: 85 * u, top: 150 * u, width: W - 170 * u } : { left: W * 0.47, top: H / 2 - 280 * u, width: 800 * u }) }}>
@@ -1048,9 +1049,11 @@ export const Envio: React.FC = () => {
               { texto: "Transferencia", en: m.dolares + 18 },
               { texto: "Mercado Pago", en: m.dolares + 36 },
             ]}
-            estilo={{ marginTop: 30 * u, maxWidth: vertical ? W - 170 * u : 760 * u }}
+            // En horizontal las cuatro entran en una fila, así la burbuja de WhatsApp no las pisa
+            estilo={{ marginTop: 30 * u, maxWidth: vertical ? W - 170 * u : 840 * u }}
           />
-          <Revelar texto="Listo para retirar." desde={m.listo - ANT} oro estilo={{ marginTop: 26 * u, fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 52 * u }} />
+          {/* En horizontal la burbuja de WhatsApp ocupa ese lugar */}
+          {vertical && <Revelar texto="Listo para retirar." desde={m.listo - ANT} oro estilo={{ marginTop: 26 * u, fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 52 * u }} />}
         </div>
     </Escena>
   );

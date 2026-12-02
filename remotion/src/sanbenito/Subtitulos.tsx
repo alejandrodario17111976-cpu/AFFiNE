@@ -45,6 +45,8 @@ export const Subtitulos: React.FC = () => {
           const s = spring({ frame: f - (w.d - 2), fps, config: { damping: 13, mass: 0.55, stiffness: 180 } });
           const activa = f >= w.d - 1 && f <= Math.max(w.h, w.d + 6);
           const dicha = f > w.h;
+          // Al resaltarse crece un poco; las palabras largas (como la dirección web) crecen menos
+          // para no pisar el espacio con la palabra de al lado
           return (
             <span
               key={i}
@@ -58,7 +60,7 @@ export const Subtitulos: React.FC = () => {
                 color: activa ? C.oroClaro : dicha ? "#FFFFFF" : "rgba(255,255,255,0.4)",
                 textShadow: activa ? `0 0 ${14 * u}px rgba(241,221,160,0.55)` : "0 2px 6px rgba(0,0,0,0.5)",
                 opacity: interpolate(s, [0, 1], [0.35, 1]),
-                transform: `translateY(${interpolate(s, [0, 1], [0.22 * tam, 0])}px) scale(${interpolate(s, [0, 1], [0.82, 1]) * (activa ? 1.06 : 1)})`,
+                transform: `translateY(${interpolate(s, [0, 1], [0.22 * tam, 0])}px) scale(${interpolate(s, [0, 1], [0.82, 1]) * (activa ? 1 + Math.min(0.06, 0.36 / w.t.length) : 1)})`,
               }}
             >
               {w.t}

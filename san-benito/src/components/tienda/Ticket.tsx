@@ -14,7 +14,7 @@ import { dniConPuntos } from "@/lib/clientes";
 import { FUENTE_TICKET } from "@/lib/fuentes";
 import { guardarUltimoPedido, useMiCliente, useUltimoPedido } from "@/lib/mis-datos";
 import { sonar } from "@/lib/sonidos";
-import { useSinDesplazamiento } from "@/lib/desplazamiento";
+import { irA, useSinDesplazamiento } from "@/lib/desplazamiento";
 import { NOMBRES_PAGO, type MetodoPago, type Pedido } from "@/lib/tipos";
 import { enDolares } from "@/lib/formato";
 import { textoPedido, useCarrito, type LineaTicket } from "./carrito";
@@ -22,7 +22,7 @@ import { lanzarConfeti } from "./Efectos";
 import { FormularioCliente } from "./MisDatos";
 import { useTemporada } from "./Temporada";
 import PrecioAnimado from "./PrecioAnimado";
-import { IconoCerrar, IconoCopiar, IconoMas, IconoMenos, IconoMensaje } from "./Iconos";
+import { IconoCerrar, IconoCopiar, IconoFlecha, IconoMas, IconoMenos, IconoMensaje } from "./Iconos";
 
 /** Código de barras Code 128 con el número de pedido (se puede escanear). */
 function CodigoBarras({ valor }: { valor: string }) {
@@ -84,7 +84,7 @@ function desdeCarrito(l: LineaTicket): LineaVista {
   };
 }
 
-function PanelTicket() {
+function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   useSinDesplazamiento();
   const { lineas, total, ahorro, unidades, cerrar, agregar, quitar, vaciar, precio, negocio, servicio } = useCarrito();
   const cliente = useMiCliente();
@@ -225,6 +225,12 @@ function PanelTicket() {
     const caja = botonCerrar.current?.closest("aside")?.getBoundingClientRect();
     lanzarConfeti(caja ? caja.left + caja.width / 2 : undefined, caja ? caja.top + caja.height * 0.6 : undefined);
     vaciar(false);
+  };
+
+  // Cierra el ticket y vuelve a los productos; lo que ya está en el ticket queda guardado
+  const seguirComprando = () => {
+    alSeguir();
+    cerrar();
   };
 
   const oculto = { transform: reducir ? "translateY(0%)" : "translateY(-102%)", opacity: reducir ? 0 : 1 };
@@ -551,15 +557,26 @@ function PanelTicket() {
                 <span />
               )}
               {enviado ? (
-                <button type="button" onClick={cerrar} className="cursor-pointer hover:text-marfil">
-                  Seguir comprando
-                </button>
+                <span />
               ) : (
                 <button type="button" onClick={() => vaciar()} className="cursor-pointer hover:text-marfil">
                   Vaciar ticket
                 </button>
               )}
             </div>
+
+            <BotonSeguir onClick={seguirComprando}>Seguir comprando</BotonSeguir>
+          </motion.div>
+        )}
+
+        {paso === "ticket" && !hayAlgo && (
+          <motion.div
+            className="mx-3 mb-3 rounded-2xl bg-lapis-noche/90 p-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] text-marfil shadow-flotante backdrop-blur"
+            initial={{ opacity: 0, transform: "translateY(12px)" }}
+            animate={{ opacity: 1, transform: "translateY(0px)", transition: { ...entrar, delay: 0.35 } }}
+            exit={{ opacity: 0, transition: salir }}
+          >
+            <BotonSeguir onClick={seguirComprando}>Ver los productos</BotonSeguir>
           </motion.div>
         )}
       </motion.aside>
@@ -567,8 +584,41 @@ function PanelTicket() {
   );
 }
 
+/** Botón para volver a la tienda sin perder el ticket. */
+function BotonSeguir({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  const presion = useTempoTransition(spring.press);
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      whileTap={{ scale: scale.press, transition: presion }}
+      className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-marfil/30 text-[15px] font-medium text-marfil transition-colors duration-150 hover:bg-white/10 active:bg-white/15"
+    >
+      <IconoFlecha className="rotate-180" />
+      {children}
+    </motion.button>
+  );
+}
+
 /** El carrito es un ticket de papel térmico que sale de la impresora, línea por línea. */
 export default function Ticket() {
   const { abierto } = useCarrito();
-  return <AnimatePresence>{abierto && <PanelTicket key="ticket" />}</AnimatePresence>;
+  const volver = useRef(false);
+  // Con "Seguir comprando", cuando el ticket terminó de cerrarse (y la página se puede mover otra vez)
+  // lleva a los productos, salvo que ya se estén viendo: así la persona sigue donde estaba.
+  const alCerrar = () => {
+    if (!volver.current) return;
+    volver.current = false;
+    requestAnimationFrame(() => {
+      const productos = document.getElementById("productos");
+      if (!productos) return;
+      const r = productos.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.5 || r.bottom < window.innerHeight * 0.5) irA(productos);
+    });
+  };
+  return (
+    <AnimatePresence onExitComplete={alCerrar}>
+      {abierto && <PanelTicket key="ticket" alSeguir={() => (volver.current = true)} />}
+    </AnimatePresence>
+  );
 }

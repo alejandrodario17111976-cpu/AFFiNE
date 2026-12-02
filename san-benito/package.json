@@ -33,6 +33,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@netlify/blobs": "8.2.0",
     "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",

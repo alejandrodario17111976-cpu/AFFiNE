@@ -79,6 +79,19 @@ if (process.env.SITIO_PUBLICO_URL) {
   // Tienda pública (GitHub Pages): documento completo, ícono y sin procesar con Jekyll
   writeFileSync(join(dist, "index.html"), documentoPublico(tienda, process.env.SITIO_PUBLICO_URL));
   writeFileSync(join(dist, ".nojekyll"), "");
+  // Función de Netlify que guarda las opiniones y arma el resumen del gráfico (con todo adentro:
+  // Netlify no tiene que instalar nada)
+  await build({
+    entryPoints: [join(aca, "funciones/opiniones.ts")],
+    bundle: true,
+    minify: true,
+    format: "esm",
+    platform: "node",
+    target: "node20",
+    outfile: join(dist, "netlify/functions/opiniones.mjs"),
+    logLevel: "warning",
+    tsconfig: join(raiz, "tsconfig.json"),
+  });
   cpSync(join(raiz, "src/app/favicon.ico"), join(dist, "favicon.ico"));
 } else {
   writeFileSync(join(dist, "index.html"), cuerpoPagina(tienda));

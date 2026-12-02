@@ -18,6 +18,7 @@ import { listaAvisos } from "./Avisos";
 import { useTemporada } from "./Temporada";
 import { useFicha } from "./ficha";
 import Valoracion, { EnlaceOpinion, type EnvioValoracion } from "./Valoracion";
+import InfografiaOpiniones from "./InfografiaOpiniones";
 import { IconoBuscar, IconoCampana, IconoCerrar, IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
 
 /** El titular de la portada: el beneficio, en menos de 8 palabras. */
@@ -474,6 +475,11 @@ function Bento({
               <Valoracion negocio={negocio} envio={envioValoraciones} tono="claro" />
             </section>
           </Revelar>
+          {envioValoraciones === "netlify" && (
+            <div className="col-span-4 md:col-span-12">
+              <InfografiaOpiniones tono="claro" con3D={false} />
+            </div>
+          )}
         </div>
       </div>
     </section>

@@ -8,6 +8,7 @@ import { NOMBRES_PAGO, type Afiche, type Tienda } from "@/lib/tipos";
 import { enlaceMapa, formatearPrecio, urlMedio } from "@/lib/formato";
 import Valoracion, { EnlaceOpinion, type EnvioValoracion } from "./Valoracion";
 import VitrinaOfertas from "./VitrinaOfertas";
+import InfografiaOpiniones from "./InfografiaOpiniones";
 import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import { IconoCamara, IconoCampana, IconoCerrar, IconoCorreo, IconoMensaje, IconoPago, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
@@ -268,6 +269,8 @@ export function Pie({
         <section id="opinion" aria-label="Tu opinión" className="mt-16 scroll-mt-24 md:mt-20">
           <Valoracion negocio={negocio} envio={envioValoraciones} tono="oscuro" />
         </section>
+        {/* Al final de todo: el resumen de las opiniones reales (solo donde se guardan, en Netlify) */}
+        {envioValoraciones === "netlify" && <InfografiaOpiniones tono="oscuro" con3D />}
       </div>
       <div className="mx-auto mt-20 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-marfil/10 px-4 py-6 text-sm text-marfil/50 md:px-8">
         <span>

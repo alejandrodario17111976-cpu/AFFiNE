@@ -3,7 +3,8 @@
 /*
  * "Tu opinión": el cliente califica de 1 a 5 estrellas, elige el local, marca qué fue lo mejor y qué
  * podemos mejorar, y si quiere cuenta qué opina del negocio y qué cambiaría o agregaría.
- *  - En la tienda pública (Netlify) llega a Netlify → Formularios → "valoraciones".
+ *  - En la tienda pública (Netlify) se guarda con la función /api/opiniones (Blobs, almacén
+ *    "opiniones", que también arma el gráfico) y llega a Netlify → Formularios → "valoraciones".
  *  - En las otras versiones (y si Netlify falla) se manda por WhatsApp al negocio.
  * No se muestra ningún promedio inventado: solo se juntan opiniones de verdad.
  */
@@ -12,13 +13,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 import type { Negocio } from "@/lib/tipos";
+import { A_MEJORAR, EVENTO_OPINION, LO_MEJOR, RUTA_OPINIONES, TEXTOS_ESTRELLAS, type OpinionNueva, type ResumenOpiniones } from "@/lib/opiniones";
 
 export type EnvioValoracion = "netlify" | "whatsapp";
 type Tono = "oscuro" | "claro";
 
-const TEXTOS = ["Tocá una estrella", "Muy mala", "Mala", "Buena", "Muy buena", "¡Excelente!"];
-const LO_MEJOR = ["La atención", "Los precios", "Las ofertas", "La variedad", "La rapidez", "La calidad", "El orden y la limpieza", "La página web"];
-const A_MEJORAR = ["La atención", "Los precios", "La variedad", "Los tiempos del pedido", "Los horarios", "El orden y la limpieza", "La página web", "Envío a domicilio"];
+const TEXTOS = TEXTOS_ESTRELLAS;
 const CLAVE = "san-benito-valoracion";
 const FORMULARIO = "valoraciones";
 const CURVA = [0.16, 1, 0.3, 1] as const;
@@ -72,7 +72,7 @@ function Facetas({ paleta, brillo, id }: { paleta: Paleta; brillo: boolean; id: 
   );
 }
 
-function Estrella3D({ llena, tono, className = "" }: { llena: boolean; tono: Tono; className?: string }) {
+export function Estrella3D({ llena, tono, className = "" }: { llena: boolean; tono: Tono; className?: string }) {
   const id = useId().replace(/:/g, "");
   const reducir = useShouldReduceMotion();
   return (
@@ -162,7 +162,7 @@ function Chips({
   tono,
 }: {
   titulo: string;
-  opciones: string[];
+  opciones: readonly string[];
   elegidas: string[];
   cambiar: (v: string[]) => void;
   tono: Tono;
@@ -233,6 +233,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
   const [opinion, setOpinion] = useState("");
   const [cambios, setCambios] = useState("");
   const [nombre, setNombre] = useState("");
+  const trampa = useRef<HTMLInputElement>(null);
   const [estado, setEstado] = useState<"eligiendo" | "enviando" | "listo" | "error">("eligiendo");
   const [aviso, setAviso] = useState(false);
   const [previa, setPrevia] = useState<Previa | null>(null);
@@ -289,26 +290,51 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
       return;
     }
     setEstado("enviando");
-    try {
-      const r = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          "form-name": FORMULARIO,
-          "bot-field": "",
-          estrellas: String(estrellas),
-          sucursal: sucursal || "Sin especificar",
-          lo_mejor: mejor.join(", "),
-          a_mejorar: mejorar.join(", "),
-          opinion: opinion.trim(),
-          cambios: cambios.trim(),
-          nombre: nombre.trim(),
-        }).toString(),
-      });
+    const datos: OpinionNueva = {
+      estrellas,
+      sucursal: sucursal || "Sin especificar",
+      lo_mejor: mejor,
+      a_mejorar: mejorar,
+      opinion: opinion.trim(),
+      cambios: cambios.trim(),
+      nombre: nombre.trim(),
+    };
+    // Va a los dos lados: a la función (que la cuenta para el gráfico) y a Formularios de Netlify
+    // (donde el dueño la lee). Con que llegue a uno, ya está.
+    const funcion = fetch(RUTA_OPINIONES, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...datos, "bot-field": trampa.current?.value ?? "" }),
+    }).then(async (r) => {
+      const res = (await r.json().catch(() => null)) as { resumen?: ResumenOpiniones } | null;
+      if (r.status === 429) return "tope";
       if (!r.ok) throw new Error(String(r.status));
+      if (res?.resumen) window.dispatchEvent(new CustomEvent(EVENTO_OPINION, { detail: res.resumen }));
+      return "ok";
+    });
+    const formulario = fetch("/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        "form-name": FORMULARIO,
+        "bot-field": trampa.current?.value ?? "",
+        estrellas: String(estrellas),
+        sucursal: datos.sucursal,
+        lo_mejor: mejor.join(", "),
+        a_mejorar: mejorar.join(", "),
+        opinion: datos.opinion,
+        cambios: datos.cambios,
+        nombre: datos.nombre,
+      }).toString(),
+    }).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return "ok";
+    });
+    const [f, n] = await Promise.allSettled([funcion, formulario]);
+    if (f.status === "fulfilled" || n.status === "fulfilled") {
       recordar();
       setEstado("listo");
-    } catch {
+    } else {
       setEstado("error");
     }
   };
@@ -495,7 +521,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
                 />
               </label>
               {/* Trampa para robots: las personas no la ven */}
-              <input name="bot-field" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+              <input ref={trampa} name="bot-field" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
               <div className="flex flex-col gap-3">
                 <button

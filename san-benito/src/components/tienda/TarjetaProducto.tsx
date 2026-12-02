@@ -13,6 +13,7 @@ import { LucesTienda, Producto3D, SombraSuelo } from "@/components/escena/Produc
 import type { Interaccion } from "@/components/escena/compartido";
 import { useCarrito } from "./carrito";
 import { IconoMas, IconoMenos } from "./Iconos";
+import { useFicha } from "./ficha";
 
 /**
  * Si el elemento está en pantalla o cerca. Con cientos de productos, solo los que se ven
@@ -98,13 +99,20 @@ export function Vista3D({ producto, className = "" }: { producto: Producto; clas
 /** Fila compacta para la vista de lista: foto, nombre, precio y botones, sin 3D. */
 export function FilaProducto({ producto }: { producto: Producto }) {
   const { agregar, quitar, cantidadDe, precio } = useCarrito();
+  const { abrir } = useFicha();
   const cantidad = cantidadDe(producto.id);
   const presion = useTempoTransition(spring.press);
   const off = descuento(producto);
   const promo = producto.promos.find((p) => p.precio < p.cantidad * producto.precio);
   return (
     <article className="flex items-center gap-3 rounded-xl border border-tinta/8 bg-papel py-2 pr-2 pl-2 md:gap-4 md:pr-3">
-      <div className="escenario-producto relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_50%_30%,var(--color-papel),var(--color-crema))] md:size-20">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={() => abrir(producto.id)}
+        className="escenario-producto relative grid size-16 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_50%_30%,var(--color-papel),var(--color-crema))] md:size-20"
+      >
         {producto.imagen ? (
           // eslint-disable-next-line @next/next/no-img-element -- foto recortada servida desde /medios
           <img
@@ -119,9 +127,13 @@ export function FilaProducto({ producto }: { producto: Producto }) {
             {producto.nombre.slice(0, 1)}
           </span>
         )}
-      </div>
+      </button>
       <div className="min-w-0 flex-1">
-        <h3 className="text-[15px] leading-snug font-medium text-tinta">{producto.nombre}</h3>
+        <h3 className="text-[15px] leading-snug font-medium text-tinta">
+          <button type="button" onClick={() => abrir(producto.id)} className="cursor-pointer text-left hover:underline hover:decoration-tinta/30 hover:underline-offset-4">
+            {producto.nombre}
+          </button>
+        </h3>
         <p className="text-sm text-tinta-3">
           {producto.presentacion}
           {promo && (
@@ -229,6 +241,7 @@ export function Promos({ producto }: { producto: Producto }) {
 
 export default function TarjetaProducto({ producto, categoria }: { producto: Producto; categoria?: Categoria }) {
   const { agregar, quitar, cantidadDe } = useCarrito();
+  const { abrir } = useFicha();
   const cantidad = cantidadDe(producto.id);
   const off = descuento(producto);
   const presion = useTempoTransition(spring.press);
@@ -236,7 +249,11 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
 
   return (
     <article className="tarjeta-producto group relative flex h-full flex-col rounded-2xl border border-tinta/8 bg-papel p-2 shadow-suave transition-[transform,box-shadow] duration-300 ease-sb [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-flotante">
-      <div className="escenario-producto relative aspect-[4/5] overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_50%_20%,var(--color-papel),var(--color-crema))]">
+      {/* Tocar la foto abre la ficha del producto (con el teclado, el nombre hace lo mismo) */}
+      <div
+        onClick={() => abrir(producto.id)}
+        className="escenario-producto relative aspect-[4/5] cursor-pointer overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_50%_20%,var(--color-papel),var(--color-crema))]"
+      >
         <Vista3D producto={producto} className="h-full w-full" />
         <div className="absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2">
           {categoria ? <span className="text-xs text-tinta-3">{categoria.nombre}</span> : <span />}
@@ -258,7 +275,15 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
 
       <div className="relative z-20 flex flex-1 flex-col gap-3 px-2 pt-4 pb-2">
         <div className="flex-1">
-          <h3 className="text-[17px] leading-snug font-medium text-tinta">{producto.nombre}</h3>
+          <h3 className="text-[17px] leading-snug font-medium text-tinta">
+            <button
+              type="button"
+              onClick={() => abrir(producto.id)}
+              className="cursor-pointer text-left decoration-tinta/30 underline-offset-4 hover:underline"
+            >
+              {producto.nombre}
+            </button>
+          </h3>
           {producto.presentacion && <p className="mt-0.5 text-sm text-tinta-3">{producto.presentacion}</p>}
           {producto.descripcion && <p className="mt-2 text-sm leading-snug text-tinta-2">{producto.descripcion}</p>}
         </div>

@@ -16,6 +16,7 @@ import { irA } from "@/lib/desplazamiento";
 import { useCarrito } from "./carrito";
 import { listaAvisos } from "./Avisos";
 import { useTemporada } from "./Temporada";
+import { useFicha } from "./ficha";
 import { IconoBuscar, IconoCampana, IconoCerrar, IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
 
 /** El titular de la portada: el beneficio, en menos de 8 palabras. */
@@ -272,6 +273,7 @@ function Bento({
   const conPromo = visibles.find((p) => p.promos.some((x) => x.precio < x.cantidad * p.precio));
   const avisos = listaAvisos(negocio.avisos);
   const pagos = negocio.pagos ?? [];
+  const { abrir } = useFicha();
   const tile = "rounded-lg p-6 md:p-8";
 
   return (
@@ -294,9 +296,14 @@ function Bento({
                 <div className="mt-6 grid flex-1 grid-cols-2 gap-4 md:mt-8 md:grid-cols-3 md:gap-6">
                   {ofertas.slice(0, 3).map((p, i) => (
                     <div key={p.id} className={`flex flex-col ${i === 2 ? "hidden md:flex" : ""}`}>
-                      <div className="flex aspect-square items-center justify-center rounded-lg bg-white p-4">
+                      <button
+                        type="button"
+                        onClick={() => abrir(p.id)}
+                        aria-label={`Ver ${p.nombre}`}
+                        className="flex aspect-square cursor-pointer items-center justify-center rounded-lg bg-white p-4 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+                      >
                         <Foto producto={p} className="h-full w-full" />
-                      </div>
+                      </button>
                       <p className="mt-4 line-clamp-2 text-[15px] leading-snug">{p.nombre}</p>
                       <p className="mt-2 text-xl font-semibold tabular-nums">
                         {f(p.precio)}
@@ -466,12 +473,19 @@ function Bento({
 
 function TarjetaSuiza({ producto }: { producto: Producto }) {
   const { negocio } = useCarrito();
+  const { abrir } = useFicha();
   const f = (v: number) => formatearPrecio(v, negocio);
   const off = descuento(producto);
   const promo = producto.promos.find((x) => x.precio < x.cantidad * producto.precio);
   return (
     <article className="flex h-full flex-col">
-      <div className="relative flex aspect-square items-center justify-center rounded-lg bg-sz-superficie p-6">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={() => abrir(producto.id)}
+        className="relative flex aspect-square cursor-pointer items-center justify-center rounded-lg bg-sz-superficie p-6 transition-colors duration-150 hover:bg-sz-linea active:bg-[#d6d6d6]"
+      >
         <Foto producto={producto} className="h-full w-full" />
         {(off > 0 || estaEnOferta(producto)) && (
           <span className="absolute top-2 left-2 rounded-full bg-sz-acento px-2 py-0.5 text-xs font-semibold text-white">
@@ -479,8 +493,12 @@ function TarjetaSuiza({ producto }: { producto: Producto }) {
           </span>
         )}
         {producto.fotoIlustrativa && <span className="absolute right-2 bottom-2 text-[11px] text-sz-gris">Imagen ilustrativa</span>}
-      </div>
-      <h3 className="mt-4 line-clamp-2 text-[15px] leading-snug font-medium [overflow-wrap:anywhere]">{producto.nombre}</h3>
+      </button>
+      <h3 className="mt-4 line-clamp-2 text-[15px] leading-snug font-medium [overflow-wrap:anywhere]">
+        <button type="button" onClick={() => abrir(producto.id)} className="cursor-pointer text-left decoration-sz-tinta/30 underline-offset-4 hover:underline active:text-sz-acento">
+          {producto.nombre}
+        </button>
+      </h3>
       {producto.presentacion && <p className="mt-1 text-sm text-sz-gris">{producto.presentacion}</p>}
       <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
         <span className="text-lg font-semibold tabular-nums">{f(producto.precio)}</span>

@@ -22,6 +22,8 @@ import Ticket from "./Ticket";
 import { estiloTemporada, ParticulasTemporada, ProveedorTemporada, useTemporada } from "./Temporada";
 import { Chispas, Marquesina } from "./Detalles";
 import TiendaSuiza from "./TiendaSuiza";
+import FichaProducto from "./FichaProducto";
+import { ProveedorFicha } from "./ficha";
 
 /** La raíz de la tienda: lleva la marca, la fecha especial (data-temporada y sus colores) y el tema. */
 function Raiz({ estilo, children, refRaiz }: { estilo: React.CSSProperties; children: React.ReactNode; refRaiz: React.RefObject<HTMLDivElement | null> }) {
@@ -91,6 +93,7 @@ export default function Tienda({
   const { negocio, productos, apariencia, secciones, textos, afiches } = tienda;
   const marca = useMemo(() => marca3D(apariencia), [apariencia]);
   const suizo = apariencia.estilo === "suizo";
+  const existeProducto = useCallback((id: string) => productos.some((p) => p.id === id && p.visible), [productos]);
   const fuentesListas = useFuentesListas(marca.titulos, marca.texto);
 
   // Scroll suave con inercia en computadoras (en el celular queda el nativo).
@@ -163,12 +166,15 @@ export default function Tienda({
         <ProveedorMarca value={marca}>
           <CarritoProvider productos={productos} negocio={negocio} servicio={servicio}>
             <ProveedorTemporada eleccion={apariencia.temporada}>
-              <RaizSuiza destacado={apariencia.colorDestacado}>
-                <TiendaSuiza tienda={tienda} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} />
-                <Ticket />
-                <EstadoMiPedido />
-                <CapaEfectos />
-              </RaizSuiza>
+              <ProveedorFicha existe={existeProducto}>
+                <RaizSuiza destacado={apariencia.colorDestacado}>
+                  <TiendaSuiza tienda={tienda} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} />
+                  <FichaProducto tienda={tienda} />
+                  <Ticket />
+                  <EstadoMiPedido />
+                  <CapaEfectos />
+                </RaizSuiza>
+              </ProveedorFicha>
             </ProveedorTemporada>
           </CarritoProvider>
         </ProveedorMarca>
@@ -181,6 +187,7 @@ export default function Tienda({
       <ProveedorMarca value={marca}>
         <CarritoProvider productos={productos} negocio={negocio} servicio={servicio}>
           <ProveedorTemporada eleccion={apariencia.temporada}>
+          <ProveedorFicha existe={existeProducto}>
           <Raiz refRaiz={raiz} estilo={estiloMarca(apariencia)}>
             <a
               href="#productos"
@@ -199,6 +206,7 @@ export default function Tienda({
               {secciones.comoComprar && <ComoComprar tienda={tienda} />}
             </main>
             <Pie tienda={tienda} vistaPrevia={vistaPrevia} enlaceAgl={enlaceAgl} />
+            <FichaProducto tienda={tienda} />
             <Ticket />
             <EstadoMiPedido />
             <CapaEfectos />
@@ -206,6 +214,7 @@ export default function Tienda({
             <Chispas />
             {fuentesListas && <Escena3D />}
           </Raiz>
+          </ProveedorFicha>
           </ProveedorTemporada>
         </CarritoProvider>
       </ProveedorMarca>

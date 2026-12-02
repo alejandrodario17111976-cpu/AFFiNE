@@ -33,6 +33,8 @@ interface ValorCarrito {
   unidades: number;
   cantidadDe: (id: string) => number;
   agregar: (id: string) => void;
+  /** Suma varias unidades de una vez (la ficha del producto). */
+  sumar: (id: string, cantidad: number) => void;
   quitar: (id: string) => void;
   vaciar: (conSonido?: boolean) => void;
   abierto: boolean;
@@ -151,6 +153,10 @@ export function CarritoProvider({
     agregar: (id) => {
       sonar("agregar");
       cambiar(id, 1);
+    },
+    sumar: (id, cantidad) => {
+      sonar("agregar");
+      cambiar(id, cantidad);
     },
     quitar: (id) => {
       sonar("quitar");

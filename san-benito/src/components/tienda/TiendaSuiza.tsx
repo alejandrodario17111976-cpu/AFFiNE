@@ -105,17 +105,18 @@ function Contador({ producto, oscuro = false }: { producto: Producto; oscuro?: b
 type Agl = { hrefAgl?: string; onAgl?: () => void };
 
 function EnlaceAgl({ hrefAgl, onAgl, className }: Agl & { className: string }) {
-  if (onAgl)
-    return (
-      <button type="button" onClick={onAgl} className={`cursor-pointer ${className}`}>
-        AGL
-      </button>
-    );
+  // En la tienda pública, AGL lleva a claude.ai (el único lugar donde guarda); si no, se abre acá
   if (hrefAgl)
     return (
       <a href={hrefAgl} className={className}>
         AGL
       </a>
+    );
+  if (onAgl)
+    return (
+      <button type="button" onClick={onAgl} className={`cursor-pointer ${className}`}>
+        AGL
+      </button>
     );
   return null;
 }

@@ -207,7 +207,11 @@ function normalizarCategoria(v: unknown, i: number): Categoria {
   if (!ID.test(id)) throw new ErrorDatos(`El código de la categoría "${nombre}" no es válido.`);
   const col = (COLORES_VIEJOS[c.color as string] ?? c.color) as ColorCategoria;
   if (!COLORES_CATEGORIA.includes(col)) throw new ErrorDatos(`La categoría "${nombre}" tiene un color inválido.`);
-  return { id, nombre, color: col };
+  // Días en que se vende (0 = domingo … 6 = sábado); sin días o con los siete, se vende siempre
+  const dias = Array.isArray(c.dias)
+    ? [...new Set((c.dias as unknown[]).filter((d): d is number => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6))].sort()
+    : [];
+  return dias.length > 0 && dias.length < 7 ? { id, nombre, color: col, dias } : { id, nombre, color: col };
 }
 
 function normalizarProducto(v: unknown, i: number, categorias: Set<string>): Producto {

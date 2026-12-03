@@ -19,6 +19,7 @@ import { useTemporada } from "./Temporada";
 import { useFicha } from "./ficha";
 import Valoracion, { EnlaceOpinion, type EnvioValoracion } from "./Valoracion";
 import InfografiaOpiniones from "./InfografiaOpiniones";
+import EspecialDelDia from "./EspecialDelDia";
 import { IconoBuscar, IconoCampana, IconoCerrar, IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
 
 /** El titular de la portada: el beneficio, en menos de 8 palabras. */
@@ -725,10 +726,11 @@ function Pie({ tienda, agl }: { tienda: DatosTienda; agl: Agl }) {
 
 export default function TiendaSuiza({
   tienda,
+  especiales = [],
   hrefAgl,
   onAgl,
   envioValoraciones = "whatsapp",
-}: { tienda: DatosTienda; envioValoraciones?: EnvioValoracion } & Agl) {
+}: { tienda: DatosTienda; especiales?: Categoria[]; envioValoraciones?: EnvioValoracion } & Agl) {
   const [filtro, setFiltro] = useState("todas");
   const conteo = useMemo(() => {
     const m = new Map<string, number>();
@@ -751,6 +753,7 @@ export default function TiendaSuiza({
       <Encabezado nombre={tienda.negocio.nombre} agl={{ hrefAgl, onAgl }} />
       <main>
         <Portada tienda={tienda} irAProductos={irAProductos} />
+        {especiales.length > 0 && <EspecialDelDia tienda={tienda} categorias={especiales} />}
         <Bento tienda={tienda} conteo={conteo} verPasillo={verPasillo} envioValoraciones={envioValoraciones} />
         <Catalogo tienda={tienda} filtro={filtro} setFiltro={setFiltro} conteo={conteo} />
       </main>

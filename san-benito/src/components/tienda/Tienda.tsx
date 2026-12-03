@@ -9,6 +9,8 @@ import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import { iniciarDesplazamiento, irA } from "@/lib/desplazamiento";
 import { precargarSonidos } from "@/lib/sonidos";
 import Escena3D from "@/components/escena/Escena3D";
+import EspecialDelDia from "./EspecialDelDia";
+import { especialesDeHoy, tiendaDelDia, useDiaHoy } from "@/lib/dias";
 import { CarritoProvider, type ServicioPedidos } from "./carrito";
 import { CapaEfectos } from "./Efectos";
 import EstadoMiPedido from "./EstadoMiPedido";
@@ -74,7 +76,7 @@ function useFuentesListas(titulos: string, texto: string) {
 }
 
 export default function Tienda({
-  tienda,
+  tienda: datos,
   vistaPrevia = false,
   enlaceAgl,
   onAgl,
@@ -93,6 +95,10 @@ export default function Tienda({
   envioValoraciones?: EnvioValoracion;
 }) {
   const raiz = useRef<HTMLDivElement>(null);
+  // Los pasillos que se venden solo algunos días (frutas y verduras los jueves) se ocultan los demás días
+  const dia = useDiaHoy();
+  const tienda = useMemo(() => tiendaDelDia(datos, dia), [datos, dia]);
+  const especiales = useMemo(() => especialesDeHoy(tienda, dia), [tienda, dia]);
   const [filtro, setFiltro] = useState("todas");
   const { negocio, productos, apariencia, secciones, textos, afiches } = tienda;
   const marca = useMemo(() => marca3D(apariencia), [apariencia]);
@@ -114,6 +120,7 @@ export default function Tienda({
   const hayAfiches = secciones.afiches && afiches.length > 0;
   const hayContacto = negocio.sucursales.length > 0 || Boolean(negocio.telefono || negocio.whatsapp || negocio.instagram || negocio.facebook || negocio.tiktok || negocio.email);
   const enlaces: Enlace[] = [
+    ...especiales.slice(0, 1).map((c) => ({ href: "#especial-del-dia", texto: c.nombre })),
     { href: "#productos", texto: textos.productosTitulo },
     ...(hayOfertas ? [{ href: "#ofertas", texto: textos.ofertasTitulo }] : []),
     ...(hayAfiches ? [{ href: "#afiches", texto: "Afiches" }] : []),
@@ -172,7 +179,13 @@ export default function Tienda({
             <ProveedorTemporada eleccion={apariencia.temporada}>
               <ProveedorFicha existe={existeProducto}>
                 <RaizSuiza destacado={apariencia.colorDestacado}>
-                  <TiendaSuiza tienda={tienda} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} envioValoraciones={envioValoraciones} />
+                  <TiendaSuiza
+                    tienda={tienda}
+                    especiales={especiales}
+                    hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")}
+                    onAgl={onAgl}
+                    envioValoraciones={envioValoraciones}
+                  />
                   <FichaProducto tienda={tienda} />
                   <Ticket />
                   <EstadoMiPedido />
@@ -202,6 +215,7 @@ export default function Tienda({
             <Encabezado enlaces={enlaces} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} />
             <main>
               <Portada tienda={tienda} irAPasillo={irAPasillo} />
+              {especiales.length > 0 && <EspecialDelDia tienda={tienda} categorias={especiales} />}
               <Gondola tienda={tienda} filtro={filtro} setFiltro={setFiltro} />
               {secciones.ofertas && <Ofertas tienda={tienda} />}
               <Marquesina palabras={pasillosConProductos} />

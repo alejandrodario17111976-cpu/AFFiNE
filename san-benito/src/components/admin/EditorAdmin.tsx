@@ -31,6 +31,7 @@ import {
 } from "@/lib/tipos";
 import { IconoCampana, IconoPago } from "@/components/tienda/Iconos";
 import { listaAvisos } from "@/components/tienda/Avisos";
+import { NOMBRES_DIA, ORDEN_SEMANA, textoDias, tieneDias } from "@/lib/dias";
 
 export type ModoAcceso = "libre" | "clave" | "sin-configurar";
 export type Resultado = { ok: true } | { ok: false; error: string };
@@ -1198,6 +1199,41 @@ export default function EditorAdmin({
                           ))}
                         </select>
                       </Campo>
+                      <fieldset className="w-full">
+                        <legend className="mb-1.5 text-sm text-tinta-2">
+                          Días que se vende: <span className="font-medium text-tinta">{textoDias(c.dias)}</span>
+                          {tieneDias(c) && " (los otros días no se muestra, y ese día tiene su sección verde)"}
+                        </legend>
+                        <div className="flex flex-wrap gap-1.5">
+                          {ORDEN_SEMANA.map((d) => {
+                            const si = c.dias?.includes(d) ?? false;
+                            return (
+                              <button
+                                key={d}
+                                type="button"
+                                aria-pressed={si}
+                                onClick={() => {
+                                  setCategorias((cs) =>
+                                    cs.map((x, j) => {
+                                      if (j !== i) return x;
+                                      const dias = si ? (x.dias ?? []).filter((y) => y !== d) : [...(x.dias ?? []), d].sort();
+                                      const { dias: _fuera, ...resto } = x;
+                                      void _fuera;
+                                      return dias.length > 0 && dias.length < 7 ? { ...resto, dias } : resto;
+                                    }),
+                                  );
+                                  marcar();
+                                }}
+                                className={`h-9 min-w-11 cursor-pointer rounded-lg border px-2.5 text-sm capitalize transition-colors ${
+                                  si ? "border-[#1B6E36] bg-[#1B6E36] text-white" : "border-tinta/20 hover:bg-crema"
+                                }`}
+                              >
+                                {NOMBRES_DIA[d].slice(0, 3)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
                       <Boton
                         variante="peligro"
                         disabled={enUso > 0 || categorias.length === 1}

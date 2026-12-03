@@ -66,6 +66,12 @@ export interface Categoria {
   id: string;
   nombre: string;
   color: ColorCategoria;
+  /**
+   * Días en que el pasillo está a la venta (0 = domingo … 6 = sábado). Vacío o sin poner: todos los
+   * días. Los otros días sus productos no se muestran, y el día que abre tiene su sección propia
+   * (por ejemplo, frutas y verduras los jueves).
+   */
+  dias?: number[];
 }
 
 export interface Sucursal {

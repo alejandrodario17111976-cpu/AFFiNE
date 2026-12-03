@@ -4,9 +4,10 @@ import { useSyncExternalStore } from "react";
 import type { Categoria, Tienda } from "./tipos";
 
 /*
- * Pasillos que se venden solo algunos días (por ejemplo, frutas y verduras los jueves). El día se mira
- * con la hora de Mendoza, así no cambia según dónde esté el teléfono del cliente. Para mostrarlo
- * cualquier día (pruebas, capturas) se puede abrir la tienda con ?dia=jueves.
+ * Pasillos con día de llegada (por ejemplo, frutas y verduras: llegan los jueves). Se venden todos los
+ * días, hasta que llega la mercadería nueva; el pasillo tiene su sección destacada toda la semana y el
+ * día que llega lo anuncia ("¡Llegaron hoy!"). El día se mira con la hora de Mendoza, así no cambia
+ * según dónde esté el teléfono del cliente. Para probar otro día: ?dia=jueves.
  */
 
 export const NOMBRES_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"] as const;
@@ -42,22 +43,25 @@ export function useDiaHoy(): number | null {
 }
 
 export const tieneDias = (c: Categoria) => Array.isArray(c.dias) && c.dias.length > 0 && c.dias.length < 7;
-export const abiertaHoy = (c: Categoria, dia: number | null) => !tieneDias(c) || (dia !== null && c.dias!.includes(dia));
+/** Hoy llega mercadería nueva a este pasillo. */
+export const llegaHoy = (c: Categoria, dia: number | null) => tieneDias(c) && dia !== null && c.dias!.includes(dia);
 
-/** "Solo los jueves", "Los martes y jueves"… */
+const nombresDe = (dias: number[] | undefined) =>
+  ORDEN_SEMANA.filter((d) => dias?.includes(d)).map((d) => `${NOMBRES_DIA[d]}${d === 0 || d === 6 ? "s" : ""}`);
+const enLista = (l: string[]) => (l.length === 1 ? l[0] : `${l.slice(0, -1).join(", ")} y ${l.at(-1)}`);
+
+/** "todos los jueves", "los martes y jueves"… (vacío si no tiene día de llegada). */
 export function textoDias(dias: number[] | undefined) {
-  const lista = ORDEN_SEMANA.filter((d) => dias?.includes(d)).map((d) => `${NOMBRES_DIA[d]}${d === 0 || d === 6 ? "s" : ""}`);
-  if (lista.length === 0) return "Todos los días";
-  if (lista.length === 1) return `Solo los ${lista[0]}`;
-  return `Los ${lista.slice(0, -1).join(", ")} y ${lista.at(-1)}`;
+  const l = nombresDe(dias);
+  if (l.length === 0) return "";
+  return l.length === 1 ? `todos los ${l[0]}` : `los ${enLista(l)}`;
 }
 
-/** La tienda tal como se ve hoy: sin los productos de los pasillos que no abren hoy (ni en la góndola, ni en la búsqueda, ni en las ofertas). */
-export function tiendaDelDia(t: Tienda, dia: number | null): Tienda {
-  const cerradas = new Set(t.categorias.filter((c) => !abiertaHoy(c, dia)).map((c) => c.id));
-  if (cerradas.size === 0) return t;
-  return { ...t, productos: t.productos.filter((p) => !cerradas.has(p.categoria)) };
+/** "el próximo jueves", "el próximo martes o el próximo jueves". */
+export function textoProxima(dias: number[] | undefined) {
+  const l = ORDEN_SEMANA.filter((d) => dias?.includes(d)).map((d) => `el próximo ${NOMBRES_DIA[d]}`);
+  return l.length ? l.join(" o ") : "la próxima entrega";
 }
 
-/** Pasillos especiales que abren hoy (los que tienen días y hoy es uno de ellos). */
-export const especialesDeHoy = (t: Tienda, dia: number | null) => t.categorias.filter((c) => tieneDias(c) && abiertaHoy(c, dia));
+/** Pasillos con día de llegada: tienen su sección destacada toda la semana. */
+export const pasillosConLlegada = (t: Tienda) => t.categorias.filter((c) => tieneDias(c) && t.productos.some((p) => p.categoria === c.id));

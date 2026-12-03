@@ -3,8 +3,9 @@
 /*
  * La sección del pasillo que abre hoy (frutas y verduras, los jueves): el fondo y una gran V difuminada
  * toman el color del producto del centro (como la vitrina de ofertas), con los vecinos más chicos a los costados, el nombre, el precio en una
- * etiqueta amarilla como la del folleto y flechas redondas. Solo se muestra el día que el pasillo abre
- * (lo decide Tienda con la hora de Mendoza); los demás días sus productos tampoco aparecen.
+ * etiqueta amarilla como la del folleto y flechas redondas. Se muestra toda la semana: la mercadería llega
+ * un día fijo (frutas y verduras, los jueves) y se vende hasta que llega la nueva; ese día el cartel de
+ * arriba anuncia que llegó (con la hora de Mendoza).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -12,7 +13,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { scale, spring, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import type { Categoria, Producto, Tienda } from "@/lib/tipos";
 import { urlMedio } from "@/lib/formato";
-import { textoDias } from "@/lib/dias";
+import { llegaHoy, textoDias, textoProxima, useDiaHoy } from "@/lib/dias";
 import { useColorFoto } from "@/lib/color-foto";
 import { sonar } from "@/lib/sonidos";
 import { useCarrito } from "./carrito";
@@ -21,6 +22,7 @@ import { useFicha } from "./ficha";
 import { IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
 
 const CADA = 5200;
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const unidad = (p: Producto) => (/\bkg\b/i.test(p.presentacion) ? "x kg" : p.presentacion);
 
 function Foto({ p, className = "" }: { p: Producto; className?: string }) {
@@ -87,6 +89,9 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
   const seccion = useRef<HTMLElement>(null);
   const toqueX = useRef<number | null>(null);
   const { precio } = useCarrito();
+  // El día que llega la mercadería, el cartel lo anuncia
+  const dia = useDiaHoy();
+  const llegaron = pasillo ? llegaHoy(pasillo, dia) : false;
 
   const idx = n ? ((paso % n) + n) % n : 0;
   const actual = items[idx];
@@ -134,7 +139,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
       ref={seccion}
       id="especial-del-dia"
       aria-roledescription="carrusel"
-      aria-label={`${pasillo.nombre}: ${textoDias(pasillo.dias).toLowerCase()}`}
+      aria-label={`${pasillo.nombre}: llegan ${textoDias(pasillo.dias)}`}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") tocar(1);
         if (e.key === "ArrowLeft") tocar(-1);
@@ -151,18 +156,17 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
         <div className="mx-auto flex max-w-[46rem] flex-col items-center text-center">
           <p className="inline-flex items-center gap-2 rounded-full bg-[#1B6E36] px-4 py-1.5 text-[13px] font-bold tracking-[0.14em] text-white uppercase shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)]">
             <span aria-hidden className="size-2 animate-pulse rounded-full bg-[#FFE14D]" />
-            {textoDias(pasillo.dias)} · ¡Hoy!
+            {llegaron ? "¡Llegaron hoy, frescas!" : `Llegan ${textoDias(pasillo.dias)}`}
           </p>
           <h2 className="mt-5 font-titulo text-[clamp(3rem,7.5vw,6rem)] leading-[0.95] font-semibold tracking-[-0.02em] text-balance text-tinta">
             {pasillo.nombre}
           </h2>
           <p className="mt-4 max-w-[38ch] text-[clamp(1.05rem,1.6vw,1.3rem)] leading-relaxed text-tinta-2">
-            Frescas, de estación y de la mejor calidad. Llegan{" "}
             <strong className="font-semibold transition-colors duration-700" style={{ color: intenso }}>
-              {textoDias(pasillo.dias).toLowerCase()}
-            </strong>
-            :
-            ¡aprovechá hoy, que mañana ya no están!
+              {mayuscula(textoDias(pasillo.dias))}
+            </strong>{" "}
+            nos llegan frutas y verduras frescas, de la mejor calidad. <strong className="font-semibold text-tinta">Aprovechalas toda la semana</strong>,
+            hasta que {textoProxima(pasillo.dias)} llegue la mercadería nueva.
           </p>
           <p className="mt-2 text-sm text-tinta-3">
             {n} productos · desde {precio(desde)}

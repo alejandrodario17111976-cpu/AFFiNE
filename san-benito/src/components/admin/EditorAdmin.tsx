@@ -1201,8 +1201,9 @@ export default function EditorAdmin({
                       </Campo>
                       <fieldset className="w-full">
                         <legend className="mb-1.5 text-sm text-tinta-2">
-                          Días que se vende: <span className="font-medium text-tinta">{textoDias(c.dias)}</span>
-                          {tieneDias(c) && " (los otros días no se muestra, y ese día tiene su sección verde)"}
+                          Día que llega la mercadería:{" "}
+                          <span className="font-medium text-tinta">{tieneDias(c) ? textoDias(c.dias) : "sin día fijo"}</span>
+                          {tieneDias(c) && " (se vende toda la semana y tiene su sección destacada; ese día anuncia que llegó)"}
                         </legend>
                         <div className="flex flex-wrap gap-1.5">
                           {ORDEN_SEMANA.map((d) => {

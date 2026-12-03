@@ -10,7 +10,7 @@ import { iniciarDesplazamiento, irA } from "@/lib/desplazamiento";
 import { precargarSonidos } from "@/lib/sonidos";
 import Escena3D from "@/components/escena/Escena3D";
 import EspecialDelDia from "./EspecialDelDia";
-import { especialesDeHoy, tiendaDelDia, useDiaHoy } from "@/lib/dias";
+import { pasillosConLlegada } from "@/lib/dias";
 import { CarritoProvider, type ServicioPedidos } from "./carrito";
 import { CapaEfectos } from "./Efectos";
 import EstadoMiPedido from "./EstadoMiPedido";
@@ -95,10 +95,9 @@ export default function Tienda({
   envioValoraciones?: EnvioValoracion;
 }) {
   const raiz = useRef<HTMLDivElement>(null);
-  // Los pasillos que se venden solo algunos días (frutas y verduras los jueves) se ocultan los demás días
-  const dia = useDiaHoy();
-  const tienda = useMemo(() => tiendaDelDia(datos, dia), [datos, dia]);
-  const especiales = useMemo(() => especialesDeHoy(tienda, dia), [tienda, dia]);
+  const tienda = datos;
+  // Pasillos con día de llegada (frutas y verduras, los jueves): su sección destacada va toda la semana
+  const especiales = useMemo(() => pasillosConLlegada(tienda), [tienda]);
   const [filtro, setFiltro] = useState("todas");
   const { negocio, productos, apariencia, secciones, textos, afiches } = tienda;
   const marca = useMemo(() => marca3D(apariencia), [apariencia]);

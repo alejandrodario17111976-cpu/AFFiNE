@@ -32,7 +32,7 @@ function Comprar({ p }: { p: Producto }) {
   const { abrir } = useFicha();
   const presion = useTempoTransition(spring.press);
   const cantidad = cantidadDe(p.id);
-  const paso = "flex w-12 cursor-pointer items-center justify-center text-[#124A25] hover:bg-[#124A25]/8 active:bg-[#124A25]/15";
+  const paso = "flex w-12 cursor-pointer items-center justify-center text-tinta hover:bg-black/5 active:bg-black/10";
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       {cantidad === 0 ? (
@@ -43,16 +43,16 @@ function Comprar({ p }: { p: Producto }) {
             agregar(p.id);
           }}
           whileTap={{ scale: scale.press, transition: presion }}
-          className="flex h-13 cursor-pointer items-center gap-2 rounded-full bg-[#FFE14D] px-7 text-[16px] font-semibold text-[#124A25] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55),inset_0_-2px_0_rgba(0,0,0,0.12)] transition-colors hover:bg-[#FFEA7A]"
+          className="boton-oro flex h-13 cursor-pointer items-center gap-2 rounded-full px-7 text-[16px] font-semibold text-tinta shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55)]"
         >
           <IconoTicket className="text-lg" /> Agregar al ticket
         </motion.button>
       ) : (
-        <div className="flex h-13 items-stretch overflow-hidden rounded-full bg-[#FFE14D] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55)]">
+        <div className="boton-oro flex h-13 items-stretch overflow-hidden rounded-full shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55)]">
           <button type="button" onClick={() => quitar(p.id)} aria-label={`Quitar un kilo de ${p.nombre}`} className={paso}>
             <IconoMenos />
           </button>
-          <span className="flex min-w-16 items-center justify-center font-semibold text-[#124A25] tabular-nums" aria-live="polite">
+          <span className="flex min-w-16 items-center justify-center font-semibold text-tinta tabular-nums" aria-live="polite">
             {cantidad} {/\bkg\b/i.test(p.presentacion) ? "kg" : ""}
           </span>
           <button type="button" onClick={() => agregar(p.id)} aria-label={`Agregar un kilo de ${p.nombre}`} className={paso}>
@@ -170,11 +170,13 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
             if (Math.abs(dx) > 45) tocar(dx < 0 ? 1 : -1);
           }}
         >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute top-0 left-1/2 h-full w-[min(118%,860px)] -translate-x-1/2 [clip-path:polygon(0_0,100%_0,50%_100%)]"
-            style={{ background: "linear-gradient(180deg, #7DCB5C 0%, #4BAE4F 55%, #2E8C45 100%)" }}
-          />
+          {/* La V difuminada en todos sus bordes: el desenfoque va en el contenedor, así no lo corta el recorte */}
+          <div aria-hidden className="pointer-events-none absolute top-0 left-1/2 h-full w-[min(118%,860px)] -translate-x-1/2 blur-[26px] md:blur-[34px]">
+            <div
+              className="h-full w-full [clip-path:polygon(4%_2%,96%_2%,50%_97%)]"
+              style={{ background: "linear-gradient(180deg, #8BD66A 0%, #55B653 55%, #2E8C45 100%)" }}
+            />
+          </div>
 
           <div className="relative h-[clamp(260px,46vw,470px)]">
             {/* Vecinos: más chicos, a los costados */}

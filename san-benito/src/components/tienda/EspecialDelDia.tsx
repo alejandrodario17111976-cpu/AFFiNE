@@ -1,8 +1,8 @@
 "use client";
 
 /*
- * La sección del pasillo que abre hoy (frutas y verduras, los jueves): verde, con una gran V más clara
- * detrás del producto del centro, los vecinos más chicos a los costados, el nombre, el precio en una
+ * La sección del pasillo que abre hoy (frutas y verduras, los jueves): el fondo y una gran V difuminada
+ * toman el color del producto del centro (como la vitrina de ofertas), con los vecinos más chicos a los costados, el nombre, el precio en una
  * etiqueta amarilla como la del folleto y flechas redondas. Solo se muestra el día que el pasillo abre
  * (lo decide Tienda con la hora de Mendoza); los demás días sus productos tampoco aparecen.
  */
@@ -64,7 +64,7 @@ function Comprar({ p }: { p: Producto }) {
       <button
         type="button"
         onClick={() => abrir(p.id)}
-        className="flex h-13 cursor-pointer items-center gap-2 rounded-full border border-white/35 px-5 text-[16px] font-medium text-white transition-colors hover:border-white/70 hover:bg-white/10 active:bg-white/15"
+        className="flex h-13 cursor-pointer items-center gap-2 rounded-full border border-tinta/25 px-5 text-[16px] font-medium text-tinta transition-colors hover:border-tinta/50 hover:bg-white/40 active:bg-tinta/10"
       >
         Ver ficha <IconoFlecha />
       </button>
@@ -123,7 +123,11 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
   const salir = { opacity: 0, x: reducir ? 0 : `${-dir * 30}%`, scale: reducir ? 1 : 0.8, rotate: reducir ? 0 : -dir * 6 };
   const entrar = { opacity: 0, x: reducir ? 0 : `${dir * 30}%`, scale: reducir ? 1 : 0.8, rotate: reducir ? 0 : dir * 6 };
   const flecha =
-    "flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#0D2A16] text-white shadow-[0_14px_28px_-12px_rgba(0,0,0,0.6)] transition-[transform,background-color] duration-150 ease-sb hover:bg-[#071A0D] active:scale-95 md:size-16";
+    "flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#1F1B16] text-white shadow-[0_14px_28px_-12px_rgba(0,0,0,0.6)] transition-[transform,background-color] duration-150 ease-sb hover:bg-black active:scale-95 md:size-16";
+  // Como la vitrina de ofertas: todo el fondo toma el color del producto que se ve, más claro, y la V
+  // ese mismo color más intenso
+  const fondo = `color-mix(in oklab, ${color} 34%, #FBF7EE)`;
+  const intenso = `color-mix(in oklab, ${color} 62%, black)`;
 
   return (
     <section
@@ -136,27 +140,31 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
         if (e.key === "ArrowLeft") tocar(-1);
       }}
       onPointerEnter={(e) => e.pointerType === "mouse" && setQuieta(true)}
-      className="tono-fijo relative scroll-mt-16 overflow-hidden text-white"
-      style={{ background: "radial-gradient(120% 75% at 50% 0%, #2E9A4C 0%, #1B6E36 50%, #11461F 100%)" }}
+      className="tono-fijo relative scroll-mt-16 overflow-hidden text-tinta transition-[background-color] duration-700 ease-sb"
+      style={{ backgroundColor: fondo }}
     >
-      {/* Brillo de arriba y viñeta suave */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_40%_at_50%_0%,rgba(255,255,255,0.18),transparent_70%)]" />
+      {/* Luz suave de arriba */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_45%_at_50%_0%,rgba(255,255,255,0.5),transparent_70%)] mix-blend-soft-light" />
 
       <div className="relative mx-auto max-w-[1440px] px-4 pt-16 pb-14 md:px-8 md:pt-24 md:pb-20">
         {/* Encabezado */}
         <div className="mx-auto flex max-w-[46rem] flex-col items-center text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-[#FFE14D] px-4 py-1.5 text-[13px] font-bold tracking-[0.14em] text-[#124A25] uppercase shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)]">
-            <span aria-hidden className="size-2 animate-pulse rounded-full bg-[#C8102E]" />
+          <p className="inline-flex items-center gap-2 rounded-full bg-[#1B6E36] px-4 py-1.5 text-[13px] font-bold tracking-[0.14em] text-white uppercase shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)]">
+            <span aria-hidden className="size-2 animate-pulse rounded-full bg-[#FFE14D]" />
             {textoDias(pasillo.dias)} · ¡Hoy!
           </p>
-          <h2 className="mt-5 font-titulo text-[clamp(3rem,7.5vw,6rem)] leading-[0.95] font-semibold tracking-[-0.02em] text-balance [text-shadow:0_4px_24px_rgba(0,0,0,0.25)]">
+          <h2 className="mt-5 font-titulo text-[clamp(3rem,7.5vw,6rem)] leading-[0.95] font-semibold tracking-[-0.02em] text-balance text-tinta">
             {pasillo.nombre}
           </h2>
-          <p className="mt-4 max-w-[38ch] text-[clamp(1.05rem,1.6vw,1.3rem)] leading-relaxed text-white/90">
-            Frescas, de estación y de la mejor calidad. Llegan <strong className="font-semibold text-[#FFE14D]">{textoDias(pasillo.dias).toLowerCase()}</strong>:
+          <p className="mt-4 max-w-[38ch] text-[clamp(1.05rem,1.6vw,1.3rem)] leading-relaxed text-tinta-2">
+            Frescas, de estación y de la mejor calidad. Llegan{" "}
+            <strong className="font-semibold transition-colors duration-700" style={{ color: intenso }}>
+              {textoDias(pasillo.dias).toLowerCase()}
+            </strong>
+            :
             ¡aprovechá hoy, que mañana ya no están!
           </p>
-          <p className="mt-2 text-sm text-white/70">
+          <p className="mt-2 text-sm text-tinta-3">
             {n} productos · desde {precio(desde)}
             {items.every((p) => unidad(p) === "x kg") ? " el kilo" : ""}
           </p>
@@ -178,9 +186,9 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
           <div aria-hidden className="pointer-events-none absolute top-0 left-1/2 h-full w-[min(118%,860px)] -translate-x-1/2 blur-[26px] md:blur-[34px]">
             <div
               className="h-full w-full transition-[background-color] duration-700 ease-sb [clip-path:polygon(4%_2%,96%_2%,50%_97%)]"
-              style={{ backgroundColor: `color-mix(in oklab, ${color} 88%, white)` }}
+              style={{ backgroundColor: `color-mix(in oklab, ${color} 78%, #FBF7EE)` }}
             >
-              <div className="h-full w-full bg-[linear-gradient(180deg,rgba(255,255,255,0.28)_0%,transparent_45%,rgba(0,0,0,0.22)_100%)]" />
+              <div className="h-full w-full bg-[linear-gradient(180deg,rgba(255,255,255,0.25)_0%,transparent_45%,rgba(0,0,0,0.12)_100%)]" />
             </div>
           </div>
 
@@ -207,7 +215,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
               </button>
             )}
             {/* Sombra en el piso */}
-            <div aria-hidden className="absolute bottom-[3%] left-1/2 h-[7%] w-[38%] -translate-x-1/2 rounded-[50%] bg-black/35 blur-xl" />
+            <div aria-hidden className="absolute bottom-[3%] left-1/2 h-[7%] w-[38%] -translate-x-1/2 rounded-[50%] bg-black/25 blur-xl" />
             <AnimatePresence mode="popLayout" initial={false} custom={dir}>
               <motion.div
                 key={actual.id}
@@ -232,7 +240,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
                 animate={{ opacity: 1, y: 0, transition: { duration: 0.35 } }}
                 exit={{ opacity: 0, y: reducir ? 0 : -6, transition: { duration: 0.15 } }}
               >
-                <h3 className="text-[clamp(1.9rem,4vw,3rem)] leading-tight font-bold tracking-[-0.01em] [text-shadow:0_3px_14px_rgba(0,0,0,0.25)]">{actual.nombre}</h3>
+                <h3 className="text-[clamp(1.9rem,4vw,3rem)] leading-tight font-bold tracking-[-0.01em] text-tinta">{actual.nombre}</h3>
                 <p className="mt-3 inline-flex items-baseline gap-2 rounded-2xl bg-[#FFE14D] px-5 py-2 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.55)] -rotate-2">
                   <span className="text-[clamp(2rem,4.4vw,3.1rem)] leading-none font-extrabold tracking-[-0.02em] text-[#C8102E] tabular-nums">{precio(actual.precio)}</span>
                   <span className="text-lg font-bold text-[#124A25]">{unidad(actual)}</span>
@@ -247,7 +255,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
           <button type="button" onClick={() => tocar(-1)} aria-label="Producto anterior" className={flecha}>
             <IconoFlecha className="rotate-180 text-xl" />
           </button>
-          <span className="min-w-14 text-center text-sm tracking-[0.16em] text-white/80 tabular-nums">
+          <span className="min-w-14 text-center text-sm tracking-[0.16em] text-tinta-2 tabular-nums">
             {String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
           </span>
           <button type="button" onClick={() => tocar(1)} aria-label="Producto siguiente" className={flecha}>
@@ -274,7 +282,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
                   aria-label={`${p.nombre}, ${precio(p.precio)} ${unidad(p)}`}
                   aria-current={i === idx}
                   className={`flex size-14 cursor-pointer items-center justify-center rounded-2xl p-1.5 transition-[background-color,box-shadow] duration-200 md:size-16 ${
-                    i === idx ? "bg-white shadow-[0_0_0_3px_#FFE14D]" : "bg-white/15 hover:bg-white/25"
+                    i === idx ? "bg-white shadow-[0_0_0_3px_#1F1B16]" : "bg-white/45 hover:bg-white/75"
                   }`}
                 >
                   <Foto p={p} className="h-full w-full" />

@@ -2,7 +2,7 @@
 
 **Objetivo:** presentar la nueva página de San Benito e invitar a la gente a entrar y hacer su pedido.
 **Tono:** alegre, cercano, rioplatense. Presentación con entusiasmo, no lectura.
-**Duración:** alrededor de 113 segundos, en 16 escenas. Sale en dos formatos: horizontal 16:9 y vertical 9:16, para historias, Reels y TikTok.
+**Duración:** alrededor de 120 segundos, en 17 escenas. Sale en dos formatos: horizontal 16:9 y vertical 9:16, para historias, Reels y TikTok.
 **Voz:** locutora rioplatense (Daniela), con un ritmo ágil y un tono y medio más aguda: suena sonriente.
 **Música:** original, en Re mayor a 90 bpm. Tiene pulso de bombo en negras, palmas en los tiempos 2 y 4 y vibráfono. Todos los cortes caen en el tiempo.
 **Look:** lapislázuli y oro. La gradación tiene sombras frías, luces doradas, una curva suave, viñeta y grano fino.
@@ -11,7 +11,7 @@ Regla de oro: **lo que la voz nombra aparece en pantalla en ese mismo cuadro.** 
 
 Los **subtítulos animados** van palabra por palabra. La palabra que se dice va en oro y las demás aparecen con un saltito. Además se entrega `subtitulos_es.srt`, para subirlo aparte a las redes.
 
-**Para que lo grabe otra persona:** el guion de locución (texto, tiempos y pronunciación) está en el documento "Guion de locución · Video San Benito". Con los 16 archivos grabados, `python3 audio-sanbenito/narracion.py --grabada <carpeta>` usa esa voz y recalcula los tiempos y los subtítulos.
+**Para que lo grabe otra persona:** el guion de locución (texto, tiempos y pronunciación) está en el documento "Guion de locución · Video San Benito". Con los 17 archivos grabados, `python3 audio-sanbenito/narracion.py --grabada <carpeta>` usa esa voz y recalcula los tiempos y los subtítulos.
 
 ---
 
@@ -106,7 +106,16 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
 - **Voz:** ¡Ofertas todas las semanas! Y precios por cantidad, que el ticket aplica solo.
 - **En pantalla:** afiches de ofertas sobre terciopelo y etiquetas de precio por cantidad.
 
-## 12 · Temas y fechas especiales
+## 12 · Frutas y verduras
+
+- **Voz:** ¡Todos los jueves llegan frutas y verduras frescas! Y las aprovechás toda la semana, hasta el próximo jueves.
+- **En pantalla:**
+  - La página en primer plano, en una ventana de navegador (o a lo alto, en el vertical): la sección «Frutas y verduras».
+  - Baja hasta el producto y va pasando sandía, tomate, cebolla y palta, cada uno con su color de fondo.
+  - Pastillas doradas: «Llegan todos los jueves» y «¡Aprovechalas toda la semana!».
+- **Sonido:** brillo en «jueves» y un toque en cada cambio de producto.
+
+## 13 · Temas y fechas especiales
 
 - **Voz:** ¿De día o de noche? ¡Como más te guste! Y en cada fecha especial, ¡la página se viste de fiesta!
 - **En pantalla:**
@@ -114,7 +123,7 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Desfilan Navidad, 25 de Mayo y Halloween.
   - Los adornos 3D de cada fecha.
 
-## 13 · El panel del negocio (AGL)
+## 14 · El panel del negocio (AGL)
 
 - **Voz:** Desde su panel, el negocio cambia precios y ofertas al toque, ¡y sube fotos que se recortan solas y aparecen en tres dimensiones!
 - **En pantalla:**
@@ -122,7 +131,7 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - La foto se vuelve un producto 3D.
 - **Sonido:** obturador de cámara en "fotos".
 
-## 14 · Tu opinión
+## 15 · Tu opinión
 
 - **Voz:** ¿Qué te pareció? ¡Dejanos tu opinión con estrellas, y contanos qué te gustó y qué podemos mejorar!
 - **En pantalla:**
@@ -131,12 +140,12 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Se marcan "La atención", "Los precios" y "La variedad", y "Los horarios" para mejorar.
 - **Sonido:** un brillo por cada estrella.
 
-## 15 · Dónde estamos
+## 16 · Dónde estamos
 
 - **Voz:** ¡Te esperamos en Las Catitas, en Emilio Civit 93, y en La Dormida, en Remo Falsiani 55!
 - **En pantalla:** mapa con los dos pines, que caen cuando se nombra cada sucursal.
 
-## 16 · Cierre
+## 17 · Cierre
 
 - **Voz:** San Benito, tu mejor elección. ¡Entrá ya a san benito web punto nétlifai punto app!
 - **En pantalla:**

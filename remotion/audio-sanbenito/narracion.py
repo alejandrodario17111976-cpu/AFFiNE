@@ -68,6 +68,8 @@ GUION = [
      {"recibe": "llega", "ticket": "ticket", "datos": "datos", "toque": "toque"}, 200),
     ("ofertas", "¡Ofertas todas las semanas! Y precios por cantidad, que el ticket aplica solo.",
      {"ofertas": "afiches", "cantidad": "etiquetas"}, 160),
+    ("verduras", "¡Todos los jueves llegan frutas y verduras frescas! Y las aprovechás toda la semana, hasta el próximo jueves.",
+     {"todos": "jueves", "frutas": "frutas", "semana": "semana", "proximo": "proximo"}, 200),
     ("temas", "¿De día o de noche? ¡Como más te guste! Y en cada fecha especial, ¡la página se viste de fiesta!",
      {"dia": "dia", "noche": "noche", "fecha": "fecha", "fiesta": "fiesta"}, 200),
     ("negocio", "Desde su panel, el negocio cambia precios y ofertas al toque, ¡y sube fotos que se recortan solas y aparecen en tres dimensiones!",

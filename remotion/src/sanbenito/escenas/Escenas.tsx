@@ -1795,3 +1795,120 @@ export const Cierre: React.FC = () => {
 
 // ENTRA se usa en las piezas de apoyo
 void ENTRA;
+
+/* ================= 11 bis. Frutas y verduras (la página en primer plano) ================= */
+
+/** Pastilla dorada que entra con un saltito cuando la voz la nombra. */
+const PastillaOro: React.FC<{ texto: string; desde: number; estilo: React.CSSProperties }> = ({ texto, desde, estilo }) => {
+  const f = useCurrentFrame();
+  const { u } = useDisenio();
+  const t = anim(f, desde - ANT, 18, 0, 1, REBOTE);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        padding: `${16 * u}px ${30 * u}px`,
+        borderRadius: 999,
+        background: `linear-gradient(180deg, ${C.oroClaro} 0%, ${C.oro} 55%, #A9822F 100%)`,
+        boxShadow: "0 22px 44px -16px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.6)",
+        fontFamily: F.texto,
+        fontWeight: 600,
+        fontSize: 34 * u,
+        color: C.tinta,
+        whiteSpace: "nowrap",
+        opacity: t,
+        transform: `translateY(${(1 - t) * 26 * u}px) scale(${0.85 + t * 0.15})`,
+        ...estilo,
+      }}
+    >
+      {texto}
+    </div>
+  );
+};
+
+/**
+ * La sección «Frutas y verduras» de la página, grande, en una ventana de navegador (o a lo alto del
+ * vertical): entra inclinada, baja hasta el producto y va cambiando de fruta o verdura —con su color de
+ * fondo— cuando la voz nombra cada cosa. Capturas: scripts/capturas-verduras.mjs.
+ */
+export const Verduras: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.verduras;
+  const tipo = vertical ? "tel" : "pc";
+  const ancho = vertical ? W * 0.9 : W * 0.8;
+  const alto = vertical ? H * 0.8 : H * 0.84;
+  const barra = 58 * u;
+  const imgAlto = ancho * (vertical ? 2558 / 1080 : 1724 / 1920);
+  const recorrido = Math.max(0, imgAlto - (alto - barra));
+  // Arriba se ve el título y el cartel; cuando nombra las frutas, baja hasta el producto y el precio
+  const baja = anim(f, m.frutas - 6, 46, 0, 1, SUAVE) * recorrido * (vertical ? 0.36 : 0.62);
+  const entra = anim(f, -6, 30);
+  const cambios = [0, m.frutas + 22, m.semana - 4, m.proximo - 2];
+  return (
+    <Escena duracion={E.verduras.dur} fondo={<FondoLapis deriva={0.4} />}>
+      <PolvoOro semilla="verduras" cantidad={20} intensidad={0.6} />
+      <div
+        style={{
+          position: "absolute",
+          left: (W - ancho) / 2,
+          top: (H - alto) / 2 + (vertical ? -10 * u : 18 * u),
+          width: ancho,
+          height: alto,
+          borderRadius: 26 * u,
+          overflow: "hidden",
+          background: "#FBF7EE",
+          boxShadow: "0 50px 120px -30px rgba(0,0,0,0.75), 0 0 0 1px rgba(241,221,160,0.35)",
+          transform: `perspective(${2400 * u}px) translateY(${(1 - entra) * 120 * u}px) rotateX(${(1 - entra) * 16}deg) scale(${0.92 + entra * 0.08 + anim(f, 20, 180, 0, 0.025, SUAVE)})`,
+          opacity: entra,
+        }}
+      >
+        {/* Barra del navegador con la dirección de la página */}
+        <div style={{ height: barra, display: "flex", alignItems: "center", gap: 10 * u, padding: `0 ${22 * u}px`, background: "#EDE7DA", borderBottom: "1px solid rgba(31,27,22,0.1)" }}>
+          {["#E0675A", "#E8B54A", "#62B46A"].map((c) => (
+            <span key={c} style={{ width: 14 * u, height: 14 * u, borderRadius: "50%", background: c }} />
+          ))}
+          <span
+            style={{
+              margin: "0 auto",
+              padding: `${7 * u}px ${26 * u}px`,
+              borderRadius: 999,
+              background: "rgba(255,255,255,0.8)",
+              fontFamily: F.texto,
+              fontSize: 22 * u,
+              color: C.tinta2,
+            }}
+          >
+            san-benito-web.netlify.app
+          </span>
+        </div>
+        <div style={{ position: "relative", height: alto - barra, overflow: "hidden" }}>
+          {cambios.map((desde, i) => (
+            <Img
+              key={i}
+              src={staticFile(`sanbenito/capturas/verduras-${tipo}-${i + 1}.jpg`)}
+              style={{
+                position: "absolute",
+                left: 0,
+                top: -baja,
+                width: ancho,
+                height: imgAlto,
+                opacity: i === 0 ? 1 : anim(f, desde, 12, 0, 1, SUAVE),
+              }}
+            />
+          ))}
+        </div>
+      </div>
+      <PastillaOro
+        texto="Llegan todos los jueves"
+        desde={m.jueves}
+        estilo={vertical ? { left: 70 * u, top: 66 * u } : { left: W * 0.055, top: H * 0.2 }}
+      />
+      <PastillaOro
+        texto="¡Aprovechalas toda la semana!"
+        desde={m.semana}
+        estilo={vertical ? { right: 70 * u, bottom: 56 * u } : { right: W * 0.055, bottom: H * 0.2 }}
+      />
+    </Escena>
+  );
+};

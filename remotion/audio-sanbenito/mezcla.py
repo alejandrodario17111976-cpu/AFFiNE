@@ -144,6 +144,11 @@ def efectos():
     eventos += [(en("pedidos", "llega", -2), "nuevo", -9), (en("pedidos", "datos", -4), "vista", -12), (en("pedidos", "toque", -1), "menu", -11), (en("pedidos", "toque", 4), "listo", -8)]
     eventos.append((en("ofertas", "afiches", -4), "mas", -9))
     eventos.append((en("ofertas", "etiquetas", -4), "agregar", -11))
+    # Frutas y verduras: la página entra, brilla «todos los jueves» y cambia de producto con un toque
+    eventos += [(en("verduras", "jueves", -6), "brillo", -11), (en("verduras", "frutas", -4), "vista", -13)]
+    for momento, corr in (("frutas", 22), ("semana", -4), ("proximo", -2)):
+        eventos.append((en("verduras", momento, corr), "pestana", -12))
+    eventos.append((en("verduras", "semana", -6), "brillo", -12))
     eventos.append((en("temas", "noche", -6), "vista", -10))
     eventos.append((en("temas", "fecha", -4), "pestana", -11))
     eventos.append((en("temas", "fiesta", -2), "listo", -12))

@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remo
 import { anim, cargarFuentes, SUAVE } from "./base";
 import { Barrido, MarcoOro } from "./piezas";
 import { Subtitulos } from "./Subtitulos";
-import { Apertura, Buscar, Catalogo, Carrusel, Cierre, Envio, Ficha, Negocio, Ofertas, Opiniones, Pedidos, Registro, Seguir, Temas, Ticket, Ubicacion } from "./escenas/Escenas";
+import { Apertura, Buscar, Catalogo, Carrusel, Cierre, Envio, Ficha, Negocio, Ofertas, Opiniones, Pedidos, Registro, Seguir, Temas, Ticket, Ubicacion, Verduras } from "./escenas/Escenas";
 import L from "./linea.json";
 
 cargarFuentes();
@@ -20,6 +20,7 @@ const ESCENAS: { id: keyof typeof L.escenas; C: React.FC }[] = [
   { id: "envio", C: Envio },
   { id: "pedidos", C: Pedidos },
   { id: "ofertas", C: Ofertas },
+  { id: "verduras", C: Verduras },
   { id: "temas", C: Temas },
   { id: "negocio", C: Negocio },
   { id: "opiniones", C: Opiniones },

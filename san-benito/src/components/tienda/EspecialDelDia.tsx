@@ -13,6 +13,7 @@ import { scale, spring, useShouldReduceMotion, useTempoTransition } from "@anima
 import type { Categoria, Producto, Tienda } from "@/lib/tipos";
 import { urlMedio } from "@/lib/formato";
 import { textoDias } from "@/lib/dias";
+import { useColorFoto } from "@/lib/color-foto";
 import { sonar } from "@/lib/sonidos";
 import { useCarrito } from "./carrito";
 import { lanzarVuelo } from "./Efectos";
@@ -89,6 +90,8 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
 
   const idx = n ? ((paso % n) + n) % n : 0;
   const actual = items[idx];
+  // El color de la V sale de la foto del producto que se ve (su color dominante)
+  const color = useColorFoto(actual?.imagen ? urlMedio("imagenes", actual.imagen) : undefined, "#55B653", "dominante");
   const antes = n > 1 ? items[(idx - 1 + n) % n] : undefined;
   const despues = n > 1 ? items[(idx + 1) % n] : undefined;
 
@@ -170,12 +173,15 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
             if (Math.abs(dx) > 45) tocar(dx < 0 ? 1 : -1);
           }}
         >
-          {/* La V difuminada en todos sus bordes: el desenfoque va en el contenedor, así no lo corta el recorte */}
+          {/* La V difuminada en todos sus bordes (el desenfoque va en el contenedor, así no lo corta el
+              recorte) y del color del producto que se ve: cambia con él, como la vitrina de ofertas */}
           <div aria-hidden className="pointer-events-none absolute top-0 left-1/2 h-full w-[min(118%,860px)] -translate-x-1/2 blur-[26px] md:blur-[34px]">
             <div
-              className="h-full w-full [clip-path:polygon(4%_2%,96%_2%,50%_97%)]"
-              style={{ background: "linear-gradient(180deg, #8BD66A 0%, #55B653 55%, #2E8C45 100%)" }}
-            />
+              className="h-full w-full transition-[background-color] duration-700 ease-sb [clip-path:polygon(4%_2%,96%_2%,50%_97%)]"
+              style={{ backgroundColor: `color-mix(in oklab, ${color} 88%, white)` }}
+            >
+              <div className="h-full w-full bg-[linear-gradient(180deg,rgba(255,255,255,0.28)_0%,transparent_45%,rgba(0,0,0,0.22)_100%)]" />
+            </div>
           </div>
 
           <div className="relative h-[clamp(260px,46vw,470px)]">

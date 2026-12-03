@@ -71,4 +71,6 @@ npx remotion render src/index.ts SanBenitoHorizontal out/sanbenito/SanBenitoHori
 npx remotion render src/index.ts SanBenitoVertical out/sanbenito/SanBenitoVertical.mp4 --props='{"conAudio":true}' --codec=h264 --crf=17 --gl=swangle --concurrency=1
 ```
 
+Siempre con `--concurrency=1`: con varios procesos a la vez, Chromium (con `swangle`, sin placa de video) a veces saca la captura antes de terminar de dibujar y quedan cuadros sueltos rotos (falta el teléfono, fotos a medias, la escena 3D en mosaico) que se ven como un video dañado. `python3 scripts/control.py <video> <carpeta>` los busca ("CUADROS ROTOS").
+
 Para sumar teléfono, WhatsApp o redes al cierre, agregalos en `Cierre` (`src/sanbenito/escenas/Escenas.tsx`) y volvé a renderizar.

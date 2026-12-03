@@ -49,6 +49,24 @@ for i in range(len(diff)):
         ini = None
 R.append(f"CUADROS {n}; negros fuera de los fundidos {negros[:20]}; blancos {blancos[:20]}; congelados >=12 {congelados[:20]}")
 R.append(f"SALTOS BRUSCOS (>3x la mediana local): {saltos[:40]}")
+# Cuadros rotos: uno o dos cuadros sueltos muy distintos de los de antes y después, mientras esos dos
+# se parecen entre sí (una captura que salió sin terminar de dibujarse: falta el teléfono, una foto a
+# medias, la escena repetida en mosaico). Pasa al renderizar con varios procesos a la vez.
+Fi = F.astype(np.int16)
+lejos = lambda a, b: float(np.abs(Fi[a] - Fi[b]).mean())
+rotos = []
+for i in range(1, n - 1):
+    a, c = diff[i - 1], diff[i]
+    if min(a, c) > 6 and min(a, c) > 3 * (lejos(i - 1, i + 1) + 1):
+        rotos.append(i)
+for i in range(1, n - 2):
+    if i in rotos or i + 1 in rotos:
+        continue
+    a, c = diff[i - 1], diff[i + 1]
+    if min(a, c) > 6 and diff[i] < min(a, c) and min(a, c) > 3 * (lejos(i - 1, i + 2) + 1):
+        rotos += [i, i + 1]
+rotos = sorted(set(rotos))
+R.append(f"CUADROS ROTOS {'NINGUNO' if not rotos else f'{len(rotos)} (FALLA: volver a renderizar con --concurrency=1)'} {rotos[:60]}")
 R.append(f"MOVIMIENTO diferencia media {diff.mean():.2f}; cuadros casi quietos (<0.3): {int((diff < 0.3).sum())} ({(diff < 0.3).mean() * 100:.0f}%)")
 
 # hoja de contactos: un cuadro cada 15

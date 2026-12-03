@@ -16,3 +16,5 @@ if (existsSync(preinstalledChromium)) {
 Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
+// Un solo proceso: con varios, algunos cuadros salen sin terminar de dibujarse (ver README)
+Config.setConcurrency(1);

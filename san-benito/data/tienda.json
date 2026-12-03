@@ -20,7 +20,7 @@
     "facebook": "",
     "tiktok": "",
     "email": "",
-    "avisos": "LOS PEDIDOS ENCARGADOS EN LA MAÑANA SERAN ENTREGADOS EN LA TARDE Y LOS PEDIDOS ENCARGADOS EN LA TARDE SERAN RETIRADOS EL DÍA SIGUIENTE",
+    "avisos": "LOS PEDIDOS ENCARGADOS EN LA MAÑANA SERAN RETIRADOS EN LA TARDE Y LOS PEDIDOS ENCARGADOS EN LA TARDE SERAN RETIRADOS EL DÍA SIGUIENTE. LOS CLIENTES DEBEN ENCARGAR SU PEDIDO  CON 12HS DE ANTICIPACIÓN",
     "pagos": [
       "efectivo",
       "usd",
@@ -41,7 +41,8 @@
     "colorFondo": "#F7F3EA",
     "fuenteTitulos": "cormorant",
     "fuenteTexto": "jost",
-    "temporada": "auto"
+    "temporada": "auto",
+    "estilo": "clasico"
   },
   "textos": {
     "portadaTexto": "Elegí tus productos, armá el ticket y envialo al negocio.",

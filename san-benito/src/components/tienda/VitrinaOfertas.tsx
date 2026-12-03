@@ -17,7 +17,7 @@ import { sonar } from "@/lib/sonidos";
 import { useCarrito } from "./carrito";
 import { lanzarVuelo } from "./Efectos";
 import { useFicha } from "./ficha";
-import { EtiquetaPrecio, Promos } from "./TarjetaProducto";
+import { EtiquetaPrecio } from "./TarjetaProducto";
 import { AdornoTitulo } from "./Temporada";
 import { IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
 
@@ -72,6 +72,41 @@ function Comprar({ p }: { p: Producto }) {
         Ver ficha <IconoFlecha />
       </button>
     </div>
+  );
+}
+
+/**
+ * Los precios por cantidad, en carteles rojos grandes (del tamaño del precio), con cuánto sale cada
+ * uno y cuánto se ahorra: es lo primero que tiene que ver el que mira la oferta.
+ */
+function PromosGrandes({ p }: { p: Producto }) {
+  const { precio } = useCarrito();
+  const reducir = useShouldReduceMotion();
+  const validas = p.promos.filter((x) => x.precio < x.cantidad * p.precio);
+  if (validas.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-3">
+      {validas.map((x, i) => {
+        const ahorro = x.cantidad * p.precio - x.precio;
+        return (
+          <motion.li
+            key={x.cantidad}
+            initial={reducir ? false : { opacity: 0, y: 14, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 260, damping: 20, delay: 0.12 + i * 0.08 } }}
+            className="terciopelo relative min-w-[min(100%,13.5rem)] flex-1 overflow-hidden rounded-2xl px-5 pt-3.5 pb-4 text-marfil shadow-[0_18px_34px_-18px_rgba(90,10,25,0.75),inset_0_1px_0_rgba(255,255,255,0.18)] sm:flex-none"
+          >
+            {/* brillo de terciopelo arriba a la izquierda */}
+            <span aria-hidden className="pointer-events-none absolute -top-10 -left-8 size-32 rounded-full bg-white/15 blur-2xl" />
+            <p className="relative text-[13px] font-semibold tracking-[0.16em] uppercase opacity-90">Llevando {x.cantidad}</p>
+            <p className="relative mt-0.5 font-titulo text-[clamp(2.1rem,3.4vw,2.75rem)] leading-none font-semibold tabular-nums">{precio(x.precio)}</p>
+            <p className="relative mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] tabular-nums">
+              <span className="opacity-85">{precio(Math.round(x.precio / x.cantidad))} c/u</span>
+              <span className="rounded-full bg-marfil px-2.5 py-0.5 text-[13px] font-semibold text-[#8E1730]">Ahorrás {precio(ahorro)}</span>
+            </p>
+          </motion.li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -171,11 +206,11 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 </h3>
                 {actual.presentacion && <p className="mt-2 text-lg text-tinta-2">{actual.presentacion}</p>}
                 {actual.descripcion && <p className="mt-4 max-w-[34rem] text-[17px] leading-relaxed text-tinta-2">{actual.descripcion}</p>}
-                <div className="mt-6 flex flex-col gap-3">
+                <div className="mt-6 flex flex-col gap-4">
                   <div>
                     <EtiquetaPrecio producto={actual} grande />
                   </div>
-                  <Promos producto={actual} />
+                  <PromosGrandes p={actual} />
                 </div>
                 <div className="mt-8">
                   <Comprar p={actual} />

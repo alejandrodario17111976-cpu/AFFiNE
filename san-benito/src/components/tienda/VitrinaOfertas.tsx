@@ -90,7 +90,7 @@ function Comprar({ p }: { p: Producto }) {
  * Los precios por cantidad, en carteles rojos grandes (del tamaño del precio), con cuánto sale cada
  * uno y cuánto se ahorra: es lo primero que tiene que ver el que mira la oferta.
  */
-function PromosGrandes({ p }: { p: Producto }) {
+export function PromosGrandes({ p }: { p: Producto }) {
   const { precio } = useCarrito();
   const reducir = useShouldReduceMotion();
   const validas = p.promos.filter((x) => x.precio < x.cantidad * p.precio);

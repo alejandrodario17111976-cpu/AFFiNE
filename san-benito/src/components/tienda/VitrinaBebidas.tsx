@@ -1,0 +1,463 @@
+"use client";
+
+/*
+ * Vitrina de bebidas: las latas y botellas flotan en un arco y se pasan hacia la izquierda o la
+ * derecha (flechas, deslizando con el dedo, el teclado o solas cada pocos segundos). La del centro
+ * queda adelante, más grande y sobre un pedestal con su nombre y su precio. Al tocarla se abre su
+ * detalle: el fondo toma el color de la bebida, la lata aparece grande e inclinada y al costado
+ * están los datos, el precio y los precios por cantidad, como en la vitrina de ofertas.
+ * Modo claro: fondo blanco con mármol y luz suave. Modo oscuro: negro con un foco de luz arriba y
+ * un brillo del color de la bebida abajo.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { PerspectiveCamera, View } from "@react-three/drei";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { scale, spring, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
+import type { Producto, Tienda } from "@/lib/tipos";
+import { descuento, urlMedio } from "@/lib/formato";
+import { useColorFoto } from "@/lib/color-foto";
+import { useTema } from "@/lib/tema";
+import { sonar } from "@/lib/sonidos";
+import { LucesTienda, Producto3D, SombraSuelo } from "@/components/escena/Producto3D";
+import type { Interaccion } from "@/components/escena/compartido";
+import { useCarrito } from "./carrito";
+import { lanzarVuelo } from "./Efectos";
+import { useFicha } from "./ficha";
+import { EtiquetaPrecio } from "./TarjetaProducto";
+import { PromosGrandes } from "./VitrinaOfertas";
+import { IconoCerrar, IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
+
+const CADA = 5200;
+const CURVA = [0.16, 1, 0.3, 1] as const;
+/** Cuántas bebidas se ven a cada lado de la del centro. */
+const ALCANCE = 3;
+/** Las latas y botellas primero; los sobres de jugo, al final. */
+const ORDEN_ENVASE: Record<string, number> = { lata: 0, botella: 1, frasco: 2, carton: 3, caja: 4, bolsa: 5, recorte: 6 };
+
+/** Distancia de una bebida a la del centro, por el camino más corto (el arco da la vuelta). */
+function desfase(i: number, centro: number, n: number) {
+  let k = i - centro;
+  if (k > n / 2) k -= n;
+  if (k < -n / 2) k += n;
+  return k;
+}
+
+/* ---------- 3D ---------- */
+
+/** Una bebida en su lugar del arco: se acomoda con suavidad cuando cambia la del centro. */
+function EnElArco({ p, k, separacion, interaccion }: { p: Producto; k: number; separacion: number; interaccion?: React.RefObject<Interaccion> }) {
+  const g = useRef<THREE.Group>(null);
+  const reducir = useShouldReduceMotion();
+  const fase = useMemo(() => (p.id.length * 0.53) % (Math.PI * 2), [p.id]);
+  useFrame((state, delta) => {
+    const o = g.current;
+    if (!o) return;
+    const a = Math.abs(k);
+    const visible = a <= ALCANCE;
+    // Arco: hacia los costados se alejan, bajan un poco y miran hacia el centro
+    const x = k * separacion * (1 - a * 0.06);
+    const z = -Math.pow(a, 1.25) * 1.55;
+    const flota = reducir ? 0 : Math.sin(state.clock.elapsedTime * 0.9 + fase) * (k === 0 ? 0.07 : 0.045);
+    const y = -a * 0.12 + flota;
+    const esc = !visible ? 0.001 : k === 0 ? 1.18 : a === 1 ? 0.84 : a === 2 ? 0.72 : 0.62;
+    const rapidez = reducir ? 30 : 5;
+    o.position.x = THREE.MathUtils.damp(o.position.x, x, rapidez, delta);
+    o.position.y = THREE.MathUtils.damp(o.position.y, y, rapidez, delta);
+    o.position.z = THREE.MathUtils.damp(o.position.z, z, rapidez, delta);
+    o.rotation.y = THREE.MathUtils.damp(o.rotation.y, -k * 0.26, rapidez, delta);
+    // Las del costado inclinadas, cada una un poco distinta; la del centro apenas
+    o.rotation.z = THREE.MathUtils.damp(o.rotation.z, k === 0 ? -0.08 : k * 0.05 + Math.sin(fase) * 0.14, rapidez, delta);
+    o.scale.setScalar(THREE.MathUtils.damp(o.scale.x, esc, rapidez, delta));
+  });
+  return (
+    <group ref={g} position={[k * separacion, 0, -3]} scale={0.001}>
+      <Producto3D producto={p} velocidad={k === 0 ? 0.28 : 0.12} interaccion={k === 0 ? interaccion : undefined} />
+      {k === 0 && <SombraSuelo y={-1.32} ancho={2.1} />}
+    </group>
+  );
+}
+
+/** Luces: las de la tienda y, en modo oscuro, contraluces de color que dibujan el borde de las latas. */
+function Luces({ oscuro, color }: { oscuro: boolean; color: string }) {
+  return (
+    <>
+      <LucesTienda />
+      {oscuro && (
+        <>
+          <directionalLight position={[-4, 2, -4]} intensity={2.2} color="#8FD8FF" />
+          <directionalLight position={[4.5, 1, -3]} intensity={1.6} color={color} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** Cámara que se aleja en pantallas angostas, así entran la del centro y las vecinas. */
+function Camara({ distancia }: { distancia: number }) {
+  const tam = useThree((s) => s.size);
+  const angosto = tam.width / Math.max(1, tam.height) < 1;
+  return <PerspectiveCamera makeDefault position={[0, 0.25, angosto ? distancia * 1.08 : distancia]} fov={30} />;
+}
+
+function Arco({ bebidas, centro, oscuro, color, interaccion }: { bebidas: Producto[]; centro: number; oscuro: boolean; color: string; interaccion: React.RefObject<Interaccion> }) {
+  const tam = useThree((s) => s.size);
+  const aspecto = tam.width / Math.max(1, tam.height);
+  // En el celular las vecinas quedan cortadas en los bordes; en la computadora se ve el arco entero
+  const separacion = aspecto < 1 ? 1.45 : aspecto < 1.5 ? 1.75 : 2.05;
+  const n = bebidas.length;
+  return (
+    <>
+      <Camara distancia={7.4} />
+      <Luces oscuro={oscuro} color={color} />
+      {bebidas.map((p, i) => {
+        const k = desfase(i, centro, n);
+        // Se montan una más de las que se ven, para que entren y salgan achicándose
+        if (Math.abs(k) > ALCANCE + 1) return null;
+        return <EnElArco key={p.id} p={p} k={k} separacion={separacion} interaccion={interaccion} />;
+      })}
+    </>
+  );
+}
+
+/** La bebida del detalle: grande, inclinada, y entra girando desde abajo. */
+function Destacada({ p, oscuro, color }: { p: Producto; oscuro: boolean; color: string }) {
+  const g = useRef<THREE.Group>(null);
+  const reducir = useShouldReduceMotion();
+  useFrame((state, delta) => {
+    const o = g.current;
+    if (!o) return;
+    const r = reducir ? 30 : 4;
+    o.position.y = THREE.MathUtils.damp(o.position.y, reducir ? 0 : Math.sin(state.clock.elapsedTime * 0.8) * 0.06, r, delta);
+    o.rotation.z = THREE.MathUtils.damp(o.rotation.z, 0.32, r, delta);
+    o.scale.setScalar(THREE.MathUtils.damp(o.scale.x, 1.42, r, delta));
+  });
+  return (
+    <>
+      <PerspectiveCamera makeDefault position={[0, 0.1, 7.2]} fov={30} />
+      <Luces oscuro={oscuro} color={color} />
+      <group ref={g} key={p.id} position={[0, -0.6, 0]} rotation={[0, 0, -0.3]} scale={0.6}>
+        <Producto3D producto={p} velocidad={0.32} />
+      </group>
+    </>
+  );
+}
+
+/* ---------- Comprar ---------- */
+
+function Comprar({ p }: { p: Producto }) {
+  const { agregar, quitar, cantidadDe } = useCarrito();
+  const { abrir } = useFicha();
+  const presion = useTempoTransition(spring.press);
+  const cantidad = cantidadDe(p.id);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {!p.disponible ? (
+        <span className="rounded-xl bg-tinta/10 px-4 py-3 font-medium">Sin stock por ahora</span>
+      ) : cantidad === 0 ? (
+        <motion.button
+          type="button"
+          onClick={(e) => {
+            lanzarVuelo(e.currentTarget.getBoundingClientRect(), urlMedio("imagenes", p.imagen));
+            agregar(p.id);
+          }}
+          whileTap={{ scale: scale.press, transition: presion }}
+          className="boton-oro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] px-6 text-[16px] font-medium text-[#1f1b16]"
+        >
+          <IconoTicket className="text-lg" /> Agregar al ticket
+        </motion.button>
+      ) : (
+        <div className="tono-fijo flex h-13 items-stretch overflow-hidden rounded-[12px] border border-tinta/25 bg-papel text-tinta">
+          <button type="button" onClick={() => quitar(p.id)} aria-label={`Quitar una unidad de ${p.nombre}`} className="flex w-12 cursor-pointer items-center justify-center hover:bg-crema active:bg-tinta/10">
+            <IconoMenos />
+          </button>
+          <span className="flex min-w-12 items-center justify-center font-semibold tabular-nums" aria-live="polite">
+            {cantidad}
+          </span>
+          <button type="button" onClick={() => agregar(p.id)} aria-label={`Agregar una unidad de ${p.nombre}`} className="flex w-12 cursor-pointer items-center justify-center hover:bg-crema active:bg-tinta/10">
+            <IconoMas />
+          </button>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => abrir(p.id)}
+        className="flex h-13 cursor-pointer items-center gap-2 rounded-[12px] border border-current/30 px-5 text-[16px] font-medium transition-colors duration-150 hover:border-current/60 hover:bg-white/10 active:bg-white/20"
+      >
+        Ficha completa <IconoFlecha />
+      </button>
+    </div>
+  );
+}
+
+/* ---------- La sección ---------- */
+
+export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
+  const bebidas = useMemo(
+    () =>
+      tienda.productos
+        .filter((p) => p.categoria === "bebidas" && p.visible !== false && p.imagen)
+        .map((p, i) => ({ p, i }))
+        .sort((a, b) => (ORDEN_ENVASE[a.p.envase] ?? 9) - (ORDEN_ENVASE[b.p.envase] ?? 9) || a.i - b.i)
+        .map(({ p }) => p),
+    [tienda.productos],
+  );
+  const n = bebidas.length;
+  const [paso, setPaso] = useState(0);
+  const [detalle, setDetalle] = useState(false);
+  const [quieta, setQuieta] = useState(false);
+  const [aLaVista, setALaVista] = useState(false);
+  const reducir = useShouldReduceMotion();
+  const oscuro = useTema() === "oscuro";
+  const { precio } = useCarrito();
+  const seccion = useRef<HTMLElement>(null);
+  const toqueX = useRef<number | null>(null);
+  const interaccion = useRef<Interaccion>({ hover: false, x: 0, y: 0 });
+
+  const centro = n ? ((paso % n) + n) % n : 0;
+  const actual = bebidas[centro];
+  const color = useColorFoto(actual ? urlMedio("imagenes", actual.imagen) : undefined, actual?.color ?? "#3A7BD5", "dominante");
+
+  const ir = useCallback((d: number) => setPaso((v) => v + d), []);
+  const tocar = (d: number) => {
+    sonar("pestana");
+    setQuieta(true);
+    ir(d);
+  };
+  const abrirDetalle = () => {
+    sonar("vista");
+    setQuieta(true);
+    setDetalle(true);
+  };
+  const cerrarDetalle = useCallback(() => {
+    sonar("menu");
+    setDetalle(false);
+  }, []);
+
+  // Pasa sola cuando se ve, nadie la tocó, no está abierto el detalle y no se pidió menos movimiento
+  useEffect(() => {
+    const el = seccion.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setALaVista(e.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (n < 2 || quieta || reducir || !aLaVista || detalle) return;
+    const id = window.setInterval(() => ir(1), CADA);
+    return () => window.clearInterval(id);
+  }, [n, quieta, reducir, aLaVista, detalle, ir]);
+  useEffect(() => {
+    if (!detalle) return;
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && cerrarDetalle();
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [detalle, cerrarDetalle]);
+
+  if (n < 3 || !actual) return null;
+  const off = descuento(actual);
+  const numero = `${String(centro + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+  const vecina = (d: number) => bebidas[(centro + d + n) % n];
+
+  const deslizar = {
+    onPointerDown: (e: React.PointerEvent) => (toqueX.current = e.clientX),
+    onPointerUp: (e: React.PointerEvent) => {
+      if (toqueX.current === null) return;
+      const dx = e.clientX - toqueX.current;
+      toqueX.current = null;
+      if (Math.abs(dx) > 45) tocar(dx < 0 ? 1 : -1);
+    },
+  };
+
+  return (
+    <section
+      ref={seccion}
+      id="bebidas"
+      aria-roledescription="carrusel"
+      aria-label="Bebidas"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") tocar(1);
+        if (e.key === "ArrowLeft") tocar(-1);
+      }}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setQuieta(true)}
+      className="vitrina-bebidas relative isolate overflow-hidden"
+      style={{ "--bebida": color } as React.CSSProperties}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {!detalle ? (
+          <motion.div
+            key="arco"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.45 } }}
+            exit={{ opacity: 0, transition: { duration: 0.25 } }}
+            className="relative mx-auto max-w-[1440px] px-4 pt-16 pb-12 md:px-8 md:pt-24 md:pb-16"
+          >
+            {/* encabezado: título, número y flechas */}
+            <div className="relative z-20 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs tracking-[0.24em] text-tinta-3 uppercase">Bien frías, para llevar</p>
+                <h2 className="titulo-seccion mt-2 font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[0.95] tracking-[-0.02em] text-tinta">Bebidas</h2>
+              </div>
+              <p className="pb-2 text-sm tracking-[0.18em] text-tinta-2 tabular-nums">{numero}</p>
+            </div>
+
+            {/* el arco */}
+            <div className="relative mt-4 h-[clamp(360px,62vw,640px)] touch-pan-y select-none md:mt-2" {...deslizar}>
+              {/* luz detrás de la del centro, del color de la bebida */}
+              <div aria-hidden className="vitrina-bebidas-luz pointer-events-none absolute inset-x-[18%] top-[6%] bottom-[2%] transition-[background] duration-700" />
+              {/* pedestal bajo la del centro */}
+              <div aria-hidden className="vitrina-bebidas-pedestal pointer-events-none absolute bottom-[4%] left-1/2 h-[9%] w-[min(46%,340px)] -translate-x-1/2 rounded-[50%]" />
+              <View className="absolute inset-0">
+                <Arco bebidas={bebidas} centro={centro} oscuro={oscuro} color={color} interaccion={interaccion} />
+              </View>
+              {/* zonas para tocar: las vecinas pasan, la del centro abre el detalle */}
+              <button
+                type="button"
+                onClick={() => tocar(-1)}
+                aria-label={`Bebida anterior: ${vecina(-1).nombre}`}
+                className="absolute inset-y-[12%] left-0 z-20 w-[22%] cursor-pointer"
+              />
+              <button
+                type="button"
+                onClick={() => tocar(1)}
+                aria-label={`Bebida siguiente: ${vecina(1).nombre}`}
+                className="absolute inset-y-[12%] right-0 z-20 w-[22%] cursor-pointer"
+              />
+              <button
+                type="button"
+                onClick={abrirDetalle}
+                onPointerEnter={() => (interaccion.current.hover = true)}
+                onPointerLeave={() => (interaccion.current.hover = false)}
+                aria-label={`Ver ${actual.nombre}`}
+                className="absolute inset-x-[30%] inset-y-[4%] z-20 cursor-pointer rounded-[40%] focus-visible:outline-2 focus-visible:outline-offset-4"
+              />
+              {/* flechas */}
+              <button
+                type="button"
+                onClick={() => tocar(-1)}
+                aria-label="Anterior"
+                className="vitrina-bebidas-flecha absolute top-1/2 left-1 z-30 -translate-y-1/2 md:left-4"
+              >
+                <IconoFlecha className="rotate-180 text-xl" />
+              </button>
+              <button
+                type="button"
+                onClick={() => tocar(1)}
+                aria-label="Siguiente"
+                className="vitrina-bebidas-flecha absolute top-1/2 right-1 z-30 -translate-y-1/2 md:right-4"
+              >
+                <IconoFlecha className="text-xl" />
+              </button>
+            </div>
+
+            {/* placa con el nombre y el precio de la del centro */}
+            <div aria-live="polite" className="relative z-20 mx-auto -mt-1 flex max-w-xl flex-col items-center text-center">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.button
+                  key={actual.id}
+                  type="button"
+                  onClick={abrirDetalle}
+                  initial={{ opacity: 0, y: reducir ? 0 : 12, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: CURVA } }}
+                  exit={{ opacity: 0, y: reducir ? 0 : -8, filter: "blur(4px)", transition: { duration: 0.18 } }}
+                  className="vitrina-bebidas-placa cursor-pointer rounded-2xl px-6 pt-3 pb-3.5"
+                >
+                  <span className="block text-[clamp(1.35rem,3.2vw,2.1rem)] leading-[1.05] font-extrabold tracking-[-0.01em] uppercase italic">{actual.nombre}</span>
+                  <span className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
+                    {actual.presentacion && <span className="opacity-75">{actual.presentacion}</span>}
+                    <span className="font-titulo text-xl font-semibold tabular-nums">{precio(actual.precio)}</span>
+                    {off > 0 && <span className="terciopelo rounded-md px-2 py-0.5 text-xs text-marfil">−{off}%</span>}
+                  </span>
+                </motion.button>
+              </AnimatePresence>
+              {/* barra de recorrido */}
+              <div aria-hidden className="mt-5 h-[2px] w-[min(70%,360px)] rounded-full bg-tinta/12">
+                <div
+                  className="h-full rounded-full bg-[var(--bebida)] transition-[width,background-color] duration-500 ease-sb"
+                  style={{ width: `${((centro + 1) / n) * 100}%` }}
+                />
+              </div>
+              <p className="mt-3 text-xs tracking-[0.2em] text-tinta-3 uppercase">Deslizá para descubrir · Tocá para ver el detalle</p>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="detalle"
+            role="region"
+            aria-label={`Detalle de ${actual.nombre}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.5 } }}
+            exit={{ opacity: 0, transition: { duration: 0.25 } }}
+            className="vitrina-bebidas-detalle relative transition-[background] duration-700"
+          >
+            <div className="relative mx-auto grid max-w-[1440px] gap-6 px-4 pt-6 pb-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto] md:items-center md:gap-8 md:px-8 md:pt-10 md:pb-16">
+              {/* volver */}
+              <div className="flex items-center justify-between md:col-span-3">
+                <button
+                  type="button"
+                  onClick={cerrarDetalle}
+                  className="flex h-11 cursor-pointer items-center gap-2 rounded-full border border-current/25 px-4 text-sm font-medium transition-colors hover:bg-white/10"
+                >
+                  <IconoFlecha className="rotate-180" /> Todas las bebidas
+                </button>
+                <p className="text-sm tracking-[0.18em] tabular-nums opacity-80">{numero}</p>
+              </div>
+
+              {/* la bebida, grande e inclinada (en el celular va arriba) */}
+              <div className="relative order-1 h-[min(52vh,440px)] md:order-2 md:h-[min(72vh,640px)]" {...deslizar}>
+                <div aria-hidden className="pointer-events-none absolute inset-[8%] rounded-full bg-[var(--bebida)] opacity-40 blur-[70px]" />
+                <View className="absolute inset-0">
+                  <Destacada p={actual} oscuro={oscuro} color={color} />
+                </View>
+              </div>
+
+              {/* los datos */}
+              <div className="order-2 md:order-1" aria-live="polite">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={actual.id}
+                    initial={{ opacity: 0, x: reducir ? 0 : -18 }}
+                    animate={{ opacity: 1, x: 0, transition: { duration: 0.5, ease: CURVA } }}
+                    exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                  >
+                    {off > 0 && <span className="terciopelo inline-block rounded-md px-2.5 py-1 text-sm font-medium text-marfil">−{off}%</span>}
+                    <h3 className="mt-3 text-[clamp(2.2rem,5vw,4.2rem)] leading-[0.95] font-extrabold tracking-[-0.02em] text-balance uppercase italic [overflow-wrap:anywhere]">
+                      {actual.nombre}
+                    </h3>
+                    {actual.presentacion && <p className="mt-3 text-lg opacity-80">{actual.presentacion}</p>}
+                    {actual.descripcion && <p className="mt-4 max-w-[32rem] text-[17px] leading-relaxed opacity-90">{actual.descripcion}</p>}
+                    <div className="mt-6 flex flex-col gap-4">
+                      <div>
+                        <EtiquetaPrecio producto={actual} grande />
+                      </div>
+                      <PromosGrandes p={actual} />
+                    </div>
+                    <div className="mt-7">
+                      <Comprar p={actual} />
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* pasar a otra bebida sin volver */}
+              <div className="order-3 flex items-center justify-center gap-3 md:flex-col">
+                <button type="button" onClick={() => tocar(-1)} aria-label={`Anterior: ${vecina(-1).nombre}`} className="vitrina-bebidas-flecha">
+                  <IconoFlecha className="rotate-180 text-xl md:-rotate-90" />
+                </button>
+                <span className="text-xs tracking-[0.2em] uppercase opacity-70 md:[writing-mode:vertical-rl]">Otra bebida</span>
+                <button type="button" onClick={() => tocar(1)} aria-label={`Siguiente: ${vecina(1).nombre}`} className="vitrina-bebidas-flecha">
+                  <IconoFlecha className="text-xl md:rotate-90" />
+                </button>
+              </div>
+            </div>
+            <button type="button" onClick={cerrarDetalle} aria-label="Cerrar el detalle" className="sr-only">
+              <IconoCerrar />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

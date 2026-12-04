@@ -786,3 +786,102 @@ html.cambiando-tema::view-transition-new(root) {
     transform: translateY(-3.5%) rotate(1deg);
   }
 }
+
+/* ---------- Vitrina de bebidas ----------
+ * Claro: mármol blanco apenas visible, con luz suave arriba. Oscuro: negro con un foco de luz gris
+ * arriba (como un estudio de fotos) y un brillo del color de la bebida abajo. --bebida lo pone la
+ * sección con el color de la bebida del centro. */
+.vitrina-bebidas {
+  --bebida: #3a7bd5;
+  color: var(--color-tinta);
+  background:
+    radial-gradient(55% 50% at 50% 34%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 72%),
+    linear-gradient(rgba(250, 248, 244, 0.62), rgba(246, 243, 237, 0.7)),
+    url("/texturas/marmol.webp") center / 760px auto,
+    #f7f5f1;
+  border-top: 1px solid color-mix(in oklab, var(--color-tinta) 8%, transparent);
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas {
+  background:
+    radial-gradient(42% 46% at 50% 26%, rgba(170, 176, 186, 0.42), rgba(60, 64, 72, 0.12) 55%, transparent 75%),
+    radial-gradient(50% 26% at 50% 96%, color-mix(in oklab, var(--bebida) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, #16181c 0%, #0b0c0f 55%, #060708 100%);
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+.vitrina-bebidas-luz {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--bebida) 22%, #ffffff), transparent 78%);
+  opacity: 0.85;
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas-luz {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--bebida) 30%, transparent), transparent 75%);
+  opacity: 1;
+}
+/* pedestal: un disco de piedra clara (oscuro: vidrio negro con borde de luz) */
+.vitrina-bebidas-pedestal {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(225, 220, 212, 0.9) 62%, rgba(160, 152, 140, 0.35) 100%);
+  box-shadow:
+    0 18px 30px -16px rgba(30, 24, 16, 0.45),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.08);
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas-pedestal {
+  background: radial-gradient(closest-side, rgba(40, 42, 48, 0.95), rgba(18, 19, 22, 0.95) 70%, rgba(0, 0, 0, 0.6) 100%);
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--bebida) 70%, #ffffff),
+    0 0 36px 2px color-mix(in oklab, var(--bebida) 55%, transparent),
+    inset 0 2px 0 rgba(255, 255, 255, 0.18);
+}
+/* la placa con el nombre: piedra clara pulida (oscuro: metal negro con brillo arriba) */
+.vitrina-bebidas-placa {
+  color: #1f1b16;
+  background: linear-gradient(180deg, #ffffff 0%, #ece8e1 100%);
+  box-shadow:
+    0 14px 26px -14px rgba(30, 24, 16, 0.4),
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+  transition: transform 160ms var(--ease-sb, ease);
+}
+.vitrina-bebidas-placa:hover { transform: translateY(-2px); }
+.vitrina-bebidas-placa:active { transform: scale(0.98); }
+[data-tema="oscuro"] .tienda .vitrina-bebidas-placa {
+  color: #f4efe6;
+  background: linear-gradient(180deg, #2a2c31 0%, #121316 100%);
+  box-shadow:
+    0 14px 30px -12px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+/* flechas de vidrio */
+.vitrina-bebidas-flecha {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(31, 27, 22, 0.12);
+  box-shadow: 0 8px 20px -10px rgba(31, 27, 22, 0.35);
+  backdrop-filter: blur(8px);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+.vitrina-bebidas-flecha:hover { background: #ffffff; }
+.vitrina-bebidas-flecha:active { transform: scale(0.94); }
+[data-tema="oscuro"] .tienda .vitrina-bebidas-flecha {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas-flecha:hover { background: rgba(255, 255, 255, 0.16); }
+/* detalle: todo del color de la bebida (claro: luminoso; oscuro: el color se apaga hacia negro) */
+.vitrina-bebidas-detalle {
+  color: #1f1b16;
+  background:
+    radial-gradient(70% 80% at 66% 46%, color-mix(in oklab, var(--bebida) 78%, #ffffff) 0%, color-mix(in oklab, var(--bebida) 42%, #ffffff) 55%, color-mix(in oklab, var(--bebida) 16%, #faf7f1) 100%);
+  min-height: min(92vh, 860px);
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas-detalle {
+  color: #f6f1e8;
+  background:
+    radial-gradient(70% 80% at 66% 46%, var(--bebida) 0%, color-mix(in oklab, var(--bebida) 45%, #0b0b0e) 52%, #070708 100%);
+}

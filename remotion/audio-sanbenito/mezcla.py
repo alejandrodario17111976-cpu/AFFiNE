@@ -149,6 +149,11 @@ def efectos():
     for momento, corr in (("frutas", 22), ("semana", -4), ("proximo", -2)):
         eventos.append((en("verduras", momento, corr), "pestana", -12))
     eventos.append((en("verduras", "semana", -6), "brillo", -12))
+    # Bebidas: la curva se desliza dos veces, un toque en la del medio y brilla el precio
+    eventos.append((en("bebidas", "titulo", -6), "brillo", -12))
+    for corr in (0, 18):
+        eventos.append((en("bebidas", "desliza", corr), "pestana", -12))
+    eventos += [(en("bebidas", "toque", 2), "menu", -11), (en("bebidas", "toque", 12), "vista", -12), (en("bebidas", "precio", -4), "brillo", -11)]
     eventos.append((en("temas", "noche", -6), "vista", -10))
     eventos.append((en("temas", "fecha", -4), "pestana", -11))
     eventos.append((en("temas", "fiesta", -2), "listo", -12))

@@ -1912,3 +1912,133 @@ export const Verduras: React.FC = () => {
     </Escena>
   );
 };
+
+/* ================= 11 ter. Bebidas (la vitrina en arco, en modo oscuro) ================= */
+
+/**
+ * La vitrina de bebidas de la página, en una ventana de navegador (o a lo alto del vertical), con la
+ * luz de escenario del modo oscuro: las bebidas se deslizan cuando la voz dice «deslizá», un toque
+ * en la del medio y aparece su detalle —del color de la bebida, con el precio— cuando dice «tocá».
+ * Capturas: scripts/capturas-bebidas.mjs.
+ */
+export const Bebidas: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.bebidas;
+  const tipo = vertical ? "tel" : "pc";
+  const ancho = vertical ? W * 0.9 : W * 0.8;
+  const imgAlto = ancho * (vertical ? 768 / 432 : 900 / 1600);
+  const barra = 58 * u;
+  const alto = imgAlto + barra;
+  const entra = anim(f, -6, 30);
+  // Dos pasos de la curva: el dedo pasa de derecha a izquierda y la curva cambia con un fundido corto
+  const pasos = [m.desliza, m.desliza + 18];
+  const cambio = (desde: number) => anim(f, desde + 4, 7, 0, 1, SUAVE);
+  const toque = m.toque + 6;
+  const detalle = anim(f, toque + 4, 8, 0, 1, SUAVE);
+  const onda = anim(f, toque - 4, 20);
+  return (
+    <Escena duracion={E.bebidas.dur} fondo={<FondoLapis deriva={0.5} />}>
+      <PolvoOro semilla="bebidas" cantidad={18} intensidad={0.55} />
+      <div
+        style={{
+          position: "absolute",
+          left: (W - ancho) / 2,
+          top: (H - alto) / 2 + (vertical ? 0 : 10 * u),
+          width: ancho,
+          height: alto,
+          borderRadius: 26 * u,
+          overflow: "hidden",
+          background: "#08090B",
+          boxShadow: "0 50px 120px -30px rgba(0,0,0,0.8), 0 0 0 1px rgba(241,221,160,0.3)",
+          transform: `perspective(${2400 * u}px) translateY(${(1 - entra) * 120 * u}px) rotateX(${(1 - entra) * 16}deg) scale(${0.92 + entra * 0.08 + anim(f, 20, 200, 0, 0.02, SUAVE)})`,
+          opacity: entra,
+        }}
+      >
+        <div style={{ height: barra, display: "flex", alignItems: "center", gap: 10 * u, padding: `0 ${22 * u}px`, background: "#1B1D22", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+          {["#E0675A", "#E8B54A", "#62B46A"].map((c) => (
+            <span key={c} style={{ width: 14 * u, height: 14 * u, borderRadius: "50%", background: c }} />
+          ))}
+          <span
+            style={{
+              margin: "0 auto",
+              padding: `${7 * u}px ${26 * u}px`,
+              borderRadius: 999,
+              background: "rgba(255,255,255,0.1)",
+              fontFamily: F.texto,
+              fontSize: 22 * u,
+              color: "rgba(246,241,232,0.8)",
+            }}
+          >
+            san-benito-web.netlify.app
+          </span>
+        </div>
+        <div style={{ position: "relative", height: imgAlto, overflow: "hidden" }}>
+          {[1, 2, 3].map((n, i) => (
+            <Img
+              key={n}
+              src={staticFile(`sanbenito/capturas/bebidas-${tipo}-arco-${n}.jpg`)}
+              style={{ position: "absolute", inset: 0, width: ancho, height: imgAlto, opacity: i === 0 ? 1 : cambio(pasos[i - 1]) }}
+            />
+          ))}
+          <Img
+            src={staticFile(`sanbenito/capturas/bebidas-${tipo}-detalle.jpg`)}
+            style={{ position: "absolute", inset: 0, width: ancho, height: imgAlto, opacity: detalle, transform: `scale(${1.06 - detalle * 0.06})` }}
+          />
+          {/* El dedo que desliza la curva (de derecha a izquierda) */}
+          {pasos.map((desde) => {
+            const t = anim(f, desde - 6, 16, 0, 1, SUAVE);
+            if (f < desde - 6 || f > desde + 12) return null;
+            return (
+              <div
+                key={desde}
+                style={{
+                  position: "absolute",
+                  left: `${62 - t * 26}%`,
+                  top: vertical ? "44%" : "52%",
+                  width: 96 * u,
+                  height: 96 * u,
+                  marginLeft: -48 * u,
+                  marginTop: -48 * u,
+                  borderRadius: "50%",
+                  background: "radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.18) 60%, transparent 72%)",
+                  boxShadow: "0 0 0 2px rgba(255,255,255,0.5)",
+                  opacity: Math.sin(Math.PI * t),
+                }}
+              />
+            );
+          })}
+          {/* El toque en la bebida del medio */}
+          {f >= toque - 4 && f < toque + 22 && (
+            <div
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: vertical ? "44%" : "52%",
+                width: 150 * u,
+                height: 150 * u,
+                marginLeft: -75 * u,
+                marginTop: -75 * u,
+                borderRadius: "50%",
+                border: `${4 * u}px solid rgba(255,255,255,0.85)`,
+                background: "rgba(255,255,255,0.18)",
+                opacity: 1 - onda,
+                transform: `scale(${0.4 + onda * 0.9})`,
+              }}
+            />
+          )}
+        </div>
+      </div>
+      <PastillaOro
+        texto="Deslizá para elegir"
+        desde={m.desliza}
+        estilo={vertical ? { left: 70 * u, top: 48 * u } : { left: W * 0.055, top: H * 0.16 }}
+      />
+      <PastillaOro
+        texto="Tocala y mirá su precio"
+        desde={m.precio}
+        estilo={vertical ? { right: 70 * u, bottom: 40 * u } : { right: W * 0.055, bottom: H * 0.14 }}
+      />
+    </Escena>
+  );
+};

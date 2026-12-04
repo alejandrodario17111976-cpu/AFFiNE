@@ -6,7 +6,7 @@ import { zoomBlur } from "./transiciones/zoom-blur";
 import { anim, cargarFuentes, SUAVE } from "./base";
 import { Barrido, MarcoOro } from "./piezas";
 import { Subtitulos } from "./Subtitulos";
-import { Apertura, Buscar, Catalogo, Carrusel, Cierre, Envio, Ficha, Negocio, Ofertas, Opiniones, Pedidos, Registro, Seguir, Temas, Ticket, Ubicacion, Verduras } from "./escenas/Escenas";
+import { Apertura, Buscar, Catalogo, Carrusel, Cierre, Envio, Ficha, Negocio, Ofertas, Opiniones, Pedidos, Registro, Seguir, Temas, Ticket, Ubicacion, Verduras, Bebidas } from "./escenas/Escenas";
 import L from "./linea.json";
 
 cargarFuentes();
@@ -24,6 +24,7 @@ const ESCENAS: { id: keyof typeof L.escenas; C: React.FC }[] = [
   { id: "pedidos", C: Pedidos },
   { id: "ofertas", C: Ofertas },
   { id: "verduras", C: Verduras },
+  { id: "bebidas", C: Bebidas },
   { id: "temas", C: Temas },
   { id: "negocio", C: Negocio },
   { id: "opiniones", C: Opiniones },
@@ -43,7 +44,7 @@ export type PropsSanBenito = {
 };
 
 /** Momentos fuertes: entran con zoom y desenfoque (energía); el resto, con la fuga de luz dorada. */
-const FUERTES = new Set(["carrusel", "ofertas", "verduras", "cierre"]);
+const FUERTES = new Set(["carrusel", "ofertas", "verduras", "bebidas", "cierre"]);
 const CURVA_CAMBIO = Easing.bezier(0.4, 0, 0.2, 1);
 function transicionPara(id: string, i: number): TransitionPresentation<Record<string, unknown>> {
   const t = FUERTES.has(id)

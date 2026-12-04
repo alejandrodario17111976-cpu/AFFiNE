@@ -114,6 +114,9 @@ function SubirFoto({
 }
 
 let contador = 0;
+/** Fondos para revisar el recorte de las fotos: un resto de fondo blanco se ve en negro, uno oscuro en blanco. */
+const FONDOS_FOTO = { crema: "#F1E8D6", negro: "#14161C", verde: "#1F8A4C", blanco: "#FFFFFF" } as const;
+
 const nuevoUid = () => `f${(contador++).toString(36)}`;
 
 /* ---------- Piezas de formulario ---------- */
@@ -325,6 +328,8 @@ export default function EditorAdmin({
   const [confirmar, setConfirmar] = useState<string | null>(null);
   // Producto con la vista 3D abierta (una sola a la vez) y lo que pasó con su última foto
   const [vista3D, setVista3D] = useState<string | null>(null);
+  // Fondo de las fotos en la lista: cambiarlo deja ver restos del recorte (un borde blanco se nota en negro)
+  const [fondoFotos, setFondoFotos] = useState<keyof typeof FONDOS_FOTO>("crema");
   const [avisoFoto, setAvisoFoto] = useState<{ uid: string; tipo: "ok" | "aviso" | "trabajando"; texto: string } | null>(null);
   const [quitarFondo, setQuitarFondo] = useState(true);
   // Imágenes guardadas por última vez: las que se dejen de usar se borran al guardar.
@@ -765,6 +770,23 @@ export default function EditorAdmin({
                 />
                 Quitar el fondo de las fotos nuevas
               </label>
+              <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Fondo para revisar las fotos">
+                <span className="text-tinta-2">Revisar el recorte sobre:</span>
+                {(Object.keys(FONDOS_FOTO) as (keyof typeof FONDOS_FOTO)[]).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={fondoFotos === f}
+                    onClick={() => setFondoFotos(f)}
+                    className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 capitalize transition-colors ${
+                      fondoFotos === f ? "border-tinta bg-crema font-medium" : "border-tinta/15 hover:bg-crema"
+                    }`}
+                  >
+                    <span aria-hidden className="size-4 rounded-full border border-tinta/20" style={{ background: FONDOS_FOTO[f] }} />
+                    {f}
+                  </button>
+                ))}
+              </div>
             </Tarjeta>
 
             <ul className="mt-4 flex flex-col gap-3">
@@ -775,7 +797,10 @@ export default function EditorAdmin({
                   <li key={uid}>
                     <Tarjeta className="grid gap-4 md:grid-cols-[132px_1fr]">
                       <div className="flex flex-row items-center gap-3 md:flex-col md:items-stretch">
-                        <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-[radial-gradient(circle_at_50%_30%,var(--color-papel),var(--color-crema))] md:size-[132px]">
+                        <div
+                          className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-[radial-gradient(circle_at_50%_30%,var(--color-papel),var(--color-crema))] md:size-[132px]"
+                          style={fondoFotos === "crema" ? undefined : { background: FONDOS_FOTO[fondoFotos] }}
+                        >
                           {p.imagen ? (
                             // eslint-disable-next-line @next/next/no-img-element -- foto subida por el negocio
                             <img src={urlMedio("imagenes", p.imagen)} alt="" className="h-full w-full object-contain p-2" />
@@ -949,6 +974,56 @@ export default function EditorAdmin({
                               }}
                             >
                               Agregar precio por cantidad
+                            </Boton>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-3 rounded-xl border border-tinta/8 bg-marfil/60 p-3">
+                        <p className="text-xs text-tinta-2">
+                          Colores para elegir (por ejemplo, los tonos de una tintura): en el sitio aparece un botón al lado del precio y el
+                          cliente elige uno al agregarlo. El pedido dice qué color eligió.
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {(p.colores ?? []).map((c, j) => (
+                            <span key={j} className="flex items-center gap-1.5 rounded-lg border border-tinta/12 bg-papel py-1 pr-1 pl-1.5">
+                              <input
+                                type="color"
+                                value={c.hex}
+                                onChange={(e) =>
+                                  cambiarProducto(uid, { colores: (p.colores ?? []).map((x, k) => (k === j ? { ...x, hex: e.target.value.toUpperCase() } : x)) })
+                                }
+                                aria-label={`Muestra del color ${c.nombre}`}
+                                className="size-8 cursor-pointer rounded-md border-0 bg-transparent p-0"
+                              />
+                              <input
+                                value={c.nombre}
+                                maxLength={40}
+                                onChange={(e) =>
+                                  cambiarProducto(uid, { colores: (p.colores ?? []).map((x, k) => (k === j ? { ...x, nombre: e.target.value } : x)) })
+                                }
+                                aria-label="Nombre del color"
+                                className="h-8 w-40 rounded-md border border-transparent bg-transparent px-1.5 text-sm hover:border-tinta/15 focus:border-tinta/30"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => cambiarProducto(uid, { colores: (p.colores ?? []).filter((_, k) => k !== j) })}
+                                aria-label={`Quitar el color ${c.nombre}`}
+                                className="flex size-8 cursor-pointer items-center justify-center rounded-md text-tinta-3 hover:bg-crema hover:text-carmesi"
+                              >
+                                ×
+                              </button>
+                            </span>
+                          ))}
+                          {(p.colores?.length ?? 0) < 80 && (
+                            <Boton
+                              onClick={() =>
+                                cambiarProducto(uid, {
+                                  colores: [...(p.colores ?? []), { nombre: `Color ${(p.colores?.length ?? 0) + 1}`, hex: "#8A6440" }],
+                                })
+                              }
+                            >
+                              Agregar color
                             </Boton>
                           )}
                         </div>

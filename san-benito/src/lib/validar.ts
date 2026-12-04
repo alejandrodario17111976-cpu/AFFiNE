@@ -13,6 +13,7 @@ import {
   type EstiloTienda,
   type Negocio,
   type Producto,
+  type ColorOpcion,
   type Promo,
   type Secciones,
   type Sucursal,
@@ -247,6 +248,15 @@ function normalizarProducto(v: unknown, i: number, categorias: Set<string>): Pro
   if (new Set(promos.map((x) => x.cantidad)).size !== promos.length) {
     throw new ErrorDatos(`"${nombre}" tiene dos precios para la misma cantidad.`);
   }
+  const coloresEntrada = Array.isArray(p.colores) ? p.colores : [];
+  if (coloresEntrada.length > 80) throw new ErrorDatos(`"${nombre}" puede tener hasta 80 colores para elegir.`);
+  const colores: ColorOpcion[] = [];
+  for (const [j, v] of coloresEntrada.entries()) {
+    const c = obj(v, `Color ${j + 1} de "${nombre}"`);
+    const nombreColor = texto(c.nombre, `El nombre del color ${j + 1} de "${nombre}"`, { max: 40 });
+    if (colores.some((x) => x.nombre === nombreColor)) throw new ErrorDatos(`"${nombre}" tiene dos colores llamados "${nombreColor}".`);
+    colores.push({ nombre: nombreColor, hex: color(c.hex, `La muestra del color "${nombreColor}" de "${nombre}"`) });
+  }
   return {
     id,
     nombre,
@@ -267,6 +277,7 @@ function normalizarProducto(v: unknown, i: number, categorias: Set<string>): Pro
     colorSecundario: color(p.colorSecundario, `El color de detalles de "${nombre}"`),
     contenido: color(p.contenido, `El color del contenido de "${nombre}"`, true),
     modelo,
+    ...(colores.length > 0 ? { colores } : {}),
   };
 }
 

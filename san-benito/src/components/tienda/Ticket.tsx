@@ -17,7 +17,7 @@ import { sonar } from "@/lib/sonidos";
 import { irA, useSinDesplazamiento } from "@/lib/desplazamiento";
 import { NOMBRES_PAGO, type MetodoPago, type Pedido } from "@/lib/tipos";
 import { enDolares } from "@/lib/formato";
-import { textoPedido, useCarrito, type LineaTicket } from "./carrito";
+import { detalleLinea, textoPedido, useCarrito, type LineaTicket } from "./carrito";
 import { lanzarConfeti } from "./Efectos";
 import { FormularioCliente } from "./MisDatos";
 import { useTemporada } from "./Temporada";
@@ -70,13 +70,26 @@ function Corte() {
 const ESTADO_TEXTO = { pendiente: "En preparación", listo: "¡Listo para retirar!", entregado: "Entregado" } as const;
 
 /** Las líneas del ticket, sean del carrito o de un pedido ya enviado. */
-type LineaVista = { id: string; nombre: string; presentacion: string; cantidad: number; unitario: number; ahorro: number; editable: boolean };
+type LineaVista = {
+  id: string;
+  /** Línea del ticket (producto y color): las líneas de un pedido ya mandado no se editan. */
+  clave?: string;
+  color?: string;
+  nombre: string;
+  presentacion: string;
+  cantidad: number;
+  unitario: number;
+  ahorro: number;
+  editable: boolean;
+};
 
 function desdeCarrito(l: LineaTicket): LineaVista {
   return {
     id: l.producto.id,
+    clave: l.clave,
+    ...(l.color ? { color: l.color } : {}),
     nombre: l.producto.nombre,
-    presentacion: l.producto.presentacion,
+    presentacion: detalleLinea(l.producto.presentacion, l.color),
     cantidad: l.cantidad,
     unitario: l.producto.precio,
     ahorro: l.ahorro,
@@ -166,7 +179,8 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   const texto = enviado
     ? textoPedido(
         enviado.lineas.map((l) => ({
-          producto: { nombre: l.nombre, presentacion: l.presentacion, precio: l.precioUnitario } as LineaTicket["producto"],
+          clave: l.id,
+          producto:{ nombre: l.nombre, presentacion: l.presentacion, precio: l.precioUnitario } as LineaTicket["producto"],
           cantidad: l.cantidad,
           subtotal: l.subtotal,
           ahorro: l.ahorro,
@@ -206,7 +220,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
     if (!servicio || !cliente || enviando) return;
     setEnviando(true);
     setError("");
-    const r = await servicio.enviar({ cliente, items: lineas.map((l) => ({ id: l.producto.id, cantidad: l.cantidad })), pago });
+    const r = await servicio.enviar({ cliente, items: lineas.map((l) => ({ id: l.producto.id, cantidad: l.cantidad, ...(l.color ? { color: l.color } : {}) })), pago });
     setEnviando(false);
     if (!r.ok) {
       sonar("error");
@@ -362,7 +376,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                     <AnimatePresence initial>
                       {vista.map((l, i) => (
                         <motion.li
-                          key={l.id}
+                          key={l.clave ?? `${l.id}-${i}`}
                           layout
                           // Cada línea se "imprime" de arriba hacia abajo
                           initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
@@ -381,7 +395,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                               <span className="flex items-center border border-current/40">
                                 <button
                                   type="button"
-                                  onClick={() => quitar(l.id)}
+                                  onClick={() => quitar(l.id, l.color)}
                                   aria-label={`Quitar una unidad de ${l.nombre}`}
                                   className="relative flex size-7 cursor-pointer items-center justify-center after:absolute after:-inset-2 hover:bg-black/5"
                                 >
@@ -390,7 +404,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                                 <span className="w-7 text-center font-bold tabular-nums">{l.cantidad}</span>
                                 <button
                                   type="button"
-                                  onClick={() => agregar(l.id)}
+                                  onClick={() => agregar(l.id, l.color)}
                                   aria-label={`Agregar una unidad de ${l.nombre}`}
                                   className="relative flex size-7 cursor-pointer items-center justify-center after:absolute after:-inset-2 hover:bg-black/5"
                                 >

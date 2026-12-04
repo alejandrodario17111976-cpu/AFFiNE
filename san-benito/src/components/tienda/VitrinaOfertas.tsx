@@ -37,9 +37,20 @@ function Comprar({ p }: { p: Producto }) {
   const { abrir } = useFicha();
   const presion = useTempoTransition(spring.press);
   const cantidad = cantidadDe(p.id);
+  // Con colores para elegir, el color se elige en la ficha
+  const conColores = (p.colores?.length ?? 0) > 0;
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {cantidad === 0 ? (
+      {conColores ? (
+        <motion.button
+          type="button"
+          onClick={() => abrir(p.id)}
+          whileTap={{ scale: scale.press, transition: presion }}
+          className="boton-oro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] px-6 text-[16px] font-medium text-tinta"
+        >
+          <IconoTicket className="text-lg" /> {cantidad > 0 ? `${cantidad} en el ticket · Elegir otro color` : "Elegir color"}
+        </motion.button>
+      ) : cantidad === 0 ? (
         <motion.button
           type="button"
           onClick={(e) => {

@@ -9,7 +9,11 @@ import { sonar } from "@/lib/sonidos";
 const CLAVE = "san-benito-ticket";
 
 export interface LineaTicket {
+  /** Producto y color elegido, tal como se guarda en el ticket ("tintura-nantyr|4.0 Castaño"). */
+  clave: string;
   producto: Producto;
+  /** El color que eligió, si el producto tiene colores para elegir. */
+  color?: string;
   cantidad: number;
   subtotal: number;
   /** Lo que se ahorra por los precios por cantidad. */
@@ -20,7 +24,7 @@ export interface LineaTicket {
 export interface ServicioPedidos {
   enviar: (entrada: {
     cliente: Cliente;
-    items: { id: string; cantidad: number }[];
+    items: { id: string; cantidad: number; color?: string }[];
     pago?: MetodoPago;
   }) => Promise<{ ok: true; valor: Pedido } | { ok: false; error: string }>;
   consultar: (numero: string, dni: string) => Promise<{ estado: EstadoPedido; listoEn: string | null } | null>;
@@ -31,11 +35,12 @@ interface ValorCarrito {
   total: number;
   ahorro: number;
   unidades: number;
-  cantidadDe: (id: string) => number;
-  agregar: (id: string) => void;
+  /** Unidades en el ticket: de ese color, o de todos los colores si no se dice cuál. */
+  cantidadDe: (id: string, color?: string) => number;
+  agregar: (id: string, color?: string) => void;
   /** Suma varias unidades de una vez (la ficha del producto). */
-  sumar: (id: string, cantidad: number) => void;
-  quitar: (id: string) => void;
+  sumar: (id: string, cantidad: number, color?: string) => void;
+  quitar: (id: string, color?: string) => void;
   vaciar: (conSonido?: boolean) => void;
   abierto: boolean;
   abrir: () => void;
@@ -46,6 +51,13 @@ interface ValorCarrito {
 }
 
 const Contexto = createContext<ValorCarrito | null>(null);
+
+/** Cada línea del ticket es un producto, o un producto en un color ("tintura-nantyr|4.0 Castaño"). */
+export const claveLinea = (id: string, color?: string) => (color ? `${id}|${color}` : id);
+function partesClave(clave: string): { id: string; color?: string } {
+  const i = clave.indexOf("|");
+  return i < 0 ? { id: clave } : { id: clave.slice(0, i), color: clave.slice(i + 1) };
+}
 
 /*
  * El ticket se guarda en este navegador (localStorage) para no perderlo al recargar.
@@ -124,11 +136,15 @@ export function CarritoProvider({
 
   const lineas = useMemo(
     () =>
-      Object.entries(cantidades).flatMap(([id, cantidad]) => {
+      Object.entries(cantidades).flatMap(([clave, cantidad]) => {
+        const { id, color } = partesClave(clave);
         const producto = porId.get(id);
         if (!producto || !producto.disponible || cantidad <= 0) return [];
+        // Con colores para elegir, la línea tiene que tener uno que siga existiendo; sin colores, ninguno
+        const conColores = (producto.colores?.length ?? 0) > 0;
+        if (conColores ? !producto.colores!.some((c) => c.nombre === color) : color) return [];
         const subtotal = precioPara(producto, cantidad);
-        return [{ producto, cantidad, subtotal, ahorro: producto.precio * cantidad - subtotal }];
+        return [{ clave, producto, ...(color ? { color } : {}), cantidad, subtotal, ahorro: producto.precio * cantidad - subtotal }];
       }),
     [cantidades, porId],
   );
@@ -149,18 +165,22 @@ export function CarritoProvider({
     total: lineas.reduce((s, l) => s + l.subtotal, 0),
     ahorro: lineas.reduce((s, l) => s + l.ahorro, 0),
     unidades: lineas.reduce((s, l) => s + l.cantidad, 0),
-    cantidadDe: (id) => (porId.get(id)?.disponible ? (cantidades[id] ?? 0) : 0),
-    agregar: (id) => {
-      sonar("agregar");
-      cambiar(id, 1);
+    cantidadDe: (id, color) => {
+      if (!porId.get(id)?.disponible) return 0;
+      if (color) return cantidades[claveLinea(id, color)] ?? 0;
+      return Object.entries(cantidades).reduce((s, [clave, n]) => s + (partesClave(clave).id === id ? n : 0), 0);
     },
-    sumar: (id, cantidad) => {
+    agregar: (id, color) => {
       sonar("agregar");
-      cambiar(id, cantidad);
+      cambiar(claveLinea(id, color), 1);
     },
-    quitar: (id) => {
+    sumar: (id, cantidad, color) => {
+      sonar("agregar");
+      cambiar(claveLinea(id, color), cantidad);
+    },
+    quitar: (id, color) => {
       sonar("quitar");
-      cambiar(id, -1);
+      cambiar(claveLinea(id, color), -1);
     },
     vaciar: (conSonido = true) => {
       if (conSonido) sonar("quitar");
@@ -183,6 +203,11 @@ export function CarritoProvider({
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
 
+/** Lo que va entre paréntesis en el pedido: "500 g", "color 4.0 Castaño" o "500 g · color Rojo". */
+export function detalleLinea(presentacion: string, color?: string) {
+  return [presentacion, color ? `color ${color}` : ""].filter(Boolean).join(" · ");
+}
+
 export function textoPedido(
   lineas: LineaTicket[],
   total: number,
@@ -196,7 +221,7 @@ export function textoPedido(
   const usd = pago === "usd" ? enDolares(total, negocio, cotizacionUsd) : null;
   const filas = lineas.map(
     (l) =>
-      `- ${l.cantidad} x ${l.producto.nombre}${l.producto.presentacion ? ` (${l.producto.presentacion})` : ""}: ${f(l.subtotal)}` +
+      `- ${l.cantidad} x ${l.producto.nombre}${detalleLinea(l.producto.presentacion, l.color) ? ` (${detalleLinea(l.producto.presentacion, l.color)})` : ""}: ${f(l.subtotal)}` +
       (l.ahorro > 0 ? ` (ahorro ${f(l.ahorro)})` : ""),
   );
   return [

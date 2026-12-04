@@ -79,8 +79,17 @@ function Foto({ producto, className = "" }: { producto: Producto; className?: st
 
 function Contador({ producto, oscuro = false }: { producto: Producto; oscuro?: boolean }) {
   const { agregar, quitar, cantidadDe } = useCarrito();
+  const { abrir } = useFicha();
   const cantidad = cantidadDe(producto.id);
   const nombre = `${producto.nombre}${producto.presentacion ? ` ${producto.presentacion}` : ""}`;
+  if ((producto.colores?.length ?? 0) > 0) {
+    // Con colores para elegir, el color se elige en la ficha
+    return (
+      <button type="button" onClick={() => abrir(producto.id)} className={`${BOTON_NEGRO} w-full`} aria-label={`Elegir el color de ${nombre}`}>
+        {cantidad > 0 ? `${cantidad} en el ticket · Más` : "Elegir color"}
+      </button>
+    );
+  }
   if (cantidad === 0) {
     return (
       <button type="button" onClick={() => agregar(producto.id)} className={`${BOTON_NEGRO} w-full`} aria-label={`Agregar ${nombre} al ticket`}>

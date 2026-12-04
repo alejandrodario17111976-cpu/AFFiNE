@@ -42,16 +42,22 @@ export function armarLineas(productos: Producto[], items: unknown): Respuesta<Li
   if (items.length > 80) return { ok: false, error: "El pedido tiene demasiados productos" };
   const porId = new Map(productos.map((p) => [p.id, p]));
   const lineas: LineaPedido[] = [];
-  for (const item of items as { id?: unknown; cantidad?: unknown }[]) {
+  for (const item of items as { id?: unknown; cantidad?: unknown; color?: unknown }[]) {
     const producto = porId.get(String(item?.id ?? ""));
     const cantidad = Math.round(Number(item?.cantidad));
     if (!producto || !producto.disponible || !producto.visible) return { ok: false, error: "Un producto del ticket ya no está disponible. Revisá el ticket" };
     if (!Number.isFinite(cantidad) || cantidad < 1 || cantidad > 99) return { ok: false, error: "Revisá las cantidades del ticket" };
+    // Si el producto tiene colores para elegir, el pedido dice cuál (y tiene que ser uno de la tienda)
+    let color: string | undefined;
+    if ((producto.colores?.length ?? 0) > 0) {
+      color = producto.colores!.find((c) => c.nombre === item?.color)?.nombre;
+      if (!color) return { ok: false, error: `Elegí el color de ${producto.nombre} en el ticket` };
+    }
     const subtotal = precioPara(producto, cantidad);
     lineas.push({
       id: producto.id,
       nombre: producto.nombre,
-      presentacion: producto.presentacion,
+      presentacion: [producto.presentacion, color ? `color ${color}` : ""].filter(Boolean).join(" · "),
       cantidad,
       precioUnitario: producto.precio,
       subtotal,
@@ -222,7 +228,21 @@ export function leerPedidoDeTexto(texto: string, productos: Producto[], negocio:
     const nombreTexto = m[2].trim();
     const subtotalTexto = leerPrecio(m[3], negocio.locale);
     const ahorroTexto = m[4] ? leerPrecio(m[4], negocio.locale) : 0;
-    const producto = porNombre.get(plano(nombreTexto));
+    let producto = porNombre.get(plano(nombreTexto));
+    let presentacion = producto?.presentacion ?? "";
+    // "Tintura Nantyr (color 4.0 Castaño)" o "Mantel (1,40 m · color Rojo)": producto con color elegido
+    const conColor = producto ? null : /^(.*?)\s*\((.*)\)$/.exec(nombreTexto);
+    if (conColor) {
+      const partes = conColor[2].split("·").map((x) => x.trim());
+      const color = partes.find((x) => /^color\s/i.test(x))?.replace(/^color\s+/i, "");
+      const pres = partes.filter((x) => !/^color\s/i.test(x)).join(" · ");
+      const base = porNombre.get(plano(pres ? `${conColor[1]} (${pres})` : conColor[1]));
+      const elegido = base?.colores?.find((c) => plano(c.nombre) === plano(color ?? ""));
+      if (base && elegido) {
+        producto = base;
+        presentacion = [base.presentacion, `color ${elegido.nombre}`].filter(Boolean).join(" · ");
+      }
+    }
     if (producto) conocidas++;
     const subtotal = Number.isFinite(subtotalTexto) ? subtotalTexto : producto ? precioPara(producto, cantidad) : NaN;
     if (!cantidad || !Number.isFinite(subtotal)) {
@@ -232,7 +252,7 @@ export function leerPedidoDeTexto(texto: string, productos: Producto[], negocio:
     lineas.push({
       id: producto?.id ?? "",
       nombre: producto?.nombre ?? nombreTexto,
-      presentacion: producto?.presentacion ?? "",
+      presentacion,
       cantidad,
       precioUnitario: producto?.precio ?? Math.round((subtotal + (Number.isFinite(ahorroTexto) ? ahorroTexto : 0)) / cantidad),
       subtotal,

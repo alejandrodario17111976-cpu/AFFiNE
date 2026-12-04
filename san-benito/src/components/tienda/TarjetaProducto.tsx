@@ -14,6 +14,7 @@ import type { Interaccion } from "@/components/escena/compartido";
 import { useCarrito } from "./carrito";
 import { IconoMas, IconoMenos } from "./Iconos";
 import { useFicha } from "./ficha";
+import { BotonColor, PanelColores } from "./SelectorColor";
 
 /**
  * Si el elemento está en pantalla o cerca. Con cientos de productos, solo los que se ven
@@ -154,6 +155,15 @@ export function FilaProducto({ producto }: { producto: Producto }) {
         </span>
         {!producto.disponible ? (
           <span className="text-xs text-tinta-3">Sin stock</span>
+        ) : (producto.colores?.length ?? 0) > 0 ? (
+          // Con colores para elegir, se elige en la ficha
+          <button
+            type="button"
+            onClick={() => abrir(producto.id)}
+            className="boton-lapis tono-fijo flex h-9 cursor-pointer items-center gap-1 rounded-[9px] bg-lapis-hondo px-3 text-sm font-medium text-marfil transition-colors duration-150 ease-sb hover:bg-lapis-medio"
+          >
+            {cantidad > 0 ? `${cantidad} en el ticket · Más` : "Elegir color"}
+          </button>
         ) : cantidad === 0 ? (
           <motion.button
             type="button"
@@ -196,7 +206,7 @@ export function FilaProducto({ producto }: { producto: Producto }) {
 }
 
 /** Etiqueta de precio con doble filete de oro. */
-export function EtiquetaPrecio({ producto, grande = false }: { producto: Producto; grande?: boolean }) {
+export function EtiquetaPrecio({ producto, grande = false, className = "" }: { producto: Producto; grande?: boolean; className?: string }) {
   const { precio } = useCarrito();
   const off = descuento(producto);
   const texto = precio(producto.precio);
@@ -204,7 +214,7 @@ export function EtiquetaPrecio({ producto, grande = false }: { producto: Product
   const largo = texto.replace(/\s/g, "").length >= 7;
   const tam = grande ? "text-4xl" : largo ? "text-[22px] min-[360px]:text-[26px]" : "text-[25px] min-[360px]:text-[30px]";
   return (
-    <div className="etiqueta-precio destello inline-flex max-w-full flex-col overflow-hidden rounded-md px-3 pt-1.5 pb-2">
+    <div className={`etiqueta-precio destello inline-flex max-w-full flex-col overflow-hidden rounded-md px-3 pt-1.5 pb-2 ${className}`}>
       {producto.precioAnterior && off > 0 && (
         <span className="text-xs text-tinta-3 tabular-nums line-through decoration-carmesi">
           {precio(producto.precioAnterior)}
@@ -242,7 +252,11 @@ export function Promos({ producto }: { producto: Producto }) {
 export default function TarjetaProducto({ producto, categoria }: { producto: Producto; categoria?: Categoria }) {
   const { agregar, quitar, cantidadDe } = useCarrito();
   const { abrir } = useFicha();
-  const cantidad = cantidadDe(producto.id);
+  // Productos con colores para elegir: el ticket cuenta las unidades del color elegido
+  const conColores = (producto.colores?.length ?? 0) > 0;
+  const [color, setColor] = useState<string>();
+  const [paleta, setPaleta] = useState<"cerrada" | "elegir" | "elegir-y-agregar">("cerrada");
+  const cantidad = conColores ? (color ? cantidadDe(producto.id, color) : 0) : cantidadDe(producto.id);
   const off = descuento(producto);
   const presion = useTempoTransition(spring.press);
   const cambio = useTempoTransition(motionTransition.menu);
@@ -290,18 +304,30 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
 
         <Promos producto={producto} />
 
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <EtiquetaPrecio producto={producto} />
+        <div className={conColores ? "flex flex-col gap-3" : "flex flex-wrap items-end justify-between gap-3"}>
+          {conColores ? (
+            // El botón del color, del mismo tamaño que el precio: al lado en tarjetas anchas, abajo en las angostas
+            <div className="@container">
+              <div className="grid auto-rows-fr grid-cols-1 gap-2 @min-[250px]:grid-cols-2">
+              <EtiquetaPrecio producto={producto} className="h-full w-full justify-center" />
+              <BotonColor producto={producto} elegido={color} alAbrir={() => setPaleta("elegir")} className="h-full w-full" />
+              </div>
+            </div>
+          ) : (
+            <EtiquetaPrecio producto={producto} />
+          )}
           {producto.disponible && (
-            <div className="flex h-11 min-w-[7.5rem] flex-1 items-stretch sm:flex-none">
+            <div className={`flex h-11 min-w-[7.5rem] flex-1 items-stretch ${conColores ? "" : "sm:flex-none"}`}>
               <AnimatePresence initial={false} mode="popLayout">
                 {cantidad === 0 ? (
                   <motion.button
                     key="agregar"
                     type="button"
                     onClick={(e) => {
+                      // Sin color elegido, primero se elige y después se agrega solo
+                      if (conColores && !color) return setPaleta("elegir-y-agregar");
                       lanzarVuelo(e.currentTarget.getBoundingClientRect(), producto.imagen ? urlMedio("imagenes", producto.imagen) : undefined);
-                      agregar(producto.id);
+                      agregar(producto.id, color);
                     }}
                     initial={{ opacity: 0, filter: "blur(2px)" }}
                     animate={{ opacity: 1, filter: "blur(0px)", transition: cambio }}
@@ -310,7 +336,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     aria-label={`Agregar ${producto.nombre}`}
                     className="boton-lapis tono-fijo flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-lapis-hondo px-4 text-sm font-medium text-marfil shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-150 ease-sb hover:bg-lapis-medio"
                   >
-                    <IconoMas className="text-base" /> Agregar
+                    <IconoMas className="text-base" /> {conColores && !color ? "Elegir y agregar" : "Agregar"}
                   </motion.button>
                 ) : (
                   <motion.div
@@ -322,7 +348,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                   >
                     <motion.button
                       type="button"
-                      onClick={() => quitar(producto.id)}
+                      onClick={() => quitar(producto.id, color)}
                       whileTap={{ scale: 0.9, transition: presion }}
                       aria-label={`Quitar una unidad de ${producto.nombre}`}
                       className="flex w-10 cursor-pointer items-center justify-center text-tinta-2 transition-colors duration-150 hover:bg-crema"
@@ -343,7 +369,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     </span>
                     <motion.button
                       type="button"
-                      onClick={() => agregar(producto.id)}
+                      onClick={() => agregar(producto.id, color)}
                       whileTap={{ scale: 0.9, transition: presion }}
                       aria-label={`Agregar una unidad de ${producto.nombre}`}
                       className="flex w-10 cursor-pointer items-center justify-center text-tinta-2 transition-colors duration-150 hover:bg-crema"
@@ -357,6 +383,19 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
           )}
         </div>
       </div>
+      {conColores && (
+        <PanelColores
+          abierto={paleta !== "cerrada"}
+          producto={producto}
+          elegido={color}
+          alCerrar={() => setPaleta("cerrada")}
+          alElegir={(c) => {
+            setColor(c.nombre);
+            if (paleta === "elegir-y-agregar" && cantidadDe(producto.id, c.nombre) === 0) agregar(producto.id, c.nombre);
+            setPaleta("cerrada");
+          }}
+        />
+      )}
     </article>
   );
 }

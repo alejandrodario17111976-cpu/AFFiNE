@@ -10,7 +10,7 @@ import { urlMedio } from "@/lib/formato";
 import { useMarca } from "@/lib/marca";
 import { texturaEtiqueta } from "./etiquetas";
 import { movimientoReducido, puntero, type Interaccion } from "./compartido";
-import { crearSolido, type Forma } from "./solido";
+import { crearSolido, umbralAlfa, type Forma } from "./solido";
 
 export type Calidad = "alta" | "normal";
 
@@ -427,6 +427,8 @@ function Recorte3D({
     ajustarTextura(textura);
     return crearSolido(textura.image as HTMLImageElement, forma);
   }, [textura, forma]);
+  // Fotos con el producto semitransparente: se recortan con un umbral bajo para que no queden huecos
+  const umbral = useMemo(() => umbralAlfa(textura.image as HTMLImageElement), [textura]);
 
   // Ya cargó (si no, este componente seguiría suspendido). Al salir de pantalla se libera
   // la memoria de la placa de video; si vuelve a verse, se arma y se sube de nuevo.
@@ -444,7 +446,7 @@ function Recorte3D({
       {calidad === "alta" && barniz > 0 ? (
         <meshPhysicalMaterial
           map={textura}
-          alphaTest={0.5}
+          alphaTest={umbral}
           side={THREE.DoubleSide}
           roughness={rugosidad}
           clearcoat={barniz}
@@ -452,7 +454,7 @@ function Recorte3D({
           envMapIntensity={1.1}
         />
       ) : (
-        <meshStandardMaterial map={textura} alphaTest={0.5} side={THREE.DoubleSide} roughness={rugosidad} metalness={0.03} envMapIntensity={1.1} />
+        <meshStandardMaterial map={textura} alphaTest={umbral} side={THREE.DoubleSide} roughness={rugosidad} metalness={0.03} envMapIntensity={1.1} />
       )}
     </mesh>
   );

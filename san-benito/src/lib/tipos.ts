@@ -60,6 +60,18 @@ export interface Producto {
   contenido: string;
   /** Ruta opcional a un modelo 3D propio (.glb) dentro de /public, por ejemplo "/modelos/yerba.glb". */
   modelo: string;
+  /**
+   * Colores para que el cliente elija (los tonos de una tintura, los colores de un artículo). Sin
+   * colores, el producto se agrega directo; con colores, el ticket guarda cuál eligió.
+   */
+  colores?: ColorOpcion[];
+}
+
+/** Un color que el cliente puede elegir: "4.0 Castaño" con su muestra. */
+export interface ColorOpcion {
+  nombre: string;
+  /** Muestra del color (hex). */
+  hex: string;
 }
 
 export interface Categoria {

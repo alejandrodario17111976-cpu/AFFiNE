@@ -37,8 +37,39 @@ function leerMascara(imagen: Imagen, filas: number): Mascara {
   if (!ctx) return { w, h, a: a.fill(1) };
   ctx.drawImage(imagen, 0, 0, w, h);
   const datos = ctx.getImageData(0, 0, w, h).data;
-  for (let i = 0; i < w * h; i++) a[i] = datos[i * 4 + 3] / 255;
+  let visibles = 0;
+  let firmes = 0;
+  for (let i = 0; i < w * h; i++) {
+    a[i] = datos[i * 4 + 3] / 255;
+    if (a[i] > 0.08) visibles++;
+    if (a[i] >= 0.5) firmes++;
+  }
+  // Producto semitransparente (recorte flojo): se toma como sólido todo lo que se ve, igual que el material
+  if (visibles > 0 && firmes / visibles < 0.9) for (let i = 0; i < a.length; i++) a[i] = Math.min(1, a[i] * 6.25);
   return { w, h, a };
+}
+
+/**
+ * Desde qué transparencia se descarta un píxel de la foto en 3D. Con un buen recorte, la mitad
+ * (bordes nítidos); si el producto quedó semitransparente (un envase blanco sobre fondo blanco,
+ * una foto subida con el fondo a medio sacar), un corte bajo, así no desaparece en 3D.
+ */
+export function umbralAlfa(imagen: Imagen) {
+  const lado = 64;
+  const lienzo = document.createElement("canvas");
+  lienzo.width = lado;
+  lienzo.height = lado;
+  const ctx = lienzo.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return 0.5;
+  ctx.drawImage(imagen, 0, 0, lado, lado);
+  const datos = ctx.getImageData(0, 0, lado, lado).data;
+  let visibles = 0;
+  let firmes = 0;
+  for (let i = 3; i < datos.length; i += 4) {
+    if (datos[i] > 20) visibles++;
+    if (datos[i] >= 128) firmes++;
+  }
+  return visibles > 0 && firmes / visibles < 0.9 ? 0.08 : 0.5;
 }
 
 /** Medidas del producto en la escena: 2,3 de alto, o 2,7 de ancho si es muy ancho. */

@@ -18,6 +18,7 @@ import { useCarrito } from "./carrito";
 import { lanzarVuelo } from "./Efectos";
 import { useFicha } from "./ficha";
 import { EtiquetaPrecio, Promos } from "./TarjetaProducto";
+import { BotonColor, PanelColores } from "./SelectorColor";
 import { palabraDe } from "./VitrinaOfertas";
 import { useColorFoto } from "@/lib/color-foto";
 import { IconoCerrar, IconoCheck, IconoMas, IconoMenos, IconoPago, IconoReloj, IconoTicket, IconoUbicacion } from "./Iconos";
@@ -87,8 +88,21 @@ function Miniatura({ producto }: { producto: Producto }) {
 }
 
 /** Cuántas unidades llevar y el botón para sumarlas al ticket. */
-function Comprar({ producto, alVerTicket }: { producto: Producto; alVerTicket: () => void }) {
+function Comprar({
+  producto,
+  alVerTicket,
+  color,
+  alPedirColor,
+}: {
+  producto: Producto;
+  alVerTicket: () => void;
+  /** Color elegido, para productos con colores para elegir. */
+  color?: string;
+  /** Sin color elegido: abre la paleta (y al elegir, suma lo que se había pedido). */
+  alPedirColor: (cantidad: number) => void;
+}) {
   const { sumar, cantidadDe } = useCarrito();
+  const conColores = (producto.colores?.length ?? 0) > 0;
   const presion = useTempoTransition(spring.press);
   const [cantidad, setCantidad] = useState(1);
   const [sumado, setSumado] = useState(false);
@@ -100,8 +114,13 @@ function Comprar({ producto, alVerTicket }: { producto: Producto; alVerTicket: (
   }
 
   const sumarAlTicket = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (conColores && !color) {
+      alPedirColor(cantidad);
+      setCantidad(1);
+      return;
+    }
     lanzarVuelo(e.currentTarget.getBoundingClientRect(), foto);
-    sumar(producto.id, cantidad);
+    sumar(producto.id, cantidad, color);
     setSumado(true);
     setCantidad(1);
   };
@@ -129,7 +148,7 @@ function Comprar({ producto, alVerTicket }: { producto: Producto; alVerTicket: (
           className="boton-oro flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 font-medium text-tinta"
         >
           <IconoTicket className="shrink-0 text-lg" />
-          <span className="truncate">Agregar al ticket</span>
+          <span className="truncate">{conColores && !color ? "Elegir color y agregar" : "Agregar al ticket"}</span>
         </motion.button>
       </div>
       <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
@@ -164,6 +183,11 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
   const sucursales = negocio.sucursales.map((s) => s.nombre || s.direccion).filter(Boolean);
   const pagos = (negocio.pagos ?? []).map((m) => NOMBRES_PAGO[m]);
   const porUnidad = producto.promos.filter((x) => x.precio < x.cantidad * producto.precio);
+  // Color elegido en esta ficha (vuelve a cero al pasar a otro producto)
+  const conColores = (producto.colores?.length ?? 0) > 0;
+  const [eleccion, setEleccion] = useState<{ id: string; color: string } | null>(null);
+  const color = eleccion?.id === producto.id ? eleccion.color : undefined;
+  const [paleta, setPaleta] = useState<{ abierta: boolean; sumar: number }>({ abierta: false, sumar: 0 });
 
   // Al abrir, el foco va a "Cerrar"; al cerrar, vuelve a lo que se tocó para abrir
   useEffect(() => {
@@ -248,9 +272,17 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
                   </div>
 
                   <div className="flex flex-col gap-3">
-                    <div>
-                      <EtiquetaPrecio producto={producto} grande />
-                    </div>
+                    {conColores ? (
+                      // El botón del color, al lado del precio y del mismo tamaño
+                      <div className="grid max-w-md grid-cols-2 gap-2">
+                        <EtiquetaPrecio producto={producto} grande className="h-full w-full justify-center" />
+                        <BotonColor producto={producto} elegido={color} grande alAbrir={() => setPaleta({ abierta: true, sumar: 0 })} className="h-full w-full" />
+                      </div>
+                    ) : (
+                      <div>
+                        <EtiquetaPrecio producto={producto} grande />
+                      </div>
+                    )}
                     {porUnidad.length > 0 && (
                       <div>
                         <p className="mb-1.5 text-sm text-tinta-3">Precios por cantidad (el ticket los aplica solo)</p>
@@ -260,7 +292,13 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
                   </div>
 
                   <div className="border-t border-tinta/10 pt-5">
-                    <Comprar key={producto.id} producto={producto} alVerTicket={verTicket} />
+                    <Comprar
+                      key={producto.id}
+                      producto={producto}
+                      alVerTicket={verTicket}
+                      color={color}
+                      alPedirColor={(cantidad) => setPaleta({ abierta: true, sumar: cantidad })}
+                    />
                   </div>
 
                   {/* Retiro, horario y pago */}
@@ -342,6 +380,20 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
           </AnimatePresence>
         </div>
       </motion.div>
+      {conColores && (
+        <PanelColores
+          abierto={paleta.abierta}
+          producto={producto}
+          elegido={color}
+          bloquearPagina={false}
+          alCerrar={() => setPaleta({ abierta: false, sumar: 0 })}
+          alElegir={(c) => {
+            setEleccion({ id: producto.id, color: c.nombre });
+            if (paleta.sumar > 0) carrito.sumar(producto.id, paleta.sumar, c.nombre);
+            setPaleta({ abierta: false, sumar: 0 });
+          }}
+        />
+      )}
     </>
   );
 }

@@ -66,6 +66,7 @@ export function documentoPublico(tienda, url) {
       .join(" · "),
   );
   const imagen = escapar(new URL("miniatura.jpg", url).href);
+  const fichaGoogle = datosEstructurados(tienda, url).replace(/</g, "\\u003c");
   return `<!doctype html>
 <html lang="es-AR">
 <head>
@@ -86,9 +87,11 @@ export function documentoPublico(tienda, url) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico">
 <link rel="canonical" href="${escapar(url)}">
+<script type="application/ld+json">${fichaGoogle}</script>
 <style>${RESET}</style>
 </head>
 <body>
+${sinJavascript(tienda)}
 ${cuerpoPagina(tienda).replace(/^<meta charset="utf-8">\n<title>[^\n]*<\/title>\n<link rel="artifact-thumbnail"[^\n]*\n/, "")}
 <!-- Formulario de valoraciones: Netlify lo detecta al publicar y guarda lo que mandan los clientes -->
 <form name="valoraciones" data-netlify="true" netlify-honeypot="bot-field" hidden>
@@ -97,5 +100,82 @@ ${cuerpoPagina(tienda).replace(/^<meta charset="utf-8">\n<title>[^\n]*<\/title>\
 </body>
 </html>
 `;
+}
+
+const PAGOS = {
+  efectivo: "Efectivo",
+  usd: "Dólares",
+  transferencia: "Transferencia",
+  mercadopago: "Mercado Pago",
+  debito: "Tarjeta de débito",
+  credito: "Tarjeta de crédito",
+};
+
+/** Teléfono argentino en formato internacional (+54 …) para la ficha de Google. */
+function telefonoInternacional(t) {
+  const digitos = String(t ?? "").replace(/\D/g, "");
+  if (!digitos) return "";
+  return digitos.startsWith("54") ? `+${digitos}` : `+54${digitos.replace(/^0/, "")}`;
+}
+
+/**
+ * La ficha del negocio para Google (schema.org): un almacén por sucursal, con su dirección, el
+ * teléfono, WhatsApp y las formas de pago. Solo lo que está cargado en AGL; nada inventado.
+ */
+export function datosEstructurados(tienda, url) {
+  const n = tienda?.negocio ?? {};
+  const nombre = n.nombre || "San Benito";
+  const telefono = telefonoInternacional(n.telefono);
+  const pagos = (n.pagos ?? []).map((p) => PAGOS[p]).filter(Boolean);
+  const redes = [n.instagram, n.facebook, n.tiktok].filter((r) => /^https?:\/\//.test(String(r ?? "")));
+  const base = {
+    "@type": "GroceryStore",
+    name: nombre,
+    url,
+    image: new URL("miniatura.jpg", url).href,
+    ...(n.eslogan ? { slogan: n.eslogan } : {}),
+    ...(telefono ? { telephone: telefono } : {}),
+    ...(n.email ? { email: n.email } : {}),
+    ...(pagos.length ? { paymentAccepted: pagos.join(", ") } : {}),
+    currenciesAccepted: (n.pagos ?? []).includes("usd") ? "ARS, USD" : "ARS",
+    ...(redes.length ? { sameAs: redes } : {}),
+  };
+  if (n.whatsapp) {
+    base.contactPoint = { "@type": "ContactPoint", contactType: "pedidos", url: `https://wa.me/${String(n.whatsapp).replace(/\D/g, "")}` };
+  }
+  const sucursales = (n.sucursales ?? []).filter((s) => s?.nombre || s?.direccion);
+  const fichas = sucursales.length
+    ? sucursales.map((s) => ({
+        ...base,
+        name: s.nombre ? `${nombre} — ${s.nombre}` : nombre,
+        address: {
+          "@type": "PostalAddress",
+          ...(s.direccion ? { streetAddress: s.direccion } : {}),
+          ...(s.nombre ? { addressLocality: s.nombre } : {}),
+          ...(n.provincia ? { addressRegion: n.provincia } : {}),
+          addressCountry: "AR",
+        },
+      }))
+    : [base];
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": fichas });
+}
+
+/** Lo esencial del negocio para quien abre la página sin JavaScript (y para los buscadores). */
+function sinJavascript(tienda) {
+  const n = tienda?.negocio ?? {};
+  const sucursales = (n.sucursales ?? [])
+    .filter((s) => s?.nombre || s?.direccion)
+    .map((s) => `<li>${escapar([s.nombre, s.direccion].filter(Boolean).join(": "))}</li>`)
+    .join("");
+  const wa = String(n.whatsapp ?? "").replace(/\D/g, "");
+  return `<noscript><div style="max-width:640px;margin:0 auto;padding:24px 16px;font:16px/1.5 system-ui,sans-serif;color:#1f1b16">
+<h1 style="margin:0 0 4px">${escapar(n.nombre || "San Benito")}</h1>
+${n.eslogan ? `<p style="margin:0 0 12px">${escapar(n.eslogan)}</p>` : ""}
+${sucursales ? `<ul>${sucursales}</ul>` : ""}
+${n.horarios ? `<p>Horarios: ${escapar(n.horarios)}</p>` : ""}
+${n.telefono ? `<p>Teléfono: ${escapar(n.telefono)}</p>` : ""}
+${wa ? `<p><a href="https://wa.me/${wa}">Hacé tu pedido por WhatsApp</a></p>` : ""}
+<p>Para ver los productos y armar el ticket, activá JavaScript en el navegador.</p>
+</div></noscript>`;
 }
 

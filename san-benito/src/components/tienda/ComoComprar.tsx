@@ -81,7 +81,7 @@ export default function ComoComprar({ tienda }: { tienda: Tienda }) {
         const raiz = seccion.current;
         if (!raiz || pasos.length === 0) return;
         const textosPasos = gsap.utils.toArray<HTMLElement>(".paso-texto", raiz);
-        const partidos = textosPasos.map((el) => SplitText.create(el, { type: "lines,words", mask: "lines" }));
+        const partidos = textosPasos.map((el) => SplitText.create(el, { type: "lines,words", mask: "lines", aria: "none" }));
         const capturas = gsap.utils.toArray<HTMLElement>(".celular-captura", raiz);
         const toques = gsap.utils.toArray<HTMLElement>(".celular-toque", raiz);
         const camara = raiz.querySelector<HTMLElement>(".celular-camara");

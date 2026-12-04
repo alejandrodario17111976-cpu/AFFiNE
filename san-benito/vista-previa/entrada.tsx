@@ -207,6 +207,8 @@ function VistaPrevia() {
 }
 
 const raiz = document.getElementById("raiz");
+// El idioma de la página (para lectores de pantalla y traductores); la de claude.ai no lo trae
+if (!document.documentElement.lang) document.documentElement.lang = "es-AR";
 // Modo oscuro elegido antes por esta persona (en el sitio publicado lo hace un script en el <head>)
 new Function(SCRIPT_TEMA)();
 if (raiz) createRoot(raiz).render(<VistaPrevia />);

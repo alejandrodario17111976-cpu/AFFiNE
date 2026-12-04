@@ -1511,15 +1511,15 @@
       "precio": 890,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "fideos-spaghetti-san-agustin-500-g.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": false,
       "destacado": false,
       "envase": "bolsa",
-      "color": "#F2E3C6",
-      "colorSecundario": "#A11D33",
+      "color": "#EDE6C6",
+      "colorSecundario": "#C29970",
       "contenido": "",
       "modelo": ""
     },
@@ -1532,15 +1532,15 @@
       "precio": 890,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "fideos-tirabuzon-san-agustin-500-g.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": false,
       "destacado": false,
       "envase": "bolsa",
-      "color": "#F2E3C6",
-      "colorSecundario": "#A11D33",
+      "color": "#F5EED8",
+      "colorSecundario": "#BA7656",
       "contenido": "",
       "modelo": ""
     },
@@ -2273,7 +2273,7 @@
       "visible": true,
       "fotoIlustrativa": false,
       "destacado": false,
-      "envase": "bolsa",
+      "envase": "caja",
       "color": "#D1BAB7",
       "colorSecundario": "#BA333A",
       "contenido": "",
@@ -3170,15 +3170,15 @@
       "precio": 1990,
       "promos": [],
       "enOferta": false,
-      "imagen": "queso-untable-premio-clasico-200-g.webp",
+      "imagen": "agl-83e0d97fd450ce84a0ee4a8d3bb1c3fc.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": true,
       "destacado": false,
       "envase": "frasco",
-      "color": "#DAD6D0",
-      "colorSecundario": "#C04646",
+      "color": "#DB8F8B",
+      "colorSecundario": "#F41013",
       "contenido": "",
       "modelo": ""
     },
@@ -3212,15 +3212,15 @@
       "precio": 1890,
       "promos": [],
       "enOferta": false,
-      "imagen": "crema-para-cocinar-las-tres-ninas-200-ml.webp",
+      "imagen": "agl-20ab60f3e19468faf15d4d9ecf91ffa4.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": false,
       "destacado": false,
       "envase": "caja",
-      "color": "#E8E7E3",
-      "colorSecundario": "#B86F6E",
+      "color": "#D2ABA5",
+      "colorSecundario": "#D9BDB9",
       "contenido": "",
       "modelo": ""
     },
@@ -3233,15 +3233,15 @@
       "precio": 24990,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "crema-de-leche-santa-maria-2-5-l.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
-      "fotoIlustrativa": false,
+      "fotoIlustrativa": true,
       "destacado": false,
       "envase": "frasco",
-      "color": "#F6E7C8",
-      "colorSecundario": "#A11D33",
+      "color": "#CDD3D9",
+      "colorSecundario": "#19417A",
       "contenido": "",
       "modelo": ""
     },
@@ -3926,15 +3926,15 @@
       "precio": 1190,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "gelatina-indias-170-g.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
-      "fotoIlustrativa": false,
+      "fotoIlustrativa": true,
       "destacado": false,
       "envase": "bolsa",
-      "color": "#5B3A29",
-      "colorSecundario": "#C9A44C",
+      "color": "#DADFBB",
+      "colorSecundario": "#B33F3A",
       "contenido": "",
       "modelo": ""
     },
@@ -3947,15 +3947,15 @@
       "precio": 1000,
       "promos": [],
       "enOferta": false,
-      "imagen": "polvo-para-hornear-reina-mora-50-g.webp",
+      "imagen": "agl-d9ba1daf6d9dac8891d97301d80925fb.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": false,
       "destacado": false,
       "envase": "bolsa",
-      "color": "#CAB082",
-      "colorSecundario": "#876141",
+      "color": "#AC9776",
+      "colorSecundario": "#AB9661",
       "contenido": "",
       "modelo": ""
     },
@@ -4340,15 +4340,15 @@
       "precio": 5000,
       "promos": [],
       "enOferta": false,
-      "imagen": "tutucas.webp",
+      "imagen": "agl-4069ffc4f23ef7779e71ee163aa5c870.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": true,
       "destacado": false,
-      "envase": "bolsa",
-      "color": "#DE9E52",
-      "colorSecundario": "#AB5D22",
+      "envase": "recorte",
+      "color": "#CDB8A0",
+      "colorSecundario": "#F0D5B0",
       "contenido": "",
       "modelo": ""
     },
@@ -4781,15 +4781,15 @@
       "precio": 3990,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "fragancia-textil.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
-      "fotoIlustrativa": false,
+      "fotoIlustrativa": true,
       "destacado": false,
       "envase": "botella",
-      "color": "#E8F1F8",
-      "colorSecundario": "#26619C",
+      "color": "#D3D2D0",
+      "colorSecundario": "#898E99",
       "contenido": "",
       "modelo": ""
     },
@@ -4802,15 +4802,15 @@
       "precio": 1790,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "rollo-de-cocina-cartabella-x-3.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": false,
       "destacado": false,
       "envase": "bolsa",
-      "color": "#E8F1F8",
-      "colorSecundario": "#26619C",
+      "color": "#E7E6D1",
+      "colorSecundario": "#9AA678",
       "contenido": "",
       "modelo": ""
     },
@@ -4844,15 +4844,15 @@
       "precio": 1000,
       "promos": [],
       "enOferta": false,
-      "imagen": "trapo-de-piso-amarillo.webp",
+      "imagen": "agl-a109b0b7a97c68850fad2ab484b65e08.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": true,
       "destacado": false,
       "envase": "recorte",
-      "color": "#AFB2C1",
-      "colorSecundario": "#808393",
+      "color": "#FDDB08",
+      "colorSecundario": "#FEE21D",
       "contenido": "",
       "modelo": ""
     },
@@ -4886,15 +4886,15 @@
       "precio": 2490,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "espirales-raid-country-x-12.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": false,
       "destacado": false,
       "envase": "caja",
-      "color": "#E8F1F8",
-      "colorSecundario": "#26619C",
+      "color": "#79A7A5",
+      "colorSecundario": "#213582",
       "contenido": "",
       "modelo": ""
     },
@@ -4907,15 +4907,15 @@
       "precio": 2250,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "espirales-raid-verde-x-12.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
-      "fotoIlustrativa": false,
+      "fotoIlustrativa": true,
       "destacado": false,
       "envase": "caja",
-      "color": "#2E7D32",
-      "colorSecundario": "#F4F1EA",
+      "color": "#79A7A5",
+      "colorSecundario": "#213582",
       "contenido": "",
       "modelo": ""
     },
@@ -5096,15 +5096,15 @@
       "precio": 3290,
       "promos": [],
       "enOferta": false,
-      "imagen": "papel-higienico-higienol-plus-doble-hoja-4-x-30-m.webp",
+      "imagen": "agl-22e784833bd2d797454c136291eeaac0.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": true,
       "destacado": false,
-      "envase": "bolsa",
-      "color": "#EFE6F2",
-      "colorSecundario": "#6B4C8A",
+      "envase": "caja",
+      "color": "#BC77A3",
+      "colorSecundario": "#DAC9D4",
       "contenido": "",
       "modelo": ""
     },
@@ -5616,22 +5616,196 @@
       "id": "tintura-nantyr",
       "nombre": "Tintura Nantyr",
       "categoria": "perfumeria",
-      "presentacion": "",
-      "descripcion": "",
+      "presentacion": "Kit",
+      "descripcion": "Coloración en crema con oxidante. Elegí tu tono con el botón de color.",
       "precio": 2800,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "tintura-nantyr.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
-      "fotoIlustrativa": false,
+      "fotoIlustrativa": true,
       "destacado": false,
       "envase": "caja",
-      "color": "#EFE6F2",
-      "colorSecundario": "#6B4C8A",
+      "color": "#A07B6F",
+      "colorSecundario": "#3D1C2D",
       "contenido": "",
-      "modelo": ""
+      "modelo": "",
+      "colores": [
+        {
+          "nombre": "0.11 Negro azulado",
+          "hex": "#131823"
+        },
+        {
+          "nombre": "1.0 Negro intenso",
+          "hex": "#17120F"
+        },
+        {
+          "nombre": "3.0 Castaño oscuro",
+          "hex": "#2D1F18"
+        },
+        {
+          "nombre": "3.31 Castaño chocolate",
+          "hex": "#493927"
+        },
+        {
+          "nombre": "4.0 Castaño",
+          "hex": "#3A271C"
+        },
+        {
+          "nombre": "4.66 Rojizo borgoña",
+          "hex": "#781B19"
+        },
+        {
+          "nombre": "5.0 Castaño claro",
+          "hex": "#4C3222"
+        },
+        {
+          "nombre": "5.1 Castaño ceniza claro",
+          "hex": "#514035"
+        },
+        {
+          "nombre": "5.37 Castaño princesa",
+          "hex": "#5F4225"
+        },
+        {
+          "nombre": "5.4 Rojizo cobre dorado",
+          "hex": "#6A3A20"
+        },
+        {
+          "nombre": "5.5 Castaño",
+          "hex": "#592B26"
+        },
+        {
+          "nombre": "5.6 Rojizo caoba",
+          "hex": "#6F251D"
+        },
+        {
+          "nombre": "5.66 Rojizo rojo",
+          "hex": "#841F1B"
+        },
+        {
+          "nombre": "5.7 Castaño chocolate",
+          "hex": "#4D3222"
+        },
+        {
+          "nombre": "6.0 Rubio oscuro",
+          "hex": "#63412A"
+        },
+        {
+          "nombre": "6.1 Rubio ceniza oscuro",
+          "hex": "#634C3C"
+        },
+        {
+          "nombre": "6.55 Rojizo caoba rubio",
+          "hex": "#722E2E"
+        },
+        {
+          "nombre": "6.66 Rojizo cobre",
+          "hex": "#93251F"
+        },
+        {
+          "nombre": "6.74 Rojizo cobrizo claro",
+          "hex": "#6D4127"
+        },
+        {
+          "nombre": "66.46 Rojizo rojo cereza",
+          "hex": "#933921"
+        },
+        {
+          "nombre": "7.0 Rubio",
+          "hex": "#7F5937"
+        },
+        {
+          "nombre": "7.1 Rubio ceniza",
+          "hex": "#7A6049"
+        },
+        {
+          "nombre": "7.3 Rubio dorado",
+          "hex": "#8C6537"
+        },
+        {
+          "nombre": "7.32 Rubio miel",
+          "hex": "#8E643E"
+        },
+        {
+          "nombre": "7.4 Rubio tabaco",
+          "hex": "#94572E"
+        },
+        {
+          "nombre": "7.66 Rojizo rubí",
+          "hex": "#A72D24"
+        },
+        {
+          "nombre": "7.7 Rubio medio chocolate",
+          "hex": "#795334"
+        },
+        {
+          "nombre": "77.44 Rojizo rojo ardiente",
+          "hex": "#AB5626"
+        },
+        {
+          "nombre": "8.0 Rubio claro",
+          "hex": "#9E7649"
+        },
+        {
+          "nombre": "8.1 Rubio ceniza claro",
+          "hex": "#937859"
+        },
+        {
+          "nombre": "8.3 Rubio claro dorado",
+          "hex": "#A87E45"
+        },
+        {
+          "nombre": "8.32 Rubio miel claro",
+          "hex": "#A87B4C"
+        },
+        {
+          "nombre": "8.4 Rubio claro cobrizo",
+          "hex": "#B06C3B"
+        },
+        {
+          "nombre": "8.73 Rubio tabaco dorado",
+          "hex": "#9A7042"
+        },
+        {
+          "nombre": "9.0 Rubio extra claro",
+          "hex": "#BD9864"
+        },
+        {
+          "nombre": "9.1 Rubio ceniza extra claro",
+          "hex": "#AD9470"
+        },
+        {
+          "nombre": "9.2 Rubio claro",
+          "hex": "#BB8F6D"
+        },
+        {
+          "nombre": "9.3 Rubio dorado extra claro",
+          "hex": "#C49B5B"
+        },
+        {
+          "nombre": "9.31 Rubio claro chocolate",
+          "hex": "#BB9862"
+        },
+        {
+          "nombre": "10 Rubio extra extra claro",
+          "hex": "#D5B886"
+        },
+        {
+          "nombre": "10.1 Rubio platino",
+          "hex": "#C1AE8C"
+        },
+        {
+          "nombre": "10.21 Rubio rosado",
+          "hex": "#C8A78C"
+        },
+        {
+          "nombre": "12 Rubio",
+          "hex": "#E4CFA6"
+        }
+      ]
     },
     {
       "id": "repelente-escudo-aerosol",
@@ -6356,15 +6530,15 @@
       "precio": 29000,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "ropa-de-bebe.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
-      "fotoIlustrativa": false,
+      "fotoIlustrativa": true,
       "destacado": false,
-      "envase": "caja",
-      "color": "#E9E4DA",
-      "colorSecundario": "#26619C",
+      "envase": "recorte",
+      "color": "#5FCFBA",
+      "colorSecundario": "#53C0AB",
       "contenido": "",
       "modelo": ""
     },
@@ -6461,15 +6635,15 @@
       "precio": 20000,
       "promos": [],
       "enOferta": false,
-      "imagen": "",
+      "imagen": "pintura.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
-      "fotoIlustrativa": false,
+      "fotoIlustrativa": true,
       "destacado": false,
       "envase": "frasco",
-      "color": "#E9E4DA",
-      "colorSecundario": "#26619C",
+      "color": "#ADB7AA",
+      "colorSecundario": "#2F2B68",
       "contenido": "",
       "modelo": ""
     },

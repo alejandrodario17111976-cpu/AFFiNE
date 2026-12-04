@@ -96,6 +96,16 @@ export function cotizacion(v: unknown) {
   return Math.round(n * 100) / 100;
 }
 
+/** Lo que cuesta el envío a domicilio, en pesos enteros ("5.000", "$ 5000" o 5000). 0: sin cargo. */
+export function costoEnvio(v: unknown) {
+  if (v == null || v === "") return 0;
+  const n = typeof v === "number" ? v : Number(String(v).replace(/[^\d]/g, "") || NaN);
+  if (!Number.isFinite(n) || n < 0 || n > 10_000_000) {
+    throw new ErrorDatos("El costo del envío a domicilio no es válido. Escribí cuántos pesos cuesta, por ejemplo 5000.");
+  }
+  return Math.round(n);
+}
+
 function texto(v: unknown, donde: string, { max = 120, requerido = true } = {}) {
   // Los renglones (Enter) se conservan; se limpian los espacios de más al final de cada uno
   const s = (typeof v === "string" ? v : v == null ? "" : String(v)).replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").trim();
@@ -196,6 +206,7 @@ function normalizarNegocio(v: unknown): Negocio {
     pagos: Array.isArray(n.pagos) ? METODOS_PAGO.filter((m) => (n.pagos as unknown[]).includes(m)) : ["efectivo"],
     cotizacionUsd: cotizacion(n.cotizacionUsd),
     aliasPago: texto(n.aliasPago, "Alias o CBU", { ...LIBRE, requerido: false }).replace(/\s+/g, " "),
+    costoEnvio: costoEnvio(n.costoEnvio),
     locale: texto(n.locale, "Formato regional", { max: 12 }),
     moneda,
   };

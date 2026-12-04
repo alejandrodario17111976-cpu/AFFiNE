@@ -345,6 +345,7 @@ export default function EditorAdmin({
     pagos: inicial.negocio.pagos ?? ["efectivo"],
     cotizacionUsd: inicial.negocio.cotizacionUsd ?? 0,
     aliasPago: inicial.negocio.aliasPago ?? "",
+    costoEnvio: inicial.negocio.costoEnvio ?? 0,
   }));
   // La cotización se escribe como texto ("1.250,50") y se guarda como número
   const [cotizacionTexto, setCotizacionTexto] = useState(() =>
@@ -1784,6 +1785,30 @@ export default function EditorAdmin({
                     )}
                   </div>
                 )}
+                <div className="mt-4 grid gap-3 md:grid-cols-2">
+                  <Campo etiqueta="Envío a domicilio: cuánto cuesta">
+                    <div className="flex items-center gap-2">
+                      <span className="shrink-0 text-sm text-tinta-2">$</span>
+                      <input
+                        value={negocio.costoEnvio ? String(negocio.costoEnvio) : ""}
+                        inputMode="numeric"
+                        enterKeyHint="next"
+                        placeholder="Ej: 5000"
+                        onChange={(e) => {
+                          const valor = Number(e.target.value.replace(/\D/g, "").slice(0, 8) || 0);
+                          setNegocio((n) => ({ ...n, costoEnvio: valor }));
+                          marcar();
+                        }}
+                        className={`${claseCampo} tabular-nums`}
+                      />
+                    </div>
+                    <span className="text-xs text-tinta-3">
+                      {negocio.costoEnvio > 0
+                        ? `Cuando el cliente elige envío a domicilio, el ticket suma ${formatearPrecio(negocio.costoEnvio, negocio)} al total.`
+                        : "Vacío: el envío a domicilio figura sin cargo."}
+                    </span>
+                  </Campo>
+                </div>
               </Tarjeta>
               <Tarjeta>
                 <h3 className="mb-3 font-medium">Ubicación</h3>

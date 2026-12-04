@@ -68,7 +68,11 @@ function imprimir(tarjeta: Element | null) {
 
 /** Mensaje de WhatsApp para avisarle al cliente. */
 function mensajeListo(p: Pedido, negocio: Negocio) {
-  return `Hola ${p.cliente.nombre}, tu pedido N.º ${p.numero} de ${negocio.nombre} ya está listo. Podés pasar a retirarlo. ¡Gracias por elegirnos!`;
+  const como =
+    p.entrega?.tipo === "domicilio"
+      ? "Ya sale para tu domicilio."
+      : `Podés pasar a retirarlo${p.entrega?.tipo === "retiro" ? ` por ${p.entrega.sucursal}` : ""}.`;
+  return `Hola ${p.cliente.nombre}, tu pedido N.º ${p.numero} de ${negocio.nombre} ya está listo. ${como} ¡Gracias por elegirnos!`;
 }
 
 function enlaceAviso(p: Pedido, negocio: Negocio) {
@@ -148,6 +152,9 @@ function TarjetaPedido({
         </ul>
         <Corte />
         {p.ahorro > 0 && <Fila izquierda="Ahorro" derecha={`-${precio(p.ahorro)}`} />}
+        {p.entrega?.tipo === "domicilio" && (
+          <Fila izquierda="Envío a domicilio" derecha={p.entrega.costo > 0 ? precio(p.entrega.costo) : "Sin cargo"} />
+        )}
         <div className="flex items-baseline justify-between text-[16px] font-bold">
           <span>Total</span>
           <span className="tabular-nums">{precio(p.total)}</span>
@@ -156,6 +163,11 @@ function TarjetaPedido({
           <Fila izquierda="Total en dólares" derecha={enDolares(p.total, { locale: negocio.locale, pagos: ["usd"], cotizacionUsd: p.cotizacionUsd }) ?? ""} fuerte />
         ) : null}
         {p.pago && <Fila izquierda="Pago" derecha={NOMBRES_PAGO[p.pago].replace(/ \(.*\)$/, "")} />}
+        {p.entrega && (
+          <p className="mt-2 border-y border-dashed border-current/50 py-1 text-center text-[14px] font-bold">
+            {p.entrega.tipo === "retiro" ? `RETIRA EN ${p.entrega.sucursal.toUpperCase()}` : "ENVÍO A DOMICILIO"}
+          </p>
+        )}
         {p.pago === "usd" && p.cotizacionUsd ? <p className="text-right text-[10px] normal-case opacity-70">1 US$ = {precio(p.cotizacionUsd)}</p> : null}
         <p className="mt-2 text-center text-[11px]">*** {ETIQUETA[p.estado]} ***</p>
       </div>
@@ -421,7 +433,7 @@ function CargarDeWhatsApp({
     if (numerosUsados.has(numero.trim())) return setError(`El pedido N.º ${numero.trim()} ya está cargado.`);
     setGuardando(true);
     setError("");
-    const r = await guardar(armarPedido(numero.trim(), limpio, leido.lineas, new Date(), pagoDelPedido(leido.pago, negocio)));
+    const r = await guardar(armarPedido(numero.trim(), limpio, leido.lineas, new Date(), pagoDelPedido(leido.pago, negocio), leido.entrega));
     setGuardando(false);
     if (!r.ok) {
       setError(r.error);

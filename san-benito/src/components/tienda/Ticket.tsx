@@ -15,7 +15,7 @@ import { FUENTE_TICKET } from "@/lib/fuentes";
 import { guardarUltimoPedido, useMiCliente, useUltimoPedido } from "@/lib/mis-datos";
 import { sonar } from "@/lib/sonidos";
 import { irA, useSinDesplazamiento } from "@/lib/desplazamiento";
-import { NOMBRES_PAGO, type MetodoPago, type Pedido } from "@/lib/tipos";
+import { NOMBRES_PAGO, type EleccionEntrega, type Entrega, type MetodoPago, type Pedido } from "@/lib/tipos";
 import { enDolares } from "@/lib/formato";
 import { detalleLinea, textoPedido, useCarrito, type LineaTicket } from "./carrito";
 import { lanzarConfeti } from "./Efectos";
@@ -68,6 +68,22 @@ function Corte() {
 }
 
 const ESTADO_TEXTO = { pendiente: "En preparación", listo: "¡Listo para retirar!", entregado: "Entregado" } as const;
+const CLAVE_ENTREGA = "san-benito-entrega";
+
+/** Cómo va a recibir el pedido, guardado en el teléfono como "retiro:Las Catitas" o "domicilio". */
+function leerEntregaGuardada(sucursales: string[]): EleccionEntrega | undefined {
+  try {
+    const g = window.localStorage.getItem(CLAVE_ENTREGA) ?? "";
+    if (g === "domicilio") return { tipo: "domicilio" };
+    const s = g.startsWith("retiro:") ? g.slice(7) : "";
+    return s && sucursales.includes(s) ? { tipo: "retiro", sucursal: s } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const mismaEntrega = (a?: EleccionEntrega, b?: EleccionEntrega) =>
+  !!a && !!b && a.tipo === b.tipo && (a.tipo === "domicilio" || (b.tipo === "retiro" && a.sucursal === b.sucursal));
 
 /** Las líneas del ticket, sean del carrito o de un pedido ya enviado. */
 type LineaVista = {
@@ -131,6 +147,23 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
       /* sin almacenamiento: se elige de nuevo la próxima vez */
     }
   };
+  // Cómo lo recibe: lo retira en una de las sucursales o se lo llevan (con el costo del envío)
+  const sucursales = negocio.sucursales.filter((s) => s.nombre);
+  const costoEnvio = Math.max(0, negocio.costoEnvio || 0);
+  const pideEntrega = sucursales.length > 0;
+  const [entrega, setEntrega] = useState<EleccionEntrega | undefined>(() => leerEntregaGuardada(sucursales.map((s) => s.nombre)));
+  const elegirEntrega = (e: EleccionEntrega) => {
+    setEntrega(e);
+    setError("");
+    sonar("menu");
+    try {
+      window.localStorage.setItem(CLAVE_ENTREGA, e.tipo === "domicilio" ? "domicilio" : `retiro:${e.sucursal}`);
+    } catch {
+      /* sin almacenamiento: se elige de nuevo la próxima vez */
+    }
+  };
+  const entregaElegida: Entrega | undefined =
+    entrega?.tipo === "domicilio" ? { tipo: "domicilio", costo: costoEnvio } : entrega;
   const reducir = useShouldReduceMotion();
   const entrar = useTempoTransition(motionTransition.sheet);
   const salir = useTempoTransition(motionTransition.dismiss);
@@ -147,7 +180,9 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   const vista: LineaVista[] = enviado
     ? enviado.lineas.map((l) => ({ ...l, unitario: l.precioUnitario, editable: false }))
     : lineas.map(desdeCarrito);
-  const totalVista = enviado ? enviado.total : total;
+  const entregaVista = enviado ? enviado.entrega : entregaElegida;
+  const envioVista = entregaVista?.tipo === "domicilio" ? entregaVista.costo : 0;
+  const totalVista = enviado ? enviado.total : total + envioVista;
   const pagoVista = enviado ? enviado.pago : pago;
   const cotizacionVista = enviado ? enviado.cotizacionUsd : negocio.cotizacionUsd;
   // Total en dólares: si eligió pagar en USD, o como referencia si el negocio los acepta
@@ -155,7 +190,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
     ? enviado.pago === "usd" && enviado.cotizacionUsd
       ? enDolares(enviado.total, { locale: negocio.locale, pagos: ["usd"], cotizacionUsd: enviado.cotizacionUsd })
       : null
-    : enDolares(total, negocio);
+    : enDolares(totalVista, negocio);
   const ahorroVista = enviado ? enviado.ahorro : ahorro;
   const unidadesVista = enviado ? enviado.lineas.reduce((s, l) => s + l.cantidad, 0) : unidades;
 
@@ -191,11 +226,13 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
         enviado.cliente,
         enviado.pago,
         enviado.cotizacionUsd,
+        enviado.entrega,
       )
-    : textoPedido(lineas, total, negocio, numero, cliente, pago);
+    : textoPedido(lineas, totalVista, negocio, numero, cliente, pago, negocio.cotizacionUsd, entregaElegida);
   const enlaceWhatsapp = negocio.whatsapp ? `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(texto)}` : null;
 
   const copiar = async () => {
+    if (faltaEntrega()) return;
     let ok = false;
     try {
       await navigator.clipboard.writeText(texto);
@@ -216,11 +253,21 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
     window.setTimeout(() => setCopiado("no"), 2400);
   };
 
+  // Sin elegir cómo lo recibe no se manda: el negocio tiene que saber dónde prepararlo
+  const faltaEntrega = () => {
+    if (!pideEntrega || enviado || entrega) return false;
+    sonar("error");
+    setError("Elegí si lo retirás en el local (Las Catitas o La Dormida) o si te lo llevamos a tu casa");
+    document.getElementById("como-recibis")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    return true;
+  };
+
   const enviar = async () => {
     if (!servicio || !cliente || enviando) return;
+    if (faltaEntrega()) return;
     setEnviando(true);
     setError("");
-    const r = await servicio.enviar({ cliente, items: lineas.map((l) => ({ id: l.producto.id, cantidad: l.cantidad, ...(l.color ? { color: l.color } : {}) })), pago });
+    const r = await servicio.enviar({ cliente, items: lineas.map((l) => ({ id: l.producto.id, cantidad: l.cantidad, ...(l.color ? { color: l.color } : {}) })), pago, entrega });
     setEnviando(false);
     if (!r.ok) {
       sonar("error");
@@ -423,11 +470,19 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                 <div className="text-[13px] uppercase">
                   <Fila izquierda="Artículos" derecha={String(unidadesVista)} />
                   {ahorroVista > 0 && <Fila izquierda="Ahorro" derecha={`-${precio(ahorroVista)}`} />}
+                  {entregaVista?.tipo === "domicilio" && (
+                    <Fila izquierda="Envío a domicilio" derecha={envioVista > 0 ? precio(envioVista) : "Sin cargo"} />
+                  )}
                 </div>
                 <div className="mt-3 flex items-baseline justify-between text-[13px] uppercase">
                   <span className="font-bold">Total</span>
                   <PrecioAnimado valor={totalVista} className="text-[28px] font-bold" />
                 </div>
+                {entregaVista && (
+                  <p className="mt-2 border-y border-dashed border-current/50 py-1.5 text-center text-[15px] font-bold uppercase">
+                    {entregaVista.tipo === "retiro" ? `Retira en ${entregaVista.sucursal}` : "Envío a domicilio"}
+                  </p>
+                )}
                 {(usdVista || pagoVista) && (
                   <div className="mt-1 text-[13px] uppercase">
                     {usdVista && (pagoVista === "usd" || !pagoVista) && (
@@ -448,7 +503,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                       animate={{ opacity: 1, filter: "blur(0px)" }}
                       className={`text-center text-[14px] font-bold uppercase ${estado === "listo" ? "text-[#1d6b3a]" : ""}`}
                     >
-                      Estado: {ESTADO_TEXTO[estado]}
+                      Estado: {estado === "listo" && entregaVista?.tipo === "domicilio" ? "¡Listo, sale para tu casa!" : ESTADO_TEXTO[estado]}
                     </motion.p>
                   </>
                 )}
@@ -484,7 +539,10 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                     href={enlaceWhatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => sonar("pedido")}
+                    onClick={(e) => {
+                      if (faltaEntrega()) e.preventDefault();
+                      else sonar("pedido");
+                    }}
                     whileTap={{ scale: scale.press, transition: presion }}
                     className="flex h-12 items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5"
                   >
@@ -526,6 +584,56 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
               <p role="alert" className="rounded-lg bg-carmesi/30 px-3 py-2 text-sm">
                 {error}
               </p>
+            )}
+
+            {!enviado && pideEntrega && (
+              <div>
+                <p id="como-recibis" className="mb-2 px-1 font-titulo text-[24px] leading-tight text-marfil">
+                  ¿Cómo recibís tu pedido?
+                </p>
+                <div role="radiogroup" aria-labelledby="como-recibis" className={`grid gap-2 ${sucursales.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+                  {sucursales.map((s) => {
+                    const eleccion: EleccionEntrega = { tipo: "retiro", sucursal: s.nombre };
+                    const activo = mismaEntrega(entrega, eleccion);
+                    return (
+                      <button
+                        key={s.nombre}
+                        type="button"
+                        role="radio"
+                        aria-checked={activo}
+                        onClick={() => elegirEntrega(eleccion)}
+                        className={`flex min-h-[68px] cursor-pointer flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.98] ${
+                          activo ? "border-oro bg-oro text-tinta" : "border-marfil/25 text-marfil hover:bg-white/5"
+                        }`}
+                      >
+                        <span className={`text-[11px] tracking-[0.14em] uppercase ${activo ? "text-tinta/70" : "text-marfil/60"}`}>Retiro en el local</span>
+                        <span className="text-[19px] leading-tight font-semibold">{s.nombre}</span>
+                        {s.direccion && <span className={`w-full truncate text-[12px] ${activo ? "text-tinta/70" : "text-marfil/55"}`}>{s.direccion}</span>}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={entrega?.tipo === "domicilio"}
+                    onClick={() => elegirEntrega({ tipo: "domicilio" })}
+                    className={`col-span-full flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.98] ${
+                      entrega?.tipo === "domicilio" ? "border-oro bg-oro text-tinta" : "border-marfil/25 text-marfil hover:bg-white/5"
+                    }`}
+                  >
+                    <span className="flex flex-col">
+                      <span className="text-[19px] leading-tight font-semibold">Envío a domicilio</span>
+                      <span className={`text-[12px] ${entrega?.tipo === "domicilio" ? "text-tinta/70" : "text-marfil/55"}`}>Te lo llevamos a tu casa</span>
+                    </span>
+                    <span className="shrink-0 text-[19px] font-semibold tabular-nums">{costoEnvio > 0 ? `+ ${precio(costoEnvio)}` : "Sin cargo"}</span>
+                  </button>
+                </div>
+                {entrega?.tipo === "domicilio" && cliente?.domicilio && (
+                  <p className="mt-1.5 px-1 text-xs text-marfil/70">
+                    Lo llevamos a: <span className="text-marfil">{[cliente.domicilio, cliente.localidad].filter(Boolean).join(", ")}</span>
+                  </p>
+                )}
+              </div>
             )}
 
             {!enviado && metodos.length > 0 && (
@@ -571,7 +679,9 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
             {enviado && (
               <p className="px-1 text-sm text-marfil/85">
                 {estado === "listo"
-                  ? "Tu pedido está listo. Pasá a retirarlo"
+                  ? enviado.entrega?.tipo === "domicilio"
+                    ? "Tu pedido está listo. ¡Sale para tu casa!"
+                    : `Tu pedido está listo. Pasá a retirarlo${enviado.entrega?.tipo === "retiro" ? ` por ${enviado.entrega.sucursal}` : ""}`
                   : `Recibimos tu pedido. Te avisamos por WhatsApp al ${enviado.cliente.telefono} cuando esté listo`}
               </p>
             )}
@@ -612,7 +722,10 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                     href={enlaceWhatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => sonar("pedido")}
+                    onClick={(e) => {
+                      if (faltaEntrega()) e.preventDefault();
+                      else sonar("pedido");
+                    }}
                     whileTap={{ scale: scale.press, transition: presion }}
                     className="flex h-12 items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5"
                   >

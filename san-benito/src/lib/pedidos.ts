@@ -1,5 +1,5 @@
 import { enCola, escribirJson, leerJson } from "./almacen";
-import { armarLineas, armarPedido, fechaCorta, limpiarPedido, pagoDelPedido, type Respuesta } from "./armar-pedido";
+import { armarLineas, armarPedido, entregaDelPedido, fechaCorta, limpiarPedido, pagoDelPedido, type Respuesta } from "./armar-pedido";
 import { validarCliente } from "./clientes";
 import { getTienda } from "./tienda";
 import type { ClienteRegistrado, EstadoPedido, Pedido } from "./tipos";
@@ -8,7 +8,7 @@ const PEDIDOS = "pedidos.json";
 const CLIENTES = "clientes.json";
 const MAXIMO_GUARDADO = 2000;
 
-export type Entrada = { cliente: unknown; items: unknown; pago?: unknown };
+export type Entrada = { cliente: unknown; items: unknown; pago?: unknown; entrega?: unknown };
 export type { Respuesta };
 
 export async function crearPedido(entrada: Entrada): Promise<Respuesta<Pedido>> {
@@ -31,7 +31,7 @@ export async function crearPedido(entrada: Entrada): Promise<Respuesta<Pedido>> 
 
     const dia = fechaCorta(ahora);
     const delDia = pedidos.filter((p) => p.numero.startsWith(`${dia}-`)).length;
-    const pedido = armarPedido(`${dia}-${String(delDia + 1).padStart(3, "0")}`, c.cliente, lineas, ahora, pagoDelPedido(entrada.pago, tienda.negocio));
+    const pedido = armarPedido(`${dia}-${String(delDia + 1).padStart(3, "0")}`, c.cliente, lineas, ahora, pagoDelPedido(entrada.pago, tienda.negocio), entregaDelPedido(entrada.entrega, tienda.negocio));
     await escribirJson(PEDIDOS, [...pedidos, pedido].slice(-MAXIMO_GUARDADO));
 
     const clientes = await leerJson<Record<string, ClienteRegistrado>>(CLIENTES, {});

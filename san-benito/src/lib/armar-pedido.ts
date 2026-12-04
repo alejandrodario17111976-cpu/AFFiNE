@@ -4,6 +4,7 @@ import {
   METODOS_PAGO,
   NOMBRES_PAGO,
   type Cliente,
+  type Entrega,
   type EstadoPedido,
   type LineaPedido,
   type MetodoPago,
@@ -77,15 +78,35 @@ export function pagoDelPedido(pago: unknown, negocio: Pick<Negocio, "pagos" | "c
   return metodo === "usd" && negocio.cotizacionUsd > 0 ? { pago: metodo, cotizacionUsd: negocio.cotizacionUsd } : { pago: metodo };
 }
 
+/**
+ * Cómo recibe el pedido, solo si es una sucursal del negocio o el envío a domicilio. El costo del
+ * envío lo pone el negocio (el que está cargado en AGL), nunca el que manda el cliente.
+ */
+export function entregaDelPedido(eleccion: unknown, negocio: Pick<Negocio, "sucursales" | "costoEnvio">): Entrega | undefined {
+  if (!eleccion || typeof eleccion !== "object") return undefined;
+  const e = eleccion as Record<string, unknown>;
+  if (e.tipo === "retiro") {
+    const s = (negocio.sucursales ?? []).find((x) => x.nombre && x.nombre === e.sucursal);
+    return s ? { tipo: "retiro", sucursal: s.nombre } : undefined;
+  }
+  if (e.tipo === "domicilio") return { tipo: "domicilio", costo: Math.max(0, Math.round(negocio.costoEnvio || 0)) };
+  return undefined;
+}
+
+/** Lo que suma la entrega al total (el envío a domicilio; retirar no cuesta nada). */
+export const costoDeEntrega = (e?: Entrega) => (e?.tipo === "domicilio" ? e.costo : 0);
+
 export function armarPedido(
   numero: string,
   cliente: Cliente,
   lineas: LineaPedido[],
   creado = new Date(),
   pago: { pago?: MetodoPago; cotizacionUsd?: number } = {},
+  entrega?: Entrega,
 ): Pedido {
   return {
     ...pago,
+    ...(entrega ? { entrega } : {}),
     numero,
     creado: creado.toISOString(),
     estado: "pendiente",
@@ -93,7 +114,7 @@ export function armarPedido(
     entregadoEn: null,
     cliente,
     lineas,
-    total: lineas.reduce((s, l) => s + l.subtotal, 0),
+    total: lineas.reduce((s, l) => s + l.subtotal, 0) + costoDeEntrega(entrega),
     ahorro: lineas.reduce((s, l) => s + l.ahorro, 0),
   };
 }
@@ -131,6 +152,13 @@ export function limpiarPedido(v: unknown): Pedido | null {
     ];
   });
   const estado = ESTADOS_PEDIDO.includes(p.estado as EstadoPedido) ? (p.estado as EstadoPedido) : "pendiente";
+  const e = (p.entrega && typeof p.entrega === "object" ? p.entrega : {}) as Record<string, unknown>;
+  const entrega: Entrega | undefined =
+    e.tipo === "retiro" && txt(e.sucursal, 80)
+      ? { tipo: "retiro", sucursal: txt(e.sucursal, 80) }
+      : e.tipo === "domicilio"
+        ? { tipo: "domicilio", costo: Math.max(0, num(e.costo)) }
+        : undefined;
   return {
     numero,
     creado,
@@ -146,10 +174,11 @@ export function limpiarPedido(v: unknown): Pedido | null {
       localidad: txt(c.localidad, 80),
     },
     lineas,
-    total: num(p.total) || lineas.reduce((s, l) => s + l.subtotal, 0),
+    total: num(p.total) || lineas.reduce((s, l) => s + l.subtotal, 0) + costoDeEntrega(entrega),
     ahorro: num(p.ahorro),
     ...(METODOS_PAGO.includes(p.pago as MetodoPago) ? { pago: p.pago as MetodoPago } : {}),
     ...(num(p.cotizacionUsd) > 0 ? { cotizacionUsd: num(p.cotizacionUsd) } : {}),
+    ...(entrega ? { entrega } : {}),
   };
 }
 
@@ -184,10 +213,19 @@ export function leerPrecio(texto: string, locale: string) {
   return Number.isFinite(n) ? n : NaN;
 }
 
+/** "Retiro en Las Catitas (Emilio Civit 93)" o "Envío a domicilio ($ 5.000)" → la entrega del pedido. */
+export function leerEntrega(texto: string, negocio: Pick<Negocio, "sucursales" | "costoEnvio">): Entrega | undefined {
+  const t = plano(texto);
+  if (/domicilio|envio|delivery/.test(t)) return { tipo: "domicilio", costo: Math.max(0, Math.round(negocio.costoEnvio || 0)) };
+  const s = (negocio.sucursales ?? []).find((x) => x.nombre && t.includes(plano(x.nombre)));
+  return s ? { tipo: "retiro", sucursal: s.nombre } : undefined;
+}
+
 export interface PedidoLeido {
   numero: string;
   cliente: Cliente;
   pago?: MetodoPago;
+  entrega?: Entrega;
   lineas: LineaPedido[];
   /** Renglones que parecían productos pero no se pudieron leer. */
   sinLeer: string[];
@@ -265,7 +303,7 @@ export function leerPedidoDeTexto(texto: string, productos: Producto[], negocio:
 
   const campos = new Map<string, string>();
   for (const r of renglones) {
-    const m = /^(nombre|apellido|cliente|dni|celular|tel[eé]fono|whatsapp|domicilio|direcci[oó]n|localidad|barrio|pago|forma de pago)\s*:\s*(.+)$/i.exec(r);
+    const m = /^(nombre|apellido|cliente|dni|celular|tel[eé]fono|whatsapp|domicilio|direcci[oó]n|localidad|barrio|pago|forma de pago|entrega)\s*:\s*(.+)$/i.exec(r);
     if (m) campos.set(plano(m[1]).replace("telefono", "celular").replace("whatsapp", "celular").replace("direccion", "domicilio").replace("barrio", "localidad"), m[2].trim());
   }
   let nombre = campos.get("nombre") ?? "";
@@ -286,11 +324,13 @@ export function leerPedidoDeTexto(texto: string, productos: Producto[], negocio:
     domicilio = domicilio.slice(0, i).trim();
   }
   const pagoTexto = campos.get("pago") ?? campos.get("forma de pago");
+  const entrega = campos.get("entrega") ? leerEntrega(campos.get("entrega") ?? "", negocio) : undefined;
   return {
     ok: true,
     valor: {
       numero,
       ...(pagoTexto && leerPago(pagoTexto) ? { pago: leerPago(pagoTexto) } : {}),
+      ...(entrega ? { entrega } : {}),
       cliente: {
         nombre,
         apellido,

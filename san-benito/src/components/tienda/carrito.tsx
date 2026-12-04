@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { NOMBRES_PAGO, type Cliente, type EstadoPedido, type MetodoPago, type Negocio, type Pedido, type Producto } from "@/lib/tipos";
+import { NOMBRES_PAGO, type Cliente, type EleccionEntrega, type Entrega, type EstadoPedido, type MetodoPago, type Negocio, type Pedido, type Producto } from "@/lib/tipos";
 import { dniConPuntos } from "@/lib/clientes";
 import { enDolares, formatearPrecio, precioPara } from "@/lib/formato";
 import { sonar } from "@/lib/sonidos";
@@ -26,6 +26,7 @@ export interface ServicioPedidos {
     cliente: Cliente;
     items: { id: string; cantidad: number; color?: string }[];
     pago?: MetodoPago;
+    entrega?: EleccionEntrega;
   }) => Promise<{ ok: true; valor: Pedido } | { ok: false; error: string }>;
   consultar: (numero: string, dni: string) => Promise<{ estado: EstadoPedido; listoEn: string | null } | null>;
 }
@@ -216,8 +217,12 @@ export function textoPedido(
   cliente: Cliente | null,
   pago?: MetodoPago,
   cotizacionUsd = negocio.cotizacionUsd,
+  entrega?: Entrega,
 ) {
   const f = (v: number) => formatearPrecio(v, negocio);
+  // total: lo que paga, con el envío incluido
+  const envio = entrega?.tipo === "domicilio" ? entrega.costo : 0;
+  const sucursal = entrega?.tipo === "retiro" ? negocio.sucursales.find((s) => s.nombre === entrega.sucursal) : undefined;
   const usd = pago === "usd" ? enDolares(total, negocio, cotizacionUsd) : null;
   const filas = lineas.map(
     (l) =>
@@ -229,7 +234,13 @@ export function textoPedido(
     "",
     ...filas,
     "",
+    ...(entrega?.tipo === "domicilio" ? [`Subtotal: ${f(total - envio)}`, `Envío a domicilio: ${envio > 0 ? f(envio) : "sin cargo"}`] : []),
     `Total: ${f(total)}`,
+    ...(entrega?.tipo === "retiro"
+      ? [`Entrega: Retiro en ${entrega.sucursal}${sucursal?.direccion ? ` (${sucursal.direccion})` : ""}`]
+      : entrega?.tipo === "domicilio"
+        ? ["Entrega: Envío a domicilio"]
+        : []),
     ...(pago ? [`Pago: ${NOMBRES_PAGO[pago]}${usd ? ` — ${usd}` : ""}`] : []),
     ...(cliente
       ? [

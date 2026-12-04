@@ -117,6 +117,8 @@ export interface Negocio {
   cotizacionUsd: number;
   /** Alias o CBU para transferencias y Mercado Pago (opcional). */
   aliasPago: string;
+  /** Lo que cuesta el envío a domicilio, en pesos (0: sin cargo). */
+  costoEnvio: number;
   locale: string;
   moneda: string;
 }
@@ -221,6 +223,11 @@ export const NOMBRES_PAGO: Record<MetodoPago, string> = {
   credito: "Tarjeta de crédito",
 };
 
+/** Cómo recibe el pedido: lo retira en una sucursal o se lo llevan a su domicilio (con el costo del envío). */
+export type Entrega = { tipo: "retiro"; sucursal: string } | { tipo: "domicilio"; costo: number };
+/** Lo que elige el cliente en el ticket (el costo del envío lo pone el negocio). */
+export type EleccionEntrega = { tipo: "retiro"; sucursal: string } | { tipo: "domicilio" };
+
 export const ESTADOS_PEDIDO = ["pendiente", "listo", "entregado"] as const;
 export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
 
@@ -239,6 +246,8 @@ export interface Pedido {
   pago?: MetodoPago;
   /** Cotización del dólar al momento del pedido, para cobrar en USD. */
   cotizacionUsd?: number;
+  /** Si lo retira (y en qué sucursal) o se lo llevan. El total ya incluye el envío. */
+  entrega?: Entrega;
 }
 
 export interface ClienteRegistrado extends Cliente {

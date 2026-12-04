@@ -13,6 +13,13 @@
       "headers": {
         "x-api-key": "${API_KEY_21ST}"
       }
+    },
+    "jsoncut": {
+      "type": "http",
+      "url": "https://mcp.jsoncut.com/mcp",
+      "headers": {
+        "X-API-Key": "${JSONCUT_API_KEY}"
+      }
     }
   }
 }

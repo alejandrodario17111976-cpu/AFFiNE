@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReducedMotionConfig } from "@animate-ui/react/utils/motion";
 import type { Tienda as DatosTienda } from "@/lib/tipos";
-import { estaEnOferta } from "@/lib/formato";
 import { estiloMarca, marca3D, ProveedorMarca } from "@/lib/marca";
 import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import { iniciarDesplazamiento, irA } from "@/lib/desplazamiento";
@@ -28,6 +27,7 @@ import TiendaSuiza from "./TiendaSuiza";
 import type { EnvioValoracion } from "./Valoracion";
 import FichaProducto from "./FichaProducto";
 import { ProveedorFicha } from "./ficha";
+import { productosDeVitrina } from "@/lib/vitrinas";
 
 /** La raíz de la tienda: lleva la marca, la fecha especial (data-temporada y sus colores) y el tema. */
 function Raiz({ estilo, children, refRaiz }: { estilo: React.CSSProperties; children: React.ReactNode; refRaiz: React.RefObject<HTMLDivElement | null> }) {
@@ -116,9 +116,9 @@ export default function Tienda({
     return () => window.removeEventListener("pointerdown", preparar);
   }, []);
 
-  const hayOfertas = secciones.ofertas && productos.some((p) => p.disponible && estaEnOferta(p));
+  const hayOfertas = secciones.ofertas && productosDeVitrina("ofertas", productos).length > 0;
   const hayAfiches = secciones.afiches && afiches.length > 0;
-  const hayBebidas = productos.filter((p) => p.categoria === "bebidas" && p.visible !== false && p.imagen).length >= 3;
+  const hayBebidas = productosDeVitrina("bebidas", productos).length >= 3;
   const hayContacto = negocio.sucursales.length > 0 || Boolean(negocio.telefono || negocio.whatsapp || negocio.instagram || negocio.facebook || negocio.tiktok || negocio.email);
   const enlaces: Enlace[] = [
     ...especiales.slice(0, 1).map((c) => ({ href: "#especial-del-dia", texto: c.nombre })),

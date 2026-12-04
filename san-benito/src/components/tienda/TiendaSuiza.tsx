@@ -21,6 +21,7 @@ import Valoracion, { EnlaceOpinion, type EnvioValoracion } from "./Valoracion";
 import InfografiaOpiniones from "./InfografiaOpiniones";
 import EspecialDelDia from "./EspecialDelDia";
 import { IconoBuscar, IconoCampana, IconoCerrar, IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
+import { productosDeVitrina } from "@/lib/vitrinas";
 
 /** El titular de la portada: el beneficio, en menos de 8 palabras. */
 const TITULAR = "Armá tu pedido y retiralo listo.";
@@ -283,7 +284,7 @@ function Bento({
   const { negocio, productos, categorias, textos } = tienda;
   const f = (v: number) => formatearPrecio(v, negocio);
   const visibles = productos.filter((p) => p.visible && p.disponible);
-  const ofertas = visibles.filter((p) => estaEnOferta(p) && p.imagen);
+  const ofertas = productosDeVitrina("ofertas", visibles);
   const conPromo = visibles.find((p) => p.promos.some((x) => x.precio < x.cantidad * p.precio));
   const avisos = listaAvisos(negocio.avisos);
   const pagos = negocio.pagos ?? [];

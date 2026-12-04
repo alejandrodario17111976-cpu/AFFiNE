@@ -2,7 +2,8 @@
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
 import Link from "next/link";
-import { descuento, enDolares, formatearPrecio, urlMedio } from "@/lib/formato";
+import { descuento, enDolares, estaEnOferta, formatearPrecio, urlMedio } from "@/lib/formato";
+import { esDeVitrina, motivoOculto, ordenarVitrina, type TipoVitrina } from "@/lib/vitrinas";
 import { formaEnvase, procesarFoto, type FotoProcesada } from "@/lib/procesar-foto";
 import { DATOS_TEMPORADAS, proximasTemporadas, TEMPORADAS, temporadaDelDia, type EleccionTemporada } from "@/lib/temporadas";
 import { FUENTES_TEXTO, FUENTES_TITULOS, familiaTexto, familiaTitulos } from "@/lib/fuentes";
@@ -53,7 +54,7 @@ type Fila = { uid: string; p: Producto };
 
 /** El visor 3D se carga recién cuando se abre (el panel sigue liviano en el celular). */
 const Vista3D = lazy(() => import("./Vista3D"));
-type Pestaña = "pedidos" | "clientes" | "productos" | "afiches" | "pasillos" | "textos" | "apariencia" | "negocio";
+type Pestaña = "pedidos" | "clientes" | "productos" | "vitrina-ofertas" | "vitrina-bebidas" | "afiches" | "pasillos" | "textos" | "apariencia" | "negocio";
 
 /**
  * Achica la foto en el teléfono antes de subirla (más rápido con datos móviles)
@@ -299,6 +300,348 @@ const sinAcentos = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
+/* ---------- Vitrinas: la de ofertas y la de bebidas ---------- */
+
+type FilaProducto = { uid: string; p: Producto };
+
+const TEXTO_VITRINA: Record<TipoVitrina, { titulo: string; ayuda: string; nuevo: string; agregar: string; vacia: string }> = {
+  ofertas: {
+    titulo: "Vitrina de ofertas",
+    ayuda:
+      "Son las ofertas que pasan en grande en la página, una por vez. Cambiá precios y promos acá mismo, ordenalas con las flechas (la primera es la que se ve primero), sacá las que no quieras mostrar y agregá productos. Después tocá Guardar cambios.",
+    nuevo: "Producto nuevo en oferta",
+    agregar: "Agregar un producto a las ofertas",
+    vacia: "Todavía no hay ofertas en la vitrina.",
+  },
+  bebidas: {
+    titulo: "Vitrina de bebidas",
+    ayuda:
+      "Son las bebidas de la curva que se desliza. Cambiá precios acá mismo, ordenalas con las flechas (la primera queda en el centro al entrar), sacá las que no quieras mostrar y agregá bebidas. Después tocá Guardar cambios.",
+    nuevo: "Bebida nueva",
+    agregar: "Agregar una bebida a la vitrina",
+    vacia: "Todavía no hay bebidas en la vitrina.",
+  },
+};
+
+function PanelVitrina({
+  tipo,
+  filas,
+  categorias,
+  subiendo,
+  precio,
+  cambiar,
+  cambiarVarios,
+  agregarNuevo,
+  subirFoto,
+  irAProducto,
+}: {
+  tipo: TipoVitrina;
+  filas: FilaProducto[];
+  categorias: Categoria[];
+  subiendo: string | null;
+  precio: (v: number) => string;
+  cambiar: (uid: string, cambios: Partial<Producto>) => void;
+  cambiarVarios: (cambios: Record<string, Partial<Producto>>) => void;
+  /** Crea el producto (arriba de todo en Productos) y devuelve su identificador en el panel. */
+  agregarNuevo: (datos: Partial<Producto>) => string;
+  subirFoto: (uid: string, p: Producto, archivo: File) => void;
+  irAProducto: (uid: string) => void;
+}) {
+  const txt = TEXTO_VITRINA[tipo];
+  const [buscar, setBuscar] = useState("");
+  const [verSacados, setVerSacados] = useState(false);
+  const miembros = useMemo(() => ordenarVitrina(tipo, filas.filter((f) => esDeVitrina(tipo, f.p)), (f) => f.p), [tipo, filas]);
+  const sacados = useMemo(() => filas.filter((f) => f.p.vitrinas?.[tipo] === false), [tipo, filas]);
+  const enLaPagina = miembros.filter((f) => motivoOculto(tipo, f.p) === null).length;
+  const nombrePasillo = (id: string) => categorias.find((c) => c.id === id)?.nombre ?? id;
+  const candidatos = useMemo(() => {
+    const q = sinAcentos(buscar.trim());
+    if (q.length < 2) return [];
+    return filas
+      .filter((f) => !esDeVitrina(tipo, f.p) && f.p.vitrinas?.[tipo] !== false && sinAcentos(`${f.p.nombre} ${f.p.presentacion}`).includes(q))
+      .slice(0, 8);
+  }, [buscar, filas, tipo]);
+
+  /** Numera la vitrina en este orden (y suma otros cambios a los mismos productos). */
+  const conOrden = (uids: string[], extra: Record<string, Partial<Producto>> = {}) => {
+    const porUid = new Map(filas.map((f) => [f.uid, f.p]));
+    const cambios: Record<string, Partial<Producto>> = { ...extra };
+    uids.forEach((uid, i) => {
+      const actual = porUid.get(uid)?.vitrinas;
+      cambios[uid] = { ...extra[uid], vitrinas: { ...actual, ...extra[uid]?.vitrinas, [tipo]: i } };
+    });
+    cambiarVarios(cambios);
+  };
+  const orden = miembros.map((f) => f.uid);
+  const mover = (i: number, delta: number) => {
+    const j = i + delta;
+    if (j < 0 || j >= orden.length) return;
+    const nuevo = [...orden];
+    [nuevo[i], nuevo[j]] = [nuevo[j], nuevo[i]];
+    conOrden(nuevo);
+  };
+  const sacar = (f: FilaProducto) => {
+    conOrden(
+      orden.filter((u) => u !== f.uid),
+      { [f.uid]: { vitrinas: { ...f.p.vitrinas, [tipo]: false } } },
+    );
+  };
+  // Para entrar a las ofertas tiene que estar en oferta; a las bebidas, en ese pasillo
+  const paraEntrar = (p: Producto): Partial<Producto> =>
+    tipo === "ofertas" ? (estaEnOferta(p) ? {} : { enOferta: true }) : p.categoria === "bebidas" ? {} : { categoria: "bebidas" };
+  const agregar = (f: FilaProducto) => {
+    conOrden([...orden, f.uid], { [f.uid]: paraEntrar(f.p) });
+    setBuscar("");
+  };
+  const volverAPoner = (f: FilaProducto) => conOrden([...orden, f.uid], { [f.uid]: paraEntrar(f.p) });
+  const nuevo = () => {
+    const uid = agregarNuevo(
+      tipo === "ofertas"
+        ? { nombre: "Producto en oferta", enOferta: true }
+        : { nombre: "Bebida nueva", categoria: "bebidas", envase: "lata" },
+    );
+    conOrden([...orden, uid]);
+  };
+
+  return (
+    <section>
+      <Titulo texto={txt.ayuda}>{txt.titulo}</Titulo>
+
+      <Tarjeta className="flex flex-col gap-3">
+        <p className="text-sm text-tinta-2">
+          En la página se ven <span className="font-medium text-tinta tabular-nums">{enLaPagina}</span>
+          {miembros.length !== enLaPagina ? ` de ${miembros.length}` : ""} {tipo === "ofertas" ? "ofertas" : "bebidas"}.
+          {tipo === "bebidas" && enLaPagina < 3 ? " La vitrina aparece con 3 bebidas con foto o más." : ""}
+        </p>
+        <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
+          <Campo etiqueta={txt.agregar}>
+            <input
+              value={buscar}
+              onChange={(e) => setBuscar(e.target.value)}
+              placeholder="Escribí el nombre, por ejemplo: coca, yerba, fernet"
+              className={claseCampo}
+              type="search"
+            />
+          </Campo>
+          <Boton variante="principal" onClick={nuevo}>
+            {txt.nuevo}
+          </Boton>
+        </div>
+        {buscar.trim().length >= 2 && (
+          <ul className="flex flex-col divide-y divide-tinta/8 rounded-xl border border-tinta/10">
+            {candidatos.length === 0 && <li className="px-3 py-3 text-sm text-tinta-3">No encontré productos con ese nombre fuera de la vitrina.</li>}
+            {candidatos.map((f) => (
+              <li key={f.uid} className="flex items-center gap-3 px-3 py-2">
+                <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-crema">
+                  {f.p.imagen ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- foto subida por el negocio
+                    <img src={urlMedio("imagenes", f.p.imagen)} alt="" className="h-full w-full object-contain p-1" />
+                  ) : null}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{f.p.nombre}</span>
+                  <span className="block truncate text-xs text-tinta-3">
+                    {[f.p.presentacion, nombrePasillo(f.p.categoria), precio(f.p.precio)].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <Boton onClick={() => agregar(f)}>
+                  {tipo === "bebidas" && f.p.categoria !== "bebidas" ? "Pasar a Bebidas y agregar" : "Agregar"}
+                </Boton>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Tarjeta>
+
+      {miembros.length === 0 && <p className="mt-6 text-tinta-2">{txt.vacia}</p>}
+      <ol className="mt-4 flex flex-col gap-3">
+        {miembros.map((f, i) => {
+          const { uid, p } = f;
+          const oculto = motivoOculto(tipo, p);
+          return (
+            <li key={uid}>
+              <Tarjeta className={`grid gap-4 md:grid-cols-[112px_1fr] ${oculto ? "border-carmesi/30" : ""}`}>
+                <div className="flex items-center gap-3 md:flex-col md:items-stretch">
+                  <div className="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-[radial-gradient(circle_at_50%_30%,var(--color-papel),var(--color-crema))] md:size-28">
+                    <span className="absolute top-1.5 left-1.5 grid size-6 place-items-center rounded-full bg-lapis-hondo text-xs font-medium text-marfil tabular-nums">
+                      {i + 1}
+                    </span>
+                    {p.imagen ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- foto subida por el negocio
+                      <img src={urlMedio("imagenes", p.imagen)} alt="" className="h-full w-full object-contain p-2" />
+                    ) : (
+                      <span className="px-2 text-center text-xs text-tinta-3">Sin foto</span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2 md:flex-col">
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => mover(i, -1)}
+                        disabled={i === 0}
+                        aria-label={`Subir ${p.nombre} un lugar`}
+                        className="flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-tinta/15 bg-papel text-lg hover:bg-crema disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => mover(i, 1)}
+                        disabled={i === miembros.length - 1}
+                        aria-label={`Bajar ${p.nombre} un lugar`}
+                        className="flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-tinta/15 bg-papel text-lg hover:bg-crema disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        ↓
+                      </button>
+                    </div>
+                    <SubirFoto texto={p.imagen ? "Cambiar foto" : "Subir foto"} ocupado={subiendo === uid} onElegir={(archivo) => subirFoto(uid, p, archivo)} />
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  {oculto && (
+                    <p className="mb-3 rounded-lg bg-carmesi/10 px-3 py-2 text-sm text-carmesi">No aparece en la vitrina: {oculto.toLowerCase()}.</p>
+                  )}
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+                    <Campo etiqueta="Nombre">
+                      <input value={p.nombre} onChange={(e) => cambiar(uid, { nombre: e.target.value })} className={claseCampo} />
+                    </Campo>
+                    <Campo etiqueta="Presentación">
+                      <input value={p.presentacion} placeholder="Ej: 500 g" onChange={(e) => cambiar(uid, { presentacion: e.target.value })} className={claseCampo} />
+                    </Campo>
+                    <Campo etiqueta="Precio">
+                      <input
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={Number.isFinite(p.precio) ? p.precio : ""}
+                        onChange={(e) => cambiar(uid, { precio: e.target.value === "" ? 0 : Number(e.target.value) })}
+                        className={`${claseCampo} border-oro bg-oro-claro font-medium tabular-nums`}
+                      />
+                    </Campo>
+                    <Campo etiqueta="Precio de antes">
+                      <input
+                        type="number"
+                        min={0}
+                        step="any"
+                        placeholder="Sin rebaja"
+                        value={p.precioAnterior ?? ""}
+                        onChange={(e) => cambiar(uid, { precioAnterior: e.target.value === "" ? null : Number(e.target.value) })}
+                        className={`${claseCampo} tabular-nums`}
+                      />
+                    </Campo>
+                  </div>
+                  <Campo etiqueta="Descripción (la frase chica debajo del nombre)" className="mt-3">
+                    <input value={p.descripcion} onChange={(e) => cambiar(uid, { descripcion: e.target.value })} className={claseCampo} />
+                  </Campo>
+                  <div className="mt-3 flex flex-wrap items-end gap-3 rounded-xl border border-tinta/8 bg-marfil/60 p-3">
+                    <p className="w-full text-xs text-tinta-2">Precios por cantidad (el cartel rojo «Llevando 2»)</p>
+                    {p.promos.map((promo: Promo, j: number) => (
+                      <div key={j} className="flex items-end gap-2">
+                        <Campo etiqueta="Llevando" className="w-20">
+                          <input
+                            type="number"
+                            min={2}
+                            max={99}
+                            value={promo.cantidad}
+                            onChange={(e) => cambiar(uid, { promos: p.promos.map((x, k) => (k === j ? { ...x, cantidad: Number(e.target.value) } : x)) })}
+                            className={`${claseCampo} tabular-nums`}
+                          />
+                        </Campo>
+                        <Campo etiqueta="Precio total" className="w-32">
+                          <input
+                            type="number"
+                            min={0}
+                            step="any"
+                            value={promo.precio}
+                            onChange={(e) => cambiar(uid, { promos: p.promos.map((x, k) => (k === j ? { ...x, precio: Number(e.target.value) } : x)) })}
+                            className={`${claseCampo} border-oro bg-oro-claro font-medium tabular-nums`}
+                          />
+                        </Campo>
+                        <button
+                          type="button"
+                          onClick={() => cambiar(uid, { promos: p.promos.filter((_, k) => k !== j) })}
+                          className="h-10 cursor-pointer px-2 text-sm text-tinta-3 hover:text-carmesi"
+                          aria-label="Quitar este precio por cantidad"
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                    ))}
+                    {p.promos.length < 5 && (
+                      <Boton
+                        onClick={() => {
+                          const siguiente = Math.max(1, ...p.promos.map((x) => x.cantidad)) + 1;
+                          cambiar(uid, { promos: [...p.promos, { cantidad: siguiente, precio: Math.round(p.precio * siguiente * 0.95) }] });
+                        }}
+                      >
+                        Agregar precio por cantidad
+                      </Boton>
+                    )}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <label className="flex h-10 items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={p.disponible}
+                        onChange={(e) => cambiar(uid, { disponible: e.target.checked })}
+                        className="size-4 accent-[var(--sb-principal)]"
+                      />
+                      Hay stock
+                    </label>
+                    {tipo === "bebidas" && (
+                      <Campo etiqueta="Envase 3D" className="w-44">
+                        <select value={p.envase} onChange={(e) => cambiar(uid, { envase: e.target.value as Producto["envase"] })} className={claseCampo}>
+                          {ENVASES.map((env) => (
+                            <option key={env} value={env}>
+                              {NOMBRES_ENVASE[env]}
+                            </option>
+                          ))}
+                        </select>
+                      </Campo>
+                    )}
+                    <span className="ml-auto flex flex-wrap gap-2">
+                      <Boton onClick={() => irAProducto(uid)}>Editar todo</Boton>
+                      <Boton variante="peligro" onClick={() => sacar(f)}>
+                        Sacar de la vitrina
+                      </Boton>
+                    </span>
+                  </div>
+                </div>
+              </Tarjeta>
+            </li>
+          );
+        })}
+      </ol>
+
+      {sacados.length > 0 && (
+        <div className="mt-6">
+          <button
+            type="button"
+            aria-expanded={verSacados}
+            onClick={() => setVerSacados((v) => !v)}
+            className="cursor-pointer text-sm text-tinta-2 underline-offset-4 hover:text-tinta hover:underline"
+          >
+            {verSacados ? "Ocultar" : "Ver"} los que sacaste de la vitrina ({sacados.length})
+          </button>
+          {verSacados && (
+            <ul className="mt-3 flex flex-col divide-y divide-tinta/8 rounded-xl border border-tinta/10 bg-papel">
+              {sacados.map((f) => (
+                <li key={f.uid} className="flex items-center gap-3 px-3 py-2">
+                  <span className="min-w-0 flex-1 truncate text-sm">
+                    {f.p.nombre}
+                    {f.p.presentacion && <span className="text-tinta-3"> · {f.p.presentacion}</span>}
+                  </span>
+                  <Boton onClick={() => volverAPoner(f)}>Volver a poner</Boton>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function EditorAdmin({
   inicial,
   modo,
@@ -421,6 +764,22 @@ export default function EditorAdmin({
     marcar();
   };
 
+  /** Varios productos a la vez (ordenar una vitrina numera todos sus productos). */
+  const cambiarVarios = (cambios: Record<string, Partial<Producto>>) => {
+    setFilas((fs) => fs.map((f) => (cambios[f.uid] ? { ...f, p: { ...f.p, ...cambios[f.uid] } } : f)));
+    marcar();
+  };
+
+  /** Desde una vitrina: lleva al producto en «Productos y precios» para editar todo lo demás. */
+  const irAProducto = (uid: string) => {
+    const f = filas.find((x) => x.uid === uid);
+    setFiltro("todas");
+    setBusqueda(f?.p.nombre ?? "");
+    setTope(30);
+    setPestaña("productos");
+    window.scrollTo({ top: 0 });
+  };
+
   const cambiarTexto = <K extends keyof Textos>(campo: K, valor: Textos[K]) => {
     setTextos((t) => ({ ...t, [campo]: valor }));
     marcar();
@@ -452,6 +811,16 @@ export default function EditorAdmin({
     setFilas((fs) => [{ uid: nuevoUid(), p: productoNuevo() }, ...fs]);
     setBusqueda("");
     marcar();
+  };
+
+  /** Un producto nuevo creado desde una vitrina: devuelve su identificador para ubicarlo en ella. */
+  const agregarDesdeVitrina = (datos: Partial<Producto>) => {
+    const uid = nuevoUid();
+    const base = productoNuevo(datos.nombre);
+    const categoria = datos.categoria && categorias.some((c) => c.id === datos.categoria) ? datos.categoria : base.categoria;
+    setFilas((fs) => [{ uid, p: { ...base, ...datos, categoria } }, ...fs]);
+    marcar();
+    return uid;
   };
 
   /** Varios productos nuevos de una vez, uno por foto (el nombre sale del archivo si es legible). */
@@ -624,6 +993,8 @@ export default function EditorAdmin({
   const pestañas: { id: Pestaña; nombre: string }[] = [
     ...(acciones.pedidos ? [{ id: "pedidos" as const, nombre: "Pedidos" }] : []),
     { id: "productos", nombre: "Productos y precios" },
+    { id: "vitrina-ofertas", nombre: "Vitrina de ofertas" },
+    { id: "vitrina-bebidas", nombre: "Vitrina de bebidas" },
     { id: "afiches", nombre: "Afiches" },
     ...(acciones.pedidos ? [{ id: "clientes" as const, nombre: "Clientes" }] : []),
     { id: "pasillos", nombre: "Pasillos" },
@@ -1149,6 +1520,22 @@ export default function EditorAdmin({
             )}
             {visibles.length === 0 && <p className="mt-6 text-tinta-2">No hay productos con ese filtro</p>}
           </section>
+        )}
+
+        {(pestaña === "vitrina-ofertas" || pestaña === "vitrina-bebidas") && (
+          <PanelVitrina
+            key={pestaña}
+            tipo={pestaña === "vitrina-ofertas" ? "ofertas" : "bebidas"}
+            filas={filas}
+            categorias={categorias}
+            subiendo={subiendo}
+            precio={precio}
+            cambiar={cambiarProducto}
+            cambiarVarios={cambiarVarios}
+            agregarNuevo={agregarDesdeVitrina}
+            subirFoto={(uid, p, archivo) => void subirFotoProducto(uid, p, archivo)}
+            irAProducto={irAProducto}
+          />
         )}
 
         {pestaña === "pedidos" && acciones.pedidos && (

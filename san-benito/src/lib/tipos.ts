@@ -65,6 +65,11 @@ export interface Producto {
    * colores, el producto se agrega directo; con colores, el ticket guarda cuál eligió.
    */
   colores?: ColorOpcion[];
+  /**
+   * Lugar en las vitrinas grandes (ofertas y bebidas), ordenado desde AGL: un número es su posición
+   * (los más bajos primero), false lo saca de esa vitrina. Sin dato, entra solo y va después.
+   */
+  vitrinas?: { ofertas?: number | false; bebidas?: number | false };
 }
 
 /** Un color que el cliente puede elegir: "4.0 Castaño" con su muestra. */

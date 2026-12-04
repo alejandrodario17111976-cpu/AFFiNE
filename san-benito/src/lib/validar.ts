@@ -289,7 +289,20 @@ function normalizarProducto(v: unknown, i: number, categorias: Set<string>): Pro
     contenido: color(p.contenido, `El color del contenido de "${nombre}"`, true),
     modelo,
     ...(colores.length > 0 ? { colores } : {}),
+    ...vitrinasDe(p.vitrinas),
   };
+}
+
+/** Posición (0 a 9999) o false en cada vitrina; lo que no tenga esa forma no se guarda. */
+function vitrinasDe(v: unknown): { vitrinas?: { ofertas?: number | false; bebidas?: number | false } } {
+  if (!v || typeof v !== "object") return {};
+  const salida: { ofertas?: number | false; bebidas?: number | false } = {};
+  for (const tipo of ["ofertas", "bebidas"] as const) {
+    const x = (v as Record<string, unknown>)[tipo];
+    if (x === false) salida[tipo] = false;
+    else if (typeof x === "number" && Number.isFinite(x)) salida[tipo] = Math.min(9999, Math.max(0, Math.round(x)));
+  }
+  return Object.keys(salida).length > 0 ? { vitrinas: salida } : {};
 }
 
 function normalizarApariencia(v: unknown): Apariencia {

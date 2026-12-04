@@ -11,7 +11,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { scale, spring, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import type { Producto, Tienda } from "@/lib/tipos";
-import { descuento, estaEnOferta, urlMedio } from "@/lib/formato";
+import { descuento, urlMedio } from "@/lib/formato";
+import { productosDeVitrina } from "@/lib/vitrinas";
 import { useColorFoto } from "@/lib/color-foto";
 import { sonar } from "@/lib/sonidos";
 import { useCarrito } from "./carrito";
@@ -122,7 +123,7 @@ export function PromosGrandes({ p }: { p: Producto }) {
 }
 
 export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
-  const ofertas = useMemo(() => tienda.productos.filter((p) => p.visible !== false && p.disponible && estaEnOferta(p) && p.imagen), [tienda.productos]);
+  const ofertas = useMemo(() => productosDeVitrina("ofertas", tienda.productos), [tienda.productos]);
   const n = ofertas.length;
   const [paso, setPaso] = useState(0);
   const [dir, setDir] = useState(1);

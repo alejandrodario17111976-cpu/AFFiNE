@@ -30,13 +30,12 @@ import { useFicha } from "./ficha";
 import { EtiquetaPrecio } from "./TarjetaProducto";
 import { PromosGrandes } from "./VitrinaOfertas";
 import { IconoCerrar, IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
+import { ORDEN_ENVASE, productosDeVitrina } from "@/lib/vitrinas";
 
 const CADA = 5200;
 const CURVA = [0.16, 1, 0.3, 1] as const;
 /** Cuántas bebidas se ven a cada lado de la del centro. */
 const ALCANCE = 3;
-/** Las latas y botellas primero; los sobres de jugo, al final. */
-const ORDEN_ENVASE: Record<string, number> = { lata: 0, botella: 1, frasco: 2, carton: 3, caja: 4, bolsa: 5, recorte: 6 };
 
 /** Distancia de una bebida a la del centro, por el camino más corto (el arco da la vuelta). */
 function desfase(i: number, centro: number, n: number) {
@@ -198,18 +197,12 @@ function Comprar({ p }: { p: Producto }) {
 /* ---------- La sección ---------- */
 
 export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
-  const bebidas = useMemo(
-    () =>
-      tienda.productos
-        .filter((p) => p.categoria === "bebidas" && p.visible !== false && p.imagen)
-        .map((p, i) => ({ p, i }))
-        .sort((a, b) => (ORDEN_ENVASE[a.p.envase] ?? 9) - (ORDEN_ENVASE[b.p.envase] ?? 9) || a.i - b.i)
-        .map(({ p }) => p),
-    [tienda.productos],
-  );
+  const bebidas = useMemo(() => productosDeVitrina("bebidas", tienda.productos), [tienda.productos]);
   const n = bebidas.length;
-  // Empieza con latas y botellas a los dos lados (los sobres quedan al final del arco)
+  // Empieza con latas y botellas a los dos lados (los sobres quedan al final del arco). Si el
+  // negocio las ordenó en AGL, la primera de su lista va al centro.
   const [paso, setPaso] = useState(() => {
+    if (bebidas.some((p) => typeof p.vitrinas?.bebidas === "number")) return 0;
     const envasadas = bebidas.filter((p) => (ORDEN_ENVASE[p.envase] ?? 9) < 5).length;
     return envasadas >= 2 * ALCANCE + 1 ? ALCANCE : Math.floor(envasadas / 2);
   });

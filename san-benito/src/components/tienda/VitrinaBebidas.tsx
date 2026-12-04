@@ -20,6 +20,7 @@ import type { Producto, Tienda } from "@/lib/tipos";
 import { descuento, urlMedio } from "@/lib/formato";
 import { useColorFoto } from "@/lib/color-foto";
 import { useTema } from "@/lib/tema";
+import { irA } from "@/lib/desplazamiento";
 import { sonar } from "@/lib/sonidos";
 import { LucesTienda, Producto3D, SombraSuelo } from "@/components/escena/Producto3D";
 import type { Interaccion } from "@/components/escena/compartido";
@@ -62,7 +63,9 @@ function EnElArco({ p, k, separacion, interaccion }: { p: Producto; k: number; s
     const z = -Math.pow(a, 1.25) * 1.55;
     const flota = reducir ? 0 : Math.sin(state.clock.elapsedTime * 0.9 + fase) * (k === 0 ? 0.07 : 0.045);
     const y = -a * 0.12 + flota;
-    const esc = !visible ? 0.001 : k === 0 ? 1.18 : a === 1 ? 0.84 : a === 2 ? 0.72 : 0.62;
+    // Los sobres y las cajas son más anchos que una lata: se achican para que no tapen el arco
+    const forma = p.envase === "bolsa" || p.envase === "recorte" ? 0.74 : p.envase === "caja" || p.envase === "carton" ? 0.86 : 1;
+    const esc = !visible ? 0.001 : forma * (k === 0 ? 1.18 : a === 1 ? 0.84 : a === 2 ? 0.72 : 0.62);
     const rapidez = reducir ? 30 : 5;
     o.position.x = THREE.MathUtils.damp(o.position.x, x, rapidez, delta);
     o.position.y = THREE.MathUtils.damp(o.position.y, y, rapidez, delta);
@@ -74,7 +77,7 @@ function EnElArco({ p, k, separacion, interaccion }: { p: Producto; k: number; s
   });
   return (
     <group ref={g} position={[k * separacion, 0, -3]} scale={0.001}>
-      <Producto3D producto={p} velocidad={k === 0 ? 0.28 : 0.12} interaccion={k === 0 ? interaccion : undefined} />
+      <Producto3D producto={p} balancear interaccion={k === 0 ? interaccion : undefined} />
       {k === 0 && <SombraSuelo y={-1.32} ancho={2.1} />}
     </group>
   );
@@ -139,7 +142,7 @@ function Destacada({ p, oscuro, color }: { p: Producto; oscuro: boolean; color: 
       <PerspectiveCamera makeDefault position={[0, 0.1, 7.2]} fov={30} />
       <Luces oscuro={oscuro} color={color} />
       <group ref={g} key={p.id} position={[0, -0.6, 0]} rotation={[0, 0, -0.3]} scale={0.6}>
-        <Producto3D producto={p} velocidad={0.32} />
+        <Producto3D producto={p} balancear />
       </group>
     </>
   );
@@ -205,7 +208,11 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
     [tienda.productos],
   );
   const n = bebidas.length;
-  const [paso, setPaso] = useState(0);
+  // Empieza con latas y botellas a los dos lados (los sobres quedan al final del arco)
+  const [paso, setPaso] = useState(() => {
+    const envasadas = bebidas.filter((p) => (ORDEN_ENVASE[p.envase] ?? 9) < 5).length;
+    return envasadas >= 2 * ALCANCE + 1 ? ALCANCE : Math.floor(envasadas / 2);
+  });
   const [detalle, setDetalle] = useState(false);
   const [quieta, setQuieta] = useState(false);
   const [aLaVista, setALaVista] = useState(false);
@@ -230,6 +237,8 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
     sonar("vista");
     setQuieta(true);
     setDetalle(true);
+    // El detalle empieza arriba de la sección (debajo del encabezado fijo)
+    window.setTimeout(() => irA(seccion.current), 60);
   };
   const cerrarDetalle = useCallback(() => {
     sonar("menu");
@@ -282,7 +291,7 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
         if (e.key === "ArrowLeft") tocar(-1);
       }}
       onPointerEnter={(e) => e.pointerType === "mouse" && setQuieta(true)}
-      className="vitrina-bebidas relative isolate overflow-hidden"
+      className="vitrina-bebidas relative overflow-hidden"
       style={{ "--bebida": color } as React.CSSProperties}
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -304,7 +313,7 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
             </div>
 
             {/* el arco */}
-            <div className="relative mt-4 h-[clamp(360px,62vw,640px)] touch-pan-y select-none md:mt-2" {...deslizar}>
+            <div className="relative mt-4 h-[clamp(340px,min(54vw,60vh),600px)] touch-pan-y select-none md:mt-2" {...deslizar}>
               {/* luz detrás de la del centro, del color de la bebida */}
               <div aria-hidden className="vitrina-bebidas-luz pointer-events-none absolute inset-x-[18%] top-[6%] bottom-[2%] transition-[background] duration-700" />
               {/* pedestal bajo la del centro */}
@@ -379,7 +388,9 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
                   style={{ width: `${((centro + 1) / n) * 100}%` }}
                 />
               </div>
-              <p className="mt-3 text-xs tracking-[0.2em] text-tinta-3 uppercase">Deslizá para descubrir · Tocá para ver el detalle</p>
+              <p className="mt-3 text-xs tracking-[0.2em] text-tinta-3 uppercase">
+                Deslizá para descubrir<span className="hidden sm:inline"> · Tocá la bebida para ver el detalle</span>
+              </p>
             </div>
           </motion.div>
         ) : (

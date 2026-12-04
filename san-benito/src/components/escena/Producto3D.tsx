@@ -466,6 +466,7 @@ export function Producto3D({
   interaccion,
   velocidad = 0.35,
   alListo,
+  balancear,
 }: {
   producto: Producto;
   calidad?: Calidad;
@@ -473,11 +474,13 @@ export function Producto3D({
   velocidad?: number;
   /** Se llama cuando la foto ya se ve en 3D (para ocultar la foto plana de abajo). */
   alListo?: () => void;
+  /** Balancearse mostrando siempre el frente, también latas y botellas (en vez de girar enteras). */
+  balancear?: boolean;
 }) {
   const grupo = useRef<THREE.Group>(null);
   const quieto = useMemo(() => movimientoReducido(), []);
   // Las fotos de paquetes se balancean (siempre se ve el frente); las latas y potes giran completos.
-  const balancea = Boolean(producto.imagen) && formaDe(producto.envase) !== "cilindro";
+  const balancea = balancear ?? (Boolean(producto.imagen) && formaDe(producto.envase) !== "cilindro");
   const fase = useMemo(() => (producto.id.length * 0.37) % (Math.PI * 2), [producto.id]);
 
   useFrame((state, delta) => {

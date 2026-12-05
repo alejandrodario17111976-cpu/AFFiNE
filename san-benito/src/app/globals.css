@@ -1,0 +1,887 @@
+@import "tailwindcss";
+/* Estilos recomendados por Lenis (alto automático, scroll bloqueado al pausar, iframes, contención) */
+@import "lenis/dist/lenis.css";
+
+/*
+ * San Benito — almacén de ramos generales con oficio.
+ * Lapislázuli como color de marca, dorado como acento escaso, carmesí solo para ofertas,
+ * sobre una rampa cálida de marfil. Los valores --sb-* se completan con lo que se elige
+ * en el panel (Apariencia), así que todo el sitio cambia desde ahí.
+ */
+:root {
+  --sb-principal: #26619c;
+  --sb-acento: #c9a44c;
+  --sb-destacado: #a11d33;
+  --sb-fondo: #f7f3ea;
+  --sb-fuente-titulos: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
+  --sb-fuente-texto: "Jost Variable", "Jost", "Helvetica Neue", Arial, sans-serif;
+  --alto-encabezado: 64px;
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Oro metálico, derivado del color de acento (se recalcula donde el panel cambia los colores) */
+:root,
+.marca {
+  /* Rampa clara: se invierte en el modo oscuro dentro de la tienda (ver más abajo) */
+  --c-marfil: var(--sb-fondo);
+  --c-papel: color-mix(in oklab, var(--sb-fondo) 35%, #ffffff);
+  --c-crema: color-mix(in oklab, var(--sb-fondo) 90%, #8a7550);
+  --c-tinta: #1f1b16;
+  --c-tinta-2: #5e554a;
+  --c-tinta-3: #776e62;
+  --c-oro-claro: color-mix(in oklab, var(--sb-acento) 28%, var(--sb-fondo));
+  /* Fondo de las secciones claras de la tienda (oscuro en modo oscuro), también dentro de la portada */
+  --marfil-tienda: var(--c-marfil);
+  --oro-claro: color-mix(in oklab, var(--sb-acento) 55%, #fff6d8);
+  --oro-sombra: color-mix(in oklab, var(--sb-acento) 62%, #3a2a0a);
+  --oro-metal: linear-gradient(
+    160deg,
+    var(--oro-sombra) 0%,
+    var(--oro-claro) 22%,
+    var(--sb-acento) 45%,
+    var(--oro-sombra) 62%,
+    var(--oro-claro) 82%,
+    var(--sb-acento) 100%
+  );
+}
+
+@theme inline {
+  /* Marca */
+  --color-lapis: var(--sb-principal);
+  --color-lapis-medio: color-mix(in oklab, var(--sb-principal) 62%, #050811);
+  --color-lapis-hondo: color-mix(in oklab, var(--sb-principal) 40%, #050811);
+  --color-lapis-noche: color-mix(in oklab, var(--sb-principal) 26%, #04060c);
+  --color-oro: var(--sb-acento);
+  --color-oro-tinta: color-mix(in oklab, var(--sb-acento) 58%, #2a2114);
+  --color-oro-claro: var(--c-oro-claro);
+  --color-carmesi: var(--sb-destacado);
+  --color-carmesi-hondo: color-mix(in oklab, var(--sb-destacado) 62%, #0b0306);
+
+  /* Rampa cálida */
+  --color-marfil: var(--c-marfil);
+  --color-papel: var(--c-papel);
+  --color-crema: var(--c-crema);
+  --color-tinta: var(--c-tinta);
+  --color-tinta-2: var(--c-tinta-2);
+  --color-tinta-3: var(--c-tinta-3);
+
+  --font-titulo: var(--sb-fuente-titulos);
+  --font-texto: var(--sb-fuente-texto);
+  --font-sans: var(--sb-fuente-texto);
+
+  --ease-sb: var(--curva);
+
+  /* Estilo suizo (minimal): tinta, grises, una línea fina y un solo acento */
+  --color-sz-tinta: var(--sz-tinta);
+  --color-sz-gris: var(--sz-gris);
+  --color-sz-linea: var(--sz-linea);
+  --color-sz-superficie: var(--sz-superficie);
+  --color-sz-acento: var(--sz-acento);
+  --color-sz-acento-hondo: var(--sz-acento-hondo);
+  --font-sz: var(--sz-fuente);
+  --shadow-suave: 0 1px 2px rgba(31, 27, 22, 0.06);
+  --shadow-flotante: 0 12px 32px -8px rgba(31, 27, 22, 0.18);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--sb-fondo);
+  color: #1f1b16;
+  font-family: var(--sb-fuente-texto);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-titulo {
+  font-family: var(--sb-fuente-titulos);
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: var(--alto-encabezado);
+}
+
+/* En el celular: sin el destello gris al tocar, sin la demora del doble toque y sin
+   seleccionar el texto de un botón al mantenerlo apretado */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+label,
+summary,
+input,
+select,
+textarea,
+[role="button"],
+[role="radio"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+[role="radio"],
+[role="tab"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea {
+  caret-color: var(--sb-acento);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--sb-acento) 45%, white);
+  color: #1f1b16;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sb-acento);
+  outline-offset: 3px;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+/*
+ * Piedra de lapislázuli: veta y nubes (en gris, se mezclan con el color de la marca)
+ * y motas doradas de pirita, como la piedra real.
+ */
+/* El elemento con .grano tiene que estar posicionado (relative o absolute) */
+.grano {
+  isolation: isolate;
+}
+.grano::before,
+.grano::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Piedra (nubes y vetas de calcita) + grano fino; la pirita va al mismo tamaño que la piedra,
+   así las motas doradas caen sobre las vetas como en el lapislázuli real */
+.grano::before {
+  background-image: url("/texturas/lapis.webp"), url("/texturas/grano.png");
+  background-size: 900px, 256px;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+.grano::after {
+  background-image: url("/texturas/pirita.png");
+  background-size: 900px;
+  opacity: 0.55;
+}
+.grano-suave::before {
+  opacity: 0.38;
+}
+.grano-suave::after {
+  opacity: 0.32;
+}
+
+/* Papel marfil de las secciones claras: fibra apenas visible */
+.papel {
+  background-image: url("/texturas/papel.webp");
+  background-size: 600px;
+  background-blend-mode: multiply;
+}
+
+/* Oro metálico cepillado para botones y filetes */
+.boton-oro {
+  background-color: var(--sb-acento);
+  background-image: url("/texturas/cepillado.webp"), var(--oro-metal);
+  background-size: 512px, 100% 100%;
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 6px 16px -6px color-mix(in oklab, var(--sb-acento) 60%, transparent);
+  transition: filter 150ms var(--curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .boton-oro:hover {
+    filter: brightness(1.06) saturate(1.05);
+  }
+}
+.boton-oro:active {
+  filter: brightness(0.96);
+}
+.texto-oro {
+  background: var(--oro-metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Carmesí aterciopelado para ofertas */
+.terciopelo {
+  background-color: var(--sb-destacado);
+  background-image: url("/texturas/terciopelo.webp"),
+    radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.18), transparent 55%),
+    linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.25));
+  background-size: 700px, 100% 100%, 100% 100%;
+  background-blend-mode: soft-light, normal, normal;
+}
+
+/* Papel térmico del ticket */
+.ticket-papel {
+  color: #2a2622;
+  background-color: #f7f5ef;
+  background-image: url("/texturas/papel.webp"),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.07), transparent 14%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.05), transparent 6%, transparent 94%, rgba(0, 0, 0, 0.05));
+  background-size: 480px, 100% 100%, 100% 100%;
+  background-blend-mode: multiply, normal, normal;
+  box-shadow: 0 24px 40px -16px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.2);
+  /* La tinta térmica no es negro puro y se corre apenas */
+  text-shadow: 0 0 0.6px rgba(42, 38, 34, 0.55);
+}
+
+/* Etiqueta de precio: marfil con doble filete de oro metálico (el detalle propio de la marca) */
+.etiqueta-precio {
+  position: relative;
+  background:
+    url("/texturas/papel.webp") padding-box,
+    linear-gradient(var(--color-papel), var(--color-papel)) padding-box,
+    var(--oro-metal) border-box;
+  background-size: 300px, auto, auto;
+  background-blend-mode: multiply, normal, normal;
+  border: 1.5px solid transparent;
+  box-shadow:
+    inset 0 0 0 3px var(--color-papel),
+    inset 0 0 0 4px color-mix(in oklab, var(--sb-acento) 50%, transparent),
+    0 4px 10px -6px rgba(31, 27, 22, 0.35);
+}
+
+/* Borde inferior dentado del ticket de caja (corte de la cuchilla) */
+.borde-ticket {
+  --diente: 5px;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--diente)) 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- View Transitions (panel AGL): pedidos que entran, salen y cambian de estado ---------- */
+:root {
+  --duracion-salida: 150ms;
+  --duracion-entrada: 260ms;
+  --duracion-movimiento: 420ms;
+}
+@keyframes vt-fundido {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vt-sube {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+::view-transition-old(.vt-sale) {
+  animation: var(--duracion-salida) ease-in both vt-fundido reverse;
+}
+::view-transition-new(.vt-entra) {
+  animation:
+    var(--duracion-entrada) cubic-bezier(0.22, 1, 0.36, 1) var(--duracion-salida) both vt-fundido,
+    var(--duracion-movimiento) cubic-bezier(0.22, 1, 0.36, 1) both vt-sube;
+}
+::view-transition-group(.vt-mueve) {
+  animation-duration: var(--duracion-movimiento);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* La raíz no se congela: lo que no tiene transición propia sigue vivo */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Destello dorado que recorre la etiqueta de precio al pasar el dedo o el mouse */
+.destello::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--sb-acento) 35%, white 40%), transparent);
+  transform: translateX(0) skewX(-18deg);
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .destello::after {
+    animation: destello 900ms var(--curva) forwards;
+  }
+}
+@keyframes destello {
+  0% {
+    opacity: 0;
+    transform: translateX(0) skewX(-18deg);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(420%) skewX(-18deg);
+  }
+}
+
+
+/* ---------- Modo oscuro (lo elige quien mira, botón del encabezado) ----------
+ * Las secciones claras pasan a noche de lapislázuli con letra marfil. Lo que ya es oscuro
+ * (piedra, terciopelo) y lo que es un objeto real (etiqueta de precio, ticket de papel)
+ * conserva sus colores de siempre. */
+[data-tema="oscuro"] body {
+  background: color-mix(in oklab, var(--sb-principal) 14%, #090b11);
+  color-scheme: dark;
+}
+[data-tema="oscuro"] .tienda {
+  --c-marfil: color-mix(in oklab, var(--sb-principal) 14%, #090b11);
+  --c-papel: color-mix(in oklab, var(--sb-principal) 20%, #10131b);
+  --c-crema: color-mix(in oklab, var(--sb-principal) 28%, #181d28);
+  --c-tinta: color-mix(in oklab, var(--sb-fondo) 94%, #ffffff);
+  --c-tinta-2: color-mix(in oklab, var(--sb-fondo) 74%, #687286);
+  --c-tinta-3: color-mix(in oklab, var(--sb-fondo) 58%, #5b6475);
+  --c-oro-claro: color-mix(in oklab, var(--sb-acento) 24%, #10131b);
+  --marfil-tienda: var(--c-marfil);
+  --shadow-flotante: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+}
+[data-tema="oscuro"] .tienda :is(.grano, .terciopelo, .tono-fijo, .etiqueta-precio, .ticket-papel, .boton-oro) {
+  --c-marfil: var(--sb-fondo);
+  --c-papel: color-mix(in oklab, var(--sb-fondo) 35%, #ffffff);
+  --c-crema: color-mix(in oklab, var(--sb-fondo) 90%, #8a7550);
+  --c-tinta: #1f1b16;
+  --c-tinta-2: #5e554a;
+  --c-tinta-3: #776e62;
+  --c-oro-claro: color-mix(in oklab, var(--sb-acento) 28%, var(--sb-fondo));
+}
+[data-tema="oscuro"] .tienda .tarjeta-producto {
+  border-color: color-mix(in oklab, var(--sb-acento) 18%, transparent);
+}
+/* Los colores usados como var(--color-…) en valores propios se recalculan en cada ámbito
+   (la tienda en modo oscuro y lo que conserva su tono), igual que las clases de Tailwind */
+:root,
+.marca,
+[data-tema="oscuro"] .tienda :is(.grano, .terciopelo, .tono-fijo, .etiqueta-precio, .ticket-papel, .boton-oro) {
+  --color-marfil: var(--c-marfil);
+  --color-papel: var(--c-papel);
+  --color-crema: var(--c-crema);
+  --color-tinta: var(--c-tinta);
+  --color-tinta-2: var(--c-tinta-2);
+  --color-tinta-3: var(--c-tinta-3);
+  --color-oro-claro: var(--c-oro-claro);
+}
+/* Botones de lapislázuli sobre tarjetas oscuras: un azul más vivo para que se distingan */
+[data-tema="oscuro"] .tienda .boton-lapis {
+  background-color: color-mix(in oklab, var(--sb-principal) 82%, #ffffff 4%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-tema="oscuro"] .tienda .boton-lapis:hover {
+    background-color: color-mix(in oklab, var(--sb-principal) 88%, #ffffff 12%);
+  }
+}
+[data-tema="oscuro"] .tienda .escenario-producto {
+  background:
+    radial-gradient(90% 70% at 50% 8%, color-mix(in oklab, var(--sb-acento) 22%, #2a3244) 0%, transparent 70%),
+    radial-gradient(120% 90% at 50% 20%, color-mix(in oklab, var(--sb-principal) 24%, #161b26), color-mix(in oklab, var(--sb-principal) 18%, #0b0e15));
+}
+/* Cambio de tema: el nuevo nace en círculo desde el botón, sobre el anterior */
+html.cambiando-tema::view-transition-old(root) {
+  display: block;
+  animation: none;
+  z-index: 0;
+}
+html.cambiando-tema::view-transition-new(root) {
+  animation: none;
+  z-index: 1;
+}
+
+/* ---------- Vidrio líquido ----------
+ * Base esmerilada para todos los navegadores; en Chrome y Edge de escritorio el vidrio además
+ * dobla lo que tiene detrás en los bordes (filtro SVG de desplazamiento, ver Vidrio.tsx). */
+@layer components {
+.vidrio {
+  --vidrio-tinte: color-mix(in oklab, var(--sb-principal) 26%, #04060c);
+  --vidrio-opacidad: 42%;
+  background: color-mix(in oklab, var(--vidrio-tinte) var(--vidrio-opacidad), transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7) brightness(1.04);
+  backdrop-filter: blur(16px) saturate(1.7) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 1px 0 0 rgba(255, 255, 255, 0.1),
+    inset -1px 0 0 rgba(255, 255, 255, 0.06),
+    0 10px 30px -12px rgba(2, 6, 14, 0.5);
+}
+/* Brillo especular: una franja de luz que corre por el borde superior */
+.vidrio::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 60% at var(--brillo-x, 30%) -10%, rgba(255, 255, 255, 0.22), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 40%);
+  mix-blend-mode: screen;
+}
+.vidrio-claro {
+  --vidrio-tinte: var(--c-papel);
+  --vidrio-opacidad: 62%;
+}
+.vidrio.refracta {
+  -webkit-backdrop-filter: var(--vidrio-filtro) blur(6px) saturate(1.8) brightness(1.05);
+  backdrop-filter: var(--vidrio-filtro) blur(6px) saturate(1.8) brightness(1.05);
+}
+}
+
+/* ---------- Temporadas (Navidad, fechas patrias, etc.) ----------
+ * --tm-1/2/3 son los colores de la fecha; los pone Temporada.tsx en la raíz de la tienda. */
+.filete-temporada {
+  background: linear-gradient(90deg, var(--tm-1), var(--tm-2) 33%, var(--tm-3) 50%, var(--tm-2) 67%, var(--tm-1));
+}
+.tienda[data-temporada] .tarjeta-producto::before {
+  content: "";
+  position: absolute;
+  inset: 0 14px auto;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  z-index: 3;
+  background: linear-gradient(90deg, var(--tm-1), var(--tm-2) 50%, var(--tm-3));
+  opacity: 0.9;
+}
+/* Navidad: nieve acumulada arriba de cada tarjeta. La capa guarda la proporción del dibujo
+ * (aspect-ratio), así no se estira: en una tarjeta angosta es más finita, en una ancha más gruesa.
+ * Se apoya sobre el borde, cae por las esquinas redondeadas y deja algunas gotas colgando.
+ * Una tarjeta de cada dos la tiene dada vuelta, para que no se vean todas iguales. */
+.tienda[data-temporada="navidad"] .tarjeta-producto::before {
+  inset: 0 -4px auto;
+  height: auto;
+  aspect-ratio: 300 / 34;
+  border-radius: 0;
+  opacity: 1;
+  transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 34'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='0.42' stop-color='%23f7fafd'/%3E%3Cstop offset='0.7' stop-color='%23e3ecf6'/%3E%3Cstop offset='1' stop-color='%23c4d4e6'/%3E%3C/linearGradient%3E%3CradialGradient id='b' cx='0.5' cy='0' r='0.6'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0.95'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M1 24C1 14 8 9 20 8C36 3.5 52 6.8 70 4C92 1.2 110 6.6 132 3.4C156 0.8 172 6.6 196 3.6C220 1.6 238 6.8 258 4.1C272 3 284 5.5 290 9C297 12 299 18 299 24C297 27 292 26 289 22C280 21 268 22 258 21.5C252 21.5 251 27 248 29.5C245.5 31.5 242 30 242 27C242 24 240 22 234 21.8C210 21 190 22.5 170 21.6C164 21.5 163 25.5 160.5 26.5C158 27.4 156 25.5 155.5 23C155 21.8 150 21.3 140 21.4C120 21.6 100 20.8 84 21.6C78 22 77.5 29 74 31C70.5 33 67 30.5 67.5 27C68 24 66 22 58 21.8C40 21.4 26 22.6 16 21.8C10 21.4 6 23 5.5 26C4.6 28 1.5 27.5 1 24Z' fill='url(%23c)'/%3E%3Cpath d='M8 13C20 8 40 6.5 70 6.5S132 5.5 160 5.2S240 5.6 262 6S286 8 292 13' fill='none' stroke='url(%23b)' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M14 19.5C60 18 120 19.2 170 18.6S260 18.8 288 19.6' fill='none' stroke='%23b7c9de' stroke-opacity='0.45' stroke-width='0.8'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='46' cy='8' r='0.9'/%3E%3Ccircle cx='118' cy='7.4' r='0.7'/%3E%3Ccircle cx='181' cy='6.6' r='1'/%3E%3Ccircle cx='232' cy='7.6' r='0.7'/%3E%3Ccircle cx='271' cy='8.6' r='0.8'/%3E%3C/g%3E%3Cg fill='%23d6e6f7'%3E%3Ccircle cx='96' cy='10' r='0.6'/%3E%3Ccircle cx='206' cy='10.4' r='0.6'/%3E%3Ccircle cx='31' cy='12' r='0.5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1.5px 1.2px rgba(30, 55, 95, 0.28));
+  pointer-events: none;
+}
+.tienda[data-temporada="navidad"] li:nth-child(even) .tarjeta-producto::before {
+  transform: translateY(-50%) scaleX(-1);
+}
+[data-tema="oscuro"] .tienda[data-temporada="navidad"] .tarjeta-producto::before {
+  filter: brightness(0.93) drop-shadow(0 1.5px 1.4px rgba(0, 0, 0, 0.55));
+}
+/* Borde inferior de la portada: nieve, cinta patria, etc. */
+.borde-temporada {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 26px;
+  pointer-events: none;
+  z-index: 25;
+}
+.tienda[data-temporada="navidad"] .borde-temporada,
+.tienda[data-temporada="anio-nuevo"] .borde-temporada {
+  height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 34' preserveAspectRatio='none'%3E%3Cpath d='M0 20 C60 6 110 26 180 14 S300 4 380 18 S520 30 600 14 S760 2 840 16 S980 28 1060 12 S1160 8 1200 18 V34 H0Z' fill='%23fbfdff'/%3E%3C/svg%3E")
+    bottom / 100% 100% no-repeat;
+}
+[data-tema="oscuro"] .tienda[data-temporada="navidad"] .borde-temporada {
+  filter: brightness(0.86);
+}
+.adorno-titulo {
+  display: inline-block;
+  flex: none;
+  width: auto;
+  height: clamp(1.7rem, 3.2vw, 2.8rem);
+  margin-top: 0.2rem;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
+}
+
+/* Luces de la guirnalda: titilan a destiempo */
+@keyframes titilar {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px var(--luz));
+  }
+  50% {
+    opacity: 0.45;
+    filter: drop-shadow(0 0 1px var(--luz));
+  }
+}
+.luz-guirnalda {
+  animation: titilar var(--dur, 1.8s) ease-in-out var(--retraso, 0s) infinite;
+}
+/* Adornos colgantes de la portada: se balancean desde el hilo */
+@keyframes hamaca {
+  0%,
+  100% {
+    transform: rotate(var(--giro, 3deg));
+  }
+  50% {
+    transform: rotate(calc(var(--giro, 3deg) * -1));
+  }
+}
+.colgante {
+  transform-origin: 50% 0;
+  animation: hamaca var(--dur, 5s) ease-in-out var(--retraso, 0s) infinite;
+}
+@keyframes flotar-arriba {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(2deg);
+  }
+}
+.flota {
+  animation: flotar-arriba var(--dur, 6s) ease-in-out var(--retraso, 0s) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .colgante,
+  .flota,
+  .luz-guirnalda {
+    animation: none;
+  }
+}
+
+/* Texto que se revela desde una máscara (SplitText con mask: "lines") */
+.revelar-linea {
+  will-change: transform;
+}
+
+/* Marquesina de pasillos que acelera con el scroll (ScrollVelocity de React Bits) */
+.marquesina {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* ---------- Celular realista (sección Cómo comprar, igual al del video) ---------- */
+.celular {
+  aspect-ratio: 390 / 820;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 40px 50px rgba(8, 14, 28, 0.35)) drop-shadow(0 8px 14px rgba(8, 14, 28, 0.25));
+}
+/* Marco de titanio: canto con brillo arriba a la izquierda y sombra abajo a la derecha */
+.celular-marco {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55), transparent 18%, transparent 78%, rgba(255, 255, 255, 0.25)),
+    linear-gradient(160deg, #9ea1a6 0%, #4b4e54 22%, #2a2c31 50%, #55585e 78%, #a4a7ac 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 0 0 4px #121316,
+    inset 0 0 0 5px rgba(255, 255, 255, 0.08);
+}
+.celular-pantalla {
+  box-shadow:
+    0 0 0 2px #050506,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.celular-boton {
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2c2e33, #8d9096 45%, #3a3c41);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+/* Vidrio frontal: reflejo diagonal suave y un brillo en el borde */
+.celular-reflejo {
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 26%, transparent 42%),
+    radial-gradient(120% 50% at 80% 110%, rgba(255, 255, 255, 0.06), transparent 60%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.celular-toque {
+  background: radial-gradient(circle, color-mix(in oklab, var(--sb-acento) 70%, white) 0%, color-mix(in oklab, var(--sb-acento) 45%, transparent) 50%, transparent 72%);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--sb-acento) 80%, white);
+}
+
+/* Papel de la góndola que nace del canto del mostrador (borde inferior de la portada) */
+.relleno-marfil-tienda {
+  fill: var(--marfil-tienda);
+}
+
+/* ---------- Sugerencias del buscador ----------
+ * Lo que coincide con lo escrito va en el rojo de la marca; la fila elegida se marca con un filete rojo. */
+@layer components {
+  .lista-sugerencias {
+    box-shadow:
+      0 24px 48px -18px rgba(12, 10, 8, 0.45),
+      0 2px 8px rgba(12, 10, 8, 0.08);
+  }
+  .marca-busqueda {
+    background: transparent;
+    color: var(--sb-destacado);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--sb-destacado) 35%, transparent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .sugerencia {
+    transition: background-color 120ms var(--curva);
+  }
+  .sugerencia[aria-selected="true"] {
+    background: color-mix(in oklab, var(--sb-destacado) 9%, transparent);
+  }
+  .sugerencia[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--sb-destacado);
+  }
+  [data-tema="oscuro"] .tienda .marca-busqueda {
+    color: color-mix(in oklab, var(--sb-destacado) 55%, #ffd7dd);
+  }
+  [data-tema="oscuro"] .tienda .sugerencia[aria-selected="true"] {
+    background: color-mix(in oklab, var(--sb-destacado) 22%, transparent);
+  }
+}
+
+/* Imprimir un ticket de pedido desde AGL: solo ese ticket, del ancho de una impresora térmica (80 mm) */
+@media print {
+  body.modo-impresion * {
+    visibility: hidden !important;
+  }
+  body.modo-impresion .imprimiendo .a-imprimir,
+  body.modo-impresion .imprimiendo .a-imprimir * {
+    visibility: visible !important;
+  }
+  body.modo-impresion .imprimiendo .a-imprimir {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 80mm;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
+}
+
+/* El campo del buscador ya muestra el foco en su borde (rojo de la marca): sin un segundo contorno */
+.tienda input[role="combobox"]:focus-visible {
+  outline: none;
+}
+
+/* ---------- Estilo suizo (minimal) ----------
+ * Fondo blanco, tinta casi negra, grises neutros y un solo color de acento (el "destacado" de AGL).
+ * Una sola letra (Instrument Sans) y la de máquina de escribir solo en el ticket. Lo que se reutiliza
+ * del estilo clásico (ticket, registro, avisos) toma estos colores porque se pisan las variables. */
+.tienda-suiza {
+  --sz-tinta: #111111;
+  --sz-gris: #636363;
+  --sz-linea: #e4e4e4;
+  --sz-superficie: #f4f4f4;
+  --sz-acento: var(--sb-destacado);
+  --sz-acento-hondo: color-mix(in oklab, var(--sb-destacado) 78%, #000000);
+  --sz-fuente: "Instrument Sans Variable", "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --sb-principal: #111111;
+  --sb-acento: var(--sb-destacado);
+  --sb-fondo: #ffffff;
+  --sb-fuente-titulos: var(--sz-fuente);
+  --sb-fuente-texto: var(--sz-fuente);
+  background: #ffffff;
+  color: var(--sz-tinta);
+  font-family: var(--sz-fuente);
+  font-feature-settings: "ss01", "cv11";
+}
+.tienda-suiza ::selection {
+  background: var(--sz-acento);
+  color: #ffffff;
+}
+.tienda-suiza .boton-oro {
+  background: var(--sz-acento);
+  background-image: none;
+  box-shadow: none;
+  color: #ffffff;
+  transition: background-color 160ms var(--curva), transform 160ms var(--curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tienda-suiza .boton-oro:hover {
+    filter: none;
+    background: var(--sz-acento-hondo);
+  }
+}
+.tienda-suiza .boton-oro:active {
+  filter: none;
+  background: var(--sz-acento-hondo);
+  transform: scale(0.98);
+}
+.tienda-suiza .texto-oro {
+  background: none;
+  color: var(--sz-acento);
+}
+.tienda-suiza .terciopelo {
+  background: var(--sz-acento);
+  background-image: none;
+}
+.tienda-suiza .grano::before,
+.tienda-suiza .grano::after {
+  display: none;
+}
+
+/* Aparición al hacer scroll: sube 24 px y aparece; quieto si la persona pidió menos movimiento */
+.revelar-sz {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 720ms var(--curva),
+    transform 720ms var(--curva);
+}
+.revelar-sz.visto {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .revelar-sz {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+
+/* Vitrina de ofertas y ficha: el producto flota apenas, como en una vidriera */
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-3.5%) rotate(1deg);
+  }
+}
+
+/* ---------- Vitrina de bebidas ----------
+ * Claro: mármol blanco apenas visible, con luz suave arriba. Oscuro: negro con un foco de luz gris
+ * arriba (como un estudio de fotos) y un brillo del color de la bebida abajo. --bebida lo pone la
+ * sección con el color de la bebida del centro. */
+.vitrina-bebidas {
+  --bebida: #3a7bd5;
+  color: var(--color-tinta);
+  background:
+    radial-gradient(55% 50% at 50% 34%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 72%),
+    linear-gradient(rgba(250, 248, 244, 0.62), rgba(246, 243, 237, 0.7)),
+    url("/texturas/marmol.webp") center / 760px auto,
+    #f7f5f1;
+  border-top: 1px solid color-mix(in oklab, var(--color-tinta) 8%, transparent);
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas {
+  background:
+    radial-gradient(42% 46% at 50% 26%, rgba(170, 176, 186, 0.42), rgba(60, 64, 72, 0.12) 55%, transparent 75%),
+    radial-gradient(50% 26% at 50% 96%, color-mix(in oklab, var(--bebida) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, #16181c 0%, #0b0c0f 55%, #060708 100%);
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+.vitrina-bebidas-luz {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--bebida) 22%, #ffffff), transparent 78%);
+  opacity: 0.85;
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas-luz {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--bebida) 30%, transparent), transparent 75%);
+  opacity: 1;
+}
+/* pedestal: un disco de piedra clara (oscuro: vidrio negro con borde de luz) */
+.vitrina-bebidas-pedestal {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(225, 220, 212, 0.9) 62%, rgba(160, 152, 140, 0.35) 100%);
+  box-shadow:
+    0 18px 30px -16px rgba(30, 24, 16, 0.45),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.08);
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas-pedestal {
+  background: radial-gradient(closest-side, rgba(40, 42, 48, 0.95), rgba(18, 19, 22, 0.95) 70%, rgba(0, 0, 0, 0.6) 100%);
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--bebida) 70%, #ffffff),
+    0 0 36px 2px color-mix(in oklab, var(--bebida) 55%, transparent),
+    inset 0 2px 0 rgba(255, 255, 255, 0.18);
+}
+/* la placa con el nombre: piedra clara pulida (oscuro: metal negro con brillo arriba) */
+.vitrina-bebidas-placa {
+  color: #1f1b16;
+  background: linear-gradient(180deg, #ffffff 0%, #ece8e1 100%);
+  box-shadow:
+    0 14px 26px -14px rgba(30, 24, 16, 0.4),
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+  transition: transform 160ms var(--ease-sb, ease);
+}
+.vitrina-bebidas-placa:hover { transform: translateY(-2px); }
+.vitrina-bebidas-placa:active { transform: scale(0.98); }
+[data-tema="oscuro"] .tienda .vitrina-bebidas-placa {
+  color: #f4efe6;
+  background: linear-gradient(180deg, #2a2c31 0%, #121316 100%);
+  box-shadow:
+    0 14px 30px -12px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+/* flechas de vidrio */
+.vitrina-bebidas-flecha {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(31, 27, 22, 0.12);
+  box-shadow: 0 8px 20px -10px rgba(31, 27, 22, 0.35);
+  backdrop-filter: blur(8px);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+.vitrina-bebidas-flecha:hover { background: #ffffff; }
+.vitrina-bebidas-flecha:active { transform: scale(0.94); }
+[data-tema="oscuro"] .tienda .vitrina-bebidas-flecha {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas-flecha:hover { background: rgba(255, 255, 255, 0.16); }
+/* detalle: todo del color de la bebida (claro: luminoso; oscuro: el color se apaga hacia negro) */
+.vitrina-bebidas-detalle {
+  color: #1f1b16;
+  background:
+    radial-gradient(70% 80% at 66% 46%, color-mix(in oklab, var(--bebida) 78%, #ffffff) 0%, color-mix(in oklab, var(--bebida) 42%, #ffffff) 55%, color-mix(in oklab, var(--bebida) 16%, #faf7f1) 100%);
+  min-height: min(92vh, 860px);
+}
+[data-tema="oscuro"] .tienda .vitrina-bebidas-detalle {
+  color: #f6f1e8;
+  background:
+    radial-gradient(70% 80% at 66% 46%, var(--bebida) 0%, color-mix(in oklab, var(--bebida) 45%, #0b0b0e) 52%, #070708 100%);
+}

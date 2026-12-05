@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T22:50:36+00:00",
+  "title": "Design System: San Benito",
+  "extensions": {
+    "colorMeta": {
+      "azul-san-benito": {
+        "role": "primary",
+        "displayName": "Azul San Benito",
+        "canonical": "oklch(48.4% 0.113 251.3)",
+        "tonalRamp": [
+          "#010C1A",
+          "#0B253F",
+          "#1C4168",
+          "#2E6094",
+          "#4F84BC",
+          "#7FA8D6",
+          "#AFCEF0",
+          "#DDF1FF"
+        ],
+        "source": "var(--sb-principal) — editable en AGL"
+      },
+      "azul-medio": {
+        "role": "primary",
+        "displayName": "Azul medio",
+        "canonical": "oklch(35.1% 0.077 253.1)",
+        "tonalRamp": [
+          "#040C16",
+          "#162537",
+          "#2B415C",
+          "#416084",
+          "#6283AA",
+          "#8CA7C7",
+          "#B9CDE5",
+          "#E3F0FF"
+        ],
+        "derivedFrom": "color-mix(in oklab, var(--sb-principal) 62%, #050811) — src/app/globals.css"
+      },
+      "azul-hondo": {
+        "role": "primary",
+        "displayName": "Azul hondo",
+        "canonical": "oklch(27.4% 0.058 254.7)",
+        "tonalRamp": [
+          "#060C13",
+          "#1A2532",
+          "#314155",
+          "#4A5F7A",
+          "#6B82A0",
+          "#93A6BF",
+          "#BECCDE",
+          "#E6EFFC"
+        ],
+        "derivedFrom": "color-mix(in oklab, var(--sb-principal) 40%, #050811) — src/app/globals.css"
+      },
+      "azul-noche": {
+        "role": "primary",
+        "displayName": "Azul noche",
+        "canonical": "oklch(21.5% 0.041 255.4)",
+        "tonalRamp": [
+          "#080B11",
+          "#1D252E",
+          "#36414F",
+          "#505F72",
+          "#728297",
+          "#99A6B7",
+          "#C2CBD8",
+          "#E9EFF8"
+        ],
+        "derivedFrom": "color-mix(in oklab, var(--sb-principal) 26%, #04060c) — src/app/globals.css"
+      },
+      "oro-cepillado": {
+        "role": "secondary",
+        "displayName": "Oro cepillado",
+        "canonical": "oklch(73.5% 0.115 86.4)",
+        "tonalRamp": [
+          "#120900",
+          "#312100",
+          "#523C00",
+          "#775800",
+          "#9C7B2A",
+          "#BBA167",
+          "#DCC99F",
+          "#FAEDD2"
+        ],
+        "source": "var(--sb-acento) — editable en AGL"
+      },
+      "oro-claro": {
+        "role": "secondary",
+        "displayName": "Oro claro",
+        "canonical": "oklch(84.2% 0.081 88.4)",
+        "tonalRamp": [
+          "#100A01",
+          "#2C2309",
+          "#4C3E19",
+          "#6E5B2A",
+          "#927E4B",
+          "#B4A37B",
+          "#D6CAAC",
+          "#F6EEDB"
+        ],
+        "derivedFrom": "color-mix(in oklab, var(--sb-acento) 55%, #fff6d8) — src/app/globals.css"
+      },
+      "oro-sombra": {
+        "role": "secondary",
+        "displayName": "Oro sombra",
+        "canonical": "oklch(56.9% 0.091 86.0)",
+        "tonalRamp": [
+          "#110A00",
+          "#2E2205",
+          "#4F3D12",
+          "#725A21",
+          "#967D42",
+          "#B7A275",
+          "#D8C9A8",
+          "#F8EED8"
+        ],
+        "derivedFrom": "color-mix(in oklab, var(--sb-acento) 62%, #3a2a0a) — src/app/globals.css"
+      },
+      "oro-tinta": {
+        "role": "secondary",
+        "displayName": "Oro tinta",
+        "canonical": "oklch(53.3% 0.077 85.2)",
+        "tonalRamp": [
+          "#100A01",
+          "#2D220B",
+          "#4D3D1B",
+          "#6F5B2D",
+          "#947D4D",
+          "#B5A37D",
+          "#D6C9AE",
+          "#F6EEDB"
+        ],
+        "derivedFrom": "color-mix(in oklab, var(--sb-acento) 58%, #2a2114) — src/app/globals.css"
+      },
+      "oro-suave": {
+        "role": "secondary",
+        "displayName": "Oro suave",
+        "canonical": "oklch(90.0% 0.041 86.7)",
+        "tonalRamp": [
+          "#0E0B05",
+          "#282318",
+          "#463F2E",
+          "#675D46",
+          "#8A7F67",
+          "#ADA490",
+          "#D0CABB",
+          "#F2EEE4"
+        ],
+        "derivedFrom": "color-mix(in oklab, var(--sb-acento) 28%, var(--sb-fondo)) — src/app/globals.css"
+      },
+      "carmesi-de-oferta": {
+        "role": "tertiary",
+        "displayName": "Carmesí de oferta",
+        "canonical": "oklch(46.4% 0.166 18.4)",
+        "tonalRamp": [
+          "#1D0104",
+          "#450C13",
+          "#701D27",
+          "#9F303C",
+          "#CB535C",
+          "#E58588",
+          "#FEB4B5",
+          "#FFE0E0"
+        ],
+        "source": "var(--sb-destacado) — editable en AGL"
+      },
+      "marfil": {
+        "role": "neutral",
+        "displayName": "Marfil",
+        "canonical": "oklch(96.5% 0.013 86.8)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#252420",
+          "#423F3A",
+          "#605D57",
+          "#838079",
+          "#A7A49E",
+          "#CCCAC6",
+          "#F0EEEB"
+        ],
+        "source": "var(--sb-fondo) — editable en AGL"
+      },
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "oklch(98.8% 0.004 91.4)",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#242423",
+          "#40403E",
+          "#5E5D5B",
+          "#81807E",
+          "#A5A4A2",
+          "#CBCAC9",
+          "#EFEEED"
+        ],
+        "derivedFrom": "color-mix(in oklab, var(--sb-fondo) 35%, #ffffff) — src/app/globals.css"
+      },
+      "crema": {
+        "role": "neutral",
+        "displayName": "Crema",
+        "canonical": "oklch(92.6% 0.017 84.6)",
+        "tonalRamp": [
+          "#0C0B08",
+          "#26241F",
+          "#433F39",
+          "#625D54",
+          "#858076",
+          "#A8A49C",
+          "#CDCAC4",
+          "#F0EEEA"
+        ],
+        "derivedFrom": "color-mix(in oklab, var(--sb-fondo) 90%, #8a7550) — src/app/globals.css"
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "oklch(22.5% 0.011 73.3)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#262421",
+          "#423F3B",
+          "#615D58",
+          "#847F7A",
+          "#A8A49F",
+          "#CDCAC6",
+          "#F0EEEC"
+        ]
+      },
+      "tinta-2": {
+        "role": "neutral",
+        "displayName": "Tinta 2",
+        "canonical": "oklch(45.5% 0.021 72.8)",
+        "tonalRamp": [
+          "#0D0B08",
+          "#27231E",
+          "#453F37",
+          "#645C52",
+          "#877F74",
+          "#ABA39B",
+          "#CFCAC3",
+          "#F1EEE9"
+        ]
+      },
+      "tinta-3": {
+        "role": "neutral",
+        "displayName": "Tinta 3",
+        "canonical": "oklch(54.3% 0.021 75.2)",
+        "tonalRamp": [
+          "#0D0B08",
+          "#27231E",
+          "#443F37",
+          "#645C52",
+          "#877F74",
+          "#AAA39A",
+          "#CFCAC3",
+          "#F1EEE9"
+        ]
+      },
+      "papel-termico": {
+        "role": "neutral",
+        "displayName": "Papel térmico",
+        "canonical": "oklch(97.0% 0.008 91.5)",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#252422",
+          "#41403C",
+          "#5F5D59",
+          "#82807B",
+          "#A6A4A0",
+          "#CBCAC7",
+          "#EFEEEC"
+        ]
+      },
+      "tinta-termica": {
+        "role": "neutral",
+        "displayName": "Tinta térmica",
+        "canonical": "oklch(27.2% 0.009 67.4)",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#262422",
+          "#423F3C",
+          "#615D59",
+          "#847F7B",
+          "#A7A4A0",
+          "#CDCAC7",
+          "#F0EEEC"
+        ]
+      },
+      "verde-listo": {
+        "role": "neutral",
+        "displayName": "Verde de listo",
+        "canonical": "#1D6B3A",
+        "purpose": "Estado Listo del pedido."
+      },
+      "verde-listo-fondo": {
+        "role": "neutral",
+        "displayName": "Fondo verde de listo",
+        "canonical": "#E3F3E8",
+        "purpose": "Fondo de la pastilla Listo."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "El nombre San Benito en la portada y el pie; una vez por página."
+      },
+      "headline": {
+        "displayName": "Título de sección",
+        "purpose": "Productos, Ofertas, Pasillos, Cómo comprar."
+      },
+      "title": {
+        "displayName": "Eslogan y pasillos",
+        "purpose": "El eslogan en oro y los nombres de pasillo."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Descripciones, avisos y ayudas (16 px)."
+      },
+      "body-lg": {
+        "displayName": "Texto grande",
+        "purpose": "El texto de la portada (18 px)."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Rótulos chicos en mayúsculas (AVISOS, pasillo de la tarjeta)."
+      },
+      "ticket": {
+        "displayName": "Ticket",
+        "purpose": "Todo el papel del ticket, en la tienda, en AGL y al imprimir."
+      }
+    },
+    "shadows": [
+      {
+        "name": "suave",
+        "value": "0 1px 2px rgba(31, 27, 22, 0.06)",
+        "purpose": "Tarjetas en reposo."
+      },
+      {
+        "name": "flotante",
+        "value": "0 12px 32px -8px rgba(31, 27, 22, 0.18)",
+        "purpose": "Tarjeta al pasar el mouse, panel del ticket."
+      },
+      {
+        "name": "papel-ticket",
+        "value": "0 24px 40px -16px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.2)",
+        "purpose": "El ticket impreso."
+      },
+      {
+        "name": "oro",
+        "value": "inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 6px 16px -6px color-mix(in oklab, var(--sb-acento) 60%, transparent)",
+        "purpose": "Relieve del botón dorado."
+      },
+      {
+        "name": "etiqueta-precio",
+        "value": "inset 0 0 0 3px var(--color-papel), inset 0 0 0 4px color-mix(in oklab, var(--sb-acento) 50%, transparent), 0 4px 10px -6px rgba(31, 27, 22, 0.35)",
+        "purpose": "Doble filete y apoyo de la etiqueta de precio."
+      },
+      {
+        "name": "vidrio",
+        "value": "inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px -12px rgba(2, 6, 14, 0.5)",
+        "purpose": "Encabezado, avisos y saludo de fecha (con desenfoque de 16 px detrás)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "curva",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Curva de la marca para estados, entradas y la tarjeta que se levanta."
+      },
+      {
+        "name": "presion",
+        "value": "150ms, scale(0.97)",
+        "purpose": "Respuesta al apretar botones y pastillas."
+      },
+      {
+        "name": "tarjeta",
+        "value": "300ms",
+        "purpose": "Elevación de la tarjeta al pasar el mouse."
+      },
+      {
+        "name": "avisos",
+        "value": "5200ms por aviso",
+        "purpose": "Rotación de los avisos en la portada (lista quieta con reducir movimiento)."
+      },
+      {
+        "name": "desplazamiento",
+        "value": "Lenis + GSAP ScrollTrigger",
+        "purpose": "Desplazamiento suave y entradas de sección; se apagan con reducir movimiento."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ],
+    "textures": [
+      {
+        "name": "lapislazuli",
+        "value": "/texturas/lapis.webp + /texturas/pirita.png + /texturas/grano.png",
+        "purpose": "La piedra azul de portada, encabezado y pie."
+      },
+      {
+        "name": "papel",
+        "value": "/texturas/papel.webp",
+        "purpose": "Ticket, etiquetas de precio y escenario del producto."
+      },
+      {
+        "name": "oro-cepillado",
+        "value": "/texturas/cepillado.webp",
+        "purpose": "Botones dorados."
+      },
+      {
+        "name": "terciopelo",
+        "value": "/texturas/terciopelo.webp",
+        "purpose": "Afiches y cintas carmesí."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón de oro",
+      "kind": "button",
+      "refersTo": "boton-oro",
+      "description": "El botón principal: uno solo por pantalla (Ver productos, Enviar pedido al negocio, Ticket).",
+      "html": "<button class=\"ds-boton-oro\">Ver productos <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-boton-oro { display:inline-flex; align-items:center; gap:8px; height:48px; padding:0 20px; border:0; border-radius:10px; font-family:Jost, 'Helvetica Neue', Arial, sans-serif; font-size:16px; font-weight:500; color:#1F1B16; background-color:var(--sb-acento, #C9A44C); background-image:linear-gradient(160deg, #8F7331 0%, #E1C98E 22%, #C9A44C 45%, #8F7331 62%, #E1C98E 82%, #C9A44C 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.18), 0 6px 16px -6px rgba(201,164,76,0.6); cursor:pointer; transition:filter 150ms cubic-bezier(0.22,1,0.36,1), transform 150ms cubic-bezier(0.22,1,0.36,1); } .ds-boton-oro:hover { filter:brightness(1.06) saturate(1.05); } .ds-boton-oro:active { filter:brightness(0.96); transform:scale(0.97); } .ds-boton-oro:focus-visible { outline:2px solid var(--sb-acento, #C9A44C); outline-offset:3px; }"
+    },
+    {
+      "name": "Botón azul (Agregar)",
+      "kind": "button",
+      "refersTo": "boton-azul",
+      "description": "Acción secundaria repetida en cada tarjeta de producto.",
+      "html": "<button class=\"ds-boton-azul\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg> Agregar</button>",
+      "css": ".ds-boton-azul { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:40px; padding:0 16px; border:0; border-radius:10px; font-family:Jost, 'Helvetica Neue', Arial, sans-serif; font-size:14px; font-weight:500; color:#F7F3EA; background:#122843; box-shadow:inset 0 1px 0 rgba(255,255,255,0.12); cursor:pointer; transition:background-color 150ms cubic-bezier(0.22,1,0.36,1), transform 150ms; } .ds-boton-azul:hover { background:#1A3C62; } .ds-boton-azul:active { transform:scale(0.97); } .ds-boton-azul:focus-visible { outline:2px solid #C9A44C; outline-offset:3px; }"
+    },
+    {
+      "name": "Botón fantasma",
+      "kind": "button",
+      "refersTo": "boton-fantasma",
+      "description": "Acciones de apoyo sobre fondo oscuro (Copiar ticket, WhatsApp, Ver ofertas).",
+      "html": "<div class=\"ds-fondo-noche\"><button class=\"ds-boton-fantasma\">Copiar ticket</button></div>",
+      "css": ".ds-fondo-noche { background:#0C1A2C; padding:16px; border-radius:16px; } .ds-boton-fantasma { height:48px; padding:0 18px; border-radius:10px; border:1px solid rgba(247,243,234,0.2); background:transparent; color:#F7F3EA; font-family:Jost, 'Helvetica Neue', Arial, sans-serif; font-size:14px; font-weight:500; cursor:pointer; transition:background-color 150ms; } .ds-boton-fantasma:hover { background:rgba(255,255,255,0.05); } .ds-boton-fantasma:focus-visible { outline:2px solid #C9A44C; outline-offset:3px; }"
+    },
+    {
+      "name": "Pastillas de pago",
+      "kind": "chip",
+      "refersTo": "pastilla-elegida",
+      "description": "¿Cómo vas a pagar?: la elegida en oro, las demás con borde tenue.",
+      "html": "<div class=\"ds-fondo-noche\" role=\"radiogroup\" aria-label=\"Cómo vas a pagar\"><button class=\"ds-pastilla\" role=\"radio\" aria-checked=\"false\">Efectivo (pesos)</button> <button class=\"ds-pastilla ds-pastilla-elegida\" role=\"radio\" aria-checked=\"true\">Dólares (USD)</button></div>",
+      "css": ".ds-fondo-noche { background:#0C1A2C; padding:16px; border-radius:16px; } .ds-pastilla { height:40px; padding:0 14px; border-radius:9999px; border:1px solid rgba(247,243,234,0.2); background:transparent; color:rgba(247,243,234,0.85); font-family:Jost, 'Helvetica Neue', Arial, sans-serif; font-size:14px; cursor:pointer; transition:background-color 150ms, border-color 150ms, color 150ms, transform 150ms; } .ds-pastilla:hover { background:rgba(255,255,255,0.05); } .ds-pastilla:active { transform:scale(0.97); } .ds-pastilla-elegida { background:#C9A44C; border-color:#C9A44C; color:#1F1B16; font-weight:500; } .ds-pastilla:focus-visible { outline:2px solid #C9A44C; outline-offset:3px; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "Campos de AGL y del registro: 16 px en el celular, borde que pasa a oro al enfocar.",
+      "html": "<label class=\"ds-etiqueta\">Teléfono<input class=\"ds-campo\" placeholder=\"261 6054788\"></label>",
+      "css": ".ds-etiqueta { display:flex; flex-direction:column; gap:6px; font-family:Jost, 'Helvetica Neue', Arial, sans-serif; font-size:12px; color:#5E554A; max-width:280px; } .ds-campo { height:40px; padding:0 12px; border-radius:8px; border:1px solid rgba(31,27,22,0.15); background:#FCFBF8; color:#1F1B16; font-family:inherit; font-size:16px; caret-color:#C9A44C; outline:none; transition:border-color 150ms; } .ds-campo:focus { border-color:#C9A44C; } .ds-campo::placeholder { color:#776E62; }"
+    },
+    {
+      "name": "Etiqueta de precio",
+      "kind": "custom",
+      "refersTo": "etiqueta-precio",
+      "description": "Firma de la marca: marfil con doble filete de oro; cinta carmesí si hay precio por cantidad.",
+      "html": "<div class=\"ds-precio-grupo\"><span class=\"ds-cinta-oferta\">Llevando 2</span> <span class=\"ds-precio-chico\">$ 2.690</span><div class=\"ds-etiqueta-precio\">$ 1.490</div></div>",
+      "css": ".ds-precio-grupo { display:flex; flex-direction:column; align-items:flex-start; gap:6px; font-family:Jost, 'Helvetica Neue', Arial, sans-serif; } .ds-cinta-oferta { display:inline-block; padding:2px 8px; border-radius:6px; background:#A11D33; color:#F7F3EA; font-size:12px; } .ds-precio-chico { font-size:14px; color:#1F1B16; } .ds-etiqueta-precio { padding:6px 12px 8px; border-radius:6px; border:1.5px solid transparent; background:linear-gradient(#FCFBF8,#FCFBF8) padding-box, linear-gradient(160deg, #8F7331 0%, #E1C98E 22%, #C9A44C 45%, #8F7331 62%, #E1C98E 82%, #C9A44C 100%) border-box; box-shadow:inset 0 0 0 3px #FCFBF8, inset 0 0 0 4px rgba(201,164,76,0.5), 0 4px 10px -6px rgba(31,27,22,0.35); font-family:'Cormorant Garamond', Georgia, serif; font-size:28px; font-weight:600; color:#1F1B16; font-variant-numeric:lining-nums tabular-nums; }"
+    },
+    {
+      "name": "Tarjeta de producto",
+      "kind": "card",
+      "refersTo": "tarjeta-producto",
+      "description": "Papel con relieve suave que se levanta al pasar el mouse.",
+      "html": "<article class=\"ds-tarjeta\"><div class=\"ds-escenario\"></div><p class=\"ds-rotulo\">Desayuno y merienda</p><h3 class=\"ds-nombre\">Yerba mate Chamigo</h3><p class=\"ds-presentacion\">500 g</p><button class=\"ds-agregar\">+ Agregar</button></article>",
+      "css": ".ds-tarjeta { width:200px; padding:8px; border-radius:16px; border:1px solid rgba(31,27,22,0.08); background:#FCFBF8; box-shadow:0 1px 2px rgba(31,27,22,0.06); font-family:Jost, 'Helvetica Neue', Arial, sans-serif; transition:transform 300ms cubic-bezier(0.22,1,0.36,1), box-shadow 300ms cubic-bezier(0.22,1,0.36,1); } .ds-tarjeta:hover { transform:translateY(-2px); box-shadow:0 12px 32px -8px rgba(31,27,22,0.18); } .ds-escenario { height:150px; border-radius:12px; background:radial-gradient(90% 70% at 50% 8%, #EADDC0 0%, transparent 70%), #F7F3EA; } .ds-rotulo { margin:10px 6px 0; font-size:11px; color:#776E62; } .ds-nombre { margin:6px 6px 0; font-size:16px; font-weight:500; color:#1F1B16; } .ds-presentacion { margin:2px 6px 10px; font-size:13px; color:#5E554A; } .ds-agregar { width:100%; height:40px; border:0; border-radius:10px; background:#122843; color:#F7F3EA; font:500 14px Jost, sans-serif; cursor:pointer; } .ds-agregar:hover { background:#1A3C62; }"
+    },
+    {
+      "name": "Ticket",
+      "kind": "custom",
+      "refersTo": "ticket",
+      "description": "Papel térmico con tinta corrida, puntos de relleno y corte dentado.",
+      "html": "<div class=\"ds-ticket\"><p class=\"ds-ticket-titulo\">SAN BENITO</p><div class=\"ds-fila\"><span>PEDIDO N.º</span><i></i><span>261201-2039</span></div><div class=\"ds-fila\"><span>3 x YERBA MATE CHAMIGO</span><i></i><span>$ 4.180</span></div><div class=\"ds-fila ds-total\"><span>TOTAL</span><i></i><span>$ 13.360</span></div></div>",
+      "css": ".ds-ticket { width:260px; padding:16px 16px 22px; background:#F7F5EF; color:#2A2622; font-family:'Courier Prime','Courier New',monospace; font-size:12px; text-transform:uppercase; text-shadow:0 0 0.6px rgba(42,38,34,0.55); box-shadow:0 24px 40px -16px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.2); -webkit-mask:conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%; mask:conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 10px 100%; } .ds-ticket-titulo { text-align:center; font-weight:700; letter-spacing:0.14em; font-size:16px; margin:0 0 10px; } .ds-fila { display:flex; align-items:baseline; gap:4px; margin:4px 0; } .ds-fila i { flex:1; border-bottom:1px dotted currentColor; opacity:0.4; transform:translateY(-0.2em); } .ds-total { font-weight:700; font-size:14px; margin-top:10px; }"
+    },
+    {
+      "name": "Estado del pedido",
+      "kind": "chip",
+      "refersTo": "estado-pedido",
+      "description": "Pastillas de estado en AGL: Pendiente, Listo y Entregado.",
+      "html": "<div class=\"ds-estados\"><span class=\"ds-estado ds-pendiente\">Pendiente</span> <span class=\"ds-estado ds-listo\">Listo</span> <span class=\"ds-estado ds-entregado\">Entregado</span></div>",
+      "css": ".ds-estados { display:flex; gap:8px; font-family:Jost, 'Helvetica Neue', Arial, sans-serif; } .ds-estado { padding:4px 12px; border-radius:9999px; border:1px solid; font-size:12px; font-weight:500; } .ds-pendiente { background:#EADDC0; color:#816934; border-color:rgba(201,164,76,0.5); } .ds-listo { background:#E3F3E8; color:#1D6B3A; border-color:rgba(29,107,58,0.3); } .ds-entregado { background:#ECE6DA; color:#776E62; border-color:rgba(31,27,22,0.1); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La vidriera del pueblo",
+    "overview": "San Benito se muestra como la vidriera del almacén del pueblo, vista desde el celular. Los productos se lucen como en una vitrina cuidada: fotos reales sobre papel marfil, precios en etiquetas con doble filete de oro y el ticket impreso como el que da el negocio en el mostrador. Detrás está la piedra: un azul profundo con vetas y motitas doradas, como el lapislázuli. Da noche, calidez y oficio a la portada, al encabezado y al pie.\n\nLa página es cálida y cercana, clara y simple, elegante y cuidada y festiva. Cada fecha especial argentina la viste de fiesta con guirnaldas, adornos colgantes y colores de la fecha. Lo festivo se suma encima del sistema, nunca lo reemplaza.\n\nLos materiales son reales y se pueden tocar: piedra (lapislázuli y pirita), papel (marfil y térmico), oro cepillado y terciopelo carmesí. No hay degradés genéricos ni fondos de un solo color plano en las zonas de marca. Todos los colores de marca los cambia el dueño desde AGL (Colores y fuentes), y todo el sitio se recalcula a partir de ellos.",
+    "keyCharacteristics": [
+      "Piedra azul arriba y abajo; papel marfil en el medio, donde están los productos.",
+      "Dorado escaso, carmesí solo para ofertas.",
+      "Títulos con serif de cartel (Cormorant Garamond); todo lo que se usa en Jost.",
+      "Objetos con relieve suave: la tarjeta se levanta apenas, el ticket es papel, el botón es oro.",
+      "Se viste de fiesta en cada fecha especial, sin perder la claridad.",
+      "Primero el celular: campos de 16 px, botones grandes para el dedo y hover solo con mouse."
+    ],
+    "rules": [
+      {
+        "name": "La Regla del Carmesí",
+        "body": "El rojo es solo para ofertas y precios por cantidad. Nada que no sea una oferta usa carmesí.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla del Oro Escaso",
+        "body": "El dorado marca lo importante: el botón principal de cada pantalla, los filetes y los precios. Si todo brilla, nada se ve.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla del Color del Dueño",
+        "body": "Ningún componente fija a mano los colores de marca. Se usan los tokens, porque AGL los cambia y todo debe seguirlos.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla de las Dos Voces",
+        "body": "Cormorant para lo que se lee como cartel; Jost para todo lo que se toca o se completa. Courier Prime solo en el ticket.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regla de los 16 Píxeles",
+        "body": "Todo campo para escribir tiene al menos 16 px en el celular, para que el teléfono no agrande la página al tocarlo.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regla del Objeto en Vidriera",
+        "body": "Lo que se toca tiene relieve; lo que es fondo, no. Ninguna sombra decora un fondo.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar los tokens de color (azul, oro, carmesí, marfil) y no valores fijos: el dueño los cambia desde AGL.",
+      "Do reservar el carmesí para ofertas y precios por cantidad.",
+      "Do darles textura de material real a las zonas de marca: piedra lapislázuli con pirita, papel, oro cepillado, terciopelo.",
+      "Do dejar un solo botón dorado por pantalla, con al menos 44 px de área para el dedo.",
+      "Do poner al menos 16 px de letra en todo campo y mostrar el hover solo con mouse.",
+      "Do vestir la página en cada fecha especial (guirnaldas, adornos, colores de la fecha) sin tapar textos ni precios.",
+      "Do respetar \"reducir movimiento\": los avisos pasan a lista quieta y las animaciones se apagan."
+    ],
+    "donts": [
+      "Don't usar carmesí para algo que no sea una oferta.",
+      "Don't usar grises fríos o negro puro: la tinta es cálida (Tinta, Tinta 2, Tinta 3).",
+      "Don't poner sombras o relieve en los fondos; el relieve es para lo que se toca.",
+      "Don't agregar una tercera tipografía fuera del ticket.",
+      "Don't depender del hover para mostrar algo importante: en el celular no existe."
+    ]
+  }
+}

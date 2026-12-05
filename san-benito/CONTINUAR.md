@@ -1,0 +1,55 @@
+# Cómo seguir con San Benito en una sesión nueva
+
+Resumen de lo hecho y de cómo se trabaja, para que una sesión nueva arranque sin perder nada.
+
+## Quién pide y cómo hablarle
+El dueño de San Benito (almacén con sucursales en Las Catitas y La Dormida, Mendoza). No programa,
+trabaja desde el celular y escribe en castellano rioplatense: respondé igual, sin jerga, y mandá
+capturas o videos en vez de describir. Nunca le pidas claves por el chat.
+
+## Dónde está todo
+- Código de la tienda: `san-benito/` (Next.js + React + Tailwind v4 + R3F/drei + Motion + GSAP
+  + Lenis). Video: `remotion/`. Skill general de páginas web: `.claude/skills/web-completa/`
+  (leela antes de tocar diseño, animaciones, secciones o el panel).
+- Rama de trabajo: `claude/remotion-setup-dwtzlf`. Rama del sitio público: `pagina-san-benito`
+  (la despliega Netlify).
+- Tienda en claude.ai (con AGL y pedidos): https://claude.ai/artifact/MFV5Bm52B73549uRyTnPmw
+- Sitio público: https://san-benito-web.netlify.app (plan gratis de Netlify: cuando se acaba el
+  crédito del mes, los despliegues quedan "skipped"; ver con el MCP de Netlify).
+
+## Cómo publicar (sin pisar lo que el dueño guardó desde AGL)
+1. Leer la página publicada (Artifact `read`) y comparar su `datos-tienda` con la copia de
+   trabajo; fusionar los productos/fotos que el dueño cambió.
+2. `DATOS_TIENDA=<datos fusionados> node vista-previa/construir.mjs` y publicar
+   `vista-previa/dist/index.html` en la misma URL con `tienda.js`, `estilos.css` y fotos nuevas
+   (`medios/imagenes/...`), sin pasar `capabilities`.
+3. Sitio público: `node scripts/tienda-publica.mjs preparar`, `faltantes <html>` (bajar cada
+   `/_blob/<id>` con Artifact `read path=<id>` a una carpeta), `publicar <html> <carpeta>`,
+   `subir "<mensaje>"`.
+4. Commit y push a la rama de trabajo.
+
+## Reglas
+- El PIN de AGL nunca va al repo: solo su huella en `vista-previa/.clave-agl` (ignorado).
+- Nada de datos de clientes ni pedidos en el repo. Nada de opiniones inventadas.
+- Cada dato nuevo: tipo (`lib/tipos.ts`) + `lib/validar.ts` + editor en AGL.
+- Probar con Playwright en 390×844 y 1366×900, claro y oscuro, antes de entregar.
+
+## Hecho hasta ahora (lo más reciente)
+- Vitrina 3D de bebidas (curva que se desliza + detalle del color de la bebida) y vitrina de
+  ofertas; en AGL, pestañas «Vitrina de ofertas» y «Vitrina de bebidas» para ordenar, sacar,
+  agregar y editar (campo `vitrinas` de cada producto; lógica en `lib/vitrinas.ts`).
+- Ticket: «¿Cómo recibís tu pedido?» con retiro en Las Catitas / La Dormida o envío a domicilio
+  ($5.000, editable en AGL → Datos del negocio); va en el pedido, el WhatsApp y la bandeja.
+- Precios de la lista actualizados; sillas por juego de 6; tinturas Nantyr con 43 tonos.
+- 8 fotos ilustrativas generadas con Figma; ficha del negocio para Google (JSON-LD por
+  sucursal); accesibilidad sin fallas graves.
+- Video de presentación (horizontal y vertical, ~2 min) con escena de bebidas; pipeline en
+  `remotion/README.md`.
+
+## Pendiente o a confirmar
+- Netlify sin crédito este mes: el sitio público muestra la versión del 3 de diciembre. Se ofreció
+  pasarlo a Vercel (falta que el dueño decida).
+- jsoncut quedó configurado en `.mcp.json` pero necesita que el dueño inicie sesión (conector en
+  claude.ai) o cargue `JSONCUT_API_KEY` en el entorno.
+- El video todavía no muestra los botones de entrega del ticket.
+- Unos 37 productos siguen sin foto (marcas regionales sin fotos públicas).

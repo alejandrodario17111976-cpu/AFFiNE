@@ -1,3 +1,10 @@
+# Fotos e imágenes
+
+Para sitios que no venden productos: fotos reales del lugar, del equipo y del trabajo (con
+permiso de quienes aparecen), bien iluminadas y recortadas al encuadre; si faltan, fotos libres
+(CC0) o ilustraciones coherentes con el estilo, nunca personas inventadas presentadas como
+reales. Lo de abajo es el caso más exigente: fotos de productos.
+
 # Fotos de productos
 
 Las fotos son el 80 % de cómo se ve una tienda. Objetivo: cada producto recortado limpio, sin

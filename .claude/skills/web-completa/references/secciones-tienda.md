@@ -1,4 +1,7 @@
-# Secciones de la tienda
+# Secciones de una tienda o catálogo
+
+(Para otros tipos de sitio, ver `tipos-de-sitio.md`; los bloques comunes —encabezado, portada,
+avisos, opiniones, contacto, pie— se adaptan de acá.)
 
 Orden recomendado de arriba hacia abajo. Cada sección se muestra solo si tiene contenido (y se
 puede apagar desde AGL); los enlaces del encabezado salen de las secciones que existen.
@@ -15,7 +18,7 @@ puede apagar desde AGL); los enlaces del encabezado salen de las secciones que e
 9. Catálogo y buscador
 10. Tarjeta de producto
 11. Ficha del producto
-12. Ticket (ver pedidos.md)
+12. Ticket (ver pedidos-y-reservas.md)
 13. Cómo comprar
 14. Opiniones
 15. Contacto y ubicación

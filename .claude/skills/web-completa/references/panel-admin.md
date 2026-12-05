@@ -1,4 +1,9 @@
-# Datos de la tienda y panel AGL
+# Datos del sitio y panel de administración
+
+Todo sitio tiene datos (negocio, apariencia, textos, secciones encendidas) y colecciones propias
+de su tipo: productos (tienda), platos (restaurante), servicios y horarios (turnos), proyectos
+(portfolio), invitados (evento). El panel edita todo eso. Abajo, el caso completo de la tienda,
+donde el panel se llama **AGL**; para otros tipos, mismas reglas con sus colecciones.
 
 ## Índice
 1. Modelo de datos (`tienda.json`)
@@ -9,7 +14,7 @@
 6. Guardar y publicar desde AGL
 7. Seguridad
 
-## 1. Modelo de datos
+## 1. Modelo de datos (tienda)
 
 Un solo archivo describe toda la tienda (ver `assets/tienda.ejemplo.json`):
 
@@ -60,7 +65,7 @@ guardado"), **Descargar copia** y **Guardar cambios**. Pestañas:
 
 | Pestaña | Qué permite |
 |---|---|
-| Pedidos | Bandeja de pedidos (ver `pedidos.md`); cargar un pedido pegando el WhatsApp |
+| Pedidos | Bandeja de pedidos (ver `pedidos-y-reservas.md`); cargar un pedido pegando el WhatsApp |
 | Productos y precios | Buscar/filtrar, editar cada producto (todo el modelo), subir foto, ver 3D, agregar productos desde varias fotos juntas, subir/bajar precios por porcentaje del filtro |
 | Vitrina de ofertas | Lista ordenada de lo que pasa en la vitrina: editar precio, precio de antes, promos, descripción, foto y stock ahí mismo; flechas para ordenar; sacar/volver a poner; agregar existentes o crear uno nuevo; avisos de por qué algo no se ve |
 | Vitrina de bebidas | Igual, para la curva de bebidas (más envase 3D); agregar desde otro pasillo lo pasa a Bebidas |

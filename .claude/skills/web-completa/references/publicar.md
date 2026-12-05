@@ -19,8 +19,8 @@ público y lo sube a la rama que despliega Netlify.
 - `<html lang="es-AR">`, título "Nombre — Eslogan", descripción con rubro y localidades.
 - Open Graph y Twitter con imagen 1200×630 (`miniatura.jpg`): se ve lindo al compartir por
   WhatsApp.
-- **Datos estructurados** JSON-LD: un `GroceryStore` (o el tipo que corresponda) **por
-  sucursal** con dirección, teléfono internacional, `paymentAccepted`, `currenciesAccepted`,
+- **Datos estructurados** JSON-LD con el tipo que corresponda (`GroceryStore`, `Restaurant`,
+  `BeautySalon`, `LocalBusiness`, `Organization`, `Event`, `Person`…), uno **por sucursal** con dirección, teléfono internacional, `paymentAccepted`, `currenciesAccepted`,
   contacto de WhatsApp. Solo datos cargados; los horarios se agregan si se pueden expresar por día
   sin inventar.
 - `<noscript>` con nombre, sucursales, horarios, teléfono y enlace a WhatsApp.

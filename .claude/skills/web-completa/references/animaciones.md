@@ -119,7 +119,7 @@ corta contextos WebGL.
 - **Vitrina de bebidas**: curva 3D (arco) de bebidas; la del centro más grande sobre un pedestal
   con su placa (nombre, tamaño, precio). Se desliza con el dedo, flechas o teclado; tocar la del
   centro abre el detalle (fondo del color de la bebida, lata grande inclinada, nombre en
-  itálica gigante, precio, promos, Agregar). Detalles de implementación en `secciones.md`.
+  itálica gigante, precio, promos, Agregar). Detalles de implementación en `secciones-tienda.md`.
 - Deslizar: umbral ~45 px en el eje X; si el gesto es vertical, dejá que la página scrollee.
 - Bucle infinito con índice módulo n y desfase "más corto" (`desfase(i, centro, n)`), así nunca
   se ve un salto al dar la vuelta.

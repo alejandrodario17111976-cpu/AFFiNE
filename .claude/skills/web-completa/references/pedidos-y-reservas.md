@@ -1,7 +1,28 @@
-# Pedido: del ticket al WhatsApp y a la bandeja del negocio
+# Pedidos, reservas, turnos y consultas
 
-El pedido es la razón de ser de la página. Tiene que salir completo, claro y sin errores de
-cuenta, y el negocio tiene que poder leerlo en un vistazo.
+La acción principal de casi todos los sitios termina igual: el visitante completa algo y le
+llega al dueño un mensaje claro (por WhatsApp y, si hay servidor, en una bandeja del panel). Esta
+guía cubre el caso más completo (pedido de tienda) y después reservas, turnos y consultas.
+
+## Reglas comunes
+- Pedí solo los datos necesarios, recordalos en el teléfono para la próxima vez.
+- El mensaje de WhatsApp tiene **formato fijo** ("Clave: valor", renglones de ítems con "-"),
+  así lo lee una persona y el panel puede cargarlo pegándolo.
+- Si hay servidor: el navegador manda solo elecciones; el servidor valida y calcula; límite de
+  envíos seguidos; los datos personales no van al repositorio.
+- Confirmación visible ("Recibimos tu pedido/turno") y forma de consultar el estado.
+
+## Reservas, turnos y consultas
+- **Reserva de mesa**: fecha, hora, personas, nombre, celular, aclaración →
+  "Hola X, quiero reservar: Fecha: … Hora: … Personas: … Nombre: … Celular: …".
+- **Turno**: servicio (con duración y precio), profesional opcional, día y franja de los que deja
+  libres el panel (horarios por día, días bloqueados, turnos tomados), datos → mensaje o registro;
+  ofrecé "Agregar al calendario" (.ics). Bandeja con confirmar/cancelar que abre WhatsApp con el
+  aviso al cliente.
+- **Consulta o presupuesto**: nombre, tema (chips), mensaje corto, cómo prefiere que lo contacten.
+- **Confirmación de evento**: nombre, acompañantes, restricciones → registro o mensaje.
+
+# Pedido de tienda: del ticket al WhatsApp y a la bandeja del negocio
 
 ## Recorrido del cliente
 

@@ -1,7 +1,8 @@
 # Sistema de diseño
 
-Objetivo: que la tienda se vea como un comercio con oficio (cartel de vidriera, góndola cuidada,
-papel de ticket), no como una plantilla. Pocos colores bien usados, dos tipografías con carácter,
+Objetivo: que el sitio se vea hecho a mano por alguien con oficio (en una tienda: cartel de
+vidriera, góndola cuidada, papel de ticket; en un restaurante: carta impresa; en una app: un
+instrumento preciso), no como una plantilla. Pocos colores bien usados, dos tipografías con carácter,
 texturas reales y un modo oscuro pensado, no invertido.
 
 ## Índice

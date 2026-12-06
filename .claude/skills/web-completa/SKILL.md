@@ -62,6 +62,28 @@ Si te piden algo puntual ("agregá una sección de turnos", "que el botón brill
 la guía de esa parte, pero respetá el sistema de diseño, que se pueda editar en el panel y que
 funcione en el celular.
 
+## Criterio de diseño (reglas del dueño, obligatorias)
+
+Lo pidió explícitamente y vale para todo sitio: **calidad real de diseño, originalidad,
+coherencia e identidad propia**, no "que parezca hecho por un humano" ni engañar detectores.
+
+- No convertir la página en una plantilla genérica de IA. No abusar de degradados, sombras,
+  brillos ni animaciones. No usar por sistema tarjetas con bordes redondeados.
+- Nada decorativo sin función. Nada de textos comerciales genéricos ni frases típicas de IA.
+- No repetir la misma estructura visual en todas las secciones. No sobrecargar. No forzar una
+  simetría perfecta en todo.
+- No inventar testimonios, estadísticas ni información. No agregar secciones innecesarias.
+- **Antes de modificar, analizar el diseño existente y conservar lo que funciona**; no cambiar la
+  identidad visual ni elementos que andan bien sin una razón concreta.
+- Sí: personalidad y criterio, jerarquía tipográfica natural, espacios bien distribuidos, colores
+  coherentes, textos claros, específicos y humanos, navegación intuitiva, detalles con sentido,
+  experiencia profesional.
+
+Cómo aplicarlo: auditá primero con capturas (celular y computadora, claro y oscuro), anotá cada
+problema con la regla que rompe y su arreglo, corregí solo eso y dejá marcado el punto anterior
+(commit y versión publicada) para volver si al dueño no le gusta. Detalle en
+`references/diseno.md` → "Criterio y auditoría".
+
 ## Principios que no se negocian (y por qué)
 
 **Celular primero.** La mayoría entra desde el teléfono, con una mano. Botones de 44 px o más,

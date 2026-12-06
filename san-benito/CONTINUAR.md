@@ -46,6 +46,15 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
 - Video de presentación (horizontal y vertical, ~2 min) con escena de bebidas; pipeline en
   `remotion/README.md`.
 
+## Revisión de diseño con criterio (6/12)
+El dueño pidió una pasada con reglas estrictas (sin plantilla de IA, sin adornos sin función, textos
+humanos, conservar lo que funciona; las reglas están en la skill web-completa). Se cambió: avisos
+en mayúsculas mostrados como oración, sin el puntito rojo; sin polvo dorado en la portada fuera de
+fechas especiales; "Dejanos tu opinión" sin las 5 estrellas llenas; títulos y textos más concretos;
+área táctil del nombre de cada producto. **Si no le gusta, volver al diseño anterior**: código del
+commit `20791f4` (tag local `diseno-antes-de-revision-2026-12-06`) y, en claude.ai, republicar
+tienda.js y estilos.css armados desde ese commit con los datos vivos.
+
 ## Pendiente o a confirmar
 - Netlify sin crédito este mes: el sitio público muestra la versión del 3 de diciembre. Se ofreció
   pasarlo a Vercel (falta que el dueño decida).

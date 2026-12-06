@@ -12,12 +12,38 @@ export const listaAvisos = (texto: string | undefined) =>
     .map((a) => a.trim())
     .filter(Boolean);
 
+const LETRA = /[A-Za-zÁÉÍÓÚÑÜáéíóúñü]/g;
+const escaparRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Un aviso escrito todo en MAYÚSCULAS se lee mal en párrafos largos: se muestra en minúsculas con
+ * mayúscula al empezar cada oración, y los nombres propios que se pasan (las sucursales, el
+ * negocio) quedan como están. Lo que ya está escrito normal no se toca.
+ */
+export function avisoLegible(texto: string, nombresPropios: string[] = []) {
+  const letras = texto.match(LETRA) ?? [];
+  if (letras.length < 16) return texto;
+  const mayusculas = letras.filter((l) => l !== l.toLocaleLowerCase("es-AR")).length;
+  if (mayusculas / letras.length < 0.8) return texto;
+  let s = texto
+    .toLocaleLowerCase("es-AR")
+    .replace(/(^|[.!?]\s+|[¡¿])([a-záéíóúñü])/g, (_, antes: string, letra: string) => antes + letra.toLocaleUpperCase("es-AR"));
+  for (const nombre of nombresPropios.filter(Boolean)) {
+    s = s.replace(new RegExp(escaparRegex(nombre.toLocaleLowerCase("es-AR")), "g"), nombre);
+  }
+  return s;
+}
+
+/** Los avisos como se muestran en la tienda (legibles aunque se hayan escrito en mayúsculas). */
+export const avisosParaMostrar = (texto: string | undefined, nombresPropios: string[] = []) =>
+  listaAvisos(texto).map((a) => avisoLegible(a, nombresPropios));
+
 /**
  * Avisos del negocio en la portada: una cápsula de vidrio con la campanita que pasa de un aviso al
  * siguiente cada pocos segundos (o los muestra todos juntos si la persona prefiere menos movimiento).
  */
-export function AvisosPortada({ texto }: { texto: string }) {
-  const avisos = listaAvisos(texto);
+export function AvisosPortada({ texto, nombresPropios = [] }: { texto: string; nombresPropios?: string[] }) {
+  const avisos = avisosParaMostrar(texto, nombresPropios);
   const [i, setI] = useState(0);
   const [quieto, setQuieto] = useState(false);
 
@@ -42,7 +68,6 @@ export function AvisosPortada({ texto }: { texto: string }) {
     <Vidrio radio={18} className="portada-avisos relative mb-5 flex max-w-[34rem] items-start gap-3 rounded-[18px] border border-oro/30 bg-lapis-noche/45 py-3 pr-4 pl-3 text-marfil">
       <span className="relative mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-oro/20 text-oro-claro">
         <IconoCampana className="text-lg" />
-        <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-carmesi ring-2 ring-lapis-hondo" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-medium tracking-[0.12em] text-oro-claro uppercase">

@@ -133,3 +133,39 @@ tapan precios ni botones.
 - Animar todo a la vez; parallax que marea; autoplay que no se detiene al tocar.
 - Fotos con restos de fondo o recortes mordidos (ver `fotos.md`).
 - Íconos de distintas familias mezclados.
+
+## 9. Criterio y auditoría (reglas del dueño)
+
+Estas reglas mandan sobre cualquier gusto propio. Sirven para crear y, sobre todo, para revisar.
+
+**Señales de "plantilla de IA" que hay que sacar**
+- Degradados por todos lados, halos y brillos de fondo detrás de cada cosa, sombras grandes
+  difusas, "glow" en botones y bordes.
+- Todo dentro de tarjetas redondeadas iguales, en grillas simétricas de 3; cada sección con la
+  misma estructura (título centrado + subtítulo + grilla de tarjetas).
+- Íconos o adornos que no dicen nada (chispitas, burbujas, partículas, líneas sueltas).
+- Textos tipo folleto: "Descubrí la mejor experiencia", "Calidad y confianza", "Todo lo que
+  necesitás en un solo lugar", "¡No te lo pierdas!", emojis de relleno, tres adjetivos seguidos.
+- Cifras redondas sin fuente, testimonios genéricos, sellos de confianza inventados.
+- Animación en todo, a la vez, al cargar.
+
+**Qué hace que un diseño tenga identidad**
+- Un elemento propio que solo tiene sentido para ese negocio (en un almacén: el ticket de papel,
+  la etiqueta de góndola, el número de pasillo) usado con criterio, no en todas partes.
+- Jerarquía tipográfica clara: un tamaño protagonista por sección, el resto subordinado; títulos
+  alineados a la izquierda cuando el contenido es para leer.
+- Ritmo variado entre secciones: una a sangre completa, otra en columna angosta, otra en lista,
+  otra en grilla; alternar densidad y aire.
+- Bordes y radios con intención: rectos o casi rectos en lo que imita papel o cartel; redondeos
+  solo en controles táctiles (botones, chips) y con un mismo radio.
+- Color con propósito: el acento marca acciones y precios; el fondo y la tinta hacen el resto.
+- Textos concretos del negocio: qué vende, dónde, cuándo, cómo se pide, cuánto cuesta.
+
+**Cómo auditar (antes de tocar nada)**
+1. Capturas de cada sección en celular y computadora, claro y oscuro.
+2. Para cada sección, anotá: qué funciona (se conserva), qué rompe una regla (cuál) y el arreglo
+   mínimo. Mirá también la consola, la accesibilidad y los textos uno por uno.
+3. Prioridad: lo que confunde o traba la compra; después exceso visual; después detalles.
+4. Corregí en tandas chicas, con captura antes/después de cada una.
+5. Guardá el punto de partida (commit y versión publicada) y decíselo al dueño para volver atrás
+   si no le gusta.

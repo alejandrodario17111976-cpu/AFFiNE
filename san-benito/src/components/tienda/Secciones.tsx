@@ -12,7 +12,7 @@ import InfografiaOpiniones from "./InfografiaOpiniones";
 import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import { IconoCamara, IconoCampana, IconoCerrar, IconoCorreo, IconoMensaje, IconoPago, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
-import { listaAvisos } from "./Avisos";
+import { avisosParaMostrar } from "./Avisos";
 
 /** Las ofertas, en la vitrina grande (una a la vez, con las vecinas a los costados). */
 export function Ofertas({ tienda }: { tienda: Tienda }) {
@@ -150,7 +150,7 @@ export function Pie({
     negocio.tiktok && { nombre: "TikTok", texto: `@${negocio.tiktok}`, href: `https://www.tiktok.com/@${negocio.tiktok}` },
   ].filter(Boolean) as { nombre: string; texto: string; href: string }[];
   const hayContacto = Boolean(negocio.telefono || negocio.whatsapp || negocio.email);
-  const avisos = listaAvisos(negocio.avisos);
+  const avisos = avisosParaMostrar(negocio.avisos, [negocio.nombre, ...negocio.sucursales.map((s) => s.nombre)]);
   const pagos = negocio.pagos ?? [];
   const columnas = [negocio.sucursales.length > 0, hayContacto, redes.length > 0, avisos.length > 0, pagos.length > 0].filter(Boolean).length;
 

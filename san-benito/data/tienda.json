@@ -205,17 +205,20 @@
         }
       ],
       "enOferta": true,
-      "imagen": "yerba-chamigo.webp",
+      "imagen": "agl-9d4888327f94044b76bc8235798dcd46.webp",
       "precioAnterior": null,
       "disponible": true,
       "visible": true,
       "fotoIlustrativa": false,
       "destacado": true,
       "envase": "carton",
-      "color": "#F2D21B",
-      "colorSecundario": "#7A1F3D",
+      "color": "#C38711",
+      "colorSecundario": "#94A117",
       "contenido": "",
-      "modelo": ""
+      "modelo": "",
+      "vitrinas": {
+        "ofertas": 0
+      }
     },
     {
       "id": "pollo-cuarto-trasero",
@@ -241,7 +244,10 @@
       "color": "#F2C9A8",
       "colorSecundario": "#C98B5E",
       "contenido": "",
-      "modelo": ""
+      "modelo": "",
+      "vitrinas": {
+        "ofertas": 1
+      }
     },
     {
       "id": "verdu-sandia",
@@ -514,7 +520,10 @@
       "color": "#B0673D",
       "colorSecundario": "#A76645",
       "contenido": "",
-      "modelo": ""
+      "modelo": "",
+      "vitrinas": {
+        "ofertas": 2
+      }
     },
     {
       "id": "fideos-la-providencia",
@@ -535,7 +544,10 @@
       "color": "#1E7A3A",
       "colorSecundario": "#F2D21B",
       "contenido": "",
-      "modelo": ""
+      "modelo": "",
+      "vitrinas": {
+        "ofertas": 3
+      }
     },
     {
       "id": "azucar-ledesma",
@@ -4131,7 +4143,10 @@
       "color": "#DBB785",
       "colorSecundario": "#A69E7E",
       "contenido": "",
-      "modelo": ""
+      "modelo": "",
+      "vitrinas": {
+        "ofertas": 4
+      }
     },
     {
       "id": "helado-de-crema-por-unidad",
@@ -4157,7 +4172,10 @@
       "color": "#BE6850",
       "colorSecundario": "#B65956",
       "contenido": "",
-      "modelo": ""
+      "modelo": "",
+      "vitrinas": {
+        "ofertas": 5
+      }
     },
     {
       "id": "bombon-helado-por-unidad",
@@ -4183,7 +4201,10 @@
       "color": "#6E462C",
       "colorSecundario": "#98775E",
       "contenido": "",
-      "modelo": ""
+      "modelo": "",
+      "vitrinas": {
+        "ofertas": 6
+      }
     },
     {
       "id": "pote-de-helado-1-4-l",
@@ -4193,7 +4214,7 @@
       "descripcion": "",
       "precio": 2000,
       "promos": [],
-      "enOferta": false,
+      "enOferta": true,
       "imagen": "pote-de-helado-1-4-l.webp",
       "precioAnterior": null,
       "disponible": true,
@@ -4204,7 +4225,10 @@
       "color": "#DCD9D8",
       "colorSecundario": "#9E663C",
       "contenido": "",
-      "modelo": ""
+      "modelo": "",
+      "vitrinas": {
+        "ofertas": 7
+      }
     },
     {
       "id": "conitos",

@@ -129,7 +129,7 @@ export default function Portada({
           )}
           {negocio.avisos?.trim() && (
             <div className="portada-entra">
-              <AvisosPortada texto={negocio.avisos} />
+              <AvisosPortada texto={negocio.avisos} nombresPropios={[negocio.nombre, ...negocio.sucursales.map((s) => s.nombre)]} />
             </div>
           )}
           <p className="portada-dato text-sm text-marfil/60 tabular-nums">

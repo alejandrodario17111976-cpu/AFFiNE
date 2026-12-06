@@ -165,7 +165,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
             <strong className="font-semibold transition-colors duration-700" style={{ color: intenso }}>
               {mayuscula(textoDias(pasillo.dias))}
             </strong>{" "}
-            nos llegan frutas y verduras frescas, de la mejor calidad. <strong className="font-semibold text-tinta">Aprovechalas toda la semana</strong>,
+            nos llegan frutas y verduras frescas. <strong className="font-semibold text-tinta">Aprovechalas toda la semana</strong>,
             hasta que {textoProxima(pasillo.dias)} llegue la mercadería nueva.
           </p>
           <p className="mt-2 text-sm text-tinta-3">

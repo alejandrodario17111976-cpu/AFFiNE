@@ -23,7 +23,16 @@ function crearAzar(semilla: number) {
   };
 }
 
-/** Polvo dorado que sube despacio alrededor del mostrador (en Navidad, nieve que cae; en otras fechas, sus colores). */
+/**
+ * Solo en fechas especiales (nieve en Navidad, papel picado en las fiestas): sin temporada, el
+ * mostrador queda limpio; el polvo dorado suelto no decía nada.
+ */
+function GranosDeTemporada() {
+  const t = useTemporada();
+  return t ? <Granos /> : null;
+}
+
+/** Partículas alrededor del mostrador: en Navidad, nieve que cae; en otras fechas, sus colores. */
 function Granos({ cantidad = 70 }: { cantidad?: number }) {
   const marca = useMarca();
   const t = useTemporada();
@@ -189,7 +198,7 @@ export default function EscenaPortada({ productos }: { productos: Producto[] }) 
         </group>
         <Pedestal radio={radio + 0.95} />
         <CoronaPedestal radio={radio + 0.95} />
-        <Granos />
+        <GranosDeTemporada />
       </group>
     </>
   );

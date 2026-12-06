@@ -14,7 +14,7 @@ import { descuento, enlaceMapa, estaEnOferta, formatearPrecio, urlMedio } from "
 import { coincide, plano } from "@/lib/sugerencias";
 import { irA } from "@/lib/desplazamiento";
 import { useCarrito } from "./carrito";
-import { listaAvisos } from "./Avisos";
+import { avisosParaMostrar } from "./Avisos";
 import { useTemporada } from "./Temporada";
 import { useFicha } from "./ficha";
 import Valoracion, { EnlaceOpinion, type EnvioValoracion } from "./Valoracion";
@@ -286,7 +286,7 @@ function Bento({
   const visibles = productos.filter((p) => p.visible && p.disponible);
   const ofertas = productosDeVitrina("ofertas", visibles);
   const conPromo = visibles.find((p) => p.promos.some((x) => x.precio < x.cantidad * p.precio));
-  const avisos = listaAvisos(negocio.avisos);
+  const avisos = avisosParaMostrar(negocio.avisos, [negocio.nombre, ...negocio.sucursales.map((s) => s.nombre)]);
   const pagos = negocio.pagos ?? [];
   const { abrir } = useFicha();
   const tile = "rounded-lg p-6 md:p-8";

@@ -382,7 +382,7 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
                 />
               </div>
               <p className="mt-3 text-xs tracking-[0.2em] text-tinta-3 uppercase">
-                Deslizá para ver más<span className="hidden sm:inline"> · Tocá la del medio para ver el precio y las promos</span>
+                Deslizá para descubrir<span className="hidden sm:inline"> · Tocá la bebida para ver el detalle</span>
               </p>
             </div>
           </motion.div>

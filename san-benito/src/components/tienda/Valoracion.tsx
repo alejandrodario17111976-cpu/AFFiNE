@@ -438,7 +438,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
           >
             {/* Columna 1: la calificación */}
             <div className="flex flex-col">
-              <h3 className={t.titulo}>¿Cómo te atendimos?</h3>
+              <h3 className={t.titulo}>Tu opinión nos hace mejores</h3>
               <p className={`mt-4 max-w-[38ch] text-lg leading-relaxed ${t.suave}`}>
                 Contanos cómo te atendimos, qué te gustó y qué cambiarías. Lo lee el dueño, sin vueltas.
               </p>
@@ -566,8 +566,12 @@ export function EnlaceOpinion({ tono }: { tono: Tono }) {
   const t = TONOS[tono];
   return (
     <a href="#opinion" className={`group mt-3 inline-flex items-center gap-2 text-[15px] ${t.enlace}`}>
+      <span className="flex" aria-hidden>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Estrella3D key={i} llena tono={tono} className="size-4" />
+        ))}
+      </span>
       Dejanos tu opinión
-      <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
     </a>
   );
 }

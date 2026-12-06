@@ -293,7 +293,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
             <button
               type="button"
               onClick={() => abrir(producto.id)}
-              className="relative cursor-pointer text-left decoration-tinta/30 underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-2.5 hover:underline"
+              className="cursor-pointer text-left decoration-tinta/30 underline-offset-4 hover:underline"
             >
               {producto.nombre}
             </button>

@@ -180,10 +180,12 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   const vista: LineaVista[] = enviado
     ? enviado.lineas.map((l) => ({ ...l, unitario: l.precioUnitario, editable: false }))
     : lineas.map(desdeCarrito);
-  const entregaVista = enviado ? enviado.entrega : entregaElegida;
+  // Con el ticket vacío no se cobra el envío ni se imprimen la entrega y el pago (todavía no hay pedido)
+  const conProductos = lineas.length > 0;
+  const entregaVista = enviado ? enviado.entrega : conProductos ? entregaElegida : undefined;
   const envioVista = entregaVista?.tipo === "domicilio" ? entregaVista.costo : 0;
   const totalVista = enviado ? enviado.total : total + envioVista;
-  const pagoVista = enviado ? enviado.pago : pago;
+  const pagoVista = enviado ? enviado.pago : conProductos ? pago : undefined;
   const cotizacionVista = enviado ? enviado.cotizacionUsd : negocio.cotizacionUsd;
   // Total en dólares: si eligió pagar en USD, o como referencia si el negocio los acepta
   const usdVista = enviado
@@ -573,7 +575,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
         </div>
 
         {/* Abajo, siempre a mano: cómo pagar y el botón principal */}
-        {paso === "ticket" && hayAlgo && (
+        {paso === "ticket" && (hayAlgo || (pideEntrega && !enviado)) && (
           <motion.div
             className="tono-fijo mx-3 mb-3 flex flex-col gap-2.5 rounded-2xl bg-lapis-noche/95 p-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] text-marfil shadow-flotante backdrop-blur"
             initial={{ opacity: 0, transform: "translateY(12px)" }}
@@ -633,10 +635,13 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                     Lo llevamos a: <span className="text-marfil">{[cliente.domicilio, cliente.localidad].filter(Boolean).join(", ")}</span>
                   </p>
                 )}
+                {!hayAlgo && (
+                  <p className="mt-1.5 px-1 text-xs text-marfil/70">Tu elección queda guardada. Ahora sumá productos al ticket.</p>
+                )}
               </div>
             )}
 
-            {!enviado && metodos.length > 0 && (
+            {!enviado && hayAlgo && metodos.length > 0 && (
               <div>
                 <p id="como-pagas" className="mb-1.5 px-1 text-xs text-marfil/65">
                   ¿Cómo vas a pagar?
@@ -685,7 +690,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                   : `Recibimos tu pedido. Te avisamos por WhatsApp al ${enviado.cliente.telefono} cuando esté listo`}
               </p>
             )}
-            {!enviado && !cliente && (
+            {!enviado && hayAlgo && !cliente && (
               <motion.button
                 type="button"
                 onClick={() => setPaso("datos")}
@@ -695,7 +700,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                 Continuar con mis datos
               </motion.button>
             )}
-            {!enviado && cliente && servicio && (
+            {!enviado && hayAlgo && cliente && servicio && (
               <motion.button
                 type="button"
                 onClick={enviar}
@@ -706,7 +711,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                 {enviando ? "Enviando…" : "Enviar pedido al negocio"}
               </motion.button>
             )}
-            {((cliente && !servicio) || enviado) && (
+            {((hayAlgo && cliente && !servicio) || enviado) && (
               <div className="grid grid-cols-2 gap-2">
                 <motion.button
                   type="button"

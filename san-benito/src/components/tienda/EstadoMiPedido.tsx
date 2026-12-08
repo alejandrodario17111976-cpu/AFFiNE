@@ -54,8 +54,9 @@ export default function EstadoMiPedido() {
           key={ultimo.numero}
           role="status"
           aria-live="polite"
-          className={`fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom,0px))] z-[44] mx-auto flex max-w-md items-center gap-3 rounded-2xl border px-4 py-3 shadow-flotante backdrop-blur-md sm:left-auto sm:right-4 ${
-            listo ? "border-oro/60 bg-lapis-hondo/95 text-marfil" : "border-marfil/15 bg-lapis-noche/90 text-marfil"
+          className={`tono-fijo fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom,0px))] z-[44] mx-auto flex max-w-md items-center gap-3 rounded-2xl border px-4 py-3 shadow-flotante backdrop-blur-md sm:left-auto sm:right-4 ${
+            // Letra blanca en los dos modos: el aviso es siempre azul oscuro
+            listo ? "border-oro/60 bg-lapis-hondo/95 text-white" : "border-white/15 bg-lapis-noche/90 text-white"
           }`}
           initial={{ opacity: 0, scale: reducir ? 1 : scale.toast, filter: reducir ? "none" : blur.surface, transform: reducir ? "none" : "translateY(24px)" }}
           animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transform: "translateY(0px)", transition: entrar }}
@@ -71,7 +72,7 @@ export default function EstadoMiPedido() {
             <motion.p key={ultimo.estado} initial={{ opacity: 0, filter: "blur(3px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} className="font-medium">
               {listo ? "¡Tu pedido está listo para retirar!" : "Estamos preparando tu pedido"}
             </motion.p>
-            <p className="text-sm text-marfil/60 tabular-nums">
+            <p className="text-sm text-white/80 tabular-nums">
               N.º {ultimo.numero} · {precio(ultimo.total)}
             </p>
           </div>
@@ -79,7 +80,7 @@ export default function EstadoMiPedido() {
             type="button"
             onClick={() => guardarUltimoPedido(listo ? { ...ultimo, estado: "entregado" } : null)}
             aria-label="Ocultar aviso del pedido"
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-marfil/60 hover:bg-white/10 hover:text-marfil"
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white"
           >
             <IconoCerrar />
           </button>

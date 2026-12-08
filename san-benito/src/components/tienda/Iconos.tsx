@@ -172,3 +172,56 @@ export const IconoCheck = (p: P) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </Base>
 );
+
+/* Íconos de las secciones (accesos directos del menú) */
+
+export const IconoHoja = (p: P) => (
+  <Base {...p}>
+    <path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z" />
+    <path d="M5 19l8-8" />
+  </Base>
+);
+
+export const IconoBolsa = (p: P) => (
+  <Base {...p}>
+    <path d="M5 8h14l-1 13H6z" />
+    <path d="M9 10V6a3 3 0 0 1 6 0v4" />
+  </Base>
+);
+
+export const IconoEtiqueta = (p: P) => (
+  <Base {...p}>
+    <path d="M3 12V4h8l10 10-8 8z" />
+    <circle cx="7.5" cy="8.5" r="1.5" />
+  </Base>
+);
+
+export const IconoBebida = (p: P) => (
+  <Base {...p}>
+    <path d="M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3z" />
+    <path d="M8 12h8" />
+  </Base>
+);
+
+export const IconoAfiche = (p: P) => (
+  <Base {...p}>
+    <rect x="5" y="3" width="14" height="18" rx="1" />
+    <path d="M8 7h8M8 11h8M8 15h5" />
+  </Base>
+);
+
+export const IconoPasillos = (p: P) => (
+  <Base {...p}>
+    <path d="M4 3v18M20 3v18" />
+    <path d="M4 8h5M4 14h5M15 8h5M15 14h5" />
+  </Base>
+);
+
+export const IconoPasos = (p: P) => (
+  <Base {...p}>
+    <circle cx="5" cy="6" r="1.5" />
+    <circle cx="5" cy="12" r="1.5" />
+    <circle cx="5" cy="18" r="1.5" />
+    <path d="M10 6h10M10 12h10M10 18h10" />
+  </Base>
+);

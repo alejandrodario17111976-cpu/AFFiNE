@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type SVGProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   blur,
@@ -15,7 +15,24 @@ import { useCarrito } from "./carrito";
 import { useGolpeTicket } from "./Efectos";
 import { VentanaMisDatos } from "./MisDatos";
 import { useMiCliente } from "@/lib/mis-datos";
-import { IconoCandado, IconoCerrar, IconoMenu, IconoPersona, IconoSilencio, IconoSonido, IconoTicket } from "./Iconos";
+import {
+  IconoAfiche,
+  IconoBebida,
+  IconoBolsa,
+  IconoCandado,
+  IconoCerrar,
+  IconoEtiqueta,
+  IconoFlecha,
+  IconoHoja,
+  IconoMenu,
+  IconoPasillos,
+  IconoPasos,
+  IconoPersona,
+  IconoSilencio,
+  IconoSonido,
+  IconoTelefono,
+  IconoTicket,
+} from "./Iconos";
 import { cambiarTema, useTema } from "@/lib/tema";
 import Vidrio from "./Vidrio";
 import { GuirnaldaEncabezado } from "./Temporada";
@@ -43,6 +60,31 @@ function IconoTema({ oscuro }: { oscuro: boolean }) {
 export interface Enlace {
   href: string;
   texto: string;
+}
+
+const ICONO_SECCION: Record<string, (p: SVGProps<SVGSVGElement>) => React.ReactElement> = {
+  "#especial-del-dia": IconoHoja,
+  "#productos": IconoBolsa,
+  "#ofertas": IconoEtiqueta,
+  "#bebidas": IconoBebida,
+  "#afiches": IconoAfiche,
+  "#pasillos": IconoPasillos,
+  "#como-comprar": IconoPasos,
+  "#contacto": IconoTelefono,
+};
+
+/** La última sección cuyo comienzo ya pasó por debajo del encabezado. */
+function seccionALaVista(enlaces: Enlace[]): string | null {
+  let mejor: string | null = null;
+  let alto = -Infinity;
+  for (const e of enlaces) {
+    const top = document.querySelector(e.href)?.getBoundingClientRect().top;
+    if (top !== undefined && top <= 160 && top > alto) {
+      alto = top;
+      mejor = e.href;
+    }
+  }
+  return mejor;
 }
 
 /**
@@ -91,8 +133,11 @@ export default function Encabezado({
     };
   }, [menu]);
 
+  // La sección que se está viendo al abrir el menú queda marcada en dorado
+  const [actual, setActual] = useState<string | null>(null);
   const alternarMenu = () => {
     sonar("menu");
+    if (!menu) setActual(seccionALaVista(enlaces));
     setMenu((v) => !v);
   };
 
@@ -175,22 +220,40 @@ export default function Encabezado({
                 initial={{ opacity: 0, scale: reducir ? 1 : scale.menu, filter: reducir ? "none" : blur.surface }}
                 animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: enMenu }}
                 exit={{ opacity: 0, scale: reducir ? 1 : scale.menu, filter: reducir ? "none" : blur.surface, transition: enMenu }}
-                className="grano grano-suave absolute top-[calc(100%+10px)] right-0 w-[min(88vw,300px)] overflow-hidden rounded-2xl border border-oro/25 bg-lapis-hondo p-2 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
+                className="grano grano-suave absolute top-[calc(100%+10px)] right-0 max-h-[calc(100dvh-env(safe-area-inset-top,0px)-84px)] w-[min(92vw,330px)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-oro/25 bg-lapis-hondo p-2 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
               >
-                <div className="lg:hidden">
-                  {enlaces.map((e) => (
-                    <a
-                      key={e.href}
-                      role="menuitem"
-                      href={e.href}
-                      onClick={() => setMenu(false)}
-                      className="flex h-11 items-center rounded-lg px-3 text-[15px] text-marfil/85 hover:bg-marfil/5"
-                    >
-                      {e.texto}
-                    </a>
-                  ))}
-                  <div className="my-2 h-px bg-marfil/10" />
+                {/* Accesos directos a cada sección de la página (también en computadora) */}
+                <p className="px-2 pt-6 pb-2 text-[11px] font-medium tracking-[0.22em] text-oro/80 uppercase">Ir a</p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {enlaces.map((e, i) => {
+                    const Icono = ICONO_SECCION[e.href] ?? IconoFlecha;
+                    const aqui = e.href === actual;
+                    const sola = enlaces.length % 2 === 1 && i === enlaces.length - 1;
+                    return (
+                      <a
+                        key={e.href}
+                        role="menuitem"
+                        href={e.href}
+                        aria-current={aqui ? "location" : undefined}
+                        onClick={() => {
+                          sonar("menu");
+                          setMenu(false);
+                        }}
+                        className={`flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-[14px] leading-tight transition-colors duration-150 ease-sb ${
+                          sola ? "col-span-2" : ""
+                        } ${
+                          aqui
+                            ? "border-oro/55 bg-oro/12 text-marfil"
+                            : "border-marfil/10 bg-marfil/[0.03] text-marfil/85 hover:border-marfil/25 hover:bg-marfil/[0.08] hover:text-marfil"
+                        }`}
+                      >
+                        <Icono className="text-xl text-oro" />
+                        {e.texto}
+                      </a>
+                    );
+                  })}
                 </div>
+                <div className="my-2 h-px bg-marfil/10" />
                 <button
                   type="button"
                   role="menuitem"

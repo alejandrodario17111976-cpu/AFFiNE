@@ -45,10 +45,69 @@ function desfase(i: number, centro: number, n: number) {
   return k;
 }
 
+/**
+ * Qué bebida del arco está bajo el puntero: proyecta a la pantalla el lugar de cada una (con la misma
+ * cámara y separación que el 3D) y devuelve la más cercana, o null si el clic cayó lejos de todas.
+ */
+function bebidaBajo(clienteX: number, caja: DOMRect): number | null {
+  const aspecto = caja.width / Math.max(1, caja.height);
+  const separacion = aspecto < 1 ? 1.45 : aspecto < 1.5 ? 1.75 : 2.05;
+  const distancia = aspecto < 1 ? 7.4 * 1.08 : 7.4;
+  const t = Math.tan((30 * Math.PI) / 360);
+  const px = clienteX - caja.left;
+  let mejor: number | null = null;
+  let cerca = Infinity;
+  for (let k = -ALCANCE; k <= ALCANCE; k++) {
+    const a = Math.abs(k);
+    const x = k * separacion * (1 - a * 0.06);
+    const z = -Math.pow(a, 1.25) * 1.55;
+    const sx = ((x / ((distancia - z) * t * aspecto) + 1) / 2) * caja.width;
+    // Ancho aproximado de cada bebida en pantalla (la del centro es más grande)
+    const medio = ((k === 0 ? 0.62 : 0.42) / ((distancia - z) * t * aspecto)) * caja.width;
+    const d = Math.abs(sx - px);
+    if (d < cerca && d <= medio * 1.25) {
+      cerca = d;
+      mejor = k;
+    }
+  }
+  return mejor;
+}
+
 /* ---------- 3D ---------- */
 
+/**
+ * Luz de vitrina: la del centro brilla con todo y las de los costados quedan en penumbra (pero se
+ * ven), según cuánto se alejan del centro. Se calcula con la posición animada, así cada bebida se
+ * va iluminando mientras llega al centro. Cada material guarda su color original para no oscurecerse
+ * de más con cada cuadro.
+ */
+function iluminar(o: THREE.Object3D, distancia: number, oscuro: boolean) {
+  const d = Math.min(distancia, ALCANCE);
+  const brillo = 1 - d * (oscuro ? 0.14 : 0.1);
+  const sombra = 1 - (d / ALCANCE) * 0.6;
+  o.traverse((m) => {
+    const malla = m as THREE.Mesh;
+    if (!malla.isMesh) return;
+    const materiales = Array.isArray(malla.material) ? malla.material : [malla.material];
+    for (const mat of materiales) {
+      if (malla.name === "sombra-suelo") {
+        mat.opacity = sombra;
+        continue;
+      }
+      const conColor = mat as THREE.MeshStandardMaterial;
+      if (!conColor.color) continue;
+      const base = (conColor.userData.colorBase ??= conColor.color.clone()) as THREE.Color;
+      conColor.color.copy(base).multiplyScalar(brillo);
+      if (typeof conColor.envMapIntensity === "number") {
+        const env = (conColor.userData.envBase ??= conColor.envMapIntensity) as number;
+        conColor.envMapIntensity = env * brillo;
+      }
+    }
+  });
+}
+
 /** Una bebida en su lugar del arco: se acomoda con suavidad cuando cambia la del centro. */
-function EnElArco({ p, k, separacion, interaccion }: { p: Producto; k: number; separacion: number; interaccion?: React.RefObject<Interaccion> }) {
+function EnElArco({ p, k, separacion, oscuro, interaccion }: { p: Producto; k: number; separacion: number; oscuro: boolean; interaccion?: React.RefObject<Interaccion> }) {
   const g = useRef<THREE.Group>(null);
   const reducir = useShouldReduceMotion();
   const fase = useMemo(() => (p.id.length * 0.53) % (Math.PI * 2), [p.id]);
@@ -73,20 +132,27 @@ function EnElArco({ p, k, separacion, interaccion }: { p: Producto; k: number; s
     // Las del costado inclinadas, cada una un poco distinta; la del centro apenas
     o.rotation.z = THREE.MathUtils.damp(o.rotation.z, k === 0 ? -0.08 : k * 0.05 + Math.sin(fase) * 0.14, rapidez, delta);
     o.scale.setScalar(THREE.MathUtils.damp(o.scale.x, esc, rapidez, delta));
+    iluminar(o, Math.abs(o.position.x) / separacion, oscuro);
   });
   return (
     <group ref={g} position={[k * separacion, 0, -3]} scale={0.001}>
       <Producto3D producto={p} balancear interaccion={k === 0 ? interaccion : undefined} />
-      {k === 0 && <SombraSuelo y={-1.32} ancho={2.1} />}
+      <SombraSuelo y={-1.32} ancho={2.1} />
     </group>
   );
 }
 
-/** Luces: las de la tienda y, en modo oscuro, contraluces de color que dibujan el borde de las latas. */
+/**
+ * Luces: las de la tienda, un foco desde arriba sobre la del centro (la que llega al centro se
+ * enciende) y, en modo oscuro, contraluces de color que dibujan el borde de las latas.
+ */
 function Luces({ oscuro, color }: { oscuro: boolean; color: string }) {
+  const objetivo = useMemo(() => new THREE.Object3D(), []);
   return (
     <>
       <LucesTienda />
+      <primitive object={objetivo} position={[0, -0.2, 0]} />
+      <spotLight position={[0, 5.5, 4.2]} angle={0.3} penumbra={0.85} intensity={oscuro ? 85 : 45} distance={14} decay={1.6} color="#FFF3DC" target={objetivo} />
       {oscuro && (
         <>
           <directionalLight position={[-4, 2, -4]} intensity={2.2} color="#8FD8FF" />
@@ -118,7 +184,7 @@ function Arco({ bebidas, centro, oscuro, color, interaccion }: { bebidas: Produc
         const k = desfase(i, centro, n);
         // Se montan una más de las que se ven, para que entren y salgan achicándose
         if (Math.abs(k) > ALCANCE + 1) return null;
-        return <EnElArco key={p.id} p={p} k={k} separacion={separacion} interaccion={interaccion} />;
+        return <EnElArco key={p.id} p={p} k={k} separacion={separacion} oscuro={oscuro} interaccion={interaccion} />;
       })}
     </>
   );
@@ -214,6 +280,7 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
   const { precio } = useCarrito();
   const seccion = useRef<HTMLElement>(null);
   const toqueX = useRef<number | null>(null);
+  const seDeslizo = useRef(false);
   const interaccion = useRef<Interaccion>({ hover: false, x: 0, y: 0 });
 
   const centro = n ? ((paso % n) + n) % n : 0;
@@ -269,8 +336,25 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
       if (toqueX.current === null) return;
       const dx = e.clientX - toqueX.current;
       toqueX.current = null;
-      if (Math.abs(dx) > 45) tocar(dx < 0 ? 1 : -1);
+      seDeslizo.current = Math.abs(dx) > 45;
+      if (seDeslizo.current) tocar(dx < 0 ? 1 : -1);
     },
+  };
+  // Clic o toque sobre una bebida: la del centro abre el detalle; otra, pasa al centro
+  const clicEnArco = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (seDeslizo.current) {
+      seDeslizo.current = false;
+      return;
+    }
+    const k = bebidaBajo(e.clientX, e.currentTarget.getBoundingClientRect());
+    if (k === null) return;
+    if (k === 0) abrirDetalle();
+    else tocar(k);
+  };
+  const moverEnArco = (e: React.PointerEvent<HTMLDivElement>) => {
+    const k = bebidaBajo(e.clientX, e.currentTarget.getBoundingClientRect());
+    interaccion.current.hover = k === 0;
+    e.currentTarget.style.cursor = k === null ? "default" : "pointer";
   };
 
   return (
@@ -314,26 +398,14 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
               <View className="absolute inset-0">
                 <Arco bebidas={bebidas} centro={centro} oscuro={oscuro} color={color} interaccion={interaccion} />
               </View>
-              {/* zonas para tocar: las vecinas pasan, la del centro abre el detalle */}
-              <button
-                type="button"
-                onClick={() => tocar(-1)}
-                aria-label={`Bebida anterior: ${vecina(-1).nombre}`}
-                className="absolute inset-y-[12%] left-0 z-20 w-[22%] cursor-pointer"
-              />
-              <button
-                type="button"
-                onClick={() => tocar(1)}
-                aria-label={`Bebida siguiente: ${vecina(1).nombre}`}
-                className="absolute inset-y-[12%] right-0 z-20 w-[22%] cursor-pointer"
-              />
-              <button
-                type="button"
-                onClick={abrirDetalle}
-                onPointerEnter={() => (interaccion.current.hover = true)}
+              {/* tocar una bebida: la del centro abre el detalle; cualquier otra pasa al centro
+                  (con teclado: las flechas de los costados y el nombre de abajo) */}
+              <div
+                aria-hidden
+                onClick={clicEnArco}
+                onPointerMove={moverEnArco}
                 onPointerLeave={() => (interaccion.current.hover = false)}
-                aria-label={`Ver ${actual.nombre}`}
-                className="absolute inset-x-[30%] inset-y-[4%] z-20 cursor-pointer rounded-[40%] focus-visible:outline-2 focus-visible:outline-offset-4"
+                className="absolute inset-y-[4%] inset-x-0 z-20"
               />
               {/* flechas */}
               <button

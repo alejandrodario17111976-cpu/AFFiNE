@@ -576,12 +576,12 @@ function texturaSombra() {
   return sombra.textura;
 }
 
-export function SombraSuelo({ y = -1.2, ancho = 2.4 }: { y?: number; ancho?: number }) {
+export function SombraSuelo({ y = -1.2, ancho = 2.4, opacidad = 1 }: { y?: number; ancho?: number; opacidad?: number }) {
   const mapa = useMemo(() => texturaSombra(), []);
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[0, y, 0]}>
+    <mesh name="sombra-suelo" rotation-x={-Math.PI / 2} position={[0, y, 0]}>
       <planeGeometry args={[ancho, ancho * 0.55]} />
-      <meshBasicMaterial map={mapa} transparent depthWrite={false} />
+      <meshBasicMaterial map={mapa} transparent depthWrite={false} opacity={opacidad} />
     </mesh>
   );
 }

@@ -7,6 +7,7 @@ import { estiloMarca, marca3D, ProveedorMarca } from "@/lib/marca";
 import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import { iniciarDesplazamiento, irA } from "@/lib/desplazamiento";
 import { iniciarVidrioBotones } from "@/lib/vidrio-botones";
+import { iniciarCortina } from "@/lib/cortina";
 import { precargarSonidos } from "@/lib/sonidos";
 import Escena3D from "@/components/escena/Escena3D";
 import EspecialDelDia from "./EspecialDelDia";
@@ -110,6 +111,8 @@ export default function Tienda({
   // Scroll suave con inercia en computadoras (en el celular queda el nativo).
   useEffect(() => iniciarDesplazamiento(), []);
   useEffect(() => iniciarVidrioBotones(), []);
+  // Cortina en los textos (solo en la tienda clásica: la suiza no tiene esta raíz)
+  useEffect(() => (raiz.current ? iniciarCortina(raiz.current) : undefined), []);
 
   // Los sonidos se decodifican en el primer toque, para que después suenen sin demora.
   useEffect(() => {

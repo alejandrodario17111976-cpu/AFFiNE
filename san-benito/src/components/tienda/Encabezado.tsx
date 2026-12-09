@@ -35,6 +35,7 @@ import {
 } from "./Iconos";
 import { cambiarTema, useTema } from "@/lib/tema";
 import Vidrio from "./Vidrio";
+import { BordeDibujo, TextoRueda } from "./Rueda";
 import { GuirnaldaEncabezado } from "./Temporada";
 
 /** Sol y luna: el sol se esconde girando y la luna aparece (y al revés). */
@@ -159,9 +160,10 @@ export default function Encabezado({
             <a
               key={e.href}
               href={e.href}
-              className="rounded-lg px-3 py-2 text-[15px] text-marfil/70 transition-colors duration-150 ease-sb hover:bg-marfil/5 hover:text-marfil"
+              className="rueda con-borde relative rounded-lg px-3 py-2 text-[15px] text-marfil/70 transition-colors duration-150 ease-sb [--borde-dibujo:var(--color-oro)] hover:bg-marfil/5 hover:text-marfil"
             >
-              {e.texto}
+              <TextoRueda>{e.texto}</TextoRueda>
+              <BordeDibujo radio={8} />
             </a>
           ))}
         </nav>
@@ -239,7 +241,7 @@ export default function Encabezado({
                           sonar("menu");
                           setMenu(false);
                         }}
-                        className={`vb vb-noche flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-[14px] leading-tight transition-colors duration-150 ease-sb ${
+                        className={`vb vb-noche rueda con-borde flex min-h-16 flex-col [--borde-dibujo:var(--color-oro)] items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-[14px] leading-tight transition-colors duration-150 ease-sb ${
                           sola ? "col-span-2" : ""
                         } ${
                           aqui
@@ -248,7 +250,8 @@ export default function Encabezado({
                         }`}
                       >
                         <Icono className="text-xl text-oro" />
-                        {e.texto}
+                        <TextoRueda>{e.texto}</TextoRueda>
+                        <BordeDibujo radio={12} />
                       </a>
                     );
                   })}

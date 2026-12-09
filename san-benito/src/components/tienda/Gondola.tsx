@@ -9,6 +9,7 @@ import TarjetaProducto, { FilaProducto } from "./TarjetaProducto";
 import Buscador from "./Buscador";
 import { coincide, plano } from "@/lib/sugerencias";
 import Vidrio from "./Vidrio";
+import { BordeDibujo, TextoRueda } from "./Rueda";
 import { irA } from "@/lib/desplazamiento";
 import { AdornoTitulo } from "./Temporada";
 
@@ -148,11 +149,12 @@ export default function Gondola({
                     if (!activo) sonar("pestana");
                     setFiltro(c.id);
                   }}
-                  className={`relative shrink-0 cursor-pointer px-3 py-3 text-sm transition-colors duration-150 ease-sb ${
+                  className={`rueda con-borde relative shrink-0 cursor-pointer px-3 py-3 text-sm transition-colors duration-150 ease-sb [--borde-dibujo:var(--color-oro)] ${
                     activo ? "text-tinta" : "text-tinta-3 hover:text-tinta"
                   }`}
                 >
-                  {c.nombre}
+                  <BordeDibujo radio={8} separacion={4} />
+                  <TextoRueda>{c.nombre}</TextoRueda>
                   <span className="ml-1.5 text-xs text-tinta-3 tabular-nums">{n}</span>
                   {activo && (
                     <motion.span

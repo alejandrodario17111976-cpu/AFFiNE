@@ -12,6 +12,7 @@ import { ColgantesPortada, FormaColgante, useTemporada } from "./Temporada";
 import { Contador } from "./Detalles";
 import { AvisosPortada } from "./Avisos";
 import Vidrio from "./Vidrio";
+import { BordeDibujo, TextoRueda } from "./Rueda";
 
 /** true en celulares (menos de 768 px de ancho). En el servidor arranca en false. */
 function useAngosto() {
@@ -182,9 +183,10 @@ export default function Portada({
                 key={c.id}
                 type="button"
                 onClick={() => irAPasillo(c.id)}
-                className="shrink-0 cursor-pointer rounded-lg px-3 py-2 text-sm text-marfil/80 transition-colors duration-150 ease-sb hover:bg-marfil/5 hover:text-marfil"
+                className="rueda con-borde relative shrink-0 cursor-pointer rounded-lg px-3 py-2 text-sm text-marfil/80 transition-colors duration-150 ease-sb [--borde-dibujo:var(--color-oro)] hover:bg-marfil/5 hover:text-marfil"
               >
-                {c.nombre}
+                <TextoRueda>{c.nombre}</TextoRueda>
+                <BordeDibujo radio={8} />
               </button>
             ))}
           </div>

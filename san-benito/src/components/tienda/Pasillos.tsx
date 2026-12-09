@@ -7,6 +7,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { Vista3D } from "./TarjetaProducto";
 import { useCarrito } from "./carrito";
 import { IconoFlecha } from "./Iconos";
+import { BordeDibujo, TextoRueda } from "./Rueda";
 
 /** Cada color de pasillo es una superficie de la marca con su texto y su escenario para el producto. */
 const ESTILO: Record<ColorCategoria, { fondo: string; texto: string; suave: string; escenario: string; boton: string }> = {
@@ -120,10 +121,13 @@ export default function Pasillos({ tienda, irAPasillo }: { tienda: Tienda; irAPa
                 <button
                   type="button"
                   onClick={() => irAPasillo(categoria.id)}
-                  className={`relative flex h-full min-h-44 w-full cursor-pointer flex-col overflow-hidden rounded-2xl p-3 text-left ${e.fondo} ${e.texto}`}
+                  className={`rueda con-borde con-borde-vista relative flex h-full min-h-44 w-full cursor-pointer flex-col overflow-hidden rounded-2xl p-3 text-left ${e.fondo} ${e.texto}`}
                 >
+                  <BordeDibujo radio={16} separacion={6} />
                   <span className={`text-xs tabular-nums ${e.suave}`}>Pasillo {numeroPasillo(i)}</span>
-                  <span className="mt-1 font-titulo text-[1.6rem] leading-[1.05] [overflow-wrap:anywhere]">{categoria.nombre}</span>
+                  <span className="mt-1 font-titulo text-[1.6rem] leading-[1.05] [overflow-wrap:anywhere]">
+                    <TextoRueda>{categoria.nombre}</TextoRueda>
+                  </span>
                   <span className={`mt-1 text-xs tabular-nums ${e.suave}`}>
                     {cantidad} {cantidad === 1 ? "producto" : "productos"}
                     {desde !== null && <> · desde {precio(desde)}</>}
@@ -150,12 +154,13 @@ export default function Pasillos({ tienda, irAPasillo }: { tienda: Tienda; irAPa
           return (
             <article
               key={categoria.id}
-              className={`relative hidden md:grid md:h-full md:w-[52vw] md:grid-cols-[1fr_1fr] lg:w-[42vw] ${e.fondo} ${e.texto}`}
+              className={`rueda con-borde relative hidden md:grid md:h-full md:w-[52vw] md:grid-cols-[1fr_1fr] lg:w-[42vw] ${e.fondo} ${e.texto}`}
             >
+              <BordeDibujo radio={22} separacion={18} />
               <div className="relative z-20 flex flex-col justify-center gap-6 px-10 pt-[calc(var(--alto-encabezado)+2rem)] pb-16">
                 <span className={`text-sm tabular-nums ${e.suave}`}>Pasillo {numeroPasillo(i)}</span>
                 <h3 className="font-titulo text-[clamp(2.5rem,3.6vw,4rem)] leading-[1] tracking-[-0.015em] [overflow-wrap:break-word] [text-wrap:balance]">
-                  {categoria.nombre}
+                  <TextoRueda>{categoria.nombre}</TextoRueda>
                 </h3>
                 <p className={`text-base tabular-nums ${e.suave}`}>
                   {cantidad} {cantidad === 1 ? "producto" : "productos"}

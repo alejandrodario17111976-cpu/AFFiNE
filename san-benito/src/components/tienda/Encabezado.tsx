@@ -195,7 +195,7 @@ export default function Encabezado({
             onClick={alternarTema}
             aria-label={oscuro ? "Pasar al modo claro" : "Pasar al modo oscuro"}
             title={oscuro ? "Modo claro" : "Modo oscuro"}
-            className="relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-marfil/15 text-xl text-oro"
+            className="vb relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-marfil/15 text-xl text-oro"
           >
             <IconoTema oscuro={oscuro} />
           </Vidrio>
@@ -206,7 +206,7 @@ export default function Encabezado({
             aria-expanded={menu}
             aria-haspopup="menu"
             aria-label={menu ? "Cerrar menú" : "Abrir menú"}
-            className="flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-marfil/15 text-xl text-marfil/85 transition-colors hover:bg-marfil/5"
+            className="vb vb-noche flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-marfil/15 text-xl text-marfil/85 transition-colors hover:bg-marfil/5"
           >
             {menu ? <IconoCerrar /> : <IconoMenu />}
           </motion.button>
@@ -239,7 +239,7 @@ export default function Encabezado({
                           sonar("menu");
                           setMenu(false);
                         }}
-                        className={`flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-[14px] leading-tight transition-colors duration-150 ease-sb ${
+                        className={`vb vb-noche flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-[14px] leading-tight transition-colors duration-150 ease-sb ${
                           sola ? "col-span-2" : ""
                         } ${
                           aqui

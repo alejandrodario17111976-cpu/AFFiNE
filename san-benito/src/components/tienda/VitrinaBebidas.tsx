@@ -237,7 +237,7 @@ function Comprar({ p }: { p: Producto }) {
           <IconoTicket className="text-lg" /> Agregar al ticket
         </motion.button>
       ) : (
-        <div className="tono-fijo flex h-13 items-stretch overflow-hidden rounded-[12px] border border-tinta/25 bg-papel text-tinta">
+        <div className="vb vb-claro tono-fijo flex h-13 items-stretch overflow-hidden rounded-[12px] border border-tinta/25 bg-papel text-tinta">
           <button type="button" onClick={() => quitar(p.id)} aria-label={`Quitar una unidad de ${p.nombre}`} className="flex w-12 cursor-pointer items-center justify-center hover:bg-crema active:bg-tinta/10">
             <IconoMenos />
           </button>
@@ -252,7 +252,7 @@ function Comprar({ p }: { p: Producto }) {
       <button
         type="button"
         onClick={() => abrir(p.id)}
-        className="flex h-13 cursor-pointer items-center gap-2 rounded-[12px] border border-current/30 px-5 text-[16px] font-medium transition-colors duration-150 hover:border-current/60 hover:bg-white/10 active:bg-white/20"
+        className="vb vb-claro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] border border-current/30 px-5 text-[16px] font-medium transition-colors duration-150 hover:border-current/60 hover:bg-white/10 active:bg-white/20"
       >
         Ficha completa <IconoFlecha />
       </button>
@@ -412,7 +412,7 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(-1)}
                 aria-label="Anterior"
-                className="vitrina-bebidas-flecha absolute top-1/2 left-1 z-30 -translate-y-1/2 md:left-4"
+                className="vb vb-claro vitrina-bebidas-flecha absolute top-1/2 left-1 z-30 -translate-y-1/2 md:left-4"
               >
                 <IconoFlecha className="rotate-180 text-xl" />
               </button>
@@ -420,7 +420,7 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(1)}
                 aria-label="Siguiente"
-                className="vitrina-bebidas-flecha absolute top-1/2 right-1 z-30 -translate-y-1/2 md:right-4"
+                className="vb vb-claro vitrina-bebidas-flecha absolute top-1/2 right-1 z-30 -translate-y-1/2 md:right-4"
               >
                 <IconoFlecha className="text-xl" />
               </button>
@@ -474,7 +474,7 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
                 <button
                   type="button"
                   onClick={cerrarDetalle}
-                  className="flex h-11 cursor-pointer items-center gap-2 rounded-full border border-current/25 px-4 text-sm font-medium transition-colors hover:bg-white/10"
+                  className="vb vb-claro flex h-11 cursor-pointer items-center gap-2 rounded-full border border-current/25 px-4 text-sm font-medium transition-colors hover:bg-white/10"
                 >
                   <IconoFlecha className="rotate-180" /> Todas las bebidas
                 </button>
@@ -519,11 +519,11 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
 
               {/* pasar a otra bebida sin volver */}
               <div className="order-3 flex items-center justify-center gap-3 md:flex-col">
-                <button type="button" onClick={() => tocar(-1)} aria-label={`Anterior: ${vecina(-1).nombre}`} className="vitrina-bebidas-flecha">
+                <button type="button" onClick={() => tocar(-1)} aria-label={`Anterior: ${vecina(-1).nombre}`} className="vb vb-claro vitrina-bebidas-flecha">
                   <IconoFlecha className="rotate-180 text-xl md:-rotate-90" />
                 </button>
                 <span className="text-xs tracking-[0.2em] uppercase opacity-70 md:[writing-mode:vertical-rl]">Otra bebida</span>
-                <button type="button" onClick={() => tocar(1)} aria-label={`Siguiente: ${vecina(1).nombre}`} className="vitrina-bebidas-flecha">
+                <button type="button" onClick={() => tocar(1)} aria-label={`Siguiente: ${vecina(1).nombre}`} className="vb vb-claro vitrina-bebidas-flecha">
                   <IconoFlecha className="text-xl md:rotate-90" />
                 </button>
               </div>

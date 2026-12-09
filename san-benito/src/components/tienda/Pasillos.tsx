@@ -22,7 +22,7 @@ const ESTILO: Record<ColorCategoria, { fondo: string; texto: string; suave: stri
     texto: "text-marfil",
     suave: "text-marfil/70",
     escenario: "bg-carmesi/40",
-    boton: "bg-marfil text-tinta hover:bg-papel",
+    boton: "vb vb-claro bg-marfil text-tinta hover:bg-papel",
   },
   acento: {
     fondo: "bg-oro-claro",

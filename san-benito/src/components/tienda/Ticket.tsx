@@ -338,7 +338,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
               onClick={cerrar}
               whileTap={{ scale: 0.92, transition: presion }}
               aria-label="Cerrar ticket"
-              className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-lg text-marfil/70 transition-colors hover:bg-white/10 hover:text-marfil"
+              className="vb vb-noche flex size-9 cursor-pointer items-center justify-center rounded-lg text-lg text-marfil/70 transition-colors hover:bg-white/10 hover:text-marfil"
             >
               <IconoCerrar />
             </motion.button>
@@ -531,7 +531,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                   type="button"
                   onClick={copiar}
                   whileTap={{ scale: scale.press, transition: presion }}
-                  className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5 ${enlaceWhatsapp ? "" : "col-span-2"}`}
+                  className={`vb vb-noche flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5 ${enlaceWhatsapp ? "" : "col-span-2"}`}
                 >
                   <IconoCopiar />
                   {copiado === "si" ? "Copiado" : copiado === "error" ? "No se pudo" : "Copiar ticket"}
@@ -546,7 +546,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                       else sonar("pedido");
                     }}
                     whileTap={{ scale: scale.press, transition: presion }}
-                    className="flex h-12 items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5"
+                    className="vb vb-noche flex h-12 items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5"
                   >
                     <IconoMensaje /> WhatsApp
                   </motion.a>
@@ -604,7 +604,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                         role="radio"
                         aria-checked={activo}
                         onClick={() => elegirEntrega(eleccion)}
-                        className={`flex min-h-[68px] cursor-pointer flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.98] ${
+                        className={`vb vb-noche flex min-h-[68px] cursor-pointer flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.98] ${
                           activo ? "border-oro bg-oro text-tinta" : "border-marfil/25 text-marfil hover:bg-white/5"
                         }`}
                       >
@@ -619,7 +619,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                     role="radio"
                     aria-checked={entrega?.tipo === "domicilio"}
                     onClick={() => elegirEntrega({ tipo: "domicilio" })}
-                    className={`col-span-full flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.98] ${
+                    className={`vb vb-noche col-span-full flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.98] ${
                       entrega?.tipo === "domicilio" ? "border-oro bg-oro text-tinta" : "border-marfil/25 text-marfil hover:bg-white/5"
                     }`}
                   >
@@ -659,7 +659,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                       role="radio"
                       aria-checked={pago === m}
                       onClick={() => elegirPago(m)}
-                      className={`h-10 shrink-0 cursor-pointer snap-start rounded-full border px-3.5 text-[14px] whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${
+                      className={`vb vb-noche h-10 shrink-0 cursor-pointer snap-start rounded-full border px-3.5 text-[14px] whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${
                         pago === m ? "border-oro bg-oro font-medium text-tinta" : "border-marfil/20 text-marfil/85 hover:bg-white/5"
                       }`}
                     >
@@ -732,7 +732,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                       else sonar("pedido");
                     }}
                     whileTap={{ scale: scale.press, transition: presion }}
-                    className="flex h-12 items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5"
+                    className="vb vb-noche flex h-12 items-center justify-center gap-2 rounded-[10px] border border-marfil/20 text-sm font-medium hover:bg-white/5"
                   >
                     <IconoMensaje /> WhatsApp
                   </motion.a>
@@ -754,7 +754,7 @@ function BotonSeguir({ onClick, children }: { onClick: () => void; children: Rea
       type="button"
       onClick={onClick}
       whileTap={{ scale: scale.press, transition: presion }}
-      className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-marfil/30 text-[15px] font-medium text-marfil transition-colors duration-150 hover:bg-white/10 active:bg-white/15"
+      className="vb vb-noche flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-marfil/30 text-[15px] font-medium text-marfil transition-colors duration-150 hover:bg-white/10 active:bg-white/15"
     >
       <IconoFlecha className="rotate-180" />
       {children}

@@ -466,6 +466,165 @@ html.cambiando-tema::view-transition-new(root) {
 }
 }
 
+/* ---------- Botones de vidrio (liquid glass, estilo SantaWeb) ----------
+ * Cada botón conserva su color y lleva encima una capa de vidrio: un brillo con un reflejo que
+ * sigue al puntero (::before, debajo de las letras) y un borde fino de luz con destellos en el
+ * medio de cada borde, fuerte arriba y suave abajo y a los costados (::after).
+ * Los de oro y lapislázuli lo llevan solos; el resto, con .vb, más .vb-claro sobre papel o
+ * .vb-noche sobre fondos oscuros (estos dos ponen el vidrio a los botones sin color propio).
+ * Solo en la tienda clásica: la suiza queda lisa. --mx/--my los pone vidrio-botones.ts. */
+@layer components {
+.tienda :is(.boton-oro, .boton-lapis, .vb) {
+  --vb-fl: #ffffff;
+  --vb-fl2: rgba(255, 255, 255, 0.72);
+  --vb-b1: rgba(255, 255, 255, 0.34);
+  --vb-b2: rgba(255, 255, 255, 0.08);
+  --vb-b3: rgba(255, 255, 255, 0.16);
+  --vb-mouse: rgba(255, 255, 255, 0.42);
+  position: relative;
+  isolation: isolate;
+}
+/* Sobre papel claro: vidrio blanco con destellos azules (en modo oscuro, azul de noche) */
+.tienda .vb-claro {
+  --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
+  --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
+  --vb-b1: rgba(255, 255, 255, 0.7);
+  --vb-b2: rgba(255, 255, 255, 0.18);
+  --vb-b3: rgba(255, 255, 255, 0.3);
+  --vb-mouse: rgba(255, 255, 255, 0.62);
+  background-color: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 1px rgba(10, 42, 102, 0.08),
+    0 8px 24px -12px color-mix(in oklab, var(--sb-principal) 45%, transparent),
+    0 0 20px -10px var(--vb-fl2);
+}
+[data-tema="oscuro"] .tienda .vb-claro {
+  --vb-fl: color-mix(in oklab, var(--sb-principal) 18%, #ffffff);
+  --vb-fl2: rgba(140, 180, 255, 0.85);
+  --vb-b1: rgba(150, 185, 255, 0.16);
+  --vb-b2: rgba(150, 185, 255, 0.03);
+  --vb-b3: rgba(150, 185, 255, 0.05);
+  --vb-mouse: rgba(140, 178, 255, 0.14);
+  background-color: color-mix(in oklab, var(--sb-principal) 38%, rgba(6, 12, 30, 0.5));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.35),
+    0 8px 26px -12px rgba(0, 0, 0, 0.6),
+    0 0 22px -10px var(--vb-fl2);
+}
+/* Lo que conserva su tono claro en modo oscuro (vitrina de ofertas, especial del día, papel)
+   sigue con el vidrio claro, para que la letra oscura se siga leyendo */
+[data-tema="oscuro"] .tienda :is(.tono-fijo, .etiqueta-precio, .ticket-papel) .vb-claro,
+[data-tema="oscuro"] .tienda .vb-claro.tono-fijo {
+  --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
+  --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
+  --vb-b1: rgba(255, 255, 255, 0.7);
+  --vb-b2: rgba(255, 255, 255, 0.18);
+  --vb-b3: rgba(255, 255, 255, 0.3);
+  --vb-mouse: rgba(255, 255, 255, 0.62);
+  background-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 1px rgba(10, 42, 102, 0.08),
+    0 8px 24px -12px color-mix(in oklab, var(--sb-principal) 45%, transparent),
+    0 0 20px -10px var(--vb-fl2);
+}
+/* Sobre fondos oscuros (encabezado, ticket, portada, menú): vidrio azul de noche y destellos blancos */
+.tienda .vb-noche {
+  --vb-fl: #ffffff;
+  --vb-fl2: rgba(205, 222, 255, 0.95);
+  --vb-mouse: rgba(160, 190, 255, 0.22);
+  background-color: color-mix(in oklab, var(--sb-principal) 30%, rgba(4, 10, 30, 0.32));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.3),
+    0 8px 26px -12px rgba(0, 0, 0, 0.55),
+    0 0 22px -10px var(--vb-fl2);
+}
+/* Nunca vidrio dentro de vidrio: adentro de una superficie de vidrio, el botón no desenfoca */
+.tienda :is(.vidrio, .vb, [class*="backdrop-blur"]) .vb {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Botones de tinta (las flechas de ofertas): en modo oscuro son claros, el destello va azul */
+[data-tema="oscuro"] .tienda .vb.bg-tinta {
+  --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
+  --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
+}
+
+/* Capa 1: el brillo del vidrio (arriba) y el reflejo que sigue al puntero */
+.tienda :is(.boton-oro, .boton-lapis, .vb)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), rgba(255, 255, 255, 0.26), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 50%);
+}
+.tienda .vb-claro::before {
+  background:
+    linear-gradient(135deg, var(--vb-b1) 0%, var(--vb-b2) 42%, transparent 60%, var(--vb-b3) 100%),
+    radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), var(--vb-mouse), transparent 70%);
+}
+.tienda .vb-noche::before {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 55%),
+    radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), var(--vb-mouse), transparent 70%);
+}
+/* Capa 2: borde de luz con destellos en el medio de cada borde */
+.tienda :is(.boton-oro, .boton-lapis, .vb)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.9;
+  mix-blend-mode: normal;
+  background:
+    radial-gradient(48% 2px at var(--mx, 50%) 0, var(--vb-fl), transparent),
+    radial-gradient(22% 2.5px at var(--mx, 50%) 0, #ffffff, transparent),
+    radial-gradient(34% 1.4px at calc(100% - var(--mx, 50%)) 100%, var(--vb-fl2), transparent),
+    radial-gradient(1.4px 42% at 0 50%, var(--vb-fl2), transparent),
+    radial-gradient(1.4px 42% at 100% 50%, var(--vb-fl2), transparent),
+    radial-gradient(32% 12px at var(--mx, 50%) 0, color-mix(in srgb, var(--vb-fl) 30%, transparent), transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vb-fl) 24%, transparent);
+  transition: opacity 200ms var(--curva);
+}
+}
+/* Al pasar el mouse el botón sube apenas; al apretarlo se achica un poco (fuera de las capas,
+   para que valga sobre las transiciones de cada botón) */
+.tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb) {
+  transition-property: transform, translate, scale, filter, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 450ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 300ms, 200ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+  .tienda :is(.boton-oro, .boton-lapis, .vb):hover::after {
+    opacity: 1;
+  }
+}
+.tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):not(:disabled):active {
+  transform: scale(0.96);
+  transition-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):is(:hover, :active) {
+    transform: none;
+  }
+}
+
 /* ---------- Temporadas (Navidad, fechas patrias, etc.) ----------
  * --tm-1/2/3 son los colores de la fecha; los pone Temporada.tsx en la raíz de la tienda. */
 .filete-temporada {

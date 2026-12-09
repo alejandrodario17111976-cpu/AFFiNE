@@ -130,7 +130,7 @@ function Comprar({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2">
-        <div className="flex h-12 shrink-0 items-stretch overflow-hidden rounded-[10px] border border-tinta/20 bg-papel">
+        <div className="vb vb-claro flex h-12 shrink-0 items-stretch overflow-hidden rounded-[10px] border border-tinta/20 bg-papel">
           <button type="button" onClick={() => setCantidad((n) => Math.max(1, n - 1))} disabled={cantidad <= 1} aria-label="Una unidad menos" className={paso}>
             <IconoMenos />
           </button>
@@ -242,7 +242,7 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
             type="button"
             onClick={cerrar}
             aria-label="Cerrar la ficha del producto"
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-xl text-tinta-2 transition-colors hover:bg-crema hover:text-tinta active:bg-tinta/10"
+            className="vb vb-claro flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-xl text-tinta-2 transition-colors hover:bg-crema hover:text-tinta active:bg-tinta/10"
           >
             <IconoCerrar />
           </button>

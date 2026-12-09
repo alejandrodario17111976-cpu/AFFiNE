@@ -64,7 +64,7 @@ function Comprar({ p }: { p: Producto }) {
           <IconoTicket className="text-lg" /> Agregar al ticket
         </motion.button>
       ) : (
-        <div className="flex h-13 items-stretch overflow-hidden rounded-[12px] border border-tinta/25 bg-papel">
+        <div className="vb vb-claro flex h-13 items-stretch overflow-hidden rounded-[12px] border border-tinta/25 bg-papel">
           <button type="button" onClick={() => quitar(p.id)} aria-label={`Quitar una unidad de ${p.nombre}`} className="flex w-12 cursor-pointer items-center justify-center hover:bg-crema active:bg-tinta/10">
             <IconoMenos />
           </button>
@@ -79,7 +79,7 @@ function Comprar({ p }: { p: Producto }) {
       <button
         type="button"
         onClick={() => abrir(p.id)}
-        className="flex h-13 cursor-pointer items-center gap-2 rounded-[12px] border border-tinta/25 px-5 text-[16px] font-medium text-tinta transition-colors duration-150 hover:border-tinta/50 hover:bg-papel/60 active:bg-tinta/10"
+        className="vb vb-claro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] border border-tinta/25 px-5 text-[16px] font-medium text-tinta transition-colors duration-150 hover:border-tinta/50 hover:bg-papel/60 active:bg-tinta/10"
       >
         Ver ficha <IconoFlecha />
       </button>
@@ -336,7 +336,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(-1)}
                 aria-label="Oferta anterior"
-                className="flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-95"
+                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-95"
               >
                 <IconoFlecha className="rotate-180" />
               </button>
@@ -367,7 +367,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(1)}
                 aria-label="Oferta siguiente"
-                className="flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-95"
+                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-95"
               >
                 <IconoFlecha />
               </button>

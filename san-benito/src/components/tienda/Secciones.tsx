@@ -54,7 +54,7 @@ function AficheAmpliado({ afiche, cerrar }: { afiche: Afiche; cerrar: () => void
         type="button"
         onClick={cerrar}
         aria-label="Cerrar afiche"
-        className="absolute top-[max(16px,env(safe-area-inset-top,0px))] right-4 flex size-11 cursor-pointer items-center justify-center rounded-full bg-marfil/10 text-xl text-marfil hover:bg-marfil/20"
+        className="vb vb-noche absolute top-[max(16px,env(safe-area-inset-top,0px))] right-4 flex size-11 cursor-pointer items-center justify-center rounded-full bg-marfil/10 text-xl text-marfil hover:bg-marfil/20"
       >
         <IconoCerrar />
       </button>

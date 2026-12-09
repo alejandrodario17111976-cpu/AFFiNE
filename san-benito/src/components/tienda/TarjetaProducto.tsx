@@ -178,7 +178,7 @@ export function FilaProducto({ producto }: { producto: Producto }) {
             <IconoMas /> Agregar
           </motion.button>
         ) : (
-          <div className="flex h-9 items-stretch overflow-hidden rounded-[9px] border border-oro/50 bg-papel">
+          <div className="vb vb-claro flex h-9 items-stretch overflow-hidden rounded-[9px] border border-oro/50 bg-papel">
             <button
               type="button"
               onClick={() => quitar(producto.id)}
@@ -344,7 +344,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     initial={{ opacity: 0, filter: "blur(2px)" }}
                     animate={{ opacity: 1, filter: "blur(0px)", transition: cambio }}
                     exit={{ opacity: 0, filter: "blur(2px)", transition: cambio }}
-                    className="flex w-full items-stretch overflow-hidden rounded-[10px] border border-oro/50 bg-papel"
+                    className="vb vb-claro flex w-full items-stretch overflow-hidden rounded-[10px] border border-oro/50 bg-papel"
                   >
                     <motion.button
                       type="button"

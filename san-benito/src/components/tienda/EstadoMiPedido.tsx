@@ -80,7 +80,7 @@ export default function EstadoMiPedido() {
             type="button"
             onClick={() => guardarUltimoPedido(listo ? { ...ultimo, estado: "entregado" } : null)}
             aria-label="Ocultar aviso del pedido"
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white"
+            className="vb vb-noche flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white"
           >
             <IconoCerrar />
           </button>

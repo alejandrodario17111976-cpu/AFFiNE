@@ -155,7 +155,7 @@ export default function Portada({
             {secciones.ofertas && ofertas > 0 && (
               <a
                 href="#ofertas"
-                className="flex h-12 items-center gap-3 rounded-[10px] border border-marfil/20 px-5 text-marfil transition-colors duration-150 ease-sb hover:bg-marfil/5"
+                className="vb vb-noche flex h-12 items-center gap-3 rounded-[10px] border border-marfil/20 px-5 text-marfil transition-colors duration-150 ease-sb hover:bg-marfil/5"
               >
                 {textos.botonOfertas}
                 <span className="text-sm text-marfil/60 tabular-nums">{ofertas}</span>

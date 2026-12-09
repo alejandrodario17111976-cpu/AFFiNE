@@ -103,7 +103,7 @@ export default function Gondola({
                 ? `${productos.length} productos`
                 : `${filtrados.length} de ${productos.length} productos`}
             </p>
-            <div className="flex rounded-[10px] border border-tinta/10 bg-papel p-0.5" role="group" aria-label="Cómo ver los productos">
+            <div className="vb vb-claro flex rounded-[10px] border border-tinta/10 bg-papel p-0.5" role="group" aria-label="Cómo ver los productos">
               {(["tarjetas", "lista"] as const).map((v) => (
                 <button
                   key={v}

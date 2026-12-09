@@ -135,7 +135,7 @@ export function VentanaMisDatos({ abierta, cerrar }: { abierta: boolean; cerrar:
                 type="button"
                 onClick={cerrar}
                 aria-label="Cerrar"
-                className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-lg text-marfil/70 hover:bg-white/10"
+                className="vb vb-noche flex size-9 cursor-pointer items-center justify-center rounded-lg text-lg text-marfil/70 hover:bg-white/10"
               >
                 <IconoCerrar />
               </button>

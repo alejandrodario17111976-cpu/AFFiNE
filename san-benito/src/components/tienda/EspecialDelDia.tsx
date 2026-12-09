@@ -66,7 +66,7 @@ function Comprar({ p }: { p: Producto }) {
       <button
         type="button"
         onClick={() => abrir(p.id)}
-        className="flex h-13 cursor-pointer items-center gap-2 rounded-full border border-tinta/25 px-5 text-[16px] font-medium text-tinta transition-colors hover:border-tinta/50 hover:bg-white/40 active:bg-tinta/10"
+        className="vb vb-claro flex h-13 cursor-pointer items-center gap-2 rounded-full border border-tinta/25 px-5 text-[16px] font-medium text-tinta transition-colors hover:border-tinta/50 hover:bg-white/40 active:bg-tinta/10"
       >
         Ver ficha <IconoFlecha />
       </button>
@@ -128,7 +128,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
   const salir = { opacity: 0, x: reducir ? 0 : `${-dir * 30}%`, scale: reducir ? 1 : 0.8, rotate: reducir ? 0 : -dir * 6 };
   const entrar = { opacity: 0, x: reducir ? 0 : `${dir * 30}%`, scale: reducir ? 1 : 0.8, rotate: reducir ? 0 : dir * 6 };
   const flecha =
-    "flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#1F1B16] text-white shadow-[0_14px_28px_-12px_rgba(0,0,0,0.6)] transition-[transform,background-color] duration-150 ease-sb hover:bg-black active:scale-95 md:size-16";
+    "vb flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#1F1B16] text-white shadow-[0_14px_28px_-12px_rgba(0,0,0,0.6)] transition-[transform,background-color] duration-150 ease-sb hover:bg-black active:scale-95 md:size-16";
   // Como la vitrina de ofertas: todo el fondo toma el color del producto que se ve, más claro, y la V
   // ese mismo color más intenso
   const fondo = `color-mix(in oklab, ${color} 34%, #FBF7EE)`;

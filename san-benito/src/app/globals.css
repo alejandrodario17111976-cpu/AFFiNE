@@ -473,8 +473,16 @@ html.cambiando-tema::view-transition-new(root) {
  * Los de oro y lapislázuli lo llevan solos; el resto, con .vb, más .vb-claro sobre papel o
  * .vb-noche sobre fondos oscuros (estos dos ponen el vidrio a los botones sin color propio).
  * Solo en la tienda clásica: la suiza queda lisa. --mx/--my los pone vidrio-botones.ts. */
+/* Color del brillo que recorre el borde siguiendo al mouse (glow border); registrado para que
+   aparezca y se vaya con una transición suave */
+@property --vb-borde-luz {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 @layer components {
 .tienda :is(.boton-oro, .boton-lapis, .vb) {
+  --vb-halo: rgba(190, 212, 255, 0.85);
   --vb-fl: #ffffff;
   --vb-fl2: rgba(255, 255, 255, 0.72);
   --vb-b1: rgba(255, 255, 255, 0.34);
@@ -486,6 +494,7 @@ html.cambiando-tema::view-transition-new(root) {
 }
 /* Sobre papel claro: vidrio blanco con destellos azules (en modo oscuro, azul de noche) */
 .tienda .vb-claro {
+  --vb-halo: color-mix(in oklab, var(--sb-principal) 80%, transparent);
   --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
   --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
   --vb-b1: rgba(255, 255, 255, 0.7);
@@ -503,6 +512,7 @@ html.cambiando-tema::view-transition-new(root) {
     0 0 22px -8px var(--vb-fl2);
 }
 [data-tema="oscuro"] .tienda .vb-claro {
+  --vb-halo: rgba(140, 180, 255, 0.9);
   --vb-fl: color-mix(in oklab, var(--sb-principal) 18%, #ffffff);
   --vb-fl2: rgba(140, 180, 255, 0.85);
   --vb-b1: rgba(150, 185, 255, 0.16);
@@ -521,6 +531,7 @@ html.cambiando-tema::view-transition-new(root) {
    sigue con el vidrio claro, para que la letra oscura se siga leyendo */
 [data-tema="oscuro"] .tienda :is(.tono-fijo, .etiqueta-precio, .ticket-papel) .vb-claro,
 [data-tema="oscuro"] .tienda .vb-claro.tono-fijo {
+  --vb-halo: color-mix(in oklab, var(--sb-principal) 80%, transparent);
   --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
   --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
   --vb-b1: rgba(255, 255, 255, 0.7);
@@ -537,6 +548,7 @@ html.cambiando-tema::view-transition-new(root) {
 }
 /* Sobre fondos oscuros (encabezado, ticket, portada, menú): vidrio azul de noche y destellos blancos */
 .tienda .vb-noche {
+  --vb-halo: rgba(170, 205, 255, 0.95);
   --vb-fl: #ffffff;
   --vb-fl2: rgba(205, 222, 255, 0.95);
   --vb-mouse: rgba(160, 190, 255, 0.26);
@@ -570,36 +582,46 @@ html.cambiando-tema::view-transition-new(root) {
   border-radius: inherit;
   pointer-events: none;
   background:
+    radial-gradient(32% 12px at var(--mx, 50%) 0, color-mix(in srgb, var(--vb-fl) 30%, transparent), transparent),
     radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), rgba(255, 255, 255, 0.26), transparent 70%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 50%);
 }
 .tienda .vb-claro::before {
   background:
+    radial-gradient(32% 12px at var(--mx, 50%) 0, color-mix(in srgb, var(--vb-fl) 30%, transparent), transparent),
     linear-gradient(135deg, var(--vb-b1) 0%, var(--vb-b2) 42%, transparent 60%, var(--vb-b3) 100%),
     radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), var(--vb-mouse), transparent 70%);
 }
 .tienda .vb-noche::before {
   background:
+    radial-gradient(32% 12px at var(--mx, 50%) 0, color-mix(in srgb, var(--vb-fl) 30%, transparent), transparent),
     linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 55%),
     radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), var(--vb-mouse), transparent 70%);
 }
-/* Capa 2: borde de luz con destellos en el medio de cada borde */
+/* Capa 2: el borde. Un anillo de 2px con los destellos en el medio de cada borde y, al pasar el
+   mouse, un brillo que recorre el borde siguiendo al cursor (glow border) */
 .tienda :is(.boton-oro, .boton-lapis, .vb)::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
+  padding: 2px;
   border-radius: inherit;
   pointer-events: none;
   opacity: 1;
   mix-blend-mode: normal;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
   background:
+    radial-gradient(120px circle at var(--mx, 50%) var(--my, 0%), var(--vb-borde-luz), transparent 70%),
     radial-gradient(48% 2px at var(--mx, 50%) 0, var(--vb-fl), transparent),
     radial-gradient(22% 2.5px at var(--mx, 50%) 0, #ffffff, transparent),
     radial-gradient(34% 1.4px at calc(100% - var(--mx, 50%)) 100%, var(--vb-fl2), transparent),
     radial-gradient(1.4px 42% at 0 50%, var(--vb-fl2), transparent),
-    radial-gradient(1.4px 42% at 100% 50%, var(--vb-fl2), transparent),
-    radial-gradient(32% 12px at var(--mx, 50%) 0, color-mix(in srgb, var(--vb-fl) 30%, transparent), transparent);
+    radial-gradient(1.4px 42% at 100% 50%, var(--vb-fl2), transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vb-fl) 38%, transparent);
   transition: opacity 200ms var(--curva);
 }
@@ -607,13 +629,18 @@ html.cambiando-tema::view-transition-new(root) {
 /* Al pasar el mouse el botón sube apenas; al apretarlo se achica un poco (fuera de las capas,
    para que valga sobre las transiciones de cada botón) */
 .tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb) {
-  transition-property: transform, translate, scale, filter, background-color, border-color, color, box-shadow, opacity;
-  transition-duration: 450ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms, 300ms, 200ms;
+  transition-property: transform, translate, scale, filter, background-color, border-color, color, box-shadow, opacity, --vb-borde-luz;
+  transition-duration: 450ms, 420ms, 150ms, 220ms, 150ms, 150ms, 150ms, 300ms, 200ms, 300ms;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 @media (hover: hover) and (pointer: fine) {
   .tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):not(:disabled):hover {
     transform: translateY(-2px);
+    --vb-borde-luz: var(--vb-halo);
+  }
+  /* Glow border: un resplandor suave alrededor del botón */
+  .tienda :is(button, a):is(.boton-lapis, .vb):not(:disabled):hover {
+    filter: drop-shadow(0 0 9px var(--vb-halo));
   }
   .tienda :is(.boton-oro, .boton-lapis, .vb):hover::after {
     opacity: 1;
@@ -630,6 +657,7 @@ html.cambiando-tema::view-transition-new(root) {
 }
 /* Más color y contraste: el oro más rico y el lapislázuli más azul, con el vidrio encima */
 .tienda .boton-oro {
+  --vb-halo: color-mix(in oklab, var(--sb-acento) 80%, #fff3c4);
   filter: saturate(1.25) contrast(1.08);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
@@ -639,13 +667,14 @@ html.cambiando-tema::view-transition-new(root) {
 }
 @media (hover: hover) and (pointer: fine) {
   .tienda .boton-oro:hover {
-    filter: saturate(1.32) contrast(1.1) brightness(1.06);
+    filter: saturate(1.32) contrast(1.1) brightness(1.06) drop-shadow(0 0 10px var(--vb-halo));
   }
 }
 .tienda .boton-oro:active {
   filter: saturate(1.25) contrast(1.08) brightness(0.96);
 }
 .tienda .boton-lapis {
+  --vb-halo: color-mix(in oklab, var(--sb-principal) 55%, #a9c8ff);
   background-color: color-mix(in oklab, var(--sb-principal) 82%, #08183a);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),

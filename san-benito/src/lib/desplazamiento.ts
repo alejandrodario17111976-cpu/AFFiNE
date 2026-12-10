@@ -11,15 +11,14 @@ import { gsap, ScrollTrigger } from "./gsap";
  */
 let lenis: Lenis | null = null;
 
-const altoEncabezado = () =>
-  parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--alto-encabezado")) || 64;
-
 export function iniciarDesplazamiento() {
   if (lenis || typeof window === "undefined") return () => {};
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
   const l = new Lenis({
     lerp: 0.12,
-    anchors: { offset: -altoEncabezado() },
+    // El lugar para el encabezado fijo ya lo da el scroll-margin-top de cada sección (Lenis lo
+    // respeta): sumarle otro corrimiento dejaba la sección 64 px más abajo y le cortaba el final
+    anchors: true,
     allowNestedScroll: true,
     prevent: (nodo) => Boolean(nodo.closest?.("[data-lenis-prevent]")),
   });
@@ -36,10 +35,10 @@ export function iniciarDesplazamiento() {
   };
 }
 
-/** Lleva la página hasta un elemento, dejando lugar para el encabezado fijo. */
+/** Lleva la página hasta un elemento, dejando lugar para el encabezado fijo (su scroll-margin-top). */
 export function irA(elemento: HTMLElement | null) {
   if (!elemento) return;
-  if (lenis) lenis.scrollTo(elemento, { offset: -altoEncabezado() });
+  if (lenis) lenis.scrollTo(elemento);
   else elemento.scrollIntoView({ behavior: "smooth" });
 }
 

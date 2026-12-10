@@ -1242,7 +1242,8 @@ html.cambiando-tema::view-transition-new(root) {
   --bg: #f5d4ba;
   --ink: #5a3216;
   position: relative;
-  height: 100svh;
+  /* Lo que queda debajo del encabezado fijo: al tocar «Helados» se ve entera, precio incluido */
+  height: calc(100svh - var(--alto-encabezado, 64px));
   min-height: 520px;
   overflow: hidden;
   isolation: isolate;
@@ -1304,6 +1305,19 @@ html.cambiando-tema::view-transition-new(root) {
   transform-origin: top left;
   filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(25, 12, 45, 0.22));
 }
+/* Se gira a mano: el gesto de costado es del anillo, el vertical sigue siendo de la página */
+.hl {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hl.hl-arrastrando,
+.hl.hl-arrastrando * {
+  cursor: grabbing;
+}
+/* Los tres sabores, en grande y centrados (el tamaño lo calcula HeladosMundo.tsx) */
 .hl-titulo {
   position: absolute;
   z-index: 3;
@@ -1312,8 +1326,28 @@ html.cambiando-tema::view-transition-new(root) {
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.01em;
+  text-align: center;
   white-space: nowrap;
   color: var(--ink);
+  text-wrap: nowrap;
+  will-change: transform, opacity;
+}
+.hl-medida {
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.hl-bajada {
+  position: absolute;
+  z-index: 200;
+  margin: 0;
+  font-weight: 700;
+  font-size: max(11px, calc(19 * var(--u)));
+  line-height: 1.28;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  white-space: nowrap;
   text-wrap: nowrap;
 }
 .hl-ceja {
@@ -1338,51 +1372,45 @@ html.cambiando-tema::view-transition-new(root) {
 .hl-ceja::after {
   margin-left: calc(-6 * var(--u));
 }
-.hl-sabor {
-  position: absolute;
-  z-index: 200;
-  margin: 0;
-  font-weight: 700;
-  font-size: max(11px, calc(21 * var(--u)));
-  line-height: 1.28;
-  letter-spacing: 0.2em;
-  color: var(--ink);
-  white-space: nowrap;
-  text-wrap: nowrap;
-}
+/* El precio, grande y centrado debajo de los sabores */
 .hl-precio {
   position: absolute;
   z-index: 200;
   margin: 0;
   font-weight: 700;
-  font-size: max(13px, calc(26 * var(--u)));
-  line-height: 1.2;
-  letter-spacing: 0.04em;
+  font-size: max(22px, calc(50 * var(--u)));
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
+  will-change: transform, opacity;
 }
 .hl-comprar {
   position: absolute;
   z-index: 200;
-  width: calc(156 * var(--u));
-  height: calc(50 * var(--u));
-  min-height: 36px;
-  min-width: 112px;
-  border: calc(2 * var(--u)) solid var(--ink);
-  border-radius: calc(8 * var(--u));
+  width: calc(210 * var(--u));
+  height: calc(64 * var(--u));
+  min-height: 44px;
+  min-width: 140px;
+  border: calc(2.5 * var(--u)) solid var(--ink);
+  border-radius: calc(12 * var(--u));
   background: transparent;
   color: var(--ink);
   font-family: inherit;
-  font-weight: 600;
-  font-size: max(9px, calc(14 * var(--u)));
+  font-weight: 700;
+  font-size: max(13px, calc(18 * var(--u)));
   letter-spacing: 0.2em;
   cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, scale 0.15s ease;
 }
 .hl-comprar:hover:not(:disabled),
 .hl-comprar:focus-visible {
   background: var(--ink);
   color: var(--bg);
+}
+.hl-comprar:active:not(:disabled) {
+  scale: 0.97;
 }
 .hl-comprar:disabled {
   opacity: 0.55;
@@ -1409,7 +1437,7 @@ html.cambiando-tema::view-transition-new(root) {
 .hl-nav {
   position: absolute;
   z-index: 260;
-  top: calc(var(--alto-encabezado, 64px) + 26 * var(--u));
+  top: calc(26 * var(--u));
   width: calc(60 * var(--u));
   height: calc(60 * var(--u));
   min-width: 44px;
@@ -1455,29 +1483,32 @@ html.cambiando-tema::view-transition-new(root) {
 .hl-retrato .hl-ceja::after {
   width: calc(40 * var(--u));
 }
-.hl-retrato :is(.hl-sabor, .hl-precio) {
+.hl-retrato .hl-bajada {
   right: 0;
   text-align: center;
+  font-size: max(11px, calc(13 * var(--u)));
 }
-.hl-retrato .hl-sabor {
-  font-size: max(11px, calc(17 * var(--u)));
+/* En el celu, «BALDE DE 3 SABORES» va en un renglón */
+.hl-retrato .hl-bajada br {
+  display: none;
 }
 .hl-retrato .hl-precio {
-  font-size: max(13px, calc(22 * var(--u)));
+  font-size: max(22px, calc(34 * var(--u)));
 }
 .hl-retrato .hl-comprar {
   left: 50% !important;
-  width: calc(140 * var(--u));
-  height: calc(46 * var(--u));
-  font-size: max(9px, calc(13 * var(--u)));
+  width: calc(184 * var(--u));
+  height: calc(56 * var(--u));
+  font-size: max(13px, calc(16 * var(--u)));
   translate: -50% 0;
 }
-.hl-retrato .hl-titulo {
-  left: 50% !important;
-  translate: -50% 0;
+.hl-retrato .hl-nota {
+  width: calc(350 * var(--u));
+  white-space: normal;
+  text-align: center;
 }
 .hl-retrato .hl-nav {
-  top: calc(var(--alto-encabezado, 64px) + 18 * var(--u));
+  top: calc(18 * var(--u));
   width: calc(48 * var(--u));
   height: calc(48 * var(--u));
   border-radius: calc(12 * var(--u));

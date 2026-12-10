@@ -12,6 +12,7 @@ import { precargarSonidos } from "@/lib/sonidos";
 import Escena3D from "@/components/escena/Escena3D";
 import EspecialDelDia from "./EspecialDelDia";
 import VitrinaBebidas from "./VitrinaBebidas";
+import HeladosMundo, { baldesDeHelado } from "./HeladosMundo";
 import { pasillosConLlegada } from "@/lib/dias";
 import { CarritoProvider, type ServicioPedidos } from "./carrito";
 import { CapaEfectos } from "./Efectos";
@@ -124,12 +125,14 @@ export default function Tienda({
   const hayOfertas = secciones.ofertas && productosDeVitrina("ofertas", productos).length > 0;
   const hayAfiches = secciones.afiches && afiches.length > 0;
   const hayBebidas = productosDeVitrina("bebidas", productos).length >= 3;
+  const hayHelados = baldesDeHelado(productos).length >= 2;
   const hayContacto = negocio.sucursales.length > 0 || Boolean(negocio.telefono || negocio.whatsapp || negocio.instagram || negocio.facebook || negocio.tiktok || negocio.email);
   const enlaces: Enlace[] = [
     ...especiales.slice(0, 1).map((c) => ({ href: "#especial-del-dia", texto: c.nombre })),
     { href: "#productos", texto: textos.productosTitulo },
     ...(hayOfertas ? [{ href: "#ofertas", texto: textos.ofertasTitulo }] : []),
     ...(hayBebidas ? [{ href: "#bebidas", texto: "Bebidas" }] : []),
+    ...(hayHelados ? [{ href: "#helados", texto: "Helados" }] : []),
     ...(hayAfiches ? [{ href: "#afiches", texto: "Afiches" }] : []),
     ...(secciones.pasillos ? [{ href: "#pasillos", texto: textos.pasillosTitulo }] : []),
     ...(secciones.comoComprar && textos.pasos.length ? [{ href: "#como-comprar", texto: textos.comoComprarTitulo }] : []),
@@ -227,6 +230,7 @@ export default function Tienda({
               <Gondola tienda={tienda} filtro={filtro} setFiltro={setFiltro} />
               {secciones.ofertas && <Ofertas tienda={tienda} />}
               {hayBebidas && <VitrinaBebidas tienda={tienda} />}
+              {hayHelados && <HeladosMundo tienda={tienda} />}
               <Marquesina palabras={pasillosConProductos} />
               {secciones.afiches && <Afiches tienda={tienda} />}
               {secciones.pasillos && <Pasillos tienda={tienda} irAPasillo={irAPasillo} />}

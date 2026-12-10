@@ -175,6 +175,14 @@ export const IconoCheck = (p: P) => (
 
 /* Íconos de las secciones (accesos directos del menú) */
 
+export const IconoHelado = (p: P) => (
+  <Base {...p}>
+    <path d="M7.5 10a4.5 4.5 0 0 1 9 0" />
+    <path d="M6.5 10h11L12 22z" />
+    <path d="M9 14l5 4M10.5 11.5l4.5 3.5" />
+  </Base>
+);
+
 export const IconoHoja = (p: P) => (
   <Base {...p}>
     <path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z" />

@@ -8,6 +8,10 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/jost";
 import "@fontsource/courier-prime/400.css";
 import "@fontsource/courier-prime/700.css";
+// Sección de helados (Mundo Helado): título y etiquetas
+import "@fontsource/dela-gothic-one/400.css";
+import "@fontsource/archivo/600.css";
+import "@fontsource/archivo/700.css";
 import "./globals.css";
 import { getTienda } from "@/lib/tienda";
 import { SCRIPT_TEMA } from "@/lib/tema-script";

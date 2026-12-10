@@ -1233,3 +1233,267 @@ html.cambiando-tema::view-transition-new(root) {
   background:
     radial-gradient(70% 80% at 66% 46%, var(--bebida) 0%, color-mix(in oklab, var(--bebida) 45%, #0b0b0e) 52%, #070708 100%);
 }
+
+/* ---------- Helados Mundo Helado (bandeja giratoria de mármol) ----------
+ * Prompt «Gelato Lab». Todas las medidas en unidades de diseño: calc(N * var(--u)); --u lo pone
+ * HeladosMundo.tsx según el tamaño de la sección (marco de 1440 × 900, o 390 de ancho en celu). */
+.hl {
+  --u: 1px;
+  --bg: #f5d4ba;
+  --ink: #5a3216;
+  position: relative;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.hl.hl-listo {
+  opacity: 1;
+}
+.hl-ondas {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 C 15 4, 30 4, 45 14 S 75 24, 90 14 S 112 6, 120 14' fill='none' stroke='rgba(30,20,50,0.16)' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-size: calc(120 * var(--u)) calc(28 * var(--u));
+}
+.hl-escena {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.hl-anillo,
+.hl-anillo-sombra,
+.hl-bowl,
+.hl-bowl-sombra,
+.hl-prop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform-origin: center;
+  will-change: transform;
+}
+.hl-anillo-sombra {
+  z-index: 1;
+  border-radius: 50%;
+}
+.hl-anillo {
+  z-index: 2;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+}
+.hl-bowl {
+  max-width: none;
+  user-select: none;
+}
+.hl-bowl-sombra {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(25, 12, 45, 0.3) 0%, rgba(25, 12, 45, 0.14) 48%, transparent 70%);
+}
+.hl-prop {
+  z-index: 150;
+  background-repeat: no-repeat;
+  transform-origin: top left;
+  filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(25, 12, 45, 0.22));
+}
+.hl-titulo {
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+  font-family: "Dela Gothic One", "Archivo", system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+  text-wrap: nowrap;
+}
+.hl-ceja {
+  position: absolute;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  font-weight: 600;
+  font-size: max(9px, calc(15 * var(--u)));
+  letter-spacing: 0.42em;
+  color: var(--ink);
+}
+.hl-ceja::before,
+.hl-ceja::after {
+  content: "";
+  width: calc(64 * var(--u));
+  height: calc(1.5 * var(--u));
+  min-height: 1px;
+  background: currentColor;
+}
+.hl-ceja::after {
+  margin-left: calc(-6 * var(--u));
+}
+.hl-sabor {
+  position: absolute;
+  z-index: 200;
+  margin: 0;
+  font-weight: 700;
+  font-size: max(11px, calc(21 * var(--u)));
+  line-height: 1.28;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+.hl-precio {
+  position: absolute;
+  z-index: 200;
+  margin: 0;
+  font-weight: 700;
+  font-size: max(13px, calc(26 * var(--u)));
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.hl-comprar {
+  position: absolute;
+  z-index: 200;
+  width: calc(156 * var(--u));
+  height: calc(50 * var(--u));
+  min-height: 36px;
+  min-width: 112px;
+  border: calc(2 * var(--u)) solid var(--ink);
+  border-radius: calc(8 * var(--u));
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: max(9px, calc(14 * var(--u)));
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.hl-comprar:hover:not(:disabled),
+.hl-comprar:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+.hl-comprar:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.hl-nota {
+  position: absolute;
+  z-index: 200;
+  margin: 0;
+  transform: translate(-50%, -100%);
+  font-size: max(10px, calc(12 * var(--u)));
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0.72;
+}
+.hl-vineta {
+  position: absolute;
+  inset: 0;
+  z-index: 250;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(20, 10, 40, 0.22) 100%);
+}
+.hl-nav {
+  position: absolute;
+  z-index: 260;
+  top: calc(var(--alto-encabezado, 64px) + 26 * var(--u));
+  width: calc(60 * var(--u));
+  height: calc(60 * var(--u));
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border: calc(1.5 * var(--u)) solid color-mix(in srgb, #fff 55%, transparent);
+  border-radius: calc(14 * var(--u));
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+.hl-nav:hover,
+.hl-nav:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+}
+.hl-nav svg {
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  min-width: 18px;
+  min-height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hl-nav-ant {
+  left: calc(40 * var(--u));
+}
+.hl-nav-sig {
+  right: calc(40 * var(--u));
+}
+/* Celu: columna centrada */
+.hl-retrato .hl-ceja {
+  right: 0;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  font-size: max(9px, calc(12 * var(--u)));
+}
+.hl-retrato .hl-ceja::before,
+.hl-retrato .hl-ceja::after {
+  width: calc(40 * var(--u));
+}
+.hl-retrato :is(.hl-sabor, .hl-precio) {
+  right: 0;
+  text-align: center;
+}
+.hl-retrato .hl-sabor {
+  font-size: max(11px, calc(17 * var(--u)));
+}
+.hl-retrato .hl-precio {
+  font-size: max(13px, calc(22 * var(--u)));
+}
+.hl-retrato .hl-comprar {
+  left: 50% !important;
+  width: calc(140 * var(--u));
+  height: calc(46 * var(--u));
+  font-size: max(9px, calc(13 * var(--u)));
+  translate: -50% 0;
+}
+.hl-retrato .hl-titulo {
+  left: 50% !important;
+  translate: -50% 0;
+}
+.hl-retrato .hl-nav {
+  top: calc(var(--alto-encabezado, 64px) + 18 * var(--u));
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border-radius: calc(12 * var(--u));
+}
+.hl-retrato .hl-nav svg {
+  width: calc(21 * var(--u));
+  height: calc(21 * var(--u));
+}
+.hl-retrato .hl-nav-ant {
+  left: calc(18 * var(--u));
+}
+.hl-retrato .hl-nav-sig {
+  right: calc(18 * var(--u));
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl {
+    transition: none;
+  }
+}

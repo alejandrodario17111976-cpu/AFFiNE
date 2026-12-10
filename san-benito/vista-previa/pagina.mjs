@@ -26,6 +26,9 @@ export function urlFuentes(apariencia) {
     GOOGLE[apariencia?.fuenteTitulos] ?? GOOGLE.cormorant,
     GOOGLE[apariencia?.fuenteTexto] ?? GOOGLE.jost,
     "Courier+Prime:wght@400;700",
+    // Sección de helados (Mundo Helado): título y etiquetas
+    "Dela+Gothic+One",
+    "Archivo:wght@500;600;700",
   ];
   return `https://fonts.googleapis.com/css2?${familias.map((f) => `family=${f}`).join("&")}&display=swap`;
 }

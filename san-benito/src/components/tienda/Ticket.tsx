@@ -650,7 +650,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                 <div
                   role="radiogroup"
                   aria-labelledby="como-pagas"
-                  className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_82%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto overflow-y-hidden px-4 pb-1 [mask-image:linear-gradient(to_right,black_82%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
                   {metodos.map((m) => (
                     <button

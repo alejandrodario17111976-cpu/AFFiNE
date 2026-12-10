@@ -169,7 +169,7 @@ export default function Pasillos({ tienda, irAPasillo }: { tienda: Tienda; irAPa
                 <button
                   type="button"
                   onClick={() => irAPasillo(categoria.id)}
-                  className={`flex h-12 cursor-pointer items-center gap-2 self-start rounded-[10px] px-6 font-medium transition-colors duration-150 ease-sb ${e.boton}`}
+                  className={`flex h-12 cursor-pointer items-center gap-2 self-start rounded-[10px] px-6 font-medium whitespace-nowrap transition-colors duration-150 ease-sb ${e.boton}`}
                 >
                   Ver productos <IconoFlecha />
                 </button>

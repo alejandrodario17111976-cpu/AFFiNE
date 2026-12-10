@@ -359,7 +359,7 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
               {relacionados.length > 0 && pasillo && (
                 <section className="border-t border-tinta/10 px-6 pt-6 pb-[max(32px,env(safe-area-inset-bottom,0px))] md:px-8">
                   <h3 className="mb-4 font-titulo text-2xl font-semibold">Más de {pasillo.nombre}</h3>
-                  <ul className="-mx-6 flex snap-x scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
+                  <ul className="-mx-6 flex snap-x scroll-px-6 gap-4 overflow-x-auto overflow-y-hidden px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
                     {relacionados.map((p) => (
                       <li key={p.id} className="w-36 shrink-0 snap-start md:w-auto">
                         <button

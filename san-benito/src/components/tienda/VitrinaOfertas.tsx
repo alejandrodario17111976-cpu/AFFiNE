@@ -340,7 +340,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
               >
                 <IconoFlecha className="rotate-180" />
               </button>
-              <div className="min-w-0 flex-1 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <div className="mx-auto flex w-max gap-2 px-1">
                 {ofertas.map((p, k) => (
                   <button

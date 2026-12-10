@@ -161,7 +161,7 @@ export default function Encabezado({
         <a href="#inicio" className="min-w-0 truncate font-titulo text-[26px] leading-none tracking-[0.01em] whitespace-nowrap">
           {negocio.nombre}
         </a>
-        <nav aria-label="Secciones" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Secciones" className="hidden items-center gap-1 whitespace-nowrap xl:flex">
           {enlaces.map((e) =>
             e.href === "#pasillos" && pasillos?.length && alElegirPasillo ? (
               <MenuPasillos key={e.href} href={e.href} texto={e.texto} pasillos={pasillos} alElegir={alElegirPasillo} />

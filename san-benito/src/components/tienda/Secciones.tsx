@@ -78,7 +78,7 @@ export function Afiches({ tienda }: { tienda: Tienda }) {
           <AdornoTitulo />
         </div>
         {textos.afichesTexto && <p className="mt-4 max-w-[36rem] text-lg leading-relaxed text-marfil/75">{textos.afichesTexto}</p>}
-        <ul className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
+        <ul className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
           {afiches.map((a) => (
             <li key={a.imagen} className="w-[68vw] shrink-0 snap-center md:w-auto">
               <motion.button

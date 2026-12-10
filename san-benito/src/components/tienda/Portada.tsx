@@ -13,6 +13,7 @@ import { Contador } from "./Detalles";
 import { AvisosPortada } from "./Avisos";
 import Vidrio from "./Vidrio";
 import { BordeDibujo, TextoRueda } from "./Rueda";
+import TiraConFlechas from "./TiraConFlechas";
 
 /** true en celulares (menos de 768 px de ancho). En el servidor arranca en false. */
 function useAngosto() {
@@ -176,8 +177,9 @@ export default function Portada({
 
       {conProductos.length > 0 && (
         <nav aria-label="Pasillos" className="relative z-20 mb-[clamp(28px,5vw,64px)] border-t border-marfil/10">
-          <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-4 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_88%,transparent)] md:px-8">
-            <span className="mr-4 shrink-0 text-sm text-marfil/50">Pasillos</span>
+          <div className="mx-auto flex max-w-[1440px] items-center gap-2 px-4 py-4 md:px-8">
+            <span className="mr-2 shrink-0 text-sm text-marfil/50">Pasillos</span>
+            <TiraConFlechas className="flex-1" claseTira="flex items-center gap-1" tono="noche">
             {conProductos.map((c) => (
               <button
                 key={c.id}
@@ -189,6 +191,7 @@ export default function Portada({
                 <BordeDibujo radio={8} />
               </button>
             ))}
+            </TiraConFlechas>
           </div>
         </nav>
       )}

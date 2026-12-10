@@ -699,11 +699,14 @@ html.cambiando-tema::view-transition-new(root) {
 /* ---------- Cortes de línea parejos ----------
  * Títulos, etiquetas y botones con text-wrap: balance (las líneas quedan del mismo largo);
  * los párrafos con pretty (sin palabras sueltas al final). */
-.tienda :is(h1, h2, h3, h4, h5, h6, button, label, figcaption, li, dt, dd, [class*="font-titulo"]) {
-  text-wrap: balance;
-}
-.tienda p {
-  text-wrap: pretty;
+@layer base {
+  /* En la capa base: así lo que dice "no partir la línea" (whitespace-nowrap, truncate) sigue valiendo */
+  .tienda :is(h1, h2, h3, h4, h5, h6, button, label, figcaption, li, dt, dd, [class*="font-titulo"]) {
+    text-wrap: balance;
+  }
+  .tienda p {
+    text-wrap: pretty;
+  }
 }
 
 /* ---------- Cortina en los textos (estilo SantaWeb) ----------

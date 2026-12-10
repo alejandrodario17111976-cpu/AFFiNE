@@ -271,7 +271,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
         </div>
 
         {/* Todos, para ir directo */}
-        <div className="mt-8 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="mt-8 overflow-x-auto overflow-y-hidden pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <ul className="mx-auto flex w-max gap-2 p-1">
             {items.map((p, i) => (
               <li key={p.id}>

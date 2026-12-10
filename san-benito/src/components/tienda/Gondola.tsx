@@ -10,6 +10,7 @@ import Buscador from "./Buscador";
 import { coincide, plano } from "@/lib/sugerencias";
 import Vidrio from "./Vidrio";
 import { BordeDibujo, TextoRueda } from "./Rueda";
+import TiraConFlechas from "./TiraConFlechas";
 import { irA } from "@/lib/desplazamiento";
 import { AdornoTitulo } from "./Temporada";
 
@@ -135,7 +136,13 @@ export default function Gondola({
 
       <Vidrio claro radio={0} escala={-50} borde={0.4} className="sticky top-[var(--alto-encabezado)] z-30 mt-8 border-y border-tinta/8 [--vidrio-opacidad:72%]">
         <div className="relative z-[1] mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-2 md:flex-row md:items-center md:gap-6 md:px-8">
-          <div className="-mx-1 flex flex-1 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Pasillos">
+          <TiraConFlechas
+            className="flex-1"
+            claseTira="-mx-1 flex"
+            role="tablist"
+            aria-label="Pasillos"
+            alMoverConTeclado={(boton) => boton.click()}
+          >
             {pestañas.map((c) => {
               const activo = filtro === c.id;
               const n = c.id === "todas" ? productos.length : (cuenta.get(c.id) ?? 0);
@@ -145,6 +152,7 @@ export default function Gondola({
                   type="button"
                   role="tab"
                   aria-selected={activo}
+                  tabIndex={activo ? 0 : -1}
                   onClick={() => {
                     if (!activo) sonar("pestana");
                     setFiltro(c.id);
@@ -166,7 +174,7 @@ export default function Gondola({
                 </button>
               );
             })}
-          </div>
+          </TiraConFlechas>
           <Buscador
             valor={busqueda}
             cambiar={setBusqueda}

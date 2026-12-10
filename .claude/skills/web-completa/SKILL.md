@@ -78,6 +78,13 @@ coherencia e identidad propia**, no "que parezca hecho por un humano" ni engaña
 - Sí: personalidad y criterio, jerarquía tipográfica natural, espacios bien distribuidos, colores
   coherentes, textos claros, específicos y humanos, navegación intuitiva, detalles con sentido,
   experiencia profesional.
+- **Escala de espaciado de 8 px** (lo pidió dos veces): márgenes, rellenos y separaciones en
+  múltiplos de 8 (4 solo como medio paso), también en las secciones con medidas propias (ahí, en
+  sus unidades de diseño). Radio interno = radio externo − relleno; `text-wrap: balance` en títulos.
+- **En el celular el movimiento tiene que ser suave**: nada de saltos al soltar un arrastre (seguir
+  con la velocidad del dedo y frenar con un resorte), giros automáticos más lentos que en la
+  computadora y nada que repinte la pantalla entera en cada cuadro (cambios de color con capas
+  que se funden por opacidad).
 
 Cómo aplicarlo: auditá primero con capturas (celular y computadora, claro y oscuro), anotá cada
 problema con la regla que rompe y su arreglo, corregí solo eso y dejá marcado el punto anterior

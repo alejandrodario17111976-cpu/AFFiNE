@@ -118,8 +118,16 @@ export function Marquesina({ palabras }: { palabras: string[] }) {
       ponerX(x);
       inclinar(gsap.utils.clamp(-8, 8, -velocidad / 300));
     };
-    gsap.ticker.add(tic);
+    // Solo se mueve mientras se ve: fuera de pantalla no tiene sentido recalcular la página en cada cuadro
+    let andando = false;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !andando) gsap.ticker.add(tic);
+      else if (!e.isIntersecting && andando) gsap.ticker.remove(tic);
+      andando = e.isIntersecting;
+    });
+    io.observe(el);
     return () => {
+      io.disconnect();
       gsap.ticker.remove(tic);
       st.kill();
       ro.disconnect();

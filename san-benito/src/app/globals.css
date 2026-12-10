@@ -1256,13 +1256,18 @@ html.cambiando-tema::view-transition-new(root) {
 .hl.hl-listo {
   opacity: 1;
 }
-.hl-ondas {
+/* Fondo en dos capas (este balde y el siguiente) con las ondas incluidas: el cambio de color es
+   un fundido por opacidad de la capa de arriba, que no obliga a repintar la pantalla en el celu */
+.hl-fondo {
   position: absolute;
   inset: 0;
-  opacity: 0.5;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 C 15 4, 30 4, 45 14 S 75 24, 90 14 S 112 6, 120 14' fill='none' stroke='rgba(30,20,50,0.16)' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 C 15 4, 30 4, 45 14 S 75 24, 90 14 S 112 6, 120 14' fill='none' stroke='rgba(30,20,50,0.08)' stroke-width='1.1'/%3E%3C/svg%3E");
   background-size: calc(120 * var(--u)) calc(28 * var(--u));
+}
+.hl-fondo-sig {
+  opacity: 0;
+  will-change: opacity;
 }
 .hl-escena {
   position: absolute;
@@ -1303,10 +1308,12 @@ html.cambiando-tema::view-transition-new(root) {
   z-index: 150;
   background-repeat: no-repeat;
   transform-origin: top left;
-  filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(25, 12, 45, 0.22));
+  filter: drop-shadow(0 calc(8 * var(--u)) calc(8 * var(--u)) rgba(25, 12, 45, 0.22));
 }
-/* Se gira a mano: el gesto de costado es del anillo, el vertical sigue siendo de la página */
+/* Se gira a mano: el gesto de costado es del anillo, el vertical sigue siendo de la página.
+   contain: lo que cambia adentro (los sabores) no hace recalcular el resto de la página */
 .hl {
+  contain: layout paint;
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
@@ -1344,7 +1351,8 @@ html.cambiando-tema::view-transition-new(root) {
   margin: 0;
   font-weight: 700;
   font-size: max(11px, calc(19 * var(--u)));
-  line-height: 1.28;
+  line-height: calc(24 * var(--u));
+  transition: color 0.4s ease;
   letter-spacing: 0.2em;
   color: var(--ink);
   white-space: nowrap;
@@ -1355,11 +1363,14 @@ html.cambiando-tema::view-transition-new(root) {
   z-index: 200;
   display: flex;
   align-items: center;
-  gap: calc(18 * var(--u));
+  gap: calc(16 * var(--u));
+  height: calc(16 * var(--u));
   font-weight: 600;
   font-size: max(9px, calc(15 * var(--u)));
+  line-height: 1;
   letter-spacing: 0.42em;
   color: var(--ink);
+  transition: color 0.4s ease;
 }
 .hl-ceja::before,
 .hl-ceja::after {
@@ -1369,8 +1380,9 @@ html.cambiando-tema::view-transition-new(root) {
   min-height: 1px;
   background: currentColor;
 }
+/* La última letra arrastra su espacio de tracking: se lo descuenta para que el aire quede parejo */
 .hl-ceja::after {
-  margin-left: calc(-6 * var(--u));
+  margin-left: -0.42em;
 }
 /* El precio, grande y centrado debajo de los sabores */
 .hl-precio {
@@ -1378,7 +1390,7 @@ html.cambiando-tema::view-transition-new(root) {
   z-index: 200;
   margin: 0;
   font-weight: 700;
-  font-size: max(22px, calc(50 * var(--u)));
+  font-size: max(22px, calc(48 * var(--u)));
   line-height: 1;
   letter-spacing: 0.01em;
   text-align: center;
@@ -1393,8 +1405,8 @@ html.cambiando-tema::view-transition-new(root) {
   height: calc(64 * var(--u));
   min-height: 44px;
   min-width: 140px;
-  border: calc(2.5 * var(--u)) solid var(--ink);
-  border-radius: calc(12 * var(--u));
+  border: calc(2 * var(--u)) solid var(--ink);
+  border-radius: calc(16 * var(--u));
   background: transparent;
   color: var(--ink);
   font-family: inherit;
@@ -1402,7 +1414,7 @@ html.cambiando-tema::view-transition-new(root) {
   font-size: max(13px, calc(18 * var(--u)));
   letter-spacing: 0.2em;
   cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease, scale 0.15s ease;
+  transition: background-color 0.25s ease, color 0.4s ease, border-color 0.4s ease, scale 0.15s ease;
 }
 .hl-comprar:hover:not(:disabled),
 .hl-comprar:focus-visible {
@@ -1420,8 +1432,10 @@ html.cambiando-tema::view-transition-new(root) {
   position: absolute;
   z-index: 200;
   margin: 0;
-  transform: translate(-50%, -100%);
+  transform: translateX(-50%);
   font-size: max(10px, calc(12 * var(--u)));
+  line-height: calc(16 * var(--u));
+  transition: color 0.4s ease;
   letter-spacing: 0.06em;
   white-space: nowrap;
   color: var(--ink);
@@ -1437,15 +1451,15 @@ html.cambiando-tema::view-transition-new(root) {
 .hl-nav {
   position: absolute;
   z-index: 260;
-  top: calc(26 * var(--u));
-  width: calc(60 * var(--u));
-  height: calc(60 * var(--u));
+  top: calc(24 * var(--u));
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
   min-width: 44px;
   min-height: 44px;
   display: grid;
   place-items: center;
   border: calc(1.5 * var(--u)) solid color-mix(in srgb, #fff 55%, transparent);
-  border-radius: calc(14 * var(--u));
+  border-radius: calc(16 * var(--u));
   background: transparent;
   color: #fff;
   cursor: pointer;
@@ -1476,7 +1490,7 @@ html.cambiando-tema::view-transition-new(root) {
 .hl-retrato .hl-ceja {
   right: 0;
   justify-content: center;
-  gap: calc(12 * var(--u));
+  gap: calc(16 * var(--u));
   font-size: max(9px, calc(12 * var(--u)));
 }
 .hl-retrato .hl-ceja::before,
@@ -1487,13 +1501,15 @@ html.cambiando-tema::view-transition-new(root) {
   right: 0;
   text-align: center;
   font-size: max(11px, calc(13 * var(--u)));
+  line-height: calc(16 * var(--u));
 }
 /* En el celu, «BALDE DE 3 SABORES» va en un renglón */
 .hl-retrato .hl-bajada br {
   display: none;
 }
 .hl-retrato .hl-precio {
-  font-size: max(22px, calc(34 * var(--u)));
+  font-size: max(20px, calc(32 * var(--u)));
+  line-height: calc(40 * var(--u));
 }
 .hl-retrato .hl-comprar {
   left: 50% !important;
@@ -1503,25 +1519,25 @@ html.cambiando-tema::view-transition-new(root) {
   translate: -50% 0;
 }
 .hl-retrato .hl-nota {
-  width: calc(350 * var(--u));
+  width: calc(358 * var(--u));
   white-space: normal;
   text-align: center;
 }
 .hl-retrato .hl-nav {
-  top: calc(18 * var(--u));
+  top: calc(16 * var(--u));
   width: calc(48 * var(--u));
   height: calc(48 * var(--u));
-  border-radius: calc(12 * var(--u));
+  border-radius: calc(16 * var(--u));
 }
 .hl-retrato .hl-nav svg {
-  width: calc(21 * var(--u));
-  height: calc(21 * var(--u));
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
 }
 .hl-retrato .hl-nav-ant {
-  left: calc(18 * var(--u));
+  left: calc(16 * var(--u));
 }
 .hl-retrato .hl-nav-sig {
-  right: calc(18 * var(--u));
+  right: calc(16 * var(--u));
 }
 @media (prefers-reduced-motion: reduce) {
   .hl {

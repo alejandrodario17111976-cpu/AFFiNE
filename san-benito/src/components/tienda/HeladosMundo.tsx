@@ -73,11 +73,6 @@ function curva(x1: number, y1: number, x2: number, y2: number) {
   };
 }
 const suave = curva(0.42, 0, 0.58, 1);
-/** Al soltar el anillo: frena suave (ease-out). */
-const frenar = curva(0.16, 1, 0.3, 1);
-
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const mezclar = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
 
 /** Formas de cortar los tres sabores en renglones (la barra va al final de cada renglón). */
 function cortes([a, b, c]: readonly string[]): string[][] {
@@ -108,6 +103,8 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
   const precioEl = useRef<HTMLParagraphElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
   const nota = useRef<HTMLParagraphElement>(null);
+  const fondo = useRef<HTMLDivElement>(null);
+  const fondoSig = useRef<HTMLDivElement>(null);
   /** El balde que se ve al frente (el que agrega el botón). */
   const actual = useRef(0);
   /** Pedido de las flechas: −1 o +1 (lo toma el bucle). */
@@ -118,18 +115,22 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
     const esc = escena.current;
     if (!sec || !esc || N < 2) return;
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const HOLD = quieto ? 3000 : 1400;
-    const TURN = quieto ? 1 : 500;
+    // En el celu (pantalla táctil) el giro solo es más lento y con más pausa: en una pantalla chica
+    // el mismo giro recorre mucho más en proporción y se siente brusco
+    const tactil = window.matchMedia("(pointer: coarse)").matches;
+    const HOLD = quieto ? 3000 : tactil ? 2200 : 1400;
+    const TURN = quieto ? 1 : tactil ? 950 : 500;
     /** Después de mover a mano, espera un poco más antes de seguir solo. */
     const PAUSA = 3500;
-    const colores = baldes.map((b) => ({ bg: rgb(b.bg), ink: rgb(b.ink) }));
 
     // Geometría (unidades de diseño)
     let u = 1, sw = 1440, sh = 900, R = 430, big = 470, small = 292, cx = 720, cy = -12, D = 974;
     let retrato = false;
     /** Sabores en grande: renglones, tamaño de letra (u) y alto de cada balde, según el lugar. */
     let tipo: { lineas: string[]; f: number }[] = [];
-    let tituloX = 190, tituloY = 660, tituloW = 1062, precioGap = 12;
+    let tituloX = 184, tituloY = 664, tituloW = 1072;
+    /** Separación sabores → precio (unidades; todo el espaciado va en múltiplos de 8). */
+    const PRECIO_GAP = 8;
 
     const posicionar = (el: HTMLElement | null, x: number, y: number) => {
       if (!el) return;
@@ -154,7 +155,7 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
       const formas = baldes.map((b) =>
         cortes(b.sabores).map((lineas) => {
           const w = Math.max(...lineas.map(ancho100));
-          return { lineas, f: Math.min((100 * ancho) / w, alto / (lineas.length * 1.04), maximo) };
+          return { lineas, f: Math.min((100 * ancho) / w, alto / lineas.length, maximo) };
         }),
       );
       const mejores = formas.map((fs) => Math.max(...fs.map((x) => x.f)));
@@ -198,42 +199,43 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
       esc.style.width = `${sw * u}px`;
       esc.style.height = `${sh * u}px`;
 
+      // Todo el espaciado en múltiplos de 8 (en unidades de diseño)
       let bowlY: number;
+      let notaY: number;
       if (!retrato) {
         bowlY = 418;
-        // Columna de la izquierda: marca, «balde de 3 sabores» y el botón grande
-        posicionar(ceja.current, 158, 440);
-        posicionar(bajada.current, 190, 482);
-        posicionar(boton.current, 190, 552);
-        // Abajo, centrados: los sabores en grande y el precio
-        tituloX = 190;
-        tituloY = 662;
-        tituloW = 1062;
-        precioGap = 10;
-        tipo = medirSabores(tituloW, 118, 100);
-        posicionar(nota.current, 720, 886);
+        // Columna de la izquierda: marca (16 de alto), 24, «balde de 3 sabores» (2 × 24), 24, botón (64)
+        posicionar(ceja.current, 160, 440);
+        posicionar(bajada.current, 192, 480);
+        posicionar(boton.current, 192, 552);
+        // Abajo, centrados: 16 debajo del bowl los sabores en grande (hasta 112), 8 y el precio
+        tituloX = 184;
+        tituloW = 1072;
+        tituloY = bowlY + big / 2 + 16;
+        tipo = medirSabores(tituloW, 112, 100);
+        notaY = 864;
       } else {
-        // Bowl, marca, botón, sabores y precio apilados entre las flechas de arriba y las cucharas
-        // (la sección mide lo que queda debajo del encabezado, así se ve entera al llegar)
-        const arriba = 82;
-        // Debajo del bowl: aire, marca, «balde de 3 sabores», botón, sabores (hasta 104), precio y nota
-        const debajo = 22 + 122 + 104 + 8 + 36 + 22;
-        const avail = sh - 40 - arriba;
-        big = Math.max(190, Math.min(262, avail - debajo));
+        // Bowl, marca, botón, sabores y precio apilados debajo de las flechas (16 + 48 + 16)
+        const arriba = 80;
+        // Debajo del bowl: 24 aire, marca 16, 8, bajada 16, 16, botón 56, 24, sabores hasta 104,
+        // 8, precio 40, 16, nota 16 y 16 de margen
+        const debajo = 24 + 16 + 8 + 16 + 16 + 56 + 24 + 104 + 8 + 40 + 16 + 16 + 16;
+        const avail = sh - arriba;
+        big = Math.max(184, Math.min(264, avail - debajo));
         R = (222 * big) / 262;
         small = (158 * big) / 262;
         bowlY = arriba + Math.max(0, (avail - big - debajo) * 0.45) + big / 2;
-        const copyTop = bowlY + big / 2 + 22;
-        posicionar(ceja.current, 0, copyTop);
-        posicionar(bajada.current, 0, copyTop + 22);
-        posicionar(boton.current, 0, copyTop + 50);
-        tituloX = 14;
-        tituloY = copyTop + 122;
-        tituloW = 362;
-        precioGap = 8;
+        const abajo = bowlY + big / 2;
+        posicionar(ceja.current, 0, abajo + 24);
+        posicionar(bajada.current, 0, abajo + 48);
+        posicionar(boton.current, 0, abajo + 80);
+        tituloX = 16;
+        tituloW = 358;
+        tituloY = abajo + 160;
         tipo = medirSabores(tituloW, 104, 44);
-        posicionar(nota.current, 195, Math.min(sh - 8, tituloY + 104 + 8 + 36 + 22));
+        notaY = abajo + 328;
       }
+      posicionar(nota.current, sw / 2, notaY);
       if (titulo.current) {
         titulo.current.style.left = `${tituloX * u}px`;
         titulo.current.style.top = `${tituloY * u}px`;
@@ -244,6 +246,8 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
         precioEl.current.style.width = `${tituloW * u}px`;
       }
       mostrado = -1; // vuelve a escribir los sabores con el tamaño nuevo
+      fondoDe = -1;
+      sucio = true;
       cx = sw / 2;
       cy = bowlY - R;
       D = (2 * R) / BAND;
@@ -289,23 +293,37 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
         ponerProp(cucharaD, "cucharaD", 1192, 784, 210, 0);
       } else {
         const c = bowlY;
-        // Frutillas al costado del bowl (abajo taparían los sabores) y cucharas asomando por abajo
-        const t = sh - 132;
-        ponerProp(cono, "cono", -50, c + 150, 104, -14);
-        ponerProp(frutillas, "frutillas", -22, c + 36, 66, 0);
-        ponerProp(limon, "limon", 312, c + 170, 96, 0);
-        ponerProp(cucharaI, "cucharaI", -60, t + 62, 120, 0);
-        ponerProp(cucharaD, "cucharaD", 330, t + 62, 120, 0);
+        // Frutillas al costado del bowl (abajo taparían los sabores) y cucharas asomando por abajo,
+        // siempre debajo de la nota (8 de aire)
+        const cucharas = Math.max(sh - 72, notaY + 24);
+        ponerProp(cono, "cono", -48, c + 152, 104, -14);
+        ponerProp(frutillas, "frutillas", -24, c + 40, 64, 0);
+        ponerProp(limon, "limon", 312, c + 168, 96, 0);
+        ponerProp(cucharaI, "cucharaI", -64, cucharas, 120, 0);
+        ponerProp(cucharaD, "cucharaD", 328, cucharas, 120, 0);
       }
-      // En celus bajitos no hay lugar para las cucharas sin tapar la nota de abajo
-      for (const el of [cucharaI, cucharaD]) if (el) el.style.display = retrato && sh < 700 ? "none" : "";
+      // Si no asoman al menos 40 de las cucharas (celus bajitos), mejor no ponerlas
+      const sinCucharas = retrato && Math.max(sh - 72, notaY + 24) > sh - 40;
+      for (const el of [cucharaI, cucharaD]) if (el) el.style.display = sinCucharas ? "none" : "";
     };
 
     // Posición continua P: la parte entera cuenta los pasos (sin volver a cero, así el mármol no salta)
     let P = 0;
+    /** Velocidad en pasos por segundo (para que soltar o tocar siga el movimiento sin saltos). */
+    let V = 0;
+    /** A dónde va el anillo cuando se lo arrastra o se acomoda. */
+    let obj = 0;
     let mostrado = -1;
+    // Lo último que se dibujó: si nada cambió, no se toca el DOM (en el celu cada escritura cuesta)
+    let pintadoEn = NaN;
+    let sucio = true;
+    let fondoDe = -1;
+    let fondoOpacidad = "";
+    const zs: number[] = [];
 
     const pintar = () => {
+      pintadoEn = P;
+      sucio = false;
       const pasos = Math.floor(P);
       const t = P - pasos;
       const idx = ((pasos % N) + N) % N;
@@ -324,25 +342,32 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
         const z = 4 + Math.round(100 - ad * 20);
         const lado = big / COUPE_FILL;
         const b = bowls.current[i];
-        if (b) {
-          b.style.transform = `translate(${(x - lado / 2) * u}px, ${(y - lado / 2) * u}px) scale(${escala}) rotate(${giro}deg)`;
-          b.style.zIndex = String(z);
-        }
         const s = sombras.current[i];
+        if (b) b.style.transform = `translate(${(x - lado / 2) * u}px, ${(y - lado / 2) * u}px) scale(${escala}) rotate(${giro}deg)`;
         if (s) {
           const ls = 1.12 * big;
           s.style.transform = `translate(${(x - ls / 2) * u}px, ${(y - ls / 2 + 0.05 * big * escala) * u}px) scale(${escala})`;
-          s.style.zIndex = String(z - 1);
+        }
+        if (zs[i] !== z) {
+          zs[i] = z;
+          if (b) b.style.zIndex = String(z);
+          if (s) s.style.zIndex = String(z - 1);
         }
       }
       if (anillo.current) anillo.current.style.transform = `translate(${(cx - D / 2) * u}px, ${(cy - D / 2) * u}px) rotate(${P * PASO}deg)`;
 
-      // Colores según la posición (sirve para los dos sentidos y para el arrastre)
-      const bg = mezclar(colores[idx].bg, colores[sig].bg, t);
-      const ink = mezclar(colores[idx].ink, colores[sig].ink, t);
-      sec.style.setProperty("--bg", bg);
-      sec.style.setProperty("--ink", ink);
-      sec.style.backgroundColor = bg;
+      // Fondo: dos capas con el color de este balde y el del siguiente; la de arriba se funde por
+      // opacidad (eso lo hace la placa de video sin volver a pintar la pantalla en cada cuadro)
+      if (fondoDe !== idx) {
+        fondoDe = idx;
+        if (fondo.current) fondo.current.style.backgroundColor = baldes[idx].bg;
+        if (fondoSig.current) fondoSig.current.style.backgroundColor = baldes[sig].bg;
+      }
+      const op = t.toFixed(3);
+      if (op !== fondoOpacidad && fondoSig.current) {
+        fondoOpacidad = op;
+        fondoSig.current.style.opacity = op;
+      }
 
       // Sabores y precio: el viejo sube y se va, el nuevo entra desde abajo
       const nuevo = t >= 0.5;
@@ -352,6 +377,9 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
         mostrado = frente;
         const b = baldes[frente];
         const forma = tipo[frente];
+        // Letras y botón toman el color del balde de adelante (cambian cuando los sabores no se ven)
+        sec.style.setProperty("--bg", b.bg);
+        sec.style.setProperty("--ink", b.ink);
         if (titulo.current && forma) {
           const t = titulo.current;
           t.innerHTML = forma.lineas.map((l) => l.replace(/&/g, "&amp;").replace(/</g, "&lt;")).join("<br>");
@@ -365,7 +393,7 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
             f *= ((tituloW * u) / ancho) * 0.98;
             t.style.fontSize = `${f * u}px`;
           }
-          if (precioEl.current) precioEl.current.style.top = `${(tituloY + forma.lineas.length * f * 1.04 + precioGap) * u}px`;
+          if (precioEl.current) precioEl.current.style.top = `${(tituloY + forma.lineas.length * f + PRECIO_GAP) * u}px`;
         }
         if (precioEl.current) precioEl.current.textContent = precioRef.current(b.producto.precio);
         if (boton.current) {
@@ -383,12 +411,27 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
       }
     };
 
-    // ---- Movimiento: solo (hold + giro), a mano (arrastre) o acomodándose (al soltar / flechas) ----
-    type Modo = { tipo: "solo"; base: number; inicio: number } | { tipo: "mano" } | { tipo: "va"; desde: number; hasta: number; inicio: number; dura: number };
+    // ---- Movimiento: solo (pausa + giro), a mano (arrastre) o acomodándose (al soltar / flechas) ----
+    // A mano y al acomodarse, el anillo sigue un resorte: arranca con la velocidad que traía (la del
+    // dedo al soltar) y frena de a poco, sin saltos ni arranques bruscos.
+    type Modo = { tipo: "solo"; base: number; inicio: number } | { tipo: "mano" } | { tipo: "va" };
     let modo: Modo = { tipo: "solo", base: 0, inicio: 0 };
-    const ir = (hasta: number, ahora: number) => {
-      const dura = quieto ? 1 : Math.min(900, Math.max(320, Math.abs(hasta - P) * 520));
-      modo = { tipo: "va", desde: P, hasta, inicio: ahora, dura };
+    const resorte = (dt: number, k: number, c: number) => {
+      let resto = Math.min(dt, 0.05);
+      while (resto > 1e-6) {
+        const h = Math.min(resto, 0.004);
+        V += (k * (obj - P) - c * V) * h;
+        P += V * h;
+        resto -= h;
+      }
+    };
+    const ir = (hasta: number) => {
+      obj = hasta;
+      if (quieto) {
+        P = hasta;
+        V = 0;
+        modo = { tipo: "solo", base: hasta, inicio: performance.now() + PAUSA };
+      } else modo = { tipo: "va" };
     };
 
     let raf = 0;
@@ -396,28 +439,38 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
     let previo = 0;
     const cuadro = (ahora: number) => {
       raf = requestAnimationFrame(cuadro);
+      const dt = previo ? (ahora - previo) / 1000 : 0;
       // Pestaña en segundo plano: se retoma desde una pausa, sin saltar
       if (previo && ahora - previo > 250 && modo.tipo === "solo") modo.inicio += ahora - previo;
       previo = ahora;
       if (pedido.current && modo.tipo !== "mano") {
-        ir(Math.round(modo.tipo === "va" ? modo.hasta : P) + pedido.current, ahora);
+        ir(Math.round(modo.tipo === "va" ? obj : P) + pedido.current);
         pedido.current = 0;
       }
       if (modo.tipo === "solo") {
         const e = ahora - modo.inicio;
-        if (e < HOLD) P = modo.base;
-        else if (e < HOLD + TURN) P = modo.base + suave((e - HOLD) / TURN);
+        let nuevo: number;
+        if (e < HOLD) nuevo = modo.base;
+        else if (e < HOLD + TURN) nuevo = modo.base + suave((e - HOLD) / TURN);
         else {
           modo.base += 1;
           modo.inicio += HOLD + TURN;
-          P = modo.base;
+          nuevo = modo.base;
         }
-      } else if (modo.tipo === "va") {
-        const k = Math.min(1, (ahora - modo.inicio) / modo.dura);
-        P = modo.desde + (modo.hasta - modo.desde) * frenar(k);
-        if (k >= 1) modo = { tipo: "solo", base: modo.hasta, inicio: ahora + PAUSA };
+        V = dt > 0 && dt < 0.25 ? (nuevo - P) / dt : 0;
+        P = nuevo;
+      } else if (modo.tipo === "mano") {
+        // Sigue al dedo casi al instante, pero filtra los saltitos del táctil
+        resorte(dt, 1600, 80);
+      } else {
+        resorte(dt, 90, 19);
+        if (Math.abs(obj - P) < 0.0015 && Math.abs(V) < 0.03) {
+          P = obj;
+          V = 0;
+          modo = { tipo: "solo", base: obj, inicio: ahora + PAUSA };
+        }
       }
-      pintar();
+      if (sucio || P !== pintadoEn) pintar();
     };
     const arrancar = () => {
       if (raf || !visible) return;
@@ -442,7 +495,6 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
       y0: number;
       giro: boolean;
       movio: boolean;
-      hist: { t: number; p: number }[];
     } | null = null;
     const centro = () => {
       const r = esc.getBoundingClientRect();
@@ -489,9 +541,9 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
         p0: P,
         x0: e.clientX,
         y0: e.clientY,
-        giro: lejosDelCentro(e.clientX, e.clientY),
+        // Con el dedo siempre de costado (es lo natural en el celu); con el mouse, girando el anillo
+        giro: e.pointerType !== "touch" && lejosDelCentro(e.clientX, e.clientY),
         movio: false,
-        hist: [],
       };
     };
     const alMover = (e: PointerEvent) => {
@@ -511,38 +563,37 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
         arrastre.x0 = e.clientX;
         arrastre.y0 = e.clientY;
         arrastre.a0 = angulo(e.clientX, e.clientY);
-        arrastre.hist = [{ t: performance.now(), p: P }];
+        // Agarrarlo lo frena (como una bandeja de verdad)
+        V = 0;
         modo = { tipo: "mano" };
       }
-      P = posicionDelGesto(arrastre, e.clientX, e.clientY);
-      const ahora = performance.now();
-      arrastre.hist.push({ t: ahora, p: P });
-      while (arrastre.hist.length > 2 && ahora - arrastre.hist[0].t > 100) arrastre.hist.shift();
-      if (!raf) pintar();
+      obj = posicionDelGesto(arrastre, e.clientX, e.clientY);
+      if (!raf) {
+        P = obj;
+        pintar();
+      }
     };
     const alSoltar = (e: PointerEvent) => {
       if (!arrastre || e.pointerId !== arrastre.id) return;
       const a = arrastre;
       arrastre = null;
       sec.classList.remove("hl-arrastrando");
-      const ahora = performance.now();
       if (!a.movio) {
         // Un toque: si fue sobre un bowl de los costados, viene al centro
         const diff = bowlEn(e.clientX, e.clientY);
         if (diff !== null && Math.round(diff) !== 0) {
           sonar("pestana");
-          ir(Math.round(P) + Math.round(diff), ahora);
+          ir(Math.round(P) + Math.round(diff));
         }
         return;
       }
-      // Soltó: sigue un poco con el envión y se acomoda en el balde más cercano
-      const h = a.hist;
-      const dt = h.length > 1 ? h[h.length - 1].t - h[0].t : 0;
-      const vel = dt > 0 ? (h[h.length - 1].p - h[0].p) / dt : 0;
-      let hasta = Math.round(P + vel * 220);
+      // Soltó: sigue con el envión que traía y se acomoda en el balde más cercano a donde llegaría
+      let hasta = Math.round(P + V * 0.25);
+      // Un golpecito rápido de costado siempre pasa al balde siguiente (como en cualquier carrusel)
+      if (hasta === Math.round(a.p0) && Math.abs(V) > 1) hasta += Math.sign(V);
       hasta = Math.max(Math.round(P) - 2, Math.min(Math.round(P) + 2, hasta));
       if (hasta !== Math.round(a.p0)) sonar("pestana");
-      ir(hasta, ahora);
+      ir(hasta);
       if (!raf) {
         P = hasta;
         pintar();
@@ -553,7 +604,7 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
       const movio = arrastre.movio;
       arrastre = null;
       sec.classList.remove("hl-arrastrando");
-      if (movio) ir(Math.round(P), performance.now());
+      if (movio) ir(Math.round(P));
     };
     sec.addEventListener("pointerdown", alBajar);
     sec.addEventListener("pointermove", alMover);
@@ -634,7 +685,8 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
       className="hl sin-cortina tono-fijo"
       style={{ "--bg": primero.bg, "--ink": primero.ink, backgroundColor: primero.bg } as React.CSSProperties}
     >
-      <div className="hl-ondas" aria-hidden />
+      <div className="hl-fondo" ref={fondo} aria-hidden style={{ backgroundColor: primero.bg }} />
+      <div className="hl-fondo hl-fondo-sig" ref={fondoSig} aria-hidden />
       <div className="hl-escena" ref={escena}>
         <div className="hl-anillo-sombra" ref={anilloSombra} aria-hidden />
         <div className="hl-anillo" ref={anillo} aria-hidden style={{ backgroundImage: `url(${rutaAdorno("helado-anillo.webp")})` }} />

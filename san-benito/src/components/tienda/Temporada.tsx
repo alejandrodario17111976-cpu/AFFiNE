@@ -147,6 +147,28 @@ export function ParticulasTemporada() {
     let viento = 0;
     let ultimoScroll = window.scrollY;
 
+    /**
+     * Figuras ya dibujadas (con su sombra y su degradé) en lienzos chiquitos: en cada cuadro solo se
+     * estampan. Armar degradés y sombras borrosas por cada copo, 60 veces por segundo, era lo que
+     * más trabajo le daba al celular en toda la página.
+     */
+    const sprites = new Map<string, HTMLCanvasElement>();
+    const estampar = (clave: string, lado: number, pintar: (g: CanvasRenderingContext2D) => void) => {
+      let sp = sprites.get(clave);
+      if (!sp) {
+        sp = document.createElement("canvas");
+        sp.width = sp.height = Math.ceil(lado * dpr);
+        const g = sp.getContext("2d");
+        if (g) {
+          g.scale(dpr, dpr);
+          g.translate(lado / 2, lado / 2);
+          pintar(g);
+        }
+        sprites.set(clave, sp);
+      }
+      ctx.drawImage(sp, -lado / 2, -lado / 2, lado, lado);
+    };
+
     const dibujar = (p: P, tiempo: number) => {
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -154,34 +176,39 @@ export function ParticulasTemporada() {
         case "nieve": {
           // Copos con un contorno apenas azulado: se ven también sobre el papel claro
           ctx.globalAlpha = 0.9;
+          const r = Math.round(p.r * 4) / 4;
           if (p.tipo && p.r > 2.6) {
             ctx.rotate(p.giro);
-            ctx.strokeStyle = "rgba(255,255,255,0.95)";
-            ctx.lineWidth = 1;
-            ctx.shadowColor = "rgba(40,70,110,0.45)";
-            ctx.shadowBlur = 2;
-            for (let i = 0; i < 6; i++) {
-              ctx.rotate(Math.PI / 3);
-              ctx.beginPath();
-              ctx.moveTo(0, 0);
-              ctx.lineTo(0, -p.r * 1.6);
-              ctx.moveTo(0, -p.r * 0.9);
-              ctx.lineTo(p.r * 0.45, -p.r * 1.25);
-              ctx.moveTo(0, -p.r * 0.9);
-              ctx.lineTo(-p.r * 0.45, -p.r * 1.25);
-              ctx.stroke();
-            }
+            estampar(`cristal${r}`, 2 * (r * 1.6 + 4), (g) => {
+              g.strokeStyle = "rgba(255,255,255,0.95)";
+              g.lineWidth = 1;
+              g.shadowColor = "rgba(40,70,110,0.45)";
+              g.shadowBlur = 2;
+              for (let i = 0; i < 6; i++) {
+                g.rotate(Math.PI / 3);
+                g.beginPath();
+                g.moveTo(0, 0);
+                g.lineTo(0, -r * 1.6);
+                g.moveTo(0, -r * 0.9);
+                g.lineTo(r * 0.45, -r * 1.25);
+                g.moveTo(0, -r * 0.9);
+                g.lineTo(-r * 0.45, -r * 1.25);
+                g.stroke();
+              }
+            });
           } else {
-            const g = ctx.createRadialGradient(0, 0, 0, 0, 0, p.r);
-            g.addColorStop(0, "rgba(255,255,255,1)");
-            g.addColorStop(0.6, "rgba(255,255,255,0.85)");
-            g.addColorStop(1, "rgba(200,215,235,0)");
-            ctx.fillStyle = g;
-            ctx.shadowColor = "rgba(40,70,110,0.35)";
-            ctx.shadowBlur = 2;
-            ctx.beginPath();
-            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
-            ctx.fill();
+            estampar(`copo${r}`, 2 * (r + 4), (g) => {
+              const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+              gr.addColorStop(0, "rgba(255,255,255,1)");
+              gr.addColorStop(0.6, "rgba(255,255,255,0.85)");
+              gr.addColorStop(1, "rgba(200,215,235,0)");
+              g.fillStyle = gr;
+              g.shadowColor = "rgba(40,70,110,0.35)";
+              g.shadowBlur = 2;
+              g.beginPath();
+              g.arc(0, 0, r, 0, Math.PI * 2);
+              g.fill();
+            });
           }
           break;
         }
@@ -281,10 +308,13 @@ export function ParticulasTemporada() {
         }
         case "estrellas": {
           ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(tiempo * 1.6 + p.fase));
-          ctx.fillStyle = p.color;
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 6;
-          dibujarEstrella(ctx, p.r * 1.6);
+          const r = Math.round(p.r * 4) / 4;
+          estampar(`estrella${r}${p.color}`, 2 * (r * 1.6 + 10), (g) => {
+            g.fillStyle = p.color;
+            g.shadowColor = p.color;
+            g.shadowBlur = 6;
+            dibujarEstrella(g, r * 1.6);
+          });
           break;
         }
       }

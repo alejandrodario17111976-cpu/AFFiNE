@@ -41,6 +41,10 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
 - Ticket: «¿Cómo recibís tu pedido?» con retiro en Las Catitas / La Dormida o envío a domicilio
   ($5.000, editable en AGL → Datos del negocio); va en el pedido, el WhatsApp y la bandeja.
 - Precios de la lista actualizados; sillas por juego de 6; tinturas Nantyr con 43 tonos.
+- Listas del 10/12 (verdulería, Monster, almacén/fiambres/lácteos y limpieza/perfumería/hogar):
+  9 precios cambiados y 48 productos nuevos (388 en total), 44 con foto de tiendas online
+  recortada. Sin foto: mate cocido Rosamonte, salame Milán Fox, queso Reggiano Punta del Agua y
+  ricotta Tío Pujio. El "Tomate" del afiche quedó como el «Tomate perita» que ya estaba ($1.690).
 - 8 fotos ilustrativas generadas con Figma; ficha del negocio para Google (JSON-LD por
   sucursal); accesibilidad sin fallas graves.
 - Video de presentación (horizontal y vertical, ~2 min) con escena de bebidas; pipeline en

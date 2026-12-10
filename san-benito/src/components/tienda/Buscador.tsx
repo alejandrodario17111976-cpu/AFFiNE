@@ -163,7 +163,7 @@ export default function Buscador({
                 No encontramos «{valor.trim()}». Probá con otra palabra o con la primera letra del producto.
               </p>
             ) : (
-              <ul id={`${id}-lista`} role="listbox" aria-label="Sugerencias de búsqueda" data-lenis-prevent className="max-h-[min(60svh,28rem)] overflow-y-auto overscroll-contain px-2 pb-2">
+              <ul id={`${id}-lista`} role="listbox" aria-label="Sugerencias de búsqueda" data-lenis-prevent className="sin-cortina max-h-[min(60svh,28rem)] overflow-y-auto overscroll-contain px-2 pb-2">
                 {opciones.map((o, i) => (
                   <li
                     key={o.tipo === "producto" ? `p-${o.producto.id}` : `c-${o.categoria.id}`}

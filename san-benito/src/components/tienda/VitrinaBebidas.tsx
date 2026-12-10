@@ -221,9 +221,9 @@ function Comprar({ p }: { p: Producto }) {
   const presion = useTempoTransition(spring.press);
   const cantidad = cantidadDe(p.id);
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-4">
       {!p.disponible ? (
-        <span className="rounded-xl bg-tinta/10 px-4 py-3 font-medium">Sin stock por ahora</span>
+        <span className="rounded-xl bg-tinta/10 px-4 py-4 font-medium">Sin stock por ahora</span>
       ) : cantidad === 0 ? (
         <motion.button
           type="button"
@@ -252,7 +252,7 @@ function Comprar({ p }: { p: Producto }) {
       <button
         type="button"
         onClick={() => abrir(p.id)}
-        className="vb vb-claro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] border border-current/30 px-5 text-[16px] font-medium transition-colors duration-150 hover:border-current/60 hover:bg-white/10 active:bg-white/20"
+        className="vb vb-claro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] border border-current/30 px-6 text-[16px] font-medium transition-colors duration-150 hover:border-current/60 hover:bg-white/10 active:bg-white/20"
       >
         Ficha completa <IconoFlecha />
       </button>
@@ -436,24 +436,24 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
                   initial={{ opacity: 0, y: reducir ? 0 : 12, filter: "blur(4px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: CURVA } }}
                   exit={{ opacity: 0, y: reducir ? 0 : -8, filter: "blur(4px)", transition: { duration: 0.18 } }}
-                  className="vitrina-bebidas-placa cursor-pointer rounded-2xl px-6 pt-3 pb-3.5"
+                  className="vitrina-bebidas-placa cursor-pointer rounded-2xl px-6 pt-4 pb-4"
                 >
                   <span className="block text-[clamp(1.35rem,3.2vw,2.1rem)] leading-[1.05] font-extrabold tracking-[-0.01em] uppercase italic">{actual.nombre}</span>
-                  <span className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
+                  <span className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm">
                     {actual.presentacion && <span className="opacity-75">{actual.presentacion}</span>}
                     <span className="font-titulo text-xl font-semibold tabular-nums">{precio(actual.precio)}</span>
-                    {off > 0 && <span className="terciopelo rounded-md px-2 py-0.5 text-xs text-marfil">−{off}%</span>}
+                    {off > 0 && <span className="terciopelo rounded-md px-2 py-1 text-xs text-marfil">−{off}%</span>}
                   </span>
                 </motion.button>
               </AnimatePresence>
               {/* barra de recorrido */}
-              <div aria-hidden className="mt-5 h-[2px] w-[min(70%,360px)] rounded-full bg-tinta/12">
+              <div aria-hidden className="mt-6 h-[2px] w-[min(70%,360px)] rounded-full bg-tinta/12">
                 <div
                   className="h-full rounded-full bg-[var(--bebida)] transition-[width,background-color] duration-500 ease-sb"
                   style={{ width: `${((centro + 1) / n) * 100}%` }}
                 />
               </div>
-              <p className="mt-3 text-xs tracking-[0.2em] text-tinta-3 uppercase">
+              <p className="mt-4 text-xs tracking-[0.2em] text-tinta-3 uppercase">
                 Deslizá para descubrir<span className="hidden sm:inline"> · Tocá la bebida para ver el detalle</span>
               </p>
             </div>
@@ -498,11 +498,11 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
                     animate={{ opacity: 1, x: 0, transition: { duration: 0.5, ease: CURVA } }}
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                   >
-                    {off > 0 && <span className="terciopelo inline-block rounded-md px-2.5 py-1 text-sm font-medium text-marfil">−{off}%</span>}
-                    <h3 className="mt-3 text-[clamp(2.2rem,5vw,4.2rem)] leading-[0.95] font-extrabold tracking-[-0.02em] text-balance uppercase italic [overflow-wrap:anywhere]">
+                    {off > 0 && <span className="terciopelo inline-block rounded-md px-2 py-1 text-sm font-medium text-marfil">−{off}%</span>}
+                    <h3 className="mt-4 text-[clamp(2.2rem,5vw,4.2rem)] leading-[0.95] font-extrabold tracking-[-0.02em] text-balance uppercase italic [overflow-wrap:anywhere]">
                       {actual.nombre}
                     </h3>
-                    {actual.presentacion && <p className="mt-3 text-lg opacity-80">{actual.presentacion}</p>}
+                    {actual.presentacion && <p className="mt-4 text-lg opacity-80">{actual.presentacion}</p>}
                     {actual.descripcion && <p className="mt-4 max-w-[32rem] text-[17px] leading-relaxed opacity-90">{actual.descripcion}</p>}
                     <div className="mt-6 flex flex-col gap-4">
                       <div>
@@ -510,7 +510,7 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
                       </div>
                       <PromosGrandes p={actual} />
                     </div>
-                    <div className="mt-7">
+                    <div className="mt-8">
                       <Comprar p={actual} />
                     </div>
                   </motion.div>
@@ -518,7 +518,7 @@ export default function VitrinaBebidas({ tienda }: { tienda: Tienda }) {
               </div>
 
               {/* pasar a otra bebida sin volver */}
-              <div className="order-3 flex items-center justify-center gap-3 md:flex-col">
+              <div className="order-3 flex items-center justify-center gap-4 md:flex-col">
                 <button type="button" onClick={() => tocar(-1)} aria-label={`Anterior: ${vecina(-1).nombre}`} className="vb vb-claro vitrina-bebidas-flecha">
                   <IconoFlecha className="rotate-180 text-xl md:-rotate-90" />
                 </button>

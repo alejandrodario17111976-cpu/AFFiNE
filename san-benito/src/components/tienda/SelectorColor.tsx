@@ -53,7 +53,7 @@ export function BotonColor({
       onClick={alAbrir}
       aria-haspopup="dialog"
       aria-label={color ? `Color elegido: ${color.nombre}. Cambiar color de ${producto.nombre}` : `Elegir el color de ${producto.nombre}`}
-      className={`etiqueta-precio group/color flex min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-3 py-1.5 text-left transition-[transform,filter] duration-150 ease-sb hover:brightness-[1.03] active:scale-[0.98] ${className}`}
+      className={`etiqueta-precio group/color flex min-w-0 cursor-pointer items-center gap-2 rounded-md px-4 py-2 text-left transition-[transform,filter] duration-150 ease-sb hover:brightness-[1.03] active:scale-[0.98] ${className}`}
     >
       <Muestra hex={color?.hex} className={grande ? "size-10" : "size-7"} />
       {/* Elegido: el número grande y el nombre abajo (en una tarjeta angosta, "7.1" y "Rubio ceniza") */}
@@ -160,7 +160,7 @@ function Paleta({
         animate={{ opacity: 1, transform: "translateY(0px)", transition: { duration: reducir ? 0.15 : 0.32, ease: [0.22, 1, 0.36, 1] } }}
         exit={{ ...entrada, transition: { duration: 0.16 } }}
       >
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-tinta/10 py-3 pr-2 pl-5">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-tinta/10 py-4 pr-2 pl-6">
           <div className="min-w-0">
             <h2 id="paleta-titulo" className="font-titulo text-[26px] leading-tight font-semibold">
               Elegí el color
@@ -178,7 +178,7 @@ function Paleta({
             <IconoCerrar />
           </button>
         </div>
-        <ul data-lenis-prevent className="grid min-h-0 flex-1 grid-cols-3 gap-x-2 gap-y-3 overflow-y-auto overscroll-contain px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom,0px))] min-[420px]:grid-cols-4 md:grid-cols-6">
+        <ul data-lenis-prevent className="grid min-h-0 flex-1 grid-cols-3 gap-x-2 gap-y-4 overflow-y-auto overscroll-contain px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom,0px))] min-[420px]:grid-cols-4 md:grid-cols-6">
           {colores.map((c, i) => {
             const { numero, texto } = partesColor(c.nombre);
             const activo = c.nombre === elegido;
@@ -192,7 +192,7 @@ function Paleta({
                     sonar("menu");
                     alElegir(c);
                   }}
-                  className={`flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-xl px-1 pt-2 pb-2.5 text-center transition-colors duration-150 hover:bg-crema active:bg-tinta/10 ${activo ? "bg-crema ring-2 ring-oro" : ""}`}
+                  className={`flex w-full cursor-pointer flex-col items-center gap-2 rounded-xl px-1 pt-2 pb-2 text-center transition-colors duration-150 hover:bg-crema active:bg-tinta/10 ${activo ? "bg-crema ring-2 ring-oro" : ""}`}
                 >
                   <Muestra hex={c.hex} className="size-12" />
                   {numero && <span className="text-[15px] leading-none font-semibold tabular-nums">{numero}</span>}

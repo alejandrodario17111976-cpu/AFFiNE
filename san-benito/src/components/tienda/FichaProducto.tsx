@@ -66,9 +66,9 @@ function Escenario({ producto, off, oferta }: { producto: Producto; off: number;
         <Foto producto={producto} className="h-full w-full drop-shadow-[0_18px_22px_rgba(31,27,22,0.28)]" />
       </div>
       {(off > 0 || oferta) && (
-        <span className="terciopelo absolute top-4 left-4 rounded-md px-2.5 py-1 text-sm font-medium text-marfil tabular-nums">{off > 0 ? `−${off}%` : "Oferta"}</span>
+        <span className="terciopelo absolute top-4 left-4 rounded-md px-2 py-1 text-sm font-medium text-marfil tabular-nums">{off > 0 ? `−${off}%` : "Oferta"}</span>
       )}
-      {producto.imagen && producto.fotoIlustrativa && <span className="absolute bottom-3 left-4 text-xs text-tinta-2">Imagen ilustrativa</span>}
+      {producto.imagen && producto.fotoIlustrativa && <span className="absolute bottom-4 left-4 text-xs text-tinta-2">Imagen ilustrativa</span>}
     </div>
   );
 }
@@ -78,7 +78,7 @@ function Miniatura({ producto }: { producto: Producto }) {
   const color = useColorFoto(producto.imagen ? urlMedio("imagenes", producto.imagen) : undefined, "#C9A44C");
   return (
     <span
-      className="tono-fijo relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl p-3 transition-[box-shadow,background-color] duration-300 group-hover:shadow-flotante"
+      className="tono-fijo relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl p-4 transition-[box-shadow,background-color] duration-300 group-hover:shadow-flotante"
       style={{ backgroundColor: `color-mix(in oklab, ${color} 24%, var(--color-papel))` }}
     >
       <span aria-hidden className="absolute inset-x-[20%] bottom-[10%] h-[14%] rounded-[50%] blur-xl" style={{ backgroundColor: color, opacity: 0.45 }} />
@@ -110,7 +110,7 @@ function Comprar({
   const foto = producto.imagen ? urlMedio("imagenes", producto.imagen) : undefined;
 
   if (!producto.disponible) {
-    return <p className="rounded-xl bg-tinta/8 px-4 py-3 text-center font-medium text-tinta-2">Sin stock por ahora</p>;
+    return <p className="rounded-xl bg-tinta/8 px-4 py-4 text-center font-medium text-tinta-2">Sin stock por ahora</p>;
   }
 
   const sumarAlTicket = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -128,7 +128,7 @@ function Comprar({
   const paso =
     "flex w-11 cursor-pointer items-center justify-center text-tinta-2 transition-colors duration-150 hover:bg-crema active:bg-tinta/10 disabled:cursor-default disabled:opacity-35";
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div className="flex gap-2">
         <div className="vb vb-claro flex h-12 shrink-0 items-stretch overflow-hidden rounded-[10px] border border-tinta/20 bg-papel">
           <button type="button" onClick={() => setCantidad((n) => Math.max(1, n - 1))} disabled={cantidad <= 1} aria-label="Una unidad menos" className={paso}>
@@ -153,7 +153,7 @@ function Comprar({
       </div>
       <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
         {enTicket > 0 ? (
-          <span className={`flex items-center gap-1.5 text-tinta-2 ${sumado ? "font-medium" : ""}`}>
+          <span className={`flex items-center gap-2 text-tinta-2 ${sumado ? "font-medium" : ""}`}>
             <IconoCheck className="text-[#1d6b3a]" /> Tenés {enTicket} en el ticket
           </span>
         ) : (
@@ -232,7 +232,7 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
         exit={{ ...entrada, transition: { duration: 0.2 } }}
       >
         {/* Barra de arriba: de qué pasillo es y el botón para cerrar */}
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-tinta/10 py-2 pr-2 pl-5 md:pl-8">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-tinta/10 py-2 pr-2 pl-6 md:pl-8">
           <p className="min-w-0 truncate text-sm text-tinta-3">
             {textos.productosTitulo}
             {pasillo && <span> / {pasillo.nombre}</span>}
@@ -256,14 +256,14 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
               animate={{ opacity: 1, transition: { duration: 0.2 } }}
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
             >
-              <div className="grid gap-6 px-5 pt-5 pb-8 md:grid-cols-2 md:gap-10 md:px-8 md:pt-8">
+              <div className="grid gap-6 px-6 pt-6 pb-8 md:grid-cols-2 md:gap-10 md:px-8 md:pt-8">
                 {/* La foto, grande */}
                 <div className="md:sticky md:top-0 md:self-start">
                   <Escenario producto={producto} off={off} oferta={oferta} />
                 </div>
 
                 {/* Los datos */}
-                <div className="flex min-w-0 flex-col gap-5">
+                <div className="flex min-w-0 flex-col gap-6">
                   <div>
                     <h2 id="ficha-nombre" className="font-titulo text-[34px] leading-[1.05] font-semibold text-balance [overflow-wrap:anywhere] md:text-[44px]">
                       {producto.nombre}
@@ -271,7 +271,7 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
                     {producto.presentacion && <p className="mt-2 text-lg text-tinta-3">{producto.presentacion}</p>}
                   </div>
 
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-4">
                     {conColores ? (
                       // El botón del color, al lado del precio y del mismo tamaño
                       <div className="grid max-w-md grid-cols-2 gap-2">
@@ -285,13 +285,13 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
                     )}
                     {porUnidad.length > 0 && (
                       <div>
-                        <p className="mb-1.5 text-sm text-tinta-3">Precios por cantidad (el ticket los aplica solo)</p>
+                        <p className="mb-2 text-sm text-tinta-3">Precios por cantidad (el ticket los aplica solo)</p>
                         <Promos producto={producto} />
                       </div>
                     )}
                   </div>
 
-                  <div className="border-t border-tinta/10 pt-5">
+                  <div className="border-t border-tinta/10 pt-6">
                     <Comprar
                       key={producto.id}
                       producto={producto}
@@ -302,32 +302,32 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
                   </div>
 
                   {/* Retiro, horario y pago */}
-                  <ul className="flex flex-col gap-3 border-t border-tinta/10 pt-5 text-[15px] text-tinta-2">
+                  <ul className="flex flex-col gap-4 border-t border-tinta/10 pt-6 text-[15px] text-tinta-2">
                     {sucursales.length > 0 && (
-                      <li className="flex gap-3">
-                        <IconoUbicacion className="mt-0.5 shrink-0 text-lg text-tinta-3" />
+                      <li className="flex gap-4">
+                        <IconoUbicacion className="mt-1 shrink-0 text-lg text-tinta-3" />
                         <span>
                           Retirás en el local: <span className="font-medium text-tinta">{sucursales.join(" o ")}</span>
                         </span>
                       </li>
                     )}
                     {negocio.horarios && (
-                      <li className="flex gap-3">
-                        <IconoReloj className="mt-0.5 shrink-0 text-lg text-tinta-3" />
+                      <li className="flex gap-4">
+                        <IconoReloj className="mt-1 shrink-0 text-lg text-tinta-3" />
                         <span className="whitespace-pre-line">{negocio.horarios}</span>
                       </li>
                     )}
                     {pagos.length > 0 && (
-                      <li className="flex gap-3">
-                        <IconoPago className="mt-0.5 shrink-0 text-lg text-tinta-3" />
+                      <li className="flex gap-4">
+                        <IconoPago className="mt-1 shrink-0 text-lg text-tinta-3" />
                         <span>Pagás con {pagos.join(", ")}</span>
                       </li>
                     )}
                   </ul>
 
                   {/* Detalles */}
-                  <div className="border-t border-tinta/10 pt-5">
-                    <h3 className="mb-3 font-medium">Detalles del producto</h3>
+                  <div className="border-t border-tinta/10 pt-6">
+                    <h3 className="mb-4 font-medium">Detalles del producto</h3>
                     {producto.descripcion && <p className="mb-4 leading-relaxed whitespace-pre-line text-tinta-2">{producto.descripcion}</p>}
                     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[15px]">
                       {pasillo && (
@@ -357,9 +357,9 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
 
               {/* Más del mismo pasillo */}
               {relacionados.length > 0 && pasillo && (
-                <section className="border-t border-tinta/10 px-5 pt-6 pb-[max(32px,env(safe-area-inset-bottom,0px))] md:px-8">
+                <section className="border-t border-tinta/10 px-6 pt-6 pb-[max(32px,env(safe-area-inset-bottom,0px))] md:px-8">
                   <h3 className="mb-4 font-titulo text-2xl font-semibold">Más de {pasillo.nombre}</h3>
-                  <ul className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
+                  <ul className="-mx-6 flex snap-x scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
                     {relacionados.map((p) => (
                       <li key={p.id} className="w-36 shrink-0 snap-start md:w-auto">
                         <button

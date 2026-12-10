@@ -113,7 +113,7 @@ export default function Pasillos({ tienda, irAPasillo }: { tienda: Tienda; irAPa
         </div>
 
         {/* Celular: grilla compacta, con la foto del producto que representa al pasillo */}
-        <ul className="grid grid-cols-2 gap-3 px-4 pb-20 md:hidden">
+        <ul className="grid grid-cols-2 gap-4 px-4 pb-20 md:hidden">
           {pasillos.map(({ categoria, cantidad, desde, muestra }, i) => {
             const e = ESTILO[categoria.color];
             return (
@@ -121,7 +121,7 @@ export default function Pasillos({ tienda, irAPasillo }: { tienda: Tienda; irAPa
                 <button
                   type="button"
                   onClick={() => irAPasillo(categoria.id)}
-                  className={`rueda con-borde con-borde-vista relative flex h-full min-h-44 w-full cursor-pointer flex-col overflow-hidden rounded-2xl p-3 text-left ${e.fondo} ${e.texto}`}
+                  className={`rueda con-borde con-borde-vista relative flex h-full min-h-44 w-full cursor-pointer flex-col overflow-hidden rounded-2xl p-4 text-left ${e.fondo} ${e.texto}`}
                 >
                   <BordeDibujo radio={16} separacion={6} />
                   <span className={`text-xs tabular-nums ${e.suave}`}>Pasillo {numeroPasillo(i)}</span>
@@ -169,7 +169,7 @@ export default function Pasillos({ tienda, irAPasillo }: { tienda: Tienda; irAPa
                 <button
                   type="button"
                   onClick={() => irAPasillo(categoria.id)}
-                  className={`flex h-12 cursor-pointer items-center gap-2 self-start rounded-[10px] px-5 font-medium transition-colors duration-150 ease-sb ${e.boton}`}
+                  className={`flex h-12 cursor-pointer items-center gap-2 self-start rounded-[10px] px-6 font-medium transition-colors duration-150 ease-sb ${e.boton}`}
                 >
                   Ver productos <IconoFlecha />
                 </button>

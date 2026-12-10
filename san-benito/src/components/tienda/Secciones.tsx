@@ -71,14 +71,14 @@ export function Afiches({ tienda }: { tienda: Tienda }) {
   return (
     <section id="afiches" className="grano relative bg-lapis-hondo text-marfil">
       <div className="mx-auto max-w-[1440px] px-4 py-24 md:px-8 md:py-32">
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-4">
           <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em]">
             {textos.afichesTitulo}
           </h2>
           <AdornoTitulo />
         </div>
-        {textos.afichesTexto && <p className="mt-3 max-w-[36rem] text-lg leading-relaxed text-marfil/75">{textos.afichesTexto}</p>}
-        <ul className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
+        {textos.afichesTexto && <p className="mt-4 max-w-[36rem] text-lg leading-relaxed text-marfil/75">{textos.afichesTexto}</p>}
+        <ul className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
           {afiches.map((a) => (
             <li key={a.imagen} className="w-[68vw] shrink-0 snap-center md:w-auto">
               <motion.button
@@ -98,7 +98,7 @@ export function Afiches({ tienda }: { tienda: Tienda }) {
                   />
                 </span>
               </motion.button>
-              {a.titulo && <p className="mt-3 text-sm text-marfil/70">{a.titulo}</p>}
+              {a.titulo && <p className="mt-4 text-sm text-marfil/70">{a.titulo}</p>}
             </li>
           ))}
         </ul>
@@ -118,7 +118,7 @@ function Columna({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-4">
       <Icono className="mt-1 shrink-0 text-xl text-oro" />
       <div className="min-w-0">
         <h3 className="font-titulo text-2xl text-oro">{titulo}</h3>
@@ -158,9 +158,9 @@ export function Pie({
     <footer id="contacto" className="grano relative bg-lapis-noche text-marfil">
       <div className="mx-auto max-w-[1440px] px-4 pt-24 md:px-8 md:pt-32">
         <p className="font-titulo text-[clamp(3.25rem,8vw,7.5rem)] leading-[0.95] tracking-[-0.02em] [overflow-wrap:anywhere]">{negocio.nombre}</p>
-        <p className="mt-3 font-titulo texto-oro text-[clamp(1.75rem,3vw,2.75rem)] font-semibold whitespace-pre-line [overflow-wrap:anywhere]">{negocio.eslogan}</p>
+        <p className="mt-4 font-titulo texto-oro text-[clamp(1.75rem,3vw,2.75rem)] font-semibold whitespace-pre-line [overflow-wrap:anywhere]">{negocio.eslogan}</p>
         {temporada && (
-          <p className="mt-5 inline-flex items-center gap-3 font-titulo text-[clamp(1.4rem,2.4vw,2rem)] text-marfil">
+          <p className="mt-6 inline-flex items-center gap-4 font-titulo text-[clamp(1.4rem,2.4vw,2rem)] text-marfil">
             <span aria-hidden className="filete-temporada h-px w-10" />
             {temporada.saludo}
             {!temporada.solemne && <> les desea {negocio.nombre}</>}
@@ -187,7 +187,7 @@ export function Pie({
               ))}
               {negocio.horarios && (
                 <p className="mt-2 flex items-start gap-2 text-sm whitespace-pre-line text-marfil/70 [overflow-wrap:anywhere]">
-                  <IconoReloj className="mt-0.5 shrink-0" />
+                  <IconoReloj className="mt-1 shrink-0" />
                   {negocio.horarios}
                 </p>
               )}
@@ -232,7 +232,7 @@ export function Pie({
           )}
           {pagos.length > 0 && (
             <Columna icono={IconoPago} titulo="Medios de pago">
-              <ul className="flex flex-col gap-1.5">
+              <ul className="flex flex-col gap-2">
                 {pagos.map((m) => (
                   <li key={m} className="flex items-start gap-2 text-lg leading-snug">
                     <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-oro" />
@@ -272,7 +272,7 @@ export function Pie({
         {/* Al final de todo: el resumen de las opiniones reales (solo donde se guardan, en Netlify) */}
         {envioValoraciones === "netlify" && <InfografiaOpiniones tono="oscuro" con3D />}
       </div>
-      <div className="mx-auto mt-20 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-marfil/10 px-4 py-6 text-sm text-marfil/50 md:px-8">
+      <div className="mx-auto mt-20 flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-marfil/10 px-4 py-6 text-sm text-marfil/50 md:px-8">
         <span>
           © {negocio.nombre} · {negocio.eslogan.replace(/\s*\n\s*/g, " ")}
         </span>

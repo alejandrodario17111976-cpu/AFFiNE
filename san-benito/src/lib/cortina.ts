@@ -94,8 +94,10 @@ export function iniciarCortina(raiz: HTMLElement): () => void {
 
   const observar = (el: HTMLElement, demora: number) => {
     const cs = getComputedStyle(el);
-    // Solo sube si nada más lo está moviendo (GSAP, motion o una clase de Tailwind)
-    if (cs.transform === "none" && (cs.translate === "none" || cs.translate === "")) el.classList.add("ct-sube");
+    // Solo sube si nada más lo está moviendo (GSAP, motion o una clase de Tailwind) y si no está
+    // dentro de una tira con scroll (ahí el corrimiento haría asomar una barra un instante)
+    const enTira = el.closest('[class*="overflow-x-auto"], [class*="overflow-y-auto"], [class*="overflow-auto"]');
+    if (!enTira && cs.transform === "none" && (cs.translate === "none" || cs.translate === "")) el.classList.add("ct-sube");
     el.style.setProperty("--cd", `${demora}ms`);
     el.classList.add("ct");
     io.observe(el);

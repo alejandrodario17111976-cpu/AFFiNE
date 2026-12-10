@@ -662,7 +662,7 @@ function ColganteReal({ adorno, largo, tam, flota }: { adorno: Adorno; largo: nu
       <div className="flex flex-col items-center drop-shadow-[0_14px_16px_rgba(0,0,0,0.3)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- adorno decorativo de tamaño fijo */}
         <img src={rutaAdorno(e.src)} alt="" decoding="async" width={tam} className="max-w-none" />
-        <svg width="14" height={tam * 1.1} viewBox="0 0 14 100" preserveAspectRatio="none" className="-mt-0.5" aria-hidden>
+        <svg width="14" height={tam * 1.1} viewBox="0 0 14 100" preserveAspectRatio="none" className="-mt-1" aria-hidden>
           <path d="M7 0 C1 18 13 34 7 52 S1 82 7 100" fill="none" stroke="rgba(235,235,235,0.85)" strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
         </svg>
       </div>
@@ -755,7 +755,7 @@ export function ColgantesPortada() {
               ) : (
                 <>
                   {!flotan && <div className="mx-auto w-px bg-gradient-to-b from-oro/20 to-oro/70" style={{ height: l.largo }} />}
-                  <div className="-mt-0.5 flex justify-center drop-shadow-[0_10px_14px_rgba(0,0,0,0.35)]">
+                  <div className="-mt-1 flex justify-center drop-shadow-[0_10px_14px_rgba(0,0,0,0.35)]">
                     <FormaColgante tipo={t.colgantes!} colores={t.colores} tam={l.tam} indice={i} />
                   </div>
                 </>

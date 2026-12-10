@@ -41,7 +41,7 @@ function Comprar({ p }: { p: Producto }) {
   // Con colores para elegir, el color se elige en la ficha
   const conColores = (p.colores?.length ?? 0) > 0;
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-4">
       {conColores ? (
         <motion.button
           type="button"
@@ -79,7 +79,7 @@ function Comprar({ p }: { p: Producto }) {
       <button
         type="button"
         onClick={() => abrir(p.id)}
-        className="vb vb-claro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] border border-tinta/25 px-5 text-[16px] font-medium text-tinta transition-colors duration-150 hover:border-tinta/50 hover:bg-papel/60 active:bg-tinta/10"
+        className="vb vb-claro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] border border-tinta/25 px-6 text-[16px] font-medium text-tinta transition-colors duration-150 hover:border-tinta/50 hover:bg-papel/60 active:bg-tinta/10"
       >
         Ver ficha <IconoFlecha />
       </button>
@@ -97,7 +97,7 @@ export function PromosGrandes({ p }: { p: Producto }) {
   const validas = p.promos.filter((x) => x.precio < x.cantidad * p.precio);
   if (validas.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-3">
+    <ul className="flex flex-wrap gap-4">
       {validas.map((x, i) => {
         const ahorro = x.cantidad * p.precio - x.precio;
         return (
@@ -105,15 +105,15 @@ export function PromosGrandes({ p }: { p: Producto }) {
             key={x.cantidad}
             initial={reducir ? false : { opacity: 0, y: 14, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 260, damping: 20, delay: 0.12 + i * 0.08 } }}
-            className="terciopelo relative min-w-[min(100%,13.5rem)] flex-1 overflow-hidden rounded-2xl px-5 pt-3.5 pb-4 text-marfil shadow-[0_18px_34px_-18px_rgba(90,10,25,0.75),inset_0_1px_0_rgba(255,255,255,0.18)] sm:flex-none"
+            className="terciopelo relative min-w-[min(100%,13.5rem)] flex-1 overflow-hidden rounded-2xl px-6 pt-4 pb-4 text-marfil shadow-[0_18px_34px_-18px_rgba(90,10,25,0.75),inset_0_1px_0_rgba(255,255,255,0.18)] sm:flex-none"
           >
             {/* brillo de terciopelo arriba a la izquierda */}
             <span aria-hidden className="pointer-events-none absolute -top-10 -left-8 size-32 rounded-full bg-white/15 blur-2xl" />
             <p className="relative text-[13px] font-semibold tracking-[0.16em] uppercase opacity-90">Llevando {x.cantidad}</p>
-            <p className="relative mt-0.5 font-titulo text-[clamp(2.1rem,3.4vw,2.75rem)] leading-none font-semibold tabular-nums">{precio(x.precio)}</p>
+            <p className="relative mt-1 font-titulo text-[clamp(2.1rem,3.4vw,2.75rem)] leading-none font-semibold tabular-nums">{precio(x.precio)}</p>
             <p className="relative mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] tabular-nums">
               <span className="opacity-85">{precio(Math.round(x.precio / x.cantidad))} c/u</span>
-              <span className="rounded-full bg-marfil px-2.5 py-0.5 text-[13px] font-semibold text-[#8E1730]">Ahorrás {precio(ahorro)}</span>
+              <span className="rounded-full bg-marfil px-2 py-1 text-[13px] font-semibold text-[#8E1730]">Ahorrás {precio(ahorro)}</span>
             </p>
           </motion.li>
         );
@@ -194,7 +194,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
       <div className="relative mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-20 pb-16 md:px-8 md:pt-28 md:pb-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-6">
         {/* La información de la oferta */}
         <div className="order-2 lg:order-1">
-          <div className="hidden items-start gap-3 lg:flex">
+          <div className="hidden items-start gap-4 lg:flex">
             <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,5vw,4.5rem)] leading-[1] tracking-[-0.02em] text-tinta">{tienda.textos.ofertasTitulo}</h2>
             <AdornoTitulo />
           </div>
@@ -206,12 +206,12 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: CURVA } }}
                 exit={{ opacity: 0, y: reducir ? 0 : -10, transition: { duration: 0.18 } }}
               >
-                <p className="flex items-center gap-3 text-sm tracking-[0.18em] text-tinta-2 uppercase tabular-nums">
+                <p className="flex items-center gap-4 text-sm tracking-[0.18em] text-tinta-2 uppercase tabular-nums">
                   <span>
                     {String(idx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
                   </span>
                   <span aria-hidden className="h-px w-8 bg-tinta/25" />
-                  <span className="terciopelo rounded-md px-2 py-0.5 text-xs tracking-[0.08em] text-marfil normal-case">{off > 0 ? `−${off}%` : "Oferta"}</span>
+                  <span className="terciopelo rounded-md px-2 py-1 text-xs tracking-[0.08em] text-marfil normal-case">{off > 0 ? `−${off}%` : "Oferta"}</span>
                 </p>
                 <h3 className="mt-4 font-titulo text-[clamp(2.4rem,4.6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.015em] text-balance text-tinta [overflow-wrap:anywhere]">
                   {actual.nombre}
@@ -234,7 +234,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
 
         {/* El escenario: arco, palabra gigante, el producto y las vecinas */}
         <div className="order-1 lg:order-2">
-          <div className="flex items-start gap-3 lg:hidden">
+          <div className="flex items-start gap-4 lg:hidden">
             <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,10vw,4rem)] leading-[1] tracking-[-0.02em] text-tinta">{tienda.textos.ofertasTitulo}</h2>
             <AdornoTitulo />
           </div>
@@ -341,7 +341,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 <IconoFlecha className="rotate-180" />
               </button>
               <div className="min-w-0 flex-1 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="mx-auto flex w-max gap-1.5 px-1">
+                <div className="mx-auto flex w-max gap-2 px-1">
                 {ofertas.map((p, k) => (
                   <button
                     key={p.id}
@@ -354,7 +354,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                     }}
                     aria-label={`Ver ${p.nombre}`}
                     aria-current={k === idx}
-                    className={`flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border p-1 transition-[background-color,border-color,transform] duration-200 active:scale-95 ${
+                    className={`vb vb-claro flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border p-1 transition-[background-color,border-color,transform] duration-200 active:scale-95 ${
                       k === idx ? "border-tinta/60 bg-papel/90" : "border-transparent bg-papel/40 hover:bg-papel/70"
                     }`}
                   >

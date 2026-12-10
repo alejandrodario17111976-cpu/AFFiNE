@@ -86,16 +86,16 @@ export default function Gondola({
   return (
     <section id="productos" className="papel relative bg-marfil">
       <div className="mx-auto max-w-[1440px] px-4 pt-20 md:px-8 md:pt-28">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-4">
               <h2 className="titulo-seccion font-titulo text-[clamp(2.75rem,6vw,5rem)] leading-[1] tracking-[-0.02em] text-tinta">
                 {textos.productosTitulo}
               </h2>
               <AdornoTitulo />
             </div>
             {textos.productosTexto && (
-              <p className="mt-3 max-w-[36rem] text-lg leading-relaxed text-tinta-2">{textos.productosTexto}</p>
+              <p className="mt-4 max-w-[36rem] text-lg leading-relaxed text-tinta-2">{textos.productosTexto}</p>
             )}
           </div>
           <div className="flex items-center gap-4">
@@ -104,7 +104,7 @@ export default function Gondola({
                 ? `${productos.length} productos`
                 : `${filtrados.length} de ${productos.length} productos`}
             </p>
-            <div className="vb vb-claro flex rounded-[10px] border border-tinta/10 bg-papel p-0.5" role="group" aria-label="Cómo ver los productos">
+            <div className="vb vb-claro flex rounded-[12px] border border-tinta/10 bg-papel p-1" role="group" aria-label="Cómo ver los productos">
               {(["tarjetas", "lista"] as const).map((v) => (
                 <button
                   key={v}
@@ -114,7 +114,7 @@ export default function Gondola({
                     if (v !== vista) sonar("vista");
                     setVista(v);
                   }}
-                  className={`relative h-8 cursor-pointer rounded-[8px] px-3 text-sm transition-colors duration-150 ease-sb ${
+                  className={`relative h-8 cursor-pointer rounded-[8px] px-4 text-sm transition-colors duration-150 ease-sb ${
                     vista === v ? "tono-fijo text-marfil" : "text-tinta-2 hover:text-tinta"
                   }`}
                 >
@@ -149,17 +149,17 @@ export default function Gondola({
                     if (!activo) sonar("pestana");
                     setFiltro(c.id);
                   }}
-                  className={`rueda con-borde relative shrink-0 cursor-pointer px-3 py-3 text-sm transition-colors duration-150 ease-sb [--borde-dibujo:var(--color-oro)] ${
+                  className={`rueda con-borde relative shrink-0 cursor-pointer px-4 py-4 text-sm transition-colors duration-150 ease-sb [--borde-dibujo:var(--color-oro)] ${
                     activo ? "text-tinta" : "text-tinta-3 hover:text-tinta"
                   }`}
                 >
                   <BordeDibujo radio={8} separacion={4} />
                   <TextoRueda>{c.nombre}</TextoRueda>
-                  <span className="ml-1.5 text-xs text-tinta-3 tabular-nums">{n}</span>
+                  <span className="ml-2 text-xs text-tinta-3 tabular-nums">{n}</span>
                   {activo && (
                     <motion.span
                       layoutId="pestaña-activa"
-                      className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-oro"
+                      className="absolute inset-x-4 -bottom-px h-0.5 rounded-full bg-oro"
                       transition={reducir ? { duration: 0 } : resorte}
                     />
                   )}
@@ -185,7 +185,7 @@ export default function Gondola({
 
       <div id="grilla-productos" className="mx-auto max-w-[1440px] scroll-mt-32 px-4 pt-8 pb-24 md:px-8 md:pb-32">
         {vista === "tarjetas" ? (
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
             <AnimatePresence mode="popLayout" initial={false}>
               {visibles.map((p, i) => (
                 <motion.li
@@ -204,7 +204,7 @@ export default function Gondola({
             </AnimatePresence>
           </ul>
         ) : (
-          <ul className="grid gap-2 lg:grid-cols-2 lg:gap-3">
+          <ul className="grid gap-2 lg:grid-cols-2 lg:gap-4">
             {visibles.map((p, i) => (
               <motion.li
                 key={p.id}

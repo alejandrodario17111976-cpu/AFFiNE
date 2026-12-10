@@ -37,7 +37,7 @@ function Comprar({ p }: { p: Producto }) {
   const cantidad = cantidadDe(p.id);
   const paso = "flex w-12 cursor-pointer items-center justify-center text-tinta hover:bg-black/5 active:bg-black/10";
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-4">
       {cantidad === 0 ? (
         <motion.button
           type="button"
@@ -46,7 +46,7 @@ function Comprar({ p }: { p: Producto }) {
             agregar(p.id);
           }}
           whileTap={{ scale: scale.press, transition: presion }}
-          className="boton-oro flex h-13 cursor-pointer items-center gap-2 rounded-full px-7 text-[16px] font-semibold text-tinta shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55)]"
+          className="boton-oro flex h-13 cursor-pointer items-center gap-2 rounded-full px-8 text-[16px] font-semibold text-tinta shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55)]"
         >
           <IconoTicket className="text-lg" /> Agregar al ticket
         </motion.button>
@@ -66,7 +66,7 @@ function Comprar({ p }: { p: Producto }) {
       <button
         type="button"
         onClick={() => abrir(p.id)}
-        className="vb vb-claro flex h-13 cursor-pointer items-center gap-2 rounded-full border border-tinta/25 px-5 text-[16px] font-medium text-tinta transition-colors hover:border-tinta/50 hover:bg-white/40 active:bg-tinta/10"
+        className="vb vb-claro flex h-13 cursor-pointer items-center gap-2 rounded-full border border-tinta/25 px-6 text-[16px] font-medium text-tinta transition-colors hover:border-tinta/50 hover:bg-white/40 active:bg-tinta/10"
       >
         Ver ficha <IconoFlecha />
       </button>
@@ -154,11 +154,11 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
       <div className="relative mx-auto max-w-[1440px] px-4 pt-16 pb-14 md:px-8 md:pt-24 md:pb-20">
         {/* Encabezado */}
         <div className="mx-auto flex max-w-[46rem] flex-col items-center text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-[#1B6E36] px-4 py-1.5 text-[13px] font-bold tracking-[0.14em] text-white uppercase shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)]">
+          <p className="inline-flex items-center gap-2 rounded-full bg-[#1B6E36] px-4 py-2 text-[13px] font-bold tracking-[0.14em] text-white uppercase shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)]">
             <span aria-hidden className="size-2 animate-pulse rounded-full bg-[#FFE14D]" />
             {llegaron ? "¡Llegaron hoy, frescas!" : `Llegan ${textoDias(pasillo.dias)}`}
           </p>
-          <h2 className="mt-5 font-titulo text-[clamp(3rem,7.5vw,6rem)] leading-[0.95] font-semibold tracking-[-0.02em] text-balance text-tinta">
+          <h2 className="mt-6 font-titulo text-[clamp(3rem,7.5vw,6rem)] leading-[0.95] font-semibold tracking-[-0.02em] text-balance text-tinta">
             {pasillo.nombre}
           </h2>
           <p className="mt-4 max-w-[38ch] text-[clamp(1.05rem,1.6vw,1.3rem)] leading-relaxed text-tinta-2">
@@ -245,7 +245,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
                 exit={{ opacity: 0, y: reducir ? 0 : -6, transition: { duration: 0.15 } }}
               >
                 <h3 className="text-[clamp(1.9rem,4vw,3rem)] leading-tight font-bold tracking-[-0.01em] text-tinta">{actual.nombre}</h3>
-                <p className="mt-3 inline-flex items-baseline gap-2 rounded-2xl bg-[#FFE14D] px-5 py-2 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.55)] -rotate-2">
+                <p className="mt-4 inline-flex items-baseline gap-2 rounded-2xl bg-[#FFE14D] px-6 py-2 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.55)] -rotate-2">
                   <span className="text-[clamp(2rem,4.4vw,3.1rem)] leading-none font-extrabold tracking-[-0.02em] text-[#C8102E] tabular-nums">{precio(actual.precio)}</span>
                   <span className="text-lg font-bold text-[#124A25]">{unidad(actual)}</span>
                 </p>
@@ -271,7 +271,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
         </div>
 
         {/* Todos, para ir directo */}
-        <div className="mt-8 overflow-x-auto pb-2">
+        <div className="mt-8 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <ul className="mx-auto flex w-max gap-2 p-1">
             {items.map((p, i) => (
               <li key={p.id}>
@@ -285,7 +285,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
                   }}
                   aria-label={`${p.nombre}, ${precio(p.precio)} ${unidad(p)}`}
                   aria-current={i === idx}
-                  className={`flex size-14 cursor-pointer items-center justify-center rounded-2xl p-1.5 transition-[background-color,box-shadow] duration-200 md:size-16 ${
+                  className={`vb vb-claro flex size-14 cursor-pointer items-center justify-center rounded-2xl p-2 transition-[background-color,box-shadow] duration-200 md:size-16 ${
                     i === idx ? "bg-white shadow-[0_0_0_3px_#1F1B16]" : "bg-white/45 hover:bg-white/75"
                   }`}
                 >

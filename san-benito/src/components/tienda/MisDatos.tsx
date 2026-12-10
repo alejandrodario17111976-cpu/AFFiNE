@@ -11,7 +11,7 @@ import type { Cliente } from "@/lib/tipos";
 import { IconoCerrar } from "./Iconos";
 
 const claseCampo =
-  "h-11 w-full rounded-[10px] border border-marfil/20 bg-white/5 px-3 text-base text-marfil outline-none transition-colors placeholder:text-marfil/35 focus:border-oro";
+  "h-11 w-full rounded-[10px] border border-marfil/20 bg-white/5 px-4 text-base text-marfil outline-none transition-colors placeholder:text-marfil/35 focus:border-oro";
 
 /** Formulario de registro: nombre, apellido, DNI, celular y domicilio. Se guarda en el teléfono del cliente. */
 export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" }: { alGuardar?: (c: Cliente) => void; textoBoton?: string }) {
@@ -29,7 +29,7 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
   const presion = useTempoTransition(spring.press);
 
   const campo = (clave: keyof Cliente, etiqueta: string, extra: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <label className="flex flex-col gap-1.5">
+    <label className="flex flex-col gap-2">
       <span className="text-xs text-marfil/60">{etiqueta}</span>
       <input
         {...extra}
@@ -45,7 +45,7 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
 
   return (
     <form
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         const r = validarCliente(datos);
@@ -59,13 +59,13 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
         alGuardar?.(r.cliente);
       }}
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         {campo("nombre", "Nombre", { autoComplete: "given-name", required: true })}
         {campo("apellido", "Apellido", { autoComplete: "family-name", required: true })}
       </div>
       {campo("dni", "DNI", { inputMode: "numeric", autoComplete: "off", placeholder: "Sin puntos", required: true })}
       {campo("telefono", "Celular (WhatsApp)", { type: "tel", inputMode: "tel", autoComplete: "tel-national", placeholder: "263 4123456", required: true })}
-      <div className="grid grid-cols-[1.4fr_1fr] gap-3">
+      <div className="grid grid-cols-[1.4fr_1fr] gap-4">
         {campo("domicilio", "Domicilio", { autoComplete: "street-address", placeholder: "Calle y número", required: true })}
         {campo("localidad", "Localidad o barrio", { autoComplete: "address-level2", placeholder: "Las Catitas", required: true })}
       </div>
@@ -73,7 +73,7 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
         <motion.p
           initial={{ opacity: 0, transform: "translateX(-6px)" }}
           animate={{ opacity: 1, transform: "translateX(0px)" }}
-          className="rounded-lg bg-carmesi/25 px-3 py-2 text-sm text-marfil"
+          className="rounded-lg bg-carmesi/25 px-4 py-2 text-sm text-marfil"
           role="alert"
         >
           {error}
@@ -111,7 +111,7 @@ export function VentanaMisDatos({ abierta, cerrar }: { abierta: boolean; cerrar:
       {abierta && (
         <motion.div
           data-lenis-prevent
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-lapis-noche/60 p-3 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-lapis-noche/60 p-4 backdrop-blur-sm sm:items-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: motionTransition.overlay }}
           exit={{ opacity: 0, transition: salir }}
@@ -122,7 +122,7 @@ export function VentanaMisDatos({ abierta, cerrar }: { abierta: boolean; cerrar:
             aria-modal="true"
             aria-labelledby="titulo-mis-datos"
             onClick={(e) => e.stopPropagation()}
-            className="grano relative w-full max-w-md overflow-hidden rounded-2xl border border-oro/25 bg-lapis-hondo p-5 text-marfil shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
+            className="grano relative w-full max-w-md overflow-hidden rounded-[34px] border border-oro/25 bg-lapis-hondo p-6 text-marfil shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
             initial={{ opacity: 0, scale: reducir ? 1 : scale.dialog, transform: reducir ? "none" : "translateY(16px)" }}
             animate={{ opacity: 1, scale: 1, transform: "translateY(0px)", transition: entrar }}
             exit={{ opacity: 0, scale: reducir ? 1 : 0.97, transition: salir }}

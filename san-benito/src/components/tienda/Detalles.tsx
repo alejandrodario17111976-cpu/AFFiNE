@@ -138,7 +138,7 @@ export function Marquesina({ palabras }: { palabras: string[] }) {
     </span>
   );
   return (
-    <div aria-hidden className="marquesina relative overflow-hidden border-y border-oro/20 bg-marfil py-5 md:py-7">
+    <div aria-hidden className="marquesina relative overflow-hidden border-y border-oro/20 bg-marfil py-6 md:py-8">
       <div
         ref={pista}
         className="flex w-max font-titulo text-[clamp(2.4rem,6vw,5.5rem)] leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_color-mix(in_oklab,var(--sb-acento)_75%,var(--color-tinta))] will-change-transform"

@@ -39,8 +39,8 @@ export function AvisosPortada({ texto }: { texto: string }) {
   const actual = avisos[i % avisos.length];
 
   return (
-    <Vidrio radio={18} className="portada-avisos relative mb-5 flex max-w-[34rem] items-start gap-3 rounded-[18px] border border-oro/30 bg-lapis-noche/45 py-3 pr-4 pl-3 text-marfil">
-      <span className="relative mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-oro/20 text-oro-claro">
+    <Vidrio radio={32} className="portada-avisos relative mb-6 flex max-w-[34rem] items-start gap-4 rounded-[32px] border border-oro/30 bg-lapis-noche/45 py-4 pr-4 pl-4 text-marfil">
+      <span className="relative mt-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-oro/20 text-oro-claro">
         <IconoCampana className="text-lg" />
         <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-carmesi ring-2 ring-lapis-hondo" />
       </span>

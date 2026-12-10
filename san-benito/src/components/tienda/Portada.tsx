@@ -120,7 +120,7 @@ export default function Portada({
         <div className="relative z-20 pt-12 md:col-span-5 md:pt-0">
           {t && (
             <div className="mb-4 overflow-hidden pb-1">
-              <Vidrio radio={999} className="portada-saludo relative inline-flex items-center gap-2.5 rounded-full border border-marfil/15 py-1.5 pr-4 pl-2 text-sm font-medium text-marfil">
+              <Vidrio radio={999} className="portada-saludo relative inline-flex items-center gap-2 rounded-full border border-marfil/15 py-2 pr-4 pl-2 text-sm font-medium text-marfil">
                 <span className="flex size-7 items-center justify-center [&>svg]:h-6 [&>svg]:w-auto">
                   {t.colgantes ? <FormaColgante tipo={t.colgantes} colores={t.colores} tam={24} /> : <span className="filete-temporada block h-3 w-5 rounded-sm" />}
                 </span>
@@ -140,23 +140,23 @@ export default function Portada({
           <h1 className="portada-titulo mt-4 font-titulo text-[clamp(4rem,10vw,9.5rem)] leading-[0.9] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">
             {negocio.nombre}
           </h1>
-          <p className="portada-eslogan mt-3 font-titulo texto-oro text-[clamp(1.9rem,3.4vw,3rem)] leading-tight font-semibold whitespace-pre-line [overflow-wrap:anywhere]">
+          <p className="portada-eslogan mt-4 font-titulo texto-oro text-[clamp(1.9rem,3.4vw,3rem)] leading-tight font-semibold whitespace-pre-line [overflow-wrap:anywhere]">
             {negocio.eslogan}
           </p>
           {textos.portadaTexto && (
             <p className="portada-entra mt-6 max-w-[36rem] text-lg leading-relaxed text-marfil/75">{textos.portadaTexto}</p>
           )}
-          <div className="portada-entra mt-8 flex flex-wrap gap-3">
+          <div className="portada-entra mt-8 flex flex-wrap gap-4">
             <a
               href="#productos"
-              className="boton-oro flex h-12 items-center gap-2 rounded-[10px] px-5 font-medium text-tinta"
+              className="boton-oro flex h-12 items-center gap-2 rounded-[10px] px-6 font-medium text-tinta"
             >
               {textos.botonProductos} <IconoFlecha />
             </a>
             {secciones.ofertas && ofertas > 0 && (
               <a
                 href="#ofertas"
-                className="vb vb-noche flex h-12 items-center gap-3 rounded-[10px] border border-marfil/20 px-5 text-marfil transition-colors duration-150 ease-sb hover:bg-marfil/5"
+                className="vb vb-noche flex h-12 items-center gap-4 rounded-[10px] border border-marfil/20 px-6 text-marfil transition-colors duration-150 ease-sb hover:bg-marfil/5"
               >
                 {textos.botonOfertas}
                 <span className="text-sm text-marfil/60 tabular-nums">{ofertas}</span>
@@ -176,14 +176,14 @@ export default function Portada({
 
       {conProductos.length > 0 && (
         <nav aria-label="Pasillos" className="relative z-20 mb-[clamp(28px,5vw,64px)] border-t border-marfil/10">
-          <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-4 py-3 md:px-8">
-            <span className="mr-3 shrink-0 text-sm text-marfil/50">Pasillos</span>
+          <div className="mx-auto flex max-w-[1440px] items-center gap-1 overflow-x-auto px-4 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_88%,transparent)] md:px-8">
+            <span className="mr-4 shrink-0 text-sm text-marfil/50">Pasillos</span>
             {conProductos.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => irAPasillo(c.id)}
-                className="rueda con-borde relative shrink-0 cursor-pointer rounded-lg px-3 py-2 text-sm text-marfil/80 transition-colors duration-150 ease-sb [--borde-dibujo:var(--color-oro)] hover:bg-marfil/5 hover:text-marfil"
+                className="rueda con-borde relative shrink-0 cursor-pointer rounded-lg px-4 py-2 text-sm text-marfil/80 transition-colors duration-150 ease-sb [--borde-dibujo:var(--color-oro)] hover:bg-marfil/5 hover:text-marfil"
               >
                 <TextoRueda>{c.nombre}</TextoRueda>
                 <BordeDibujo radio={8} />

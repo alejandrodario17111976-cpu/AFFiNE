@@ -36,6 +36,7 @@ import {
 import { cambiarTema, useTema } from "@/lib/tema";
 import Vidrio from "./Vidrio";
 import { BordeDibujo, TextoRueda } from "./Rueda";
+import MenuPasillos, { type PasilloMenu } from "./MenuPasillos";
 import { GuirnaldaEncabezado } from "./Temporada";
 
 /** Sol y luna: el sol se esconde girando y la luna aparece (y al revés). */
@@ -96,10 +97,15 @@ export default function Encabezado({
   enlaces,
   hrefAgl,
   onAgl,
+  pasillos,
+  alElegirPasillo,
 }: {
   enlaces: Enlace[];
   hrefAgl?: string;
   onAgl?: () => void;
+  /** Si vienen, "Pasillos" despliega la lista al pasar el mouse (con triángulo seguro). */
+  pasillos?: PasilloMenu[];
+  alElegirPasillo?: (id: string) => void;
 }) {
   const { unidades, abrir, negocio } = useCarrito();
   const [menu, setMenu] = useState(false);
@@ -156,16 +162,20 @@ export default function Encabezado({
           {negocio.nombre}
         </a>
         <nav aria-label="Secciones" className="hidden items-center gap-1 lg:flex">
-          {enlaces.map((e) => (
-            <a
-              key={e.href}
-              href={e.href}
-              className="rueda con-borde relative rounded-lg px-3 py-2 text-[15px] text-marfil/70 transition-colors duration-150 ease-sb [--borde-dibujo:var(--color-oro)] hover:bg-marfil/5 hover:text-marfil"
-            >
-              <TextoRueda>{e.texto}</TextoRueda>
-              <BordeDibujo radio={8} />
-            </a>
-          ))}
+          {enlaces.map((e) =>
+            e.href === "#pasillos" && pasillos?.length && alElegirPasillo ? (
+              <MenuPasillos key={e.href} href={e.href} texto={e.texto} pasillos={pasillos} alElegir={alElegirPasillo} />
+            ) : (
+              <a
+                key={e.href}
+                href={e.href}
+                className="rueda con-borde relative rounded-lg px-4 py-2 text-[15px] text-marfil/70 transition-colors duration-150 ease-sb [--borde-dibujo:var(--color-oro)] hover:bg-marfil/5 hover:text-marfil"
+              >
+                <TextoRueda>{e.texto}</TextoRueda>
+                <BordeDibujo radio={8} />
+              </a>
+            ),
+          )}
         </nav>
         <div ref={panel} className="relative ml-auto flex shrink-0 items-center gap-2">
           <motion.button
@@ -222,11 +232,11 @@ export default function Encabezado({
                 initial={{ opacity: 0, scale: reducir ? 1 : scale.menu, filter: reducir ? "none" : blur.surface }}
                 animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: enMenu }}
                 exit={{ opacity: 0, scale: reducir ? 1 : scale.menu, filter: reducir ? "none" : blur.surface, transition: enMenu }}
-                className="grano grano-suave absolute top-[calc(100%+10px)] right-0 max-h-[calc(100dvh-env(safe-area-inset-top,0px)-84px)] w-[min(92vw,330px)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-oro/25 bg-lapis-hondo p-2 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
+                className="grano grano-suave absolute top-[calc(100%+10px)] right-0 max-h-[calc(100dvh-env(safe-area-inset-top,0px)-84px)] w-[min(92vw,330px)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[20px] border border-oro/25 bg-lapis-hondo p-2 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
               >
                 {/* Accesos directos a cada sección de la página (también en computadora) */}
                 <p className="px-2 pt-6 pb-2 text-[11px] font-medium tracking-[0.22em] text-oro/80 uppercase">Ir a</p>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-2">
                   {enlaces.map((e, i) => {
                     const Icono = ICONO_SECCION[e.href] ?? IconoFlecha;
                     const aqui = e.href === actual;
@@ -241,7 +251,7 @@ export default function Encabezado({
                           sonar("menu");
                           setMenu(false);
                         }}
-                        className={`vb vb-noche rueda con-borde flex min-h-16 flex-col [--borde-dibujo:var(--color-oro)] items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-[14px] leading-tight transition-colors duration-150 ease-sb ${
+                        className={`vb vb-noche rueda con-borde flex min-h-16 flex-col [--borde-dibujo:var(--color-oro)] items-center justify-center gap-2 rounded-xl border px-2 py-2 text-center text-[14px] leading-tight transition-colors duration-150 ease-sb ${
                           sola ? "col-span-2" : ""
                         } ${
                           aqui
@@ -264,7 +274,7 @@ export default function Encabezado({
                     setMenu(false);
                     setMisDatos(true);
                   }}
-                  className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[15px] text-marfil/85 hover:bg-marfil/5"
+                  className="vb vb-noche flex h-11 w-full cursor-pointer items-center gap-4 rounded-xl px-4 text-left text-[15px] text-marfil/85 hover:bg-marfil/5"
                 >
                   <IconoPersona className="text-lg text-oro" />
                   {cliente ? `Mis datos · ${cliente.nombre}` : "Mis datos"}
@@ -274,7 +284,7 @@ export default function Encabezado({
                   role="menuitemcheckbox"
                   aria-checked={sonido}
                   onClick={() => cambiarSonido(!sonido)}
-                  className="flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[15px] text-marfil/85 hover:bg-marfil/5"
+                  className="vb vb-noche mt-2 flex h-11 w-full cursor-pointer items-center gap-4 rounded-xl px-4 text-left text-[15px] text-marfil/85 hover:bg-marfil/5"
                 >
                   {sonido ? <IconoSonido className="text-lg text-oro" /> : <IconoSilencio className="text-lg text-marfil/50" />}
                   {sonido ? "Sonidos activados" : "Sonidos desactivados"}
@@ -284,7 +294,7 @@ export default function Encabezado({
                   <a
                     role="menuitem"
                     href={hrefAgl}
-                    className="flex h-12 items-center gap-3 rounded-lg px-3 font-titulo text-2xl tracking-[0.18em] text-oro hover:bg-marfil/5"
+                    className="vb vb-noche flex h-12 items-center gap-4 rounded-xl px-4 font-titulo text-2xl tracking-[0.18em] text-oro hover:bg-marfil/5"
                   >
                     <IconoCandado className="text-lg" />
                     AGL
@@ -297,7 +307,7 @@ export default function Encabezado({
                       setMenu(false);
                       onAgl?.();
                     }}
-                    className="flex h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left font-titulo text-2xl tracking-[0.18em] text-oro hover:bg-marfil/5"
+                    className="vb vb-noche flex h-12 w-full cursor-pointer items-center gap-4 rounded-xl px-4 text-left font-titulo text-2xl tracking-[0.18em] text-oro hover:bg-marfil/5"
                   >
                     <IconoCandado className="text-lg" />
                     AGL

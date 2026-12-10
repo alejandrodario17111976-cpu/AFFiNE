@@ -160,7 +160,7 @@ export default function ComoComprar({ tienda }: { tienda: Tienda }) {
     >
       <div className="sticky top-0 mx-auto grid min-h-[100svh] overflow-hidden max-w-[1440px] items-center gap-4 px-4 pt-[calc(var(--alto-encabezado)+20px)] pb-6 md:gap-6 md:grid-cols-[1.05fr_0.95fr] md:gap-12 md:px-8">
         <div className="order-2 md:order-1">
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-4">
             <h2 className="titulo-seccion font-titulo text-[clamp(2rem,5.5vw,5rem)] leading-[1] tracking-[-0.02em]">
               {textos.comoComprarTitulo}
             </h2>
@@ -172,7 +172,7 @@ export default function ComoComprar({ tienda }: { tienda: Tienda }) {
                 <span className="font-titulo texto-oro text-4xl leading-none font-semibold tabular-nums md:text-6xl">{numeroPasillo(i)}</span>
                 <div className="paso-texto min-w-0 pt-1">
                   <h3 className="text-base font-medium md:text-xl">{p.titulo}</h3>
-                  {p.texto && <p className="mt-0.5 max-w-sm text-sm leading-snug text-tinta-2 md:mt-1 md:text-base md:leading-relaxed">{p.texto}</p>}
+                  {p.texto && <p className="mt-1 max-w-sm text-sm leading-snug text-tinta-2 md:mt-1 md:text-base md:leading-relaxed">{p.texto}</p>}
                 </div>
               </li>
             ))}

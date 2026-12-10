@@ -54,7 +54,7 @@ export default function EstadoMiPedido() {
           key={ultimo.numero}
           role="status"
           aria-live="polite"
-          className={`tono-fijo fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom,0px))] z-[44] mx-auto flex max-w-md items-center gap-3 rounded-2xl border px-4 py-3 shadow-flotante backdrop-blur-md sm:left-auto sm:right-4 ${
+          className={`tono-fijo fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom,0px))] z-[44] mx-auto flex max-w-md items-center gap-4 rounded-[24px] border px-4 py-4 shadow-flotante backdrop-blur-md sm:left-auto sm:right-4 ${
             // Letra blanca en los dos modos: el aviso es siempre azul oscuro
             listo ? "border-oro/60 bg-lapis-hondo/95 text-white" : "border-white/15 bg-lapis-noche/90 text-white"
           }`}

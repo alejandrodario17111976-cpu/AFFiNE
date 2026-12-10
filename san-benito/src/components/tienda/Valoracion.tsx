@@ -174,8 +174,8 @@ function Chips({
       <p id={id} className={t.pregunta}>
         {titulo}
       </p>
-      <p className={`mt-0.5 text-sm ${t.suave}`}>Podés marcar varias.</p>
-      <div role="group" aria-labelledby={id} className="mt-3 flex flex-wrap gap-2">
+      <p className={`mt-1 text-sm ${t.suave}`}>Podés marcar varias.</p>
+      <div role="group" aria-labelledby={id} className="mt-4 flex flex-wrap gap-2">
         {opciones.map((o) => {
           const si = elegidas.includes(o);
           return (
@@ -184,7 +184,7 @@ function Chips({
               type="button"
               aria-pressed={si}
               onClick={() => cambiar(si ? elegidas.filter((x) => x !== o) : [...elegidas, o])}
-              className={`flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-[15px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${si ? t.chipSi : t.chip}`}
+              className={`flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-[15px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${si ? t.chipSi : t.chip}`}
             >
               {si && (
                 <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0">
@@ -211,7 +211,7 @@ function Texto({ titulo, ayuda, valor, cambiar, tono, filas = 3 }: { titulo: str
         rows={filas}
         maxLength={800}
         placeholder={ayuda}
-        className={`mt-3 w-full resize-y rounded-xl border px-4 py-3 text-base leading-relaxed outline-none transition-colors duration-150 ${t.campo}`}
+        className={`mt-4 w-full resize-y rounded-xl border px-4 py-4 text-base leading-relaxed outline-none transition-colors duration-150 ${t.campo}`}
       />
     </label>
   );
@@ -421,7 +421,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
           >
             {fila(estado === "listo" ? estrellas : (previa?.estrellas ?? 0), "size-14 md:size-16", false)}
             <p className={`mt-6 ${t.titulo}`}>¡Gracias{estado === "listo" && nombre.trim() ? `, ${nombre.trim().split(/\s+/)[0]}` : ""}!</p>
-            <p className={`mt-3 max-w-[40ch] text-lg leading-relaxed ${t.suave}`}>Leemos todas las opiniones. Nos ayudan a atenderte cada vez mejor.</p>
+            <p className={`mt-4 max-w-[40ch] text-lg leading-relaxed ${t.suave}`}>Leemos todas las opiniones. Nos ayudan a atenderte cada vez mejor.</p>
             <button type="button" onClick={reiniciar} className={`mt-6 cursor-pointer text-[15px] ${t.enlace}`}>
               Dejar otra opinión
             </button>
@@ -460,7 +460,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
                   <p id="opinion-local" className={t.pregunta}>
                     ¿En qué local?
                   </p>
-                  <div role="radiogroup" aria-labelledby="opinion-local" className="mt-3 flex flex-wrap gap-2">
+                  <div role="radiogroup" aria-labelledby="opinion-local" className="mt-4 flex flex-wrap gap-2">
                     {sucursales.map((s) => (
                       <button
                         key={s}
@@ -468,7 +468,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
                         role="radio"
                         aria-checked={sucursal === s}
                         onClick={() => setSucursal(sucursal === s ? "" : s)}
-                        className={`h-11 cursor-pointer rounded-full border px-5 text-[15px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${
+                        className={`h-11 cursor-pointer rounded-full border px-6 text-[15px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${
                           sucursal === s ? t.chipSi : t.chip
                         }`}
                       >
@@ -517,13 +517,13 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
                   onChange={(e) => setNombre(e.target.value)}
                   maxLength={60}
                   autoComplete="given-name"
-                  className={`mt-3 h-12 w-full rounded-xl border px-4 text-base outline-none transition-colors duration-150 ${t.campo}`}
+                  className={`mt-4 h-12 w-full rounded-xl border px-4 text-base outline-none transition-colors duration-150 ${t.campo}`}
                 />
               </label>
               {/* Trampa para robots: las personas no la ven */}
               <input ref={trampa} name="bot-field" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-4">
                 <button
                   type="submit"
                   disabled={estado === "enviando"}
@@ -565,7 +565,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
 export function EnlaceOpinion({ tono }: { tono: Tono }) {
   const t = TONOS[tono];
   return (
-    <a href="#opinion" className={`group mt-3 inline-flex items-center gap-2 text-[15px] ${t.enlace}`}>
+    <a href="#opinion" className={`group mt-4 inline-flex items-center gap-2 text-[15px] ${t.enlace}`}>
       <span className="flex" aria-hidden>
         {[1, 2, 3, 4, 5].map((i) => (
           <Estrella3D key={i} llena tono={tono} className="size-4" />

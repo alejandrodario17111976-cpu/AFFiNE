@@ -136,10 +136,11 @@ export default function Tienda({
     ...(hayContacto ? [{ href: "#contacto", texto: "Contacto" }] : []),
   ];
 
-  const pasillosConProductos = useMemo(
-    () => tienda.categorias.filter((c) => productos.some((p) => p.categoria === c.id && p.visible !== false)).map((c) => c.nombre),
+  const pasillosMenu = useMemo(
+    () => tienda.categorias.filter((c) => productos.some((p) => p.categoria === c.id && p.visible !== false)).map((c) => ({ id: c.id, nombre: c.nombre })),
     [tienda.categorias, productos],
   );
+  const pasillosConProductos = useMemo(() => pasillosMenu.map((c) => c.nombre), [pasillosMenu]);
 
   const irAPasillo = useCallback((id: string) => {
     setFiltro(id);
@@ -215,11 +216,11 @@ export default function Tienda({
           <Raiz refRaiz={raiz} estilo={estiloMarca(apariencia)}>
             <a
               href="#productos"
-              className="sr-only z-[70] rounded-lg bg-oro p-3 font-medium text-tinta focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+              className="sr-only z-[70] rounded-lg bg-oro p-4 font-medium text-tinta focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
             >
               Ir a los productos
             </a>
-            <Encabezado enlaces={enlaces} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} />
+            <Encabezado enlaces={enlaces} hrefAgl={enlaceAgl || (vistaPrevia ? undefined : "/admin")} onAgl={onAgl} pasillos={pasillosMenu} alElegirPasillo={irAPasillo} />
             <main>
               <Portada tienda={tienda} irAPasillo={irAPasillo} />
               {especiales.length > 0 && <EspecialDelDia tienda={tienda} categorias={especiales} />}

@@ -106,7 +106,7 @@ export function FilaProducto({ producto }: { producto: Producto }) {
   const off = descuento(producto);
   const promo = producto.promos.find((p) => p.precio < p.cantidad * producto.precio);
   return (
-    <article className="flex items-center gap-3 rounded-xl border border-tinta/8 bg-papel py-2 pr-2 pl-2 md:gap-4 md:pr-3">
+    <article className="flex items-center gap-4 rounded-xl border border-tinta/8 bg-papel py-2 pr-2 pl-2 md:gap-4 md:pr-4">
       <button
         type="button"
         tabIndex={-1}
@@ -144,10 +144,10 @@ export function FilaProducto({ producto }: { producto: Producto }) {
           )}
         </p>
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-1.5">
+      <div className="flex shrink-0 flex-col items-end gap-2">
         <span className="font-titulo text-[22px] leading-none font-semibold text-tinta tabular-nums">
           {off > 0 && producto.precioAnterior && (
-            <span className="mr-1.5 font-texto text-xs font-normal text-tinta-3 line-through decoration-carmesi">
+            <span className="mr-2 font-texto text-xs font-normal text-tinta-3 line-through decoration-carmesi">
               {precio(producto.precioAnterior)}
             </span>
           )}
@@ -160,7 +160,7 @@ export function FilaProducto({ producto }: { producto: Producto }) {
           <button
             type="button"
             onClick={() => abrir(producto.id)}
-            className="boton-lapis tono-fijo flex h-9 cursor-pointer items-center gap-1 rounded-[9px] bg-lapis-hondo px-3 text-sm font-medium text-marfil transition-colors duration-150 ease-sb hover:bg-lapis-medio"
+            className="boton-lapis tono-fijo flex h-9 cursor-pointer items-center gap-1 rounded-[9px] bg-lapis-hondo px-4 text-sm font-medium text-marfil transition-colors duration-150 ease-sb hover:bg-lapis-medio"
           >
             {cantidad > 0 ? `${cantidad} en el ticket · Más` : "Elegir color"}
           </button>
@@ -173,7 +173,7 @@ export function FilaProducto({ producto }: { producto: Producto }) {
             }}
             whileTap={{ scale: scale.press, transition: presion }}
             aria-label={`Agregar ${producto.nombre}`}
-            className="boton-lapis tono-fijo flex h-9 cursor-pointer items-center gap-1 rounded-[9px] bg-lapis-hondo px-3 text-sm font-medium text-marfil transition-colors duration-150 ease-sb hover:bg-lapis-medio"
+            className="boton-lapis tono-fijo flex h-9 cursor-pointer items-center gap-1 rounded-[9px] bg-lapis-hondo px-4 text-sm font-medium text-marfil transition-colors duration-150 ease-sb hover:bg-lapis-medio"
           >
             <IconoMas /> Agregar
           </motion.button>
@@ -214,7 +214,7 @@ export function EtiquetaPrecio({ producto, grande = false, className = "" }: { p
   const largo = texto.replace(/\s/g, "").length >= 7;
   const tam = grande ? "text-4xl" : largo ? "text-[22px] min-[360px]:text-[26px]" : "text-[25px] min-[360px]:text-[30px]";
   return (
-    <div className={`etiqueta-precio destello inline-flex max-w-full flex-col overflow-hidden rounded-md px-3 pt-1.5 pb-2 ${className}`}>
+    <div className={`etiqueta-precio destello inline-flex max-w-full flex-col overflow-hidden rounded-md px-4 pt-2 pb-2 ${className}`}>
       {producto.precioAnterior && off > 0 && (
         <span className="text-xs text-tinta-3 tabular-nums line-through decoration-carmesi">
           {precio(producto.precioAnterior)}
@@ -238,7 +238,7 @@ export function Promos({ producto }: { producto: Producto }) {
     <ul className="flex flex-col gap-1">
       {validas.map((p) => (
         <li key={p.cantidad} className="flex flex-wrap items-baseline gap-x-2 text-sm">
-          <span className="terciopelo rounded px-1.5 py-0.5 text-xs font-medium text-marfil tabular-nums">
+          <span className="terciopelo rounded px-2 py-1 text-xs font-medium text-marfil tabular-nums">
             Llevando {p.cantidad}
           </span>
           <span className="font-medium tabular-nums">{precio(p.precio)}</span>
@@ -262,32 +262,32 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
   const cambio = useTempoTransition(motionTransition.menu);
 
   return (
-    <article className="tarjeta-producto group relative flex h-full flex-col rounded-2xl border border-tinta/8 bg-papel p-2 shadow-suave transition-[transform,box-shadow] duration-300 ease-sb [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-flotante">
+    <article className="tarjeta-producto group relative flex h-full flex-col rounded-[20px] border border-tinta/8 bg-papel p-2 shadow-suave transition-[transform,box-shadow] duration-300 ease-sb [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-flotante">
       {/* Tocar la foto abre la ficha del producto (con el teclado, el nombre hace lo mismo) */}
       <div
         onClick={() => abrir(producto.id)}
         className="escenario-producto relative aspect-[4/5] cursor-pointer overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_50%_20%,var(--color-papel),var(--color-crema))]"
       >
         <Vista3D producto={producto} className="h-full w-full" />
-        <div className="absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2">
+        <div className="absolute inset-x-4 top-4 z-20 flex items-start justify-between gap-2">
           {categoria ? <span className="text-xs text-tinta-3">{categoria.nombre}</span> : <span />}
           {off > 0 && (
             <span className="terciopelo rounded-md px-2 py-1 text-xs font-medium text-marfil tabular-nums">−{off}%</span>
           )}
         </div>
         {!producto.disponible ? (
-          <span className="absolute inset-x-3 bottom-3 z-20 rounded-lg bg-tinta/80 py-2 text-center text-sm text-marfil">
+          <span className="absolute inset-x-4 bottom-4 z-20 rounded-lg bg-tinta/80 py-2 text-center text-sm text-marfil">
             Sin stock
           </span>
         ) : (
           producto.imagen &&
           producto.fotoIlustrativa && (
-            <span className="absolute bottom-2 left-3 z-20 text-[11px] text-tinta-3">Imagen ilustrativa</span>
+            <span className="absolute bottom-2 left-4 z-20 text-[11px] text-tinta-3">Imagen ilustrativa</span>
           )
         )}
       </div>
 
-      <div className="relative z-20 flex flex-1 flex-col gap-3 px-2 pt-4 pb-2">
+      <div className="relative z-20 flex flex-1 flex-col gap-4 px-2 pt-4 pb-2">
         <div className="flex-1">
           <h3 className="text-[17px] leading-snug font-medium text-tinta">
             <button
@@ -298,13 +298,13 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
               {producto.nombre}
             </button>
           </h3>
-          {producto.presentacion && <p className="mt-0.5 text-sm text-tinta-3">{producto.presentacion}</p>}
+          {producto.presentacion && <p className="mt-1 text-sm text-tinta-3">{producto.presentacion}</p>}
           {producto.descripcion && <p className="mt-2 text-sm leading-snug text-tinta-2">{producto.descripcion}</p>}
         </div>
 
         <Promos producto={producto} />
 
-        <div className={conColores ? "flex flex-col gap-3" : "flex flex-wrap items-end justify-between gap-3"}>
+        <div className={conColores ? "flex flex-col gap-4" : "flex flex-wrap items-end justify-between gap-4"}>
           {conColores ? (
             // El botón del color, del mismo tamaño que el precio: al lado en tarjetas anchas, abajo en las angostas
             <div className="@container">
@@ -334,7 +334,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     exit={{ opacity: 0, filter: "blur(2px)", transition: cambio }}
                     whileTap={{ scale: scale.press, transition: presion }}
                     aria-label={`Agregar ${producto.nombre}`}
-                    className="boton-lapis tono-fijo flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-lapis-hondo px-4 text-sm font-medium text-marfil shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-150 ease-sb hover:bg-lapis-medio"
+                    className="boton-lapis tono-fijo flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-lapis-hondo px-4 text-sm font-medium text-marfil shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-150 ease-sb hover:bg-lapis-medio"
                   >
                     <IconoMas className="text-base" /> {conColores && !color ? "Elegir y agregar" : "Agregar"}
                   </motion.button>
@@ -344,7 +344,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     initial={{ opacity: 0, filter: "blur(2px)" }}
                     animate={{ opacity: 1, filter: "blur(0px)", transition: cambio }}
                     exit={{ opacity: 0, filter: "blur(2px)", transition: cambio }}
-                    className="vb vb-claro flex w-full items-stretch overflow-hidden rounded-[10px] border border-oro/50 bg-papel"
+                    className="vb vb-claro flex w-full items-stretch overflow-hidden rounded-xl border border-oro/50 bg-papel"
                   >
                     <motion.button
                       type="button"

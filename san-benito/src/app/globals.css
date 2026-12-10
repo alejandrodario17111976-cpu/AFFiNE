@@ -628,19 +628,25 @@ html.cambiando-tema::view-transition-new(root) {
 }
 /* Al pasar el mouse el botón sube apenas; al apretarlo se achica un poco (fuera de las capas,
    para que valga sobre las transiciones de cada botón) */
-.tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb) {
+.tienda :is(button, a, div):is(.boton-oro, .boton-lapis, .vb) {
   transition-property: transform, translate, scale, filter, background-color, border-color, color, box-shadow, opacity, --vb-borde-luz;
   transition-duration: 450ms, 420ms, 150ms, 220ms, 150ms, 150ms, 150ms, 300ms, 200ms, 300ms;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* Glow border en reposo: todos los botones de vidrio tienen un resplandor suave, como el Ticket */
+.tienda :is(button, a, div):is(.boton-lapis, .vb) {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--vb-halo) 55%, transparent));
+}
 @media (hover: hover) and (pointer: fine) {
   .tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):not(:disabled):hover {
     transform: translateY(-2px);
+  }
+  .tienda :is(button, a, div):is(.boton-oro, .boton-lapis, .vb):not(:disabled):hover {
     --vb-borde-luz: var(--vb-halo);
   }
-  /* Glow border: un resplandor suave alrededor del botón */
-  .tienda :is(button, a):is(.boton-lapis, .vb):not(:disabled):hover {
-    filter: drop-shadow(0 0 9px var(--vb-halo));
+  /* Glow border: al pasar el mouse el resplandor crece */
+  .tienda :is(button, a, div):is(.boton-lapis, .vb):not(:disabled):hover {
+    filter: drop-shadow(0 0 12px var(--vb-halo));
   }
   .tienda :is(.boton-oro, .boton-lapis, .vb):hover::after {
     opacity: 1;
@@ -658,7 +664,7 @@ html.cambiando-tema::view-transition-new(root) {
 /* Más color y contraste: el oro más rico y el lapislázuli más azul, con el vidrio encima */
 .tienda .boton-oro {
   --vb-halo: color-mix(in oklab, var(--sb-acento) 80%, #fff3c4);
-  filter: saturate(1.25) contrast(1.08);
+  filter: saturate(1.25) contrast(1.08) drop-shadow(0 0 6px color-mix(in srgb, var(--vb-halo) 55%, transparent));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 -2px 2px rgba(80, 50, 0, 0.28),
@@ -667,11 +673,11 @@ html.cambiando-tema::view-transition-new(root) {
 }
 @media (hover: hover) and (pointer: fine) {
   .tienda .boton-oro:hover {
-    filter: saturate(1.32) contrast(1.1) brightness(1.06) drop-shadow(0 0 10px var(--vb-halo));
+    filter: saturate(1.32) contrast(1.1) brightness(1.06) drop-shadow(0 0 12px var(--vb-halo));
   }
 }
 .tienda .boton-oro:active {
-  filter: saturate(1.25) contrast(1.08) brightness(0.96);
+  filter: saturate(1.25) contrast(1.08) brightness(0.96) drop-shadow(0 0 8px var(--vb-halo));
 }
 .tienda .boton-lapis {
   --vb-halo: color-mix(in oklab, var(--sb-principal) 55%, #a9c8ff);
@@ -688,6 +694,16 @@ html.cambiando-tema::view-transition-new(root) {
 }
 [data-tema="oscuro"] .tienda .boton-lapis {
   background-color: color-mix(in oklab, var(--sb-principal) 88%, #ffffff 6%);
+}
+
+/* ---------- Cortes de línea parejos ----------
+ * Títulos, etiquetas y botones con text-wrap: balance (las líneas quedan del mismo largo);
+ * los párrafos con pretty (sin palabras sueltas al final). */
+.tienda :is(h1, h2, h3, h4, h5, h6, button, label, figcaption, li, dt, dd, [class*="font-titulo"]) {
+  text-wrap: balance;
+}
+.tienda p {
+  text-wrap: pretty;
 }
 
 /* ---------- Cortina en los textos (estilo SantaWeb) ----------
@@ -727,10 +743,14 @@ html.cambiando-tema::view-transition-new(root) {
 .texto-rueda {
   position: relative;
   display: inline-block;
-  max-width: 100%;
-  clip-path: inset(-0.12em -0.4em);
+  max-width: calc(100% + 0.6em);
+  /* La copia de abajo no cuenta para el scroll del contenedor (si no, aparece una barra) */
+  contain: paint;
+  padding: 0.14em 0.3em;
+  margin: -0.14em -0.3em;
 }
 .texto-rueda-pista {
+  position: relative;
   display: block;
   transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -761,6 +781,9 @@ html.cambiando-tema::view-transition-new(root) {
   overflow: visible;
   pointer-events: none;
   z-index: 2;
+}
+.con-borde:is(:hover, :focus-visible) .borde-dibujo {
+  filter: drop-shadow(0 0 4px var(--borde-dibujo, currentColor));
 }
 .borde-dibujo rect {
   fill: none;

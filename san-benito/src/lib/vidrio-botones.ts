@@ -9,7 +9,8 @@
  * Devuelve la función para sacarlo.
  */
 const BOTON = ".tienda :is(.boton-oro, .boton-lapis, .vb)";
-const IMAN = ".tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):not(:disabled)";
+// También los contadores de cantidad (un div con − y +), que reemplazan al botón al agregar
+const IMAN = ".tienda :is(button, a, div):is(.boton-oro, .boton-lapis, .vb):not(:disabled)";
 const FUERZA_X = 0.22;
 const FUERZA_Y = 0.3;
 const MAX_X = 6;

@@ -202,7 +202,7 @@ function ColumnasPlanas({ valores, tono, activo, reducir }: { valores: number[];
         <div key={i} className="flex w-[15%] flex-col items-center">
           <div className="relative w-full flex-1">
             <div className="absolute inset-x-0 bottom-0 flex flex-col items-center" style={{ height: `${4 + pct * 0.84}%` }}>
-              <span className="-mt-9 mb-2 text-[clamp(1rem,2.4vw,1.6rem)] font-semibold tracking-[-0.02em] tabular-nums">{Math.round(pct)}%</span>
+              <span className="-mt-10 mb-2 text-[clamp(1rem,2.4vw,1.6rem)] font-semibold tracking-[-0.02em] tabular-nums">{Math.round(pct)}%</span>
               <motion.div
                 className="w-full flex-1 [clip-path:polygon(0_10px,50%_0,100%_10px,100%_100%,0_100%)]"
                 style={{ backgroundColor: colores[i], originY: 1 }}
@@ -212,7 +212,7 @@ function ColumnasPlanas({ valores, tono, activo, reducir }: { valores: number[];
               />
             </div>
           </div>
-          <span className="mt-3 mb-1 text-sm font-medium tabular-nums">{ORDEN[i]}★</span>
+          <span className="mt-4 mb-1 text-sm font-medium tabular-nums">{ORDEN[i]}★</span>
         </div>
       ))}
     </div>
@@ -227,16 +227,16 @@ function Lista({ titulo, items, total, tono, color, activo, reducir }: { titulo:
   return (
     <div>
       <h4 className={oscuro ? "font-titulo text-[22px] leading-tight font-semibold" : "text-lg font-semibold tracking-[-0.01em]"}>{titulo}</h4>
-      <ul className="mt-4 grid gap-3.5">
+      <ul className="mt-4 grid gap-4">
         {items.slice(0, 4).map((m, i) => {
           const pct = Math.round((m.cantidad / Math.max(total, 1)) * 100);
           return (
             <li key={m.nombre}>
-              <div className="flex items-baseline justify-between gap-3 text-[15px]">
+              <div className="flex items-baseline justify-between gap-4 text-[15px]">
                 <span className={oscuro ? "text-marfil/90" : "text-sz-tinta"}>{m.nombre}</span>
                 <span className={`tabular-nums ${oscuro ? "text-marfil/60" : "text-sz-gris"}`}>{pct}%</span>
               </div>
-              <div className={`mt-1.5 h-1.5 overflow-hidden rounded-full ${oscuro ? "bg-white/[0.07]" : "bg-sz-linea"}`}>
+              <div className={`mt-2 h-1.5 overflow-hidden rounded-full ${oscuro ? "bg-white/[0.07]" : "bg-sz-linea"}`}>
                 <motion.div
                   className="h-full rounded-full"
                   style={{ backgroundColor: color, originX: 0, width: `${Math.max(pct, 2)}%` }}
@@ -287,8 +287,8 @@ export default function InfografiaOpiniones({ tono, con3D }: { tono: Tono; con3D
             id="opiniones-titulo"
             className={
               oscuro
-                ? "mt-3 font-titulo text-[clamp(2.25rem,3.4vw,3.25rem)] leading-[1.02] font-semibold"
-                : "mt-3 text-[clamp(2rem,3vw,3rem)] leading-[1.02] font-semibold tracking-[-0.03em]"
+                ? "mt-4 font-titulo text-[clamp(2.25rem,3.4vw,3.25rem)] leading-[1.02] font-semibold"
+                : "mt-4 text-[clamp(2rem,3vw,3rem)] leading-[1.02] font-semibold tracking-[-0.03em]"
             }
           >
             Lo que dicen de nosotros
@@ -301,13 +301,13 @@ export default function InfografiaOpiniones({ tono, con3D }: { tono: Tono; con3D
               </p>
               <a
                 href="#opinion"
-                className={`mt-8 inline-flex h-12 w-fit items-center rounded-[10px] px-5 font-medium ${oscuro ? "boton-oro text-tinta" : "bg-sz-tinta text-white hover:bg-sz-acento"}`}
+                className={`mt-8 inline-flex h-12 w-fit items-center rounded-[10px] px-6 font-medium ${oscuro ? "boton-oro text-tinta" : "bg-sz-tinta text-white hover:bg-sz-acento"}`}
               >
                 Dejá la primera opinión
               </a>
             </>
           ) : (
-            <div className="mt-8 flex items-end gap-5">
+            <div className="mt-8 flex items-end gap-6">
               <span
                 className={
                   oscuro
@@ -323,7 +323,7 @@ export default function InfografiaOpiniones({ tono, con3D }: { tono: Tono; con3D
                     <Estrella3D key={i} llena={i <= llenas} tono={tono} className="size-7 md:size-8" />
                   ))}
                 </div>
-                <p className={`mt-1.5 text-[15px] ${suave}`}>
+                <p className={`mt-2 text-[15px] ${suave}`}>
                   de 5 · {resumen.total} {resumen.total === 1 ? "opinión" : "opiniones"}
                 </p>
               </div>
@@ -374,7 +374,7 @@ export default function InfografiaOpiniones({ tono, con3D }: { tono: Tono; con3D
                           {Math.round(pct)}%
                         </span>
                         <span className={`mt-1 hidden text-xs whitespace-nowrap sm:block ${suave}`}>{TEXTOS_ESTRELLAS[ORDEN[i]].replace(/[¡!]/g, "")}</span>
-                        <span className={`mt-1.5 h-[clamp(14px,3vw,26px)] w-px ${oscuro ? "bg-oro/70" : "bg-sz-tinta/50"}`} />
+                        <span className={`mt-2 h-[clamp(14px,3vw,26px)] w-px ${oscuro ? "bg-oro/70" : "bg-sz-tinta/50"}`} />
                         <span className={`size-1.5 rounded-full ${oscuro ? "bg-oro-claro" : "bg-sz-tinta"}`} />
                       </div>
                     </div>
@@ -385,9 +385,9 @@ export default function InfografiaOpiniones({ tono, con3D }: { tono: Tono; con3D
               <ColumnasPlanas valores={valores} tono={tono} activo={visto} reducir={reducir} />
             )}
           </div>
-          <figcaption className={`mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm ${suave}`}>
+          <figcaption className={`mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm ${suave}`}>
             {ORDEN.map((n, i) => (
-              <span key={n} className="inline-flex items-center gap-1.5">
+              <span key={n} className="inline-flex items-center gap-2">
                 <span aria-hidden className="size-2.5 rotate-[30deg] [clip-path:polygon(25%_6%,75%_6%,100%_50%,75%_94%,25%_94%,0_50%)]" style={{ backgroundColor: COLORES[tono][i] }} />
                 {n} {n === 1 ? "estrella" : "estrellas"}
                 <span className="sr-only">: {Math.round(valores[i])}%</span>

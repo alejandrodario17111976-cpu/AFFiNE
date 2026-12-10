@@ -101,7 +101,7 @@ export default function Buscador({
 
   return (
     <div className="relative md:w-80">
-      <label className="flex h-10 items-center gap-2 rounded-[10px] border border-tinta/10 bg-papel px-3 focus-within:border-carmesi/45 focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--sb-destacado)_14%,transparent)]">
+      <label className="flex h-10 items-center gap-2 rounded-[10px] border border-tinta/10 bg-papel px-4 focus-within:border-carmesi/45 focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--sb-destacado)_14%,transparent)]">
         <IconoBuscar className="shrink-0 text-base text-tinta-3" />
         <span className="sr-only">Buscar producto</span>
         <input
@@ -150,7 +150,7 @@ export default function Buscador({
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="lista-sugerencias absolute inset-x-0 top-full z-40 mt-2 origin-top overflow-hidden rounded-[14px] border border-tinta/10 bg-papel md:right-0 md:left-auto md:w-[min(30rem,calc(100vw-4rem))]"
           >
-            <p className="flex items-center gap-2 px-4 pt-3 pb-1.5 text-[11px] font-medium tracking-[0.08em] text-tinta-3 uppercase">
+            <p className="flex items-center gap-2 px-4 pt-4 pb-2 text-[11px] font-medium tracking-[0.08em] text-tinta-3 uppercase">
               <span className="size-1.5 rounded-full bg-carmesi" />
               {opciones.length === 0
                 ? "Sin coincidencias"
@@ -163,7 +163,7 @@ export default function Buscador({
                 No encontramos «{valor.trim()}». Probá con otra palabra o con la primera letra del producto.
               </p>
             ) : (
-              <ul id={`${id}-lista`} role="listbox" aria-label="Sugerencias de búsqueda" data-lenis-prevent className="max-h-[min(60svh,28rem)] overflow-y-auto overscroll-contain px-1.5 pb-1.5">
+              <ul id={`${id}-lista`} role="listbox" aria-label="Sugerencias de búsqueda" data-lenis-prevent className="max-h-[min(60svh,28rem)] overflow-y-auto overscroll-contain px-2 pb-2">
                 {opciones.map((o, i) => (
                   <li
                     key={o.tipo === "producto" ? `p-${o.producto.id}` : `c-${o.categoria.id}`}
@@ -173,14 +173,14 @@ export default function Buscador({
                     onMouseDown={(e) => e.preventDefault()}
                     onMouseEnter={() => setActivo(i)}
                     onClick={() => elegir(o)}
-                    className="sugerencia relative flex cursor-pointer items-center gap-3 rounded-[10px] px-2.5 py-2"
+                    className="sugerencia relative flex cursor-pointer items-center gap-4 rounded-[10px] px-2 py-2"
                   >
                     {o.tipo === "producto" ? (
                       <>
                         <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-[8px] bg-crema">
                           {o.producto.imagen ? (
                             // eslint-disable-next-line @next/next/no-img-element -- miniatura chica de la lista
-                            <img src={urlMedio("imagenes", o.producto.imagen)} alt="" loading="lazy" decoding="async" className="size-full object-contain p-0.5" />
+                            <img src={urlMedio("imagenes", o.producto.imagen)} alt="" loading="lazy" decoding="async" className="size-full object-contain p-1" />
                           ) : (
                             <span className="size-4 rounded-full" style={{ background: o.producto.color }} />
                           )}

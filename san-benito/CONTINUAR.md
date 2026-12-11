@@ -45,6 +45,8 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   9 precios cambiados y 48 productos nuevos (388 en total), 44 con foto de tiendas online
   recortada. Sin foto: mate cocido Rosamonte, salame Milán Fox, queso Reggiano Punta del Agua y
   ricotta Tío Pujio. El "Tomate" del afiche quedó como el «Tomate perita» que ya estaba ($1.690).
+- Lista del 11/12 (Vim, Sedal, Dove, Granby, Ala, Skip, Comfort): 17 productos nuevos con foto
+  (405 en total). Se partió de la versión que el dueño guardó desde AGL (foto propia del Monster).
 - 8 fotos ilustrativas generadas con Figma; ficha del negocio para Google (JSON-LD por
   sucursal); accesibilidad sin fallas graves.
 - Video de presentación (horizontal y vertical, ~2 min) con escena de bebidas; pipeline en

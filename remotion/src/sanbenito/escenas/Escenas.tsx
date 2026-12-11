@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, random, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, interpolate, OffthreadVideo, random, staticFile, useCurrentFrame } from "remotion";
 import {
   anim,
   Aparece,
@@ -24,6 +24,7 @@ import { anchoTelefono, Bloque, Camara, empuje, Portatil, puntoTel, Telefono, To
 import { MostradorGiratorio, ProductoGiratorio } from "./Carrusel3D";
 import L from "../linea.json";
 import Z from "../zonas.json";
+import PUNTERO from "../helados-puntero.json";
 
 /*
  * Cada escena sigue la voz en off (linea.json → momentos): cuando la voz nombra algo,
@@ -396,7 +397,7 @@ export const Catalogo: React.FC = () => {
             </div>
             <Revelar texto="de productos" desde={m.contador + 14} estilo={{ fontFamily: F.titulo, fontWeight: 500, fontSize: 62 * u, color: C.tinta, marginTop: -4 * u }} />
           </div>
-          <Revelar texto="en 15 pasillos" desde={m.pasillos - ANT} oro estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 62 * u }} />
+          <Revelar texto="en 16 pasillos" desde={m.pasillos - ANT} oro estilo={{ fontFamily: F.titulo, fontStyle: "italic", fontWeight: 500, fontSize: 62 * u }} />
         </div>
 
         {/* Cinta de pasillos: cada uno entra empujando al anterior */}
@@ -2039,6 +2040,183 @@ export const Bebidas: React.FC = () => {
         desde={m.precio}
         estilo={vertical ? { right: 70 * u, bottom: 40 * u } : { right: W * 0.055, bottom: H * 0.14 }}
       />
+    </Escena>
+  );
+};
+
+/* ================= 11 quater. Helados (la bandeja giratoria de Mundo Helado) ================= */
+
+/** Encuadre dentro de la toma: [cuadro, x, y (fracciones de la toma), zoom, duración]. */
+type Foco = [number, number, number, number, number];
+const FOCOS_HELADOS: Record<"pc" | "tel", (m: typeof M.helados) => Foco[]> = {
+  // En «sabores» la cámara deja los sabores y el precio por encima de los subtítulos
+  pc: (m) => [
+    [m.gira - 12, 0.5, 0.5, 1.24, 22],
+    [m.sabores - 30, 0.5, 0.6, 1.06, 26],
+    [m.agregar - 14, 0.26, 0.66, 1.3, 14],
+    [m.agregar + 2, 0.5, 0.5, 1, 20],
+  ],
+  tel: (m) => [
+    [m.gira - 12, 0.5, 0.36, 1.22, 22],
+    [m.sabores - 30, 0.5, 0.56, 1.04, 26],
+    [m.agregar - 14, 0.5, 0.62, 1.2, 14],
+    [m.agregar + 2, 0.5, 0.5, 1, 20],
+  ],
+};
+
+/**
+ * La sección de helados de la página, filmada cuadro por cuadro (scripts/capturas-helados.mjs) y puesta
+ * en una ventana de navegador: la bandeja gira sola cuando la voz dice «helados», el dedo la arrastra
+ * en «girá», la cámara baja a los sabores grandes con su precio y termina en el toque de AGREGAR, que
+ * manda el balde al ticket. Principios de animación (skills motion-design y video-motion-graphics):
+ * anticipación en la entrada de la ventana, puesta en escena con la cámara que sigue al dedo,
+ * continuidad en las pastillas que pasan y vuelven, y una acción secundaria en el ticket que late.
+ */
+export const Helados: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.helados;
+  const tipo = vertical ? "tel" : "pc";
+  // En el vertical la ventana va arriba y un poco más chica: abajo quedan los subtítulos y la pastilla
+  const ancho = vertical ? W * 0.78 : W * 0.76;
+  const imgAlto = ancho * (vertical ? 768 / 432 : 900 / 1600);
+  const barra = 58 * u;
+  const alto = imgAlto + barra;
+  // Anticipación: la ventana baja apenas antes de subir a su lugar
+  const antes = anim(f, -6, 8, 0, 1, SUAVE) * (1 - anim(f, 2, 26, 0, 1, ENTRA));
+  const entra = anim(f, -2, 30, 0, 1, ENTRA);
+  // Cámara dentro de la toma
+  let c = { x: 0.5, y: 0.5, z: 1 };
+  for (const [en, x, y, z, dur] of FOCOS_HELADOS[tipo](m)) {
+    const t = anim(f, en, dur, 0, 1, SUAVE);
+    c = { x: c.x + (x - c.x) * t, y: c.y + (y - c.y) * t, z: c.z + (z - c.z) * t };
+  }
+  const tx = Math.min(0, Math.max(ancho - ancho * c.z, ancho / 2 - c.x * ancho * c.z));
+  const ty = Math.min(0, Math.max(imgAlto - imgAlto * c.z, imgAlto / 2 - c.y * imgAlto * c.z));
+  // El dedo (dónde estaba en cada cuadro de la toma)
+  const lista = (PUNTERO as Record<string, ([number, number, number] | null)[]>)[tipo] ?? [];
+  const pto = lista[Math.max(0, Math.min(lista.length - 1, Math.round(f)))];
+  const visible = (k: number) => lista[k] != null;
+  let entraDedo = 0;
+  for (let k = 0; k < 6; k++) if (visible(Math.round(f) - k) && visible(Math.round(f) + k)) entraDedo = Math.max(entraDedo, 1 - k / 6);
+  const soltar = m.agregar - 1;
+  const onda = anim(f, soltar, 20, 0, 1, ENTRA);
+  // Acción secundaria: el botón del ticket late cuando llega el balde
+  const late = anim(f, m.agregar + 8, 8, 0, 1, SUAVE) * (1 - anim(f, m.agregar + 16, 14, 0, 1, SUAVE));
+  const ticket = vertical ? { x: 0.47, y: 0.028 } : { x: 0.806, y: 0.034 };
+  return (
+    <Escena duracion={E.helados.dur} fondo={<FondoLapis deriva={0.45} />}>
+      <PolvoOro semilla="helados" cantidad={20} intensidad={0.6} />
+      <div
+        style={{
+          position: "absolute",
+          left: (W - ancho) / 2,
+          top: vertical ? 40 * u : (H - alto) / 2 - 6 * u,
+          width: ancho,
+          height: alto,
+          borderRadius: 26 * u,
+          overflow: "hidden",
+          background: "#F7F3EA",
+          boxShadow: "0 50px 120px -30px rgba(0,0,0,0.8), 0 0 0 1px rgba(241,221,160,0.35)",
+          transform: `perspective(${2400 * u}px) translateY(${(1 - entra) * 130 * u + antes * 14 * u}px) rotateX(${(1 - entra) * 16}deg) scale(${0.9 + entra * 0.1 - antes * 0.015 + anim(f, 24, 200, 0, 0.02, SUAVE)})`,
+          opacity: anim(f, -6, 14, 0, 1, SUAVE),
+        }}
+      >
+        <div style={{ height: barra, display: "flex", alignItems: "center", gap: 10 * u, padding: `0 ${22 * u}px`, background: "#EDE7DA", borderBottom: "1px solid rgba(31,27,22,0.1)" }}>
+          {["#E0675A", "#E8B54A", "#62B46A"].map((col) => (
+            <span key={col} style={{ width: 14 * u, height: 14 * u, borderRadius: "50%", background: col }} />
+          ))}
+          <span
+            style={{
+              margin: "0 auto",
+              padding: `${7 * u}px ${26 * u}px`,
+              borderRadius: 999,
+              background: "rgba(255,255,255,0.8)",
+              fontFamily: F.texto,
+              fontSize: 22 * u,
+              color: C.tinta2,
+            }}
+          >
+            san-benito-web.netlify.app/#helados
+          </span>
+        </div>
+        <div style={{ position: "relative", height: imgAlto, overflow: "hidden" }}>
+          <div style={{ position: "absolute", left: 0, top: 0, width: ancho, height: imgAlto, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${c.z})` }}>
+            <OffthreadVideo src={staticFile(`sanbenito/capturas/helados-${tipo}.mp4`)} muted style={{ position: "absolute", inset: 0, width: ancho, height: imgAlto }} />
+            {/* El ticket del encabezado late cuando recibe el balde */}
+            {late > 0 && (
+              <div
+                style={{
+                  position: "absolute",
+                  left: ticket.x * ancho,
+                  top: ticket.y * imgAlto,
+                  width: 150 * u,
+                  height: 150 * u,
+                  marginLeft: -75 * u,
+                  marginTop: -75 * u,
+                  borderRadius: "50%",
+                  border: `${4 * u}px solid ${C.oroClaro}`,
+                  opacity: late * 0.9,
+                  transform: `scale(${0.4 + anim(f, m.agregar + 8, 22, 0, 1, ENTRA) * 0.9})`,
+                }}
+              />
+            )}
+            {/* El dedo: se acerca, aprieta (se achica y brilla) y se va */}
+            {pto && entraDedo > 0 && (
+              <div
+                style={{
+                  position: "absolute",
+                  left: pto[0] * ancho,
+                  top: pto[1] * imgAlto,
+                  width: 96 * u,
+                  height: 96 * u,
+                  marginLeft: -48 * u,
+                  marginTop: -48 * u,
+                  borderRadius: "50%",
+                  background: pto[2]
+                    ? "radial-gradient(circle, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.3) 58%, transparent 72%)"
+                    : "radial-gradient(circle, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 60%, transparent 72%)",
+                  boxShadow: `0 0 0 ${2 * u}px rgba(255,255,255,0.6), 0 ${10 * u}px ${30 * u}px rgba(0,0,0,0.25)`,
+                  opacity: entraDedo,
+                  transform: `scale(${(pto[2] ? 0.82 : 1) * (0.7 + entraDedo * 0.3)})`,
+                }}
+              />
+            )}
+            {/* La onda del toque en AGREGAR */}
+            {f >= soltar && f < soltar + 22 && lista[soltar] && (
+              <div
+                style={{
+                  position: "absolute",
+                  left: lista[soltar]![0] * ancho,
+                  top: lista[soltar]![1] * imgAlto,
+                  width: 160 * u,
+                  height: 160 * u,
+                  marginLeft: -80 * u,
+                  marginTop: -80 * u,
+                  borderRadius: "50%",
+                  border: `${4 * u}px solid rgba(255,255,255,0.9)`,
+                  background: "rgba(255,255,255,0.16)",
+                  opacity: 1 - onda,
+                  transform: `scale(${0.4 + onda * 0.9})`,
+                }}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+      <PastillaOro
+        texto="Girá la bandeja con el dedo"
+        desde={m.gira}
+        estilo={vertical ? { left: 70 * u, top: 48 * u } : { left: W * 0.055, top: H * 0.16 }}
+      />
+      {/* En el horizontal está arriba a la derecha: se corre cuando el balde llega al ticket, para que se vea */}
+      <AbsoluteFill style={{ opacity: vertical ? 1 : 1 - anim(f, m.agregar - 6, 10, 0, 1, SUAVE) }}>
+        <PastillaOro
+          texto="Balde de 3 sabores · $2.500"
+          desde={m.sabores}
+          estilo={vertical ? { right: 70 * u, bottom: 40 * u } : { right: W * 0.055, top: H * 0.16 }}
+        />
+      </AbsoluteFill>
     </Escena>
   );
 };

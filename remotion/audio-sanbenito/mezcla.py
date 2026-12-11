@@ -154,6 +154,12 @@ def efectos():
     for corr in (0, 18):
         eventos.append((en("bebidas", "desliza", corr), "pestana", -12))
     eventos += [(en("bebidas", "toque", 2), "menu", -11), (en("bebidas", "toque", 12), "vista", -12), (en("bebidas", "precio", -4), "brillo", -11)]
+    # Helados: la bandeja gira sola, el dedo la arrastra (aire y un clic al acomodarse), brillan los sabores
+    # y el toque en AGREGAR suma el balde al ticket
+    eventos.append((en("helados", "titulo", -14), "pestana", -14))
+    eventos += [(en("helados", "gira", -4), "barrido", -17), (en("helados", "gira", 16), "pestana", -12)]
+    eventos.append((en("helados", "sabores", -6), "brillo", -12))
+    eventos += [(en("helados", "agregar", -3), "menu", -11), (en("helados", "agregar", 0), "agregar", -8), (en("helados", "agregar", 10), "mas", -13)]
     eventos.append((en("temas", "noche", -6), "vista", -10))
     eventos.append((en("temas", "fecha", -4), "pestana", -11))
     eventos.append((en("temas", "fiesta", -2), "listo", -12))

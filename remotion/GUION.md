@@ -2,7 +2,7 @@
 
 **Objetivo:** presentar la nueva página de San Benito e invitar a la gente a entrar y hacer su pedido.
 **Tono:** alegre, cercano, rioplatense. Presentación con entusiasmo, no lectura.
-**Duración:** alrededor de 120 segundos, en 17 escenas. Sale en dos formatos: horizontal 16:9 y vertical 9:16, para historias, Reels y TikTok.
+**Duración:** unos 134 segundos, en 19 escenas. Sale en dos formatos: horizontal 16:9 y vertical 9:16, para historias, Reels y TikTok.
 **Voz:** locutora rioplatense (Daniela), con un ritmo ágil y un tono y medio más aguda: suena sonriente.
 **Música:** original, en Re mayor a 90 bpm. Tiene pulso de bombo en negras, palmas en los tiempos 2 y 4 y vibráfono. Todos los cortes caen en el tiempo.
 **Look:** lapislázuli y oro. La gradación tiene sombras frías, luces doradas, una curva suave, viñeta y grano fino.
@@ -11,7 +11,7 @@ Regla de oro: **lo que la voz nombra aparece en pantalla en ese mismo cuadro.** 
 
 Los **subtítulos animados** van palabra por palabra. La palabra que se dice va en oro y las demás aparecen con un saltito. Además se entrega `subtitulos_es.srt`, para subirlo aparte a las redes.
 
-**Para que lo grabe otra persona:** el guion de locución (texto, tiempos y pronunciación) está en el documento "Guion de locución · Video San Benito". Con los 17 archivos grabados, `python3 audio-sanbenito/narracion.py --grabada <carpeta>` usa esa voz y recalcula los tiempos y los subtítulos.
+**Para que lo grabe otra persona:** el guion de locución (texto, tiempos y pronunciación) está en el documento "Guion de locución · Video San Benito". Con los 19 archivos grabados, `python3 audio-sanbenito/narracion.py --grabada <carpeta>` usa esa voz y recalcula los tiempos y los subtítulos.
 
 ---
 
@@ -35,10 +35,10 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
 
 ## 3 · Catálogo
 
-- **Voz:** ¡Una gran variedad de productos, en quince pasillos, del almacén a la perfumería!
+- **Voz:** ¡Una gran variedad de productos, en dieciséis pasillos, del almacén a la perfumería!
 - **En pantalla:**
   - "Una gran **variedad** de productos": cada letra de "variedad" cae con su propio rebote, en oro.
-  - Entran los quince pasillos, uno empujando al otro.
+  - Entran los dieciséis pasillos, uno empujando al otro.
   - La vitrina muestra el Almacén y después la Perfumería.
 - **Sonido:** brillo en "variedad"; clics en los pasillos.
 
@@ -115,7 +115,24 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Pastillas doradas: «Llegan todos los jueves» y «¡Aprovechalas toda la semana!».
 - **Sonido:** brillo en «jueves» y un toque en cada cambio de producto.
 
-## 13 · Temas y fechas especiales
+## 13 · Bebidas
+
+- **Voz:** ¡Y las bebidas, bien heladas! Pasalas con el dedo, tocá la que más te guste, ¡y mirá su precio de cerquita!
+- **En pantalla:** la vitrina de bebidas en modo oscuro: la curva se desliza dos veces con el dedo, un toque en la del medio y aparece su detalle con el precio.
+- **Sonido:** brillo al empezar, un toque en cada deslizada y en el detalle.
+
+## 14 · Helados
+
+- **Voz:** ¡Y para el calor, llegaron los helados! Girá la bandeja con el dedo, elegí tu balde de tres sabores, ¡y sumalo al ticket!
+- **En pantalla:**
+  - La sección «Mundo Helado» filmada cuadro por cuadro (`scripts/capturas-helados.mjs`), en una ventana de navegador.
+  - La bandeja gira sola en «helados»; en «girá» el dedo la arrastra y la cámara se acerca a los bowls.
+  - En «sabores» la cámara baja a los sabores en grande y el precio; en «sumalo», toque en AGREGAR y el ticket late.
+  - Pastillas doradas: «Girá la bandeja con el dedo» y «Balde de 3 sabores · $2.500».
+- **Motion:** anticipación en la entrada de la ventana, cámara que sigue al dedo, pastillas que pasan y vuelven (skills motion-design y video-motion-graphics).
+- **Sonido:** aire cuando gira, un clic al acomodarse, brillo en los sabores y el sonido de agregar.
+
+## 15 · Temas y fechas especiales
 
 - **Voz:** ¿De día o de noche? ¡Como más te guste! Y en cada fecha especial, ¡la página se viste de fiesta!
 - **En pantalla:**
@@ -123,7 +140,7 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Desfilan Navidad, 25 de Mayo y Halloween.
   - Los adornos 3D de cada fecha.
 
-## 14 · El panel del negocio (AGL)
+## 16 · El panel del negocio (AGL)
 
 - **Voz:** Desde su panel, el negocio cambia precios y ofertas al toque, ¡y sube fotos que se recortan solas y aparecen en tres dimensiones!
 - **En pantalla:**
@@ -131,7 +148,7 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - La foto se vuelve un producto 3D.
 - **Sonido:** obturador de cámara en "fotos".
 
-## 15 · Tu opinión
+## 17 · Tu opinión
 
 - **Voz:** ¿Qué te pareció? ¡Dejanos tu opinión con estrellas, y contanos qué te gustó y qué podemos mejorar!
 - **En pantalla:**
@@ -140,12 +157,12 @@ Los **subtítulos animados** van palabra por palabra. La palabra que se dice va 
   - Se marcan "La atención", "Los precios" y "La variedad", y "Los horarios" para mejorar.
 - **Sonido:** un brillo por cada estrella.
 
-## 16 · Dónde estamos
+## 18 · Dónde estamos
 
 - **Voz:** ¡Te esperamos en Las Catitas, en Emilio Civit 93, y en La Dormida, en Remo Falsiani 55!
 - **En pantalla:** mapa con los dos pines, que caen cuando se nombra cada sucursal.
 
-## 17 · Cierre
+## 19 · Cierre
 
 - **Voz:** San Benito, tu mejor elección. ¡Entrá ya a san benito web punto nétlifai punto app!
 - **En pantalla:**

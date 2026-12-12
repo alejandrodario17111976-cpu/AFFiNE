@@ -47,6 +47,12 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   ricotta Tío Pujio. El "Tomate" del afiche quedó como el «Tomate perita» que ya estaba ($1.690).
 - Lista del 11/12 (Vim, Sedal, Dove, Granby, Ala, Skip, Comfort): 17 productos nuevos con foto
   (405 en total). Se partió de la versión que el dueño guardó desde AGL (foto propia del Monster).
+- Carteles del 12/12 (autoservicio y verdulería): Goggi, Milán Cate, papa y tomate perita (con
+  promo de 2 kg), «Pimiento» pasó a «Pimiento verde»; 10 nuevos (415 en total). Sin foto: queso
+  barra Las Tres Niñas Danbo y mortadela bocha 254 (en internet solo aparecen de otras marcas).
+- Video (11/12): escena de los helados filmada cuadro por cuadro y «16 pasillos»; 134 s, 4 versiones
+  en remotion/out/sanbenito (cine y clásicas), control de calidad sin cuadros rotos.
+- Hosting: el programador del dueño propuso Hostinger (VPS) y dominio en NIC Argentina; pendiente.
 - 8 fotos ilustrativas generadas con Figma; ficha del negocio para Google (JSON-LD por
   sucursal); accesibilidad sin fallas graves.
 - Video de presentación (horizontal y vertical, ~2 min) con escena de bebidas; pipeline en

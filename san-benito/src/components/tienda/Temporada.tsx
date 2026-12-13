@@ -673,6 +673,16 @@ const ADORNOS: Partial<Record<Colgante, Adorno[]>> = {
 
 /** Algunas fechas usan sus propios colores del mismo adorno. */
 const ADORNOS_FECHA: Partial<Record<string, Adorno[]>> = {
+  // Navidad: las esferas de siempre con un bastón de caramelo y un copo dorado (modelos 3D de Adobe
+  // Stock con licencia gratuita, renderizados con sus texturas PBR)
+  navidad: [
+    { src: "esfera-azul-1.webp" },
+    { src: "esfera-roja-1.webp", gancho: 0.644 },
+    { src: "baston-caramelo.webp", gancho: 0.5 },
+    { src: "esfera-azul-2.webp" },
+    { src: "copo-oro.webp", gancho: 0.525 },
+    { src: "baston-caramelo.webp", gancho: 0.5 },
+  ],
   "dulce-de-leche": [{ src: "corazon-caramelo.webp", gancho: 0.47, ganchoY: 0.07 }],
   madre: [
     { src: "corazon-rosa.webp", gancho: 0.47, ganchoY: 0.07 },

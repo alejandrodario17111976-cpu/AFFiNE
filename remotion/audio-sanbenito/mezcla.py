@@ -156,6 +156,9 @@ def efectos():
     eventos += [(en("bebidas", "toque", 2), "menu", -11), (en("bebidas", "toque", 12), "vista", -12), (en("bebidas", "precio", -4), "brillo", -11)]
     # Helados: la bandeja gira sola, el dedo la arrastra (aire y un clic al acomodarse), brillan los sabores
     # y el toque en AGREGAR suma el balde al ticket
+    eventos.append((en("navidad", "titulo", -10), "brillo", -12))
+    eventos += [(en("navidad", "combos", -4), "pestana", -13), (en("navidad", "combos", 8), "pestana", -15), (en("navidad", "combos", 16), "pestana", -15)]
+    eventos.append((en("navidad", "precio", -3), "mas", -11))
     eventos.append((en("helados", "titulo", -14), "pestana", -14))
     eventos += [(en("helados", "gira", -4), "barrido", -17), (en("helados", "gira", 16), "pestana", -12)]
     eventos.append((en("helados", "sabores", -6), "brillo", -12))

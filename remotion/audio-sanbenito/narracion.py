@@ -68,6 +68,8 @@ GUION = [
      {"recibe": "llega", "ticket": "ticket", "datos": "datos", "toque": "toque"}, 200),
     ("ofertas", "¡Ofertas todas las semanas! Y precios por cantidad, que el ticket aplica solo.",
      {"ofertas": "afiches", "cantidad": "etiquetas"}, 160),
+    ("navidad", "¡Y para estas fiestas, llegaron las promos de Navidad! Con pan de miga, fiambres y queso, desde diecisiete mil novecientos noventa pesos.",
+     {"fiestas": "titulo", "promos": "combos", "pan": "pan", "desde": "precio"}, 220),
     ("verduras", "¡Todos los jueves llegan frutas y verduras frescas! Y las aprovechás toda la semana, hasta el próximo jueves.",
      {"todos": "jueves", "frutas": "frutas", "semana": "semana", "proximo": "proximo"}, 200),
     ("bebidas", "¡Y las bebidas, bien heladas! Pasalas con el dedo, tocá la que más te guste, ¡y mirá su precio de cerquita!",
@@ -167,6 +169,7 @@ def ubicar(texto, palabras, clave, dur):
 
 # En pantalla, los números van en cifras y las marcas como se escriben (la voz los dice en palabras)
 EN_PANTALLA = [
+    (["diecisiete", "mil", "novecientos", "noventa", "pesos"], "$17.990"),
     (["noventa", "y", "tres"], "93"),
     (["cincuenta", "y", "cinco"], "55"),
     (["quince"], "15"),

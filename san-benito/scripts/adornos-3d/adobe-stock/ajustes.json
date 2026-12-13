@@ -1,0 +1,8 @@
+{
+ "baston": {"giro": 0.5, "alto": 0.08},
+ "copo": {"giro": 0.35, "alto": 0.05, "rot": [0, 0, 0.0]},
+ "pino": {"giro": 0.4, "alto": 0.12},
+ "cucurucho": {"giro": 0.4, "alto": 0.2},
+ "canasto": {"giro": 0.7, "alto": 0.3},
+ "regalo": {"giro": 0.7, "alto": 0.35, "todos": {"color": "#B3132B", "roughness": 0.45}, "fisico": {"sheen": 0.6, "sheenColor": "#ff9aa8"}}
+}

@@ -60,6 +60,11 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
 - Lo más vendido primero: `lib/ventas.ts`. La góndola, el buscador y la tienda suiza ordenan por
   la lista «Más vendidos» de AGL (`masVendido`) y después por unidades pedidas (`vendidos`, que AGL
   cuenta de los pedidos cada vez que se guarda).
+- Adobe (13/12): con el conector de Adobe se recortaron las fotos nuevas y se bajaron 15 modelos 3D
+  gratis de Adobe Stock (ver `scripts/adornos-3d/adobe-stock/LEEME.md`). Usos: bastón de caramelo y
+  copo dorado en los colgantes de Navidad de la portada, y la escena «Combos de Navidad» del video
+  (142 s, 20 escenas). El dueño pidió **no tocar las fotos de productos que ya estaban ni el diseño**:
+  los recursos de Adobe van solo para adornos y video.
 - Video (11/12): escena de los helados filmada cuadro por cuadro y «16 pasillos»; 134 s, 4 versiones
   en remotion/out/sanbenito (cine y clásicas), control de calidad sin cuadros rotos.
 - Hosting: el programador del dueño propuso Hostinger (VPS) y dominio en NIC Argentina; pendiente.

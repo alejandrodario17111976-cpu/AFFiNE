@@ -2220,3 +2220,126 @@ export const Helados: React.FC = () => {
     </Escena>
   );
 };
+
+/* ================= 8 bis. Combos de Navidad (con modelos 3D de Adobe Stock) ================= */
+
+/**
+ * Un modelo 3D que gira sobre sí mismo: 48 cuadros renderizados con sus texturas PBR (bastón de
+ * caramelo, pino, copo dorado y regalo de Adobe Stock, licencia gratuita). Apoyado en (x, y) por la base.
+ */
+const Giratorio3D: React.FC<{ n: string; x: number; y: number; alto: number; desde: number; vel?: number; fase?: number; flota?: number }> = ({
+  n,
+  x,
+  y,
+  alto,
+  desde,
+  vel = 0.5,
+  fase = 0,
+  flota = 0,
+}) => {
+  const f = useCurrentFrame();
+  const t = anim(f, desde, 26, 0, 1, REBOTE);
+  const cuadro = Math.floor(((f * vel + fase) % 48) + 48) % 48;
+  return (
+    <Img
+      src={staticFile(`sanbenito/3d/${n}/${String(cuadro).padStart(2, "0")}.webp`)}
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        height: alto,
+        transform: `translate(-50%, -100%) translateY(${(1 - t) * 90 + Math.sin((f + fase * 7) / 26) * flota}px) scale(${0.6 + t * 0.4})`,
+        transformOrigin: "50% 100%",
+        opacity: t,
+        filter: "drop-shadow(0 24px 26px rgba(0,0,0,0.45))",
+      }}
+    />
+  );
+};
+
+const COMBOS = [
+  { foto: "promo-navidad-1.webp", precio: "$ 17.990" },
+  { foto: "promo-navidad-2.webp", precio: "$ 21.990" },
+  { foto: "promo-navidad-3.webp", precio: "$ 21.990" },
+  { foto: "promo-navidad-4.webp", precio: "$ 22.990" },
+  { foto: "promo-navidad-5.webp", precio: "$ 24.990" },
+];
+
+/**
+ * Los cinco combos de Navidad entran en abanico cuando la voz dice «combos», con un pino, bastones de
+ * caramelo y un copo dorado que giran en 3D; «desde $17.990» aparece cuando lo dice.
+ */
+export const Navidad: React.FC = () => {
+  const f = useCurrentFrame();
+  const { W, H, u, vertical } = useDisenio();
+  const m = M.navidad;
+  // Ningún precio queda tapado: abanico abierto en la compu, dos filas (3 + 2) en el celular
+  const ancho = vertical ? 300 * u : 290 * u;
+  const lugar = (k: number) => {
+    if (!vertical) {
+      const d = k - 2;
+      return { x: W * 0.44 + d * 300 * u, y: H * 0.72 + d * d * 10 * u, giro: d * 4 };
+    }
+    const fila = k < 3 ? 0 : 1;
+    const d = fila === 0 ? k - 1 : k - 3.5;
+    return { x: W / 2 + d * 324 * u, y: H * (fila === 0 ? 0.47 : 0.635), giro: d * 3 };
+  };
+  return (
+    <Escena duracion={E.navidad.dur} fondo={<FondoLapis deriva={0.6} />}>
+      <PolvoOro semilla="navidad" cantidad={26} intensidad={0.8} />
+      {vertical ? (
+        <>
+          <Giratorio3D n="pino" x={W * 0.7} y={H * 0.97} alto={520 * u} desde={m.titulo - ANT} vel={0.4} />
+          <Giratorio3D n="regalo" x={W * 0.36} y={H * 0.955} alto={190 * u} desde={m.titulo + 4} vel={0.35} fase={20} />
+          <Giratorio3D n="baston" x={W * 0.15} y={H * 0.9} alto={300 * u} desde={m.titulo + 8} fase={12} flota={10 * u} />
+          <Giratorio3D n="copo" x={W * 0.84} y={H * 0.2} alto={190 * u} desde={m.titulo + 2} vel={0.6} flota={8 * u} />
+        </>
+      ) : (
+        <>
+          <Giratorio3D n="pino" x={W * 0.875} y={H * 0.93} alto={640 * u} desde={m.titulo - ANT} vel={0.4} />
+          <Giratorio3D n="regalo" x={W * 0.925} y={H * 0.975} alto={150 * u} desde={m.titulo + 4} vel={0.35} fase={20} />
+          <Giratorio3D n="baston" x={W * 0.7} y={H * 0.44} alto={300 * u} desde={m.titulo + 8} fase={12} flota={12 * u} />
+          <Giratorio3D n="copo" x={W * 0.9} y={H * 0.3} alto={200 * u} desde={m.titulo + 2} vel={0.6} flota={8 * u} />
+        </>
+      )}
+      <Bloque
+        paso="Navidad"
+        titulo={["Combos", "de Navidad."]}
+        sub="Pan de miga x 100 con fiambres y queso."
+        desde={m.titulo - 10}
+        ancho={vertical ? W - 170 * u : 760 * u}
+        estilo={vertical ? { left: 85 * u, top: 150 * u } : { left: 130 * u, top: 130 * u }}
+      />
+      {COMBOS.map((c, k) => {
+        const { x, y, giro } = lugar(k);
+        const t = anim(f, m.combos - ANT + k * 5, 24, 0, 1, REBOTE);
+        return (
+          <div
+            key={c.foto}
+            style={{
+              position: "absolute",
+              left: x,
+              top: y,
+              width: ancho,
+              padding: `${18 * u}px ${18 * u}px ${16 * u}px`,
+              borderRadius: 18 * u,
+              background: `linear-gradient(${C.papel}, ${C.papel}) padding-box, linear-gradient(135deg, ${C.oroSombra}, ${C.oroClaro}, ${C.oro}, ${C.oroSombra}) border-box`,
+              border: `${2 * u}px solid transparent`,
+              boxShadow: `inset 0 0 0 ${5 * u}px ${C.papel}, inset 0 0 0 ${6.5 * u}px rgba(201,164,76,0.55), 0 30px 60px -24px rgba(0,0,0,0.7)`,
+              transform: `translate(-50%, -50%) translateY(${(1 - t) * 140 * u + Math.sin(f / 28 + k) * 5 * u}px) rotate(${giro * t}deg) scale(${0.8 + t * 0.2})`,
+              opacity: t,
+              textAlign: "center",
+            }}
+          >
+            <Img src={staticFile(`sanbenito/productos/${c.foto}`)} style={{ width: "100%", filter: "drop-shadow(0 10px 10px rgba(0,0,0,0.22))" }} />
+            <div style={{ fontFamily: F.texto, fontSize: 22 * u, letterSpacing: "0.08em", textTransform: "uppercase", color: C.carmesi, marginTop: 10 * u }}>
+              Promo N.º {k + 1}
+            </div>
+            <div style={{ fontFamily: F.titulo, fontWeight: 600, fontSize: 58 * u, lineHeight: 1, color: C.tinta, marginTop: 4 * u }}>{c.precio}</div>
+          </div>
+        );
+      })}
+      <PastillaOro texto="Desde $ 17.990" desde={m.precio} estilo={vertical ? { left: 85 * u, top: H * 0.33 } : { left: 130 * u, top: H * 0.47 }} />
+    </Escena>
+  );
+};

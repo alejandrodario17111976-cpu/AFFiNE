@@ -70,6 +70,13 @@ export interface Producto {
    * (los más bajos primero), false lo saca de esa vitrina. Sin dato, entra solo y va después.
    */
   vitrinas?: { ofertas?: number | false; bebidas?: number | false };
+  /**
+   * Lugar en la lista «Más vendidos» que arma el dueño en AGL (los más bajos primero). Esos
+   * productos encabezan la góndola, en «Todos» y en su pasillo. Sin dato, no está en la lista.
+   */
+  masVendido?: number;
+  /** Unidades pedidas por la página (se cuentan solas de los pedidos cada vez que se guarda en AGL). */
+  vendidos?: number;
 }
 
 /** Un color que el cliente puede elegir: "4.0 Castaño" con su muestra. */

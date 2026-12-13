@@ -12,6 +12,7 @@ import type { Categoria, Producto, Tienda as DatosTienda } from "@/lib/tipos";
 import { NOMBRES_PAGO } from "@/lib/tipos";
 import { descuento, enlaceMapa, estaEnOferta, formatearPrecio, urlMedio } from "@/lib/formato";
 import { coincide, plano } from "@/lib/sugerencias";
+import { compararVentas, ordenarPorVentas } from "@/lib/ventas";
 import { irA } from "@/lib/desplazamiento";
 import { useCarrito } from "./carrito";
 import { listaAvisos } from "./Avisos";
@@ -568,8 +569,11 @@ function Catalogo({
       base = base
         .map((p) => ({ p, c: coincide(`${p.nombre} ${p.presentacion}`, q) }))
         .filter((x) => x.c)
-        .sort((a, b) => (b.c?.puntaje ?? 0) - (a.c?.puntaje ?? 0))
+        .sort((a, b) => (b.c?.puntaje ?? 0) - (a.c?.puntaje ?? 0) || compararVentas(a.p, b.p))
         .map((x) => x.p);
+    } else {
+      // Sin buscar: lo más vendido primero (lista de AGL y pedidos)
+      base = ordenarPorVentas(base, (p) => p);
     }
     // Primero lo que hay; lo agotado al final
     return [...base.filter((p) => p.disponible), ...base.filter((p) => !p.disponible)];

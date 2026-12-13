@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import Link from "next/link";
 import { descuento, enDolares, estaEnOferta, formatearPrecio, urlMedio } from "@/lib/formato";
 import { esDeVitrina, motivoOculto, ordenarVitrina, type TipoVitrina } from "@/lib/vitrinas";
+import { conVendidos, listaMasVendidos } from "@/lib/ventas";
 import { formaEnvase, procesarFoto, type FotoProcesada } from "@/lib/procesar-foto";
 import { DATOS_TEMPORADAS, proximasTemporadas, TEMPORADAS, temporadaDelDia, type EleccionTemporada } from "@/lib/temporadas";
 import { FUENTES_TEXTO, FUENTES_TITULOS, familiaTexto, familiaTitulos } from "@/lib/fuentes";
@@ -54,7 +55,18 @@ type Fila = { uid: string; p: Producto };
 
 /** El visor 3D se carga recién cuando se abre (el panel sigue liviano en el celular). */
 const Vista3D = lazy(() => import("./Vista3D"));
-type Pestaña = "pedidos" | "clientes" | "productos" | "vitrina-ofertas" | "vitrina-bebidas" | "afiches" | "pasillos" | "textos" | "apariencia" | "negocio";
+type Pestaña =
+  | "pedidos"
+  | "clientes"
+  | "productos"
+  | "mas-vendidos"
+  | "vitrina-ofertas"
+  | "vitrina-bebidas"
+  | "afiches"
+  | "pasillos"
+  | "textos"
+  | "apariencia"
+  | "negocio";
 
 /**
  * Achica la foto en el teléfono antes de subirla (más rápido con datos móviles)
@@ -642,6 +654,189 @@ function PanelVitrina({
   );
 }
 
+/* ---------- Más vendidos: lo que encabeza la góndola ---------- */
+
+function PanelMasVendidos({
+  filas,
+  categorias,
+  precio,
+  cambiarVarios,
+  hayPedidos,
+  actualizarVendidos,
+}: {
+  filas: FilaProducto[];
+  categorias: Categoria[];
+  precio: (v: number) => string;
+  cambiarVarios: (cambios: Record<string, Partial<Producto>>) => void;
+  /** Hay pedidos de la página para contar (en la vista previa sin pedidos, no). */
+  hayPedidos: boolean;
+  /** Vuelve a contar las unidades pedidas; devuelve cuántos pedidos leyó o un error. */
+  actualizarVendidos: () => Promise<string>;
+}) {
+  const [buscar, setBuscar] = useState("");
+  const [contando, setContando] = useState<string | null>(null);
+  const lista = useMemo(() => listaMasVendidos(filas, (f) => f.p), [filas]);
+  const nombrePasillo = (id: string) => categorias.find((c) => c.id === id)?.nombre ?? id;
+  const candidatos = useMemo(() => {
+    const q = sinAcentos(buscar.trim());
+    if (q.length < 2) return [];
+    return filas.filter((f) => typeof f.p.masVendido !== "number" && sinAcentos(`${f.p.nombre} ${f.p.presentacion}`).includes(q)).slice(0, 8);
+  }, [buscar, filas]);
+  // Lo más pedido por la página que todavía no está en la lista
+  const pedidos = useMemo(
+    () =>
+      filas
+        .filter((f) => (f.p.vendidos ?? 0) > 0 && typeof f.p.masVendido !== "number")
+        .sort((a, b) => (b.p.vendidos ?? 0) - (a.p.vendidos ?? 0))
+        .slice(0, 12),
+    [filas],
+  );
+
+  /** Numera la lista en este orden; los que salen pierden su lugar. */
+  const conOrden = (uids: string[], fuera: string[] = []) => {
+    const cambios: Record<string, Partial<Producto>> = {};
+    uids.forEach((uid, i) => (cambios[uid] = { masVendido: i }));
+    for (const uid of fuera) cambios[uid] = { masVendido: undefined };
+    cambiarVarios(cambios);
+  };
+  const orden = lista.map((f) => f.uid);
+  const mover = (i: number, delta: number) => {
+    const j = i + delta;
+    if (j < 0 || j >= orden.length) return;
+    const nuevo = [...orden];
+    [nuevo[i], nuevo[j]] = [nuevo[j], nuevo[i]];
+    conOrden(nuevo);
+  };
+  const agregar = (uid: string) => {
+    conOrden([...orden, uid]);
+    setBuscar("");
+  };
+
+  const filaChica = (f: FilaProducto, accion: ReactNode, extra?: string) => (
+    <li key={f.uid} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
+      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-crema">
+        {f.p.imagen ? (
+          // eslint-disable-next-line @next/next/no-img-element -- foto subida por el negocio
+          <img src={urlMedio("imagenes", f.p.imagen)} alt="" className="h-full w-full object-contain p-1" />
+        ) : null}
+      </span>
+      <span className="min-w-0 flex-1 basis-40">
+        <span className="line-clamp-2 text-sm font-medium">{f.p.nombre}</span>
+        <span className="line-clamp-2 text-xs text-tinta-3">
+          {[extra, f.p.presentacion, nombrePasillo(f.p.categoria), precio(f.p.precio)].filter(Boolean).join(" · ")}
+        </span>
+      </span>
+      <span className="ml-auto shrink-0">{accion}</span>
+    </li>
+  );
+
+  return (
+    <section>
+      <Titulo texto="Los productos de esta lista aparecen primero en la góndola, en este orden: en «Todos» y en el pasillo de cada uno. Poné lo que más sale en el local. Después siguen solos los que más se pidieron por la página. Tocá Guardar cambios para que se vea.">
+        Más vendidos
+      </Titulo>
+
+      <Tarjeta className="flex flex-col gap-3">
+        <Campo etiqueta="Agregar un producto a la lista">
+          <input
+            value={buscar}
+            onChange={(e) => setBuscar(e.target.value)}
+            placeholder="Escribí el nombre, por ejemplo: pan de miga, coca, yerba"
+            className={claseCampo}
+            type="search"
+          />
+        </Campo>
+        {buscar.trim().length >= 2 && (
+          <ul className="flex flex-col divide-y divide-tinta/8 rounded-xl border border-tinta/10">
+            {candidatos.length === 0 && <li className="px-3 py-3 text-sm text-tinta-3">No encontré productos con ese nombre fuera de la lista.</li>}
+            {candidatos.map((f) => filaChica(f, <Boton onClick={() => agregar(f.uid)}>Agregar</Boton>))}
+          </ul>
+        )}
+      </Tarjeta>
+
+      {lista.length === 0 ? (
+        <p className="mt-6 text-tinta-2">Todavía no pusiste productos en la lista. Mientras tanto, la góndola muestra primero lo más pedido por la página.</p>
+      ) : (
+        <ol className="mt-4 flex flex-col divide-y divide-tinta/8 rounded-2xl border border-tinta/10 bg-papel">
+          {lista.map((f, i) => (
+            <li key={f.uid} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lapis-hondo text-sm font-medium text-marfil tabular-nums">{i + 1}</span>
+              <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-crema">
+                {f.p.imagen ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- foto subida por el negocio
+                  <img src={urlMedio("imagenes", f.p.imagen)} alt="" className="h-full w-full object-contain p-1" />
+                ) : (
+                  <span className="text-[10px] text-tinta-3">Sin foto</span>
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-sm font-medium">{f.p.nombre}</span>
+                <span className="line-clamp-2 text-xs text-tinta-3">
+                  {[f.p.presentacion, nombrePasillo(f.p.categoria), (f.p.vendidos ?? 0) > 0 ? `${f.p.vendidos} ${f.p.vendidos === 1 ? "unidad pedida" : "unidades pedidas"} por la página` : ""]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+              <span className="ml-auto flex shrink-0 gap-2 max-sm:w-full max-sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => mover(i, -1)}
+                  disabled={i === 0}
+                  aria-label={`Subir ${f.p.nombre} un lugar`}
+                  className="flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-tinta/15 bg-papel text-lg hover:bg-crema disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => mover(i, 1)}
+                  disabled={i === lista.length - 1}
+                  aria-label={`Bajar ${f.p.nombre} un lugar`}
+                  className="flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-tinta/15 bg-papel text-lg hover:bg-crema disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  ↓
+                </button>
+                <Boton variante="peligro" onClick={() => conOrden(orden.filter((u) => u !== f.uid), [f.uid])}>
+                  Sacar
+                </Boton>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="mt-8">
+        <h3 className="font-titulo text-xl tracking-[-0.01em]">Lo más pedido por la página</h3>
+        <p className="mt-2 max-w-[44rem] text-sm text-tinta-2">
+          Se cuenta solo cada vez que guardás, con todos los pedidos que llegaron por la página y los que cargaste desde WhatsApp. Estos ya
+          aparecen primero después de tu lista; agregalos si querés fijarles el lugar.
+        </p>
+        {hayPedidos && (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Boton
+              disabled={contando === "…"}
+              onClick={async () => {
+                setContando("…");
+                setContando(await actualizarVendidos());
+              }}
+            >
+              Contar los pedidos ahora
+            </Boton>
+            {contando && contando !== "…" && <span className="text-sm text-tinta-2">{contando}</span>}
+          </div>
+        )}
+        {pedidos.length === 0 ? (
+          <p className="mt-4 text-sm text-tinta-3">Todavía no hay productos pedidos por la página fuera de tu lista.</p>
+        ) : (
+          <ul className="mt-4 flex flex-col divide-y divide-tinta/8 rounded-2xl border border-tinta/10 bg-papel">
+            {pedidos.map((f) => filaChica(f, <Boton onClick={() => agregar(f.uid)}>Agregar a la lista</Boton>, `${f.p.vendidos} ${f.p.vendidos === 1 ? "unidad pedida" : "unidades pedidas"}`))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function EditorAdmin({
   inicial,
   modo,
@@ -953,9 +1148,46 @@ export default function EditorAdmin({
     setEstado({ tipo: "ok", texto: "Foto lista. Tocá Guardar cambios para publicarla" });
   };
 
+  /**
+   * Las unidades pedidas de cada producto, contadas de los pedidos (los de la página y los cargados
+   * desde WhatsApp). null si no se pudieron leer: entonces quedan las que había.
+   */
+  const pedidosParaContar = async () => {
+    if (!acciones.pedidos) return null;
+    try {
+      const espera = new Promise<null>((listo) => window.setTimeout(() => listo(null), 12000));
+      return await Promise.race([acciones.pedidos.verPedidos(clave), espera]);
+    } catch {
+      return null;
+    }
+  };
+
+  /** Desde «Más vendidos»: cuenta ahora (queda para guardar). */
+  const actualizarVendidos = async () => {
+    const pedidos = await pedidosParaContar();
+    if (!pedidos) return "No se pudieron leer los pedidos. Probá de nuevo en un rato.";
+    const nuevos = conVendidos(
+      filas.map((f) => f.p),
+      pedidos,
+    );
+    const cambios: Record<string, Partial<Producto>> = {};
+    filas.forEach((f, i) => {
+      if (nuevos[i] !== f.p) cambios[f.uid] = { vendidos: nuevos[i].vendidos };
+    });
+    if (Object.keys(cambios).length > 0) cambiarVarios(cambios);
+    return `Listo: se contaron ${pedidos.length} ${pedidos.length === 1 ? "pedido" : "pedidos"}.${Object.keys(cambios).length > 0 ? " Tocá Guardar cambios." : ""}`;
+  };
+
   const guardar = async () => {
     setEstado({ tipo: "guardando", texto: "Guardando…" });
-    const actuales = datos();
+    let actuales = datos();
+    // Lo más pedido se cuenta solo en cada guardado
+    const pedidos = await pedidosParaContar();
+    if (pedidos) {
+      actuales = { ...actuales, productos: conVendidos(actuales.productos, pedidos) };
+      const porPosicion = actuales.productos;
+      setFilas((fs) => (fs.length === porPosicion.length ? fs.map((f, i) => (f.p === porPosicion[i] ? f : { ...f, p: porPosicion[i] })) : fs));
+    }
     const r = await acciones.guardarTienda(clave, actuales);
     if (r.ok) {
       setSucio(false);
@@ -993,6 +1225,7 @@ export default function EditorAdmin({
   const pestañas: { id: Pestaña; nombre: string }[] = [
     ...(acciones.pedidos ? [{ id: "pedidos" as const, nombre: "Pedidos" }] : []),
     { id: "productos", nombre: "Productos y precios" },
+    { id: "mas-vendidos", nombre: "Más vendidos" },
     { id: "vitrina-ofertas", nombre: "Vitrina de ofertas" },
     { id: "vitrina-bebidas", nombre: "Vitrina de bebidas" },
     { id: "afiches", nombre: "Afiches" },
@@ -1535,6 +1768,17 @@ export default function EditorAdmin({
             agregarNuevo={agregarDesdeVitrina}
             subirFoto={(uid, p, archivo) => void subirFotoProducto(uid, p, archivo)}
             irAProducto={irAProducto}
+          />
+        )}
+
+        {pestaña === "mas-vendidos" && (
+          <PanelMasVendidos
+            filas={filas}
+            categorias={categorias}
+            precio={precio}
+            cambiarVarios={cambiarVarios}
+            hayPedidos={Boolean(acciones.pedidos)}
+            actualizarVendidos={actualizarVendidos}
           />
         )}
 

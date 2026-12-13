@@ -8,6 +8,7 @@ import { sonar } from "@/lib/sonidos";
 import TarjetaProducto, { FilaProducto } from "./TarjetaProducto";
 import Buscador from "./Buscador";
 import { coincide, plano } from "@/lib/sugerencias";
+import { compararVentas } from "@/lib/ventas";
 import Vidrio from "./Vidrio";
 import { BordeDibujo, TextoRueda } from "./Rueda";
 import TiraConFlechas from "./TiraConFlechas";
@@ -72,7 +73,11 @@ export default function Gondola({
     // Si hay coincidencias directas, no se muestran los parecidos (un error de tipeo solo se perdona si no hay otra cosa)
     const hayDirectas = lista.some((p) => (puntaje.get(p.id) ?? 0) >= 50);
     const final = hayDirectas ? lista.filter((p) => (puntaje.get(p.id) ?? 0) >= 50 || (puntaje.get(p.id) ?? 0) === 10) : lista;
-    return final.sort((a, b) => (puntaje.get(b.id) ?? 0) - (puntaje.get(a.id) ?? 0) || Number(b.disponible) - Number(a.disponible));
+    // Después: con stock antes que sin stock, y lo más vendido primero (lista de AGL y pedidos)
+    return final.sort(
+      (a, b) =>
+        (puntaje.get(b.id) ?? 0) - (puntaje.get(a.id) ?? 0) || Number(b.disponible) - Number(a.disponible) || compararVentas(a, b),
+    );
   }, [productos, filtro, busqueda, porCategoria]);
 
   // Cuántos se ven: vuelve a la primera tanda cuando cambia el pasillo o la búsqueda

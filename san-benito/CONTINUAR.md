@@ -50,6 +50,16 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
 - Carteles del 12/12 (autoservicio y verdulería): Goggi, Milán Cate, papa y tomate perita (con
   promo de 2 kg), «Pimiento» pasó a «Pimiento verde»; 10 nuevos (415 en total). Sin foto: queso
   barra Las Tres Niñas Danbo y mortadela bocha 254 (en internet solo aparecen de otras marcas).
+- Listas del 13/12 y combos de Navidad: 5 precios (salchichas Granja Iris, pan de miga x 100,
+  repasador común con 2 x $1.500, orégano x kg, Doña Norita 4,5 L) y 28 nuevos (443 en total),
+  con pasillo nuevo «Promos de Navidad» (5 combos). Fotos recortadas con Adobe (Photoshop API vía
+  el conector; hosts at.adobe.com, acp-aep-cs-blobstore-prod-va6-data.adobe.io y
+  photoshop-api.adobe.io habilitados en el entorno). Sin foto: Upalala (4), Xulu, Ginkgo Modelife,
+  Mary Bosques (2), Doña Norita 900 ml, hilo choricero, merengue. «Azúcar $9.990» sin aplicar
+  (falta saber la presentación).
+- Lo más vendido primero: `lib/ventas.ts`. La góndola, el buscador y la tienda suiza ordenan por
+  la lista «Más vendidos» de AGL (`masVendido`) y después por unidades pedidas (`vendidos`, que AGL
+  cuenta de los pedidos cada vez que se guarda).
 - Video (11/12): escena de los helados filmada cuadro por cuadro y «16 pasillos»; 134 s, 4 versiones
   en remotion/out/sanbenito (cine y clásicas), control de calidad sin cuadros rotos.
 - Hosting: el programador del dueño propuso Hostinger (VPS) y dominio en NIC Argentina; pendiente.

@@ -290,7 +290,16 @@ function normalizarProducto(v: unknown, i: number, categorias: Set<string>): Pro
     modelo,
     ...(colores.length > 0 ? { colores } : {}),
     ...vitrinasDe(p.vitrinas),
+    ...entero("masVendido", p.masVendido, 9999),
+    ...entero("vendidos", p.vendidos, 9_999_999, true),
   };
+}
+
+/** Un entero de 0 al tope (o mayor que 0 si `sinCero`); lo que no tenga esa forma no se guarda. */
+function entero<K extends string>(campo: K, x: unknown, tope: number, sinCero = false): Partial<Record<K, number>> {
+  if (typeof x !== "number" || !Number.isFinite(x)) return {};
+  const n = Math.min(tope, Math.max(0, Math.round(x)));
+  return sinCero && n === 0 ? {} : ({ [campo]: n } as Record<K, number>);
 }
 
 /** Posición (0 a 9999) o false en cada vitrina; lo que no tenga esa forma no se guarda. */

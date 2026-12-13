@@ -106,7 +106,7 @@ export function trozos(nombre: string, tramos: Tramo[]) {
 export type Sugerencia<P> = { producto: P; puntaje: number; tramos: Tramo[] };
 
 /** Las mejores sugerencias para lo escrito (máximo `cuantas`). */
-export function sugerir<P extends { nombre: string; disponible: boolean; presentacion?: string }>(
+export function sugerir<P extends { nombre: string; disponible: boolean; presentacion?: string; masVendido?: number; vendidos?: number }>(
   productos: P[],
   texto: string,
   cuantas = 8,
@@ -125,6 +125,9 @@ export function sugerir<P extends { nombre: string; disponible: boolean; present
     (a, b) =>
       b.puntaje - a.puntaje ||
       Number(b.producto.disponible) - Number(a.producto.disponible) ||
+      // A igual coincidencia, lo más vendido primero (lista de AGL y pedidos)
+      (a.producto.masVendido ?? Infinity) - (b.producto.masVendido ?? Infinity) ||
+      (b.producto.vendidos ?? 0) - (a.producto.vendidos ?? 0) ||
       a.producto.nombre.localeCompare(b.producto.nombre, "es"),
   );
   return r.slice(0, cuantas);

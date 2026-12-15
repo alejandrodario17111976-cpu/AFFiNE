@@ -114,3 +114,21 @@ correo, formas de pago (con cotización del dólar si acepta USD).
 
 ## 16. Pie
 Nombre, eslogan, texto del pie (AGL), enlaces, año. Acceso discreto a AGL.
+
+## Apartado «que se arma solo» (promos de temporada)
+
+Para destacar pocos productos de temporada (por ejemplo, los combos de Navidad de San Benito):
+una franja oscura en la página que invita, y un apartado a pantalla completa donde cada producto
+es una sección que no se desplaza libre (rueda, dedo, flechas, pestañas o una flecha abajo pasan
+de a una, con 0,8 s de deslizamiento y 1,1 s mínimo entre pasos). Al llegar, un video ya hecho
+muestra cómo se arma (los ingredientes caen y un estallido lo termina) y el texto aparece a mitad
+del armado; al terminar queda la foto del último cuadro. Solo la interfaz se anima con código.
+- Videos con Remotion: uno horizontal (compu, el producto termina a la derecha porque el texto va a
+  la izquierda) y uno vertical (celu, abajo y fundido con el fondo). Mismo color de fondo en video y
+  página para que no se vean bordes.
+- En la compu dejá el producto dentro de lo que se ve en 16:10 y 3:2 (esas pantallas recortan los
+  costados de un video 16:9).
+- Enlace propio para compartir por WhatsApp (#promos-navidad=3), «atrás» lo cierra, el ticket se
+  abre encima, y un producto sin video se muestra con su foto.
+- Ejemplo completo: `san-benito/src/components/tienda/PromosNavidad.tsx` y
+  `remotion/src/navidad/ArmadoNavidad.tsx`.

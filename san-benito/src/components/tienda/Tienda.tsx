@@ -28,6 +28,7 @@ import { estiloTemporada, ParticulasTemporada, ProveedorTemporada, useTemporada 
 import { Chispas, Marquesina } from "./Detalles";
 import TiendaSuiza from "./TiendaSuiza";
 import SinConexion from "./SinConexion";
+import PromosNavidad, { NavidadDestacada, promosNavidad } from "./PromosNavidad";
 import type { EnvioValoracion } from "./Valoracion";
 import FichaProducto from "./FichaProducto";
 import { ProveedorFicha } from "./ficha";
@@ -128,7 +129,9 @@ export default function Tienda({
   const hayBebidas = productosDeVitrina("bebidas", productos).length >= 3;
   const hayHelados = baldesDeHelado(productos).length >= 2;
   const hayContacto = negocio.sucursales.length > 0 || Boolean(negocio.telefono || negocio.whatsapp || negocio.instagram || negocio.facebook || negocio.tiktok || negocio.email);
+  const hayNavidad = secciones.navidad && promosNavidad(tienda).length > 0;
   const enlaces: Enlace[] = [
+    ...(hayNavidad ? [{ href: "#navidad", texto: "Navidad" }] : []),
     ...especiales.slice(0, 1).map((c) => ({ href: "#especial-del-dia", texto: c.nombre })),
     { href: "#productos", texto: textos.productosTitulo },
     ...(hayOfertas ? [{ href: "#ofertas", texto: textos.ofertasTitulo }] : []),
@@ -203,6 +206,7 @@ export default function Tienda({
                   <EstadoMiPedido />
                   <CapaEfectos />
                   <SinConexion />
+                  <PromosNavidad tienda={tienda} />
                 </RaizSuiza>
               </ProveedorFicha>
             </ProveedorTemporada>
@@ -229,6 +233,7 @@ export default function Tienda({
             <main>
               <Portada tienda={tienda} irAPasillo={irAPasillo} />
               {especiales.length > 0 && <EspecialDelDia tienda={tienda} categorias={especiales} />}
+              <NavidadDestacada tienda={tienda} />
               <Gondola tienda={tienda} filtro={filtro} setFiltro={setFiltro} />
               {secciones.ofertas && <Ofertas tienda={tienda} />}
               {hayBebidas && <VitrinaBebidas tienda={tienda} />}
@@ -244,6 +249,7 @@ export default function Tienda({
             <EstadoMiPedido />
             <CapaEfectos />
             <SinConexion />
+            <PromosNavidad tienda={tienda} />
             <ParticulasTemporada />
             <Chispas />
             {fuentesListas && <Escena3D />}

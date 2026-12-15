@@ -78,3 +78,16 @@ Versión con transiciones de cine (fuga de luz cálida y zoom con desenfoque, de
 Siempre con `--concurrency=1`: con varios procesos a la vez, Chromium (con `swangle`, sin placa de video) a veces saca la captura antes de terminar de dibujar y quedan cuadros sueltos rotos (falta el teléfono, fotos a medias, la escena 3D en mosaico) que se ven como un video dañado. `python3 scripts/control.py <video> <carpeta>` los busca ("CUADROS ROTOS").
 
 Para sumar teléfono, WhatsApp o redes al cierre, agregalos en `Cierre` (`src/sanbenito/escenas/Escenas.tsx`) y volvé a renderizar.
+
+## Promos de Navidad (combos que se arman solos)
+
+Clips cortos (4,24 s, 25 cps) para el apartado «Promos de Navidad» de la tienda: sobre una tabla caen
+el pan de miga, el fiambre y el queso, una ramita de perejil y otra de acebo, y un estallido de
+chispas doradas lo termina; en la compu la tabla se corre a la derecha (el texto va a la izquierda).
+
+- Composición: `src/navidad/ArmadoNavidad.tsx` (`NavidadHorizontal` 1920×1080 y `NavidadVertical`
+  1080×1440, prop `combo` 1–5; qué lleva cada combo está en `COMBOS`).
+- Ingredientes: `public/navidad/*.webp`, fotos ilustrativas generadas con Figma y recortadas.
+- Render: `./scripts/navidad.sh` (o `COMBOS="2 3" FORMATOS=h ./scripts/navidad.sh`). Deja en
+  `out/navidad/web` el MP4 para la web y el primer y último cuadro en WebP; se copian a
+  `san-benito/public/navidad`.

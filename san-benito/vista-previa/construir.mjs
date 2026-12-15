@@ -56,6 +56,7 @@ await build({
     "process.env.NEXT_PUBLIC_BASE_CAPTURAS": '"capturas"',
     "process.env.NEXT_PUBLIC_BASE_ADORNOS": '"adornos"',
     "process.env.NEXT_PUBLIC_BASE_TEXTURAS": '"texturas"',
+    "process.env.NEXT_PUBLIC_BASE_NAVIDAD": '"navidad"',
     "process.env.CLAVE_AGL_HASH": JSON.stringify(huella),
     "process.env.ENLACE_AGL": JSON.stringify(process.env.ENLACE_AGL ?? ""),
   },
@@ -70,6 +71,8 @@ cpSync(join(raiz, "public/texturas"), join(dist, "texturas"), { recursive: true 
 cpSync(join(raiz, "public/sonidos"), join(dist, "sonidos"), { recursive: true });
 cpSync(join(raiz, "public/capturas"), join(dist, "capturas"), { recursive: true });
 cpSync(join(raiz, "public/adornos"), join(dist, "adornos"), { recursive: true });
+// Promos de Navidad: videos de los combos que se arman y sus cuadros de inicio y fin
+if (existsSync(join(raiz, "public/navidad"))) cpSync(join(raiz, "public/navidad"), join(dist, "navidad"), { recursive: true });
 // Imagen de la tarjeta de la página (galería y vista previa del enlace)
 if (existsSync(join(aca, "miniatura.jpg"))) cpSync(join(aca, "miniatura.jpg"), join(dist, "miniatura.jpg"));
 

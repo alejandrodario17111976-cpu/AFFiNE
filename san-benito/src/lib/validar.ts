@@ -46,6 +46,8 @@ export const TEXTOS_INICIALES: Textos = {
   afichesTitulo: "Promociones de la semana",
   afichesTexto: "",
   comoComprarTitulo: "Cómo comprar",
+  navidadTitulo: "Promos de Navidad",
+  navidadTexto: "Mirá cómo se arma cada combo y sumalo al ticket desde ahí.",
   pasos: [
     { titulo: "Elegí tus productos", texto: "Sumalos al ticket con el botón Agregar." },
     { titulo: "Revisá tu ticket", texto: "Ajustá las cantidades y mirá el total antes de enviarlo." },
@@ -54,7 +56,7 @@ export const TEXTOS_INICIALES: Textos = {
   pieTexto: "",
 };
 
-export const SECCIONES_INICIALES: Secciones = { pasillos: true, ofertas: true, afiches: true, comoComprar: true };
+export const SECCIONES_INICIALES: Secciones = { pasillos: true, ofertas: true, afiches: true, comoComprar: true, navidad: true };
 
 /** Nombre de archivo de una imagen guardada en el servidor (data/imagenes o data/afiches). */
 export const ARCHIVO_IMAGEN = /^[a-z0-9][a-z0-9-]{0,80}\.(webp|png|jpg|jpeg)$/;
@@ -354,6 +356,8 @@ function normalizarTextos(v: unknown): Textos {
     afichesTitulo: campo("afichesTitulo", "El título de los afiches", 60) || TEXTOS_INICIALES.afichesTitulo,
     afichesTexto: campo("afichesTexto", "El texto de los afiches", 240),
     comoComprarTitulo: campo("comoComprarTitulo", "El título de cómo comprar", 60) || TEXTOS_INICIALES.comoComprarTitulo,
+    navidadTitulo: campo("navidadTitulo", "El título de las promos de Navidad", 60) || TEXTOS_INICIALES.navidadTitulo,
+    navidadTexto: campo("navidadTexto", "El texto de las promos de Navidad", 240),
     pasos: pasosEntrada.map((paso, i) => {
       const p = obj(paso, `Paso ${i + 1}`);
       return {
@@ -372,6 +376,7 @@ function normalizarSecciones(v: unknown): Secciones {
     ofertas: s.ofertas !== false,
     afiches: s.afiches !== false,
     comoComprar: s.comoComprar !== false,
+    navidad: s.navidad !== false,
   };
 }
 

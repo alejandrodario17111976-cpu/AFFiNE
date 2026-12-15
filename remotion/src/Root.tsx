@@ -1,6 +1,7 @@
 import { Composition, Folder } from "remotion";
 import { SanBenito } from "./sanbenito/SanBenito";
 import L from "./sanbenito/linea.json";
+import { ArmadoNavidad, DURACION as NAVIDAD_DURACION, FPS as NAVIDAD_FPS } from "./navidad/ArmadoNavidad";
 import { HelloWorld } from "./HelloWorld";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
@@ -28,6 +29,26 @@ export const RemotionRoot: React.FC = () => {
           width={1080}
           height={1920}
           defaultProps={{ conAudio: false }}
+        />
+      </Folder>
+      <Folder name="Navidad">
+        <Composition
+          id="NavidadHorizontal"
+          component={ArmadoNavidad}
+          durationInFrames={NAVIDAD_DURACION}
+          fps={NAVIDAD_FPS}
+          width={1920}
+          height={1080}
+          defaultProps={{ combo: 2 }}
+        />
+        <Composition
+          id="NavidadVertical"
+          component={ArmadoNavidad}
+          durationInFrames={NAVIDAD_DURACION}
+          fps={NAVIDAD_FPS}
+          width={1080}
+          height={1440}
+          defaultProps={{ combo: 2 }}
         />
       </Folder>
       <Folder name="Elements">

@@ -178,6 +178,9 @@ export interface Textos {
   afichesTitulo: string;
   afichesTexto: string;
   comoComprarTitulo: string;
+  /** Sección «Promos de Navidad»: título y texto de la invitación en la tienda. */
+  navidadTitulo: string;
+  navidadTexto: string;
   pasos: PasoCompra[];
   pieTexto: string;
 }
@@ -187,6 +190,8 @@ export interface Secciones {
   ofertas: boolean;
   afiches: boolean;
   comoComprar: boolean;
+  /** Promos de Navidad: sección en la tienda y apartado a pantalla completa con los combos que se arman. */
+  navidad: boolean;
 }
 
 export interface Tienda {

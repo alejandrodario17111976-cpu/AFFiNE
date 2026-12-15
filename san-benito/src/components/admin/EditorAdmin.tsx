@@ -1987,6 +1987,7 @@ export default function EditorAdmin({
                     ["ofertas", "Ofertas"],
                     ["afiches", "Afiches"],
                     ["comoComprar", "Cómo comprar"],
+                    ["navidad", "Promos de Navidad"],
                   ] as [keyof Secciones, string][]
                 ).map(([campo, nombre]) => (
                   <label key={campo} className="flex h-10 items-center gap-2 text-sm">
@@ -2031,6 +2032,7 @@ export default function EditorAdmin({
                   ["pasillosTitulo", "pasillosTexto", "Pasillos"],
                   ["ofertasTitulo", "ofertasTexto", "Ofertas"],
                   ["afichesTitulo", "afichesTexto", "Afiches"],
+                  ["navidadTitulo", "navidadTexto", "Promos de Navidad"],
                 ] as const
               ).map(([titulo, texto, nombre]) => (
                 <div key={titulo} className="contents">

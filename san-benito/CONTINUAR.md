@@ -79,6 +79,19 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   tienda pública) y aviso para `#producto=` que ya no existe, aviso «Sin conexión»
   (`SinConexion.tsx`). Texturas grano/pirita en WebP sin pérdida; adornos a 180 px de ancho (el
   doble de lo que se ven). Las fotos de productos no se tocaron.
+- **Promos de Navidad** (15/12, a pedido con un video de referencia de un menú que «se arma solo»):
+  franja «Navidad» en la tienda (`NavidadDestacada`, debajo de la portada, enlace «Navidad» en el
+  menú) y apartado a pantalla completa (`PromosNavidad.tsx`, se abre con `#promos-navidad` o
+  `#promos-navidad=3`). Cada combo es una sección que no se desplaza libre: rueda, dedo, flechas,
+  pestañas N.º 1–5 o la flecha de abajo pasan de a uno. Al llegar, un video muestra cómo caen sobre
+  la tabla el pan de miga, el fiambre y el queso, con un estallido de chispas doradas; a los 2 s
+  aparece el texto (nombre, lo que trae, precio, cantidad y «Agregar al ticket»). Los videos y sus
+  cuadros de inicio y fin están en `public/navidad` (n1…n5, `-h` compu 1920×1080 y `-v` celu
+  1080×1440); se hacen con `remotion/scripts/navidad.sh` (composición `src/navidad/ArmadoNavidad.tsx`,
+  ingredientes recortados en `remotion/public/navidad`, generados con Figma y marcados «Imagen
+  ilustrativa»). La relación combo→video está en `CLIPS` de `PromosNavidad.tsx`: un combo nuevo sin
+  video se muestra con su foto. En AGL → Textos y secciones: interruptor «Promos de Navidad» y su
+  título y texto.
 - Video (11/12): escena de los helados filmada cuadro por cuadro y «16 pasillos»; 134 s, 4 versiones
   en remotion/out/sanbenito (cine y clásicas), control de calidad sin cuadros rotos.
 - Hosting: el programador del dueño propuso Hostinger (VPS) y dominio en NIC Argentina; pendiente.

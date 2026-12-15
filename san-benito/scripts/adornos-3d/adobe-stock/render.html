@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<style>html,body{margin:0;background:transparent}</style></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const TAM = 1024;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(TAM, TAM); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const escena = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const clave = new THREE.DirectionalLight(0xfff1dc, 2.2); clave.position.set(2.5, 4, 3); escena.add(clave);
+const contra = new THREE.DirectionalLight(0xdfe8ff, 0.9); contra.position.set(-3, 2, -2.5); escena.add(contra);
+const camara = new THREE.PerspectiveCamera(28, 1, 0.01, 100);
+const cargador = new THREE.TextureLoader();
+const tex = (base, f, color) => new Promise((ok) => cargador.load(base + f, (t) => { if (color) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
+let pivote = null, radio = 1;
+window.cargar = async (m, ajustes = {}) => {
+  if (pivote) { escena.remove(pivote); }
+  const obj = await new OBJLoader().loadAsync(m.obj);
+  const mats = {};
+  for (const [nombre, d] of Object.entries(m.mats)) {
+    const p = { roughness: d.pr ?? 0.55, metalness: d.pm ?? 0 };
+    if (d.base) p.map = await tex(m.dir, d.base, true); else if (d.kd) p.color = new THREE.Color(...d.kd);
+    if (d.normal) p.normalMap = await tex(m.dir, d.normal);
+    if (d.rough) { p.roughnessMap = await tex(m.dir, d.rough); p.roughness = 1; }
+    if (d.metal) { p.metalnessMap = await tex(m.dir, d.metal); p.metalness = 1; }
+    Object.assign(p, (ajustes.mats || {})[nombre] || ajustes.todos || {});
+    if (p.color && typeof p.color === 'string') p.color = new THREE.Color(p.color);
+    mats[nombre] = new THREE.MeshPhysicalMaterial({ ...p, side: THREE.DoubleSide, ...(ajustes.fisico || {}) });
+  }
+  obj.traverse((o) => { if (o.isMesh) { const n = Array.isArray(o.material) ? o.material.map((x) => mats[x.name] || x) : mats[o.material.name] || o.material; o.material = n; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); } });
+  const caja = new THREE.Box3().setFromObject(obj);
+  const centro = caja.getCenter(new THREE.Vector3());
+  obj.position.sub(centro);
+  radio = caja.getBoundingSphere(new THREE.Sphere()).radius;
+  pivote = new THREE.Group(); pivote.add(obj);
+  if (ajustes.rot) pivote.rotation.set(...ajustes.rot);
+  const exterior = new THREE.Group(); exterior.add(pivote); pivote = exterior;
+  escena.add(pivote);
+  return { radio, tam: caja.getSize(new THREE.Vector3()).toArray() };
+};
+window.foto = (giro = 0, alto = 0.35, dist = 1.0) => {
+  pivote.rotation.y = giro;
+  const d = radio / Math.sin(THREE.MathUtils.degToRad(14)) * dist;
+  camara.position.set(0, Math.sin(alto) * d, Math.cos(alto) * d); camara.lookAt(0, 0, 0);
+  camara.near = d / 50; camara.far = d * 4; camara.updateProjectionMatrix();
+  renderer.render(escena, camara);
+  return renderer.domElement.toDataURL('image/png');
+};
+window.listo = true;
+</script></body></html>

@@ -1,0 +1,121 @@
+# Cómo seguir con San Benito en una sesión nueva
+
+Resumen de lo hecho y de cómo se trabaja, para que una sesión nueva arranque sin perder nada.
+
+## Quién pide y cómo hablarle
+El dueño de San Benito (almacén con sucursales en Las Catitas y La Dormida, Mendoza). No programa,
+trabaja desde el celular y escribe en castellano rioplatense: respondé igual, sin jerga, y mandá
+capturas o videos en vez de describir. Nunca le pidas claves por el chat.
+
+## Dónde está todo
+- Código de la tienda: `san-benito/` (Next.js + React + Tailwind v4 + R3F/drei + Motion + GSAP
+  + Lenis). Video: `remotion/`. Skill general de páginas web: `.claude/skills/web-completa/`
+  (leela antes de tocar diseño, animaciones, secciones o el panel).
+- Rama de trabajo: `claude/remotion-setup-dwtzlf`. Rama del sitio público: `pagina-san-benito`
+  (la despliega Netlify).
+- Tienda en claude.ai (con AGL y pedidos): https://claude.ai/artifact/MFV5Bm52B73549uRyTnPmw
+- Sitio público: https://san-benito-web.netlify.app (plan gratis de Netlify: cuando se acaba el
+  crédito del mes, los despliegues quedan "skipped"; ver con el MCP de Netlify).
+
+## Cómo publicar (sin pisar lo que el dueño guardó desde AGL)
+1. Leer la página publicada (Artifact `read`) y comparar su `datos-tienda` con la copia de
+   trabajo; fusionar los productos/fotos que el dueño cambió.
+2. `DATOS_TIENDA=<datos fusionados> node vista-previa/construir.mjs` y publicar
+   `vista-previa/dist/index.html` en la misma URL con `tienda.js`, `estilos.css` y fotos nuevas
+   (`medios/imagenes/...`), sin pasar `capabilities`.
+3. Sitio público: `node scripts/tienda-publica.mjs preparar`, `faltantes <html>` (bajar cada
+   `/_blob/<id>` con Artifact `read path=<id>` a una carpeta), `publicar <html> <carpeta>`,
+   `subir "<mensaje>"`.
+4. Commit y push a la rama de trabajo.
+
+## Reglas
+- El PIN de AGL nunca va al repo: solo su huella en `vista-previa/.clave-agl` (ignorado).
+- Nada de datos de clientes ni pedidos en el repo. Nada de opiniones inventadas.
+- Cada dato nuevo: tipo (`lib/tipos.ts`) + `lib/validar.ts` + editor en AGL.
+- Probar con Playwright en 390×844 y 1366×900, claro y oscuro, antes de entregar.
+- Efectos de botones y página (vidrio con destellos, luz que sigue al dedo, glow, imán, chispas,
+  destello del precio, texto que rueda, border draw, tarjetas que suben): **se quedan**. El 15/12 se
+  sacaron todos y el dueño pidió volver a ponerlos el mismo día. No sacar efectos que él pidió sin
+  preguntarle antes cuál le molesta.
+- Fotos de productos: no tocarlas ni regenerarlas (pedido del dueño, 13/12).
+
+## Hecho hasta ahora (lo más reciente)
+- Vitrina 3D de bebidas (curva que se desliza + detalle del color de la bebida) y vitrina de
+  ofertas; en AGL, pestañas «Vitrina de ofertas» y «Vitrina de bebidas» para ordenar, sacar,
+  agregar y editar (campo `vitrinas` de cada producto; lógica en `lib/vitrinas.ts`).
+- Ticket: «¿Cómo recibís tu pedido?» con retiro en Las Catitas / La Dormida o envío a domicilio
+  ($5.000, editable en AGL → Datos del negocio); va en el pedido, el WhatsApp y la bandeja.
+- Precios de la lista actualizados; sillas por juego de 6; tinturas Nantyr con 43 tonos.
+- Listas del 10/12 (verdulería, Monster, almacén/fiambres/lácteos y limpieza/perfumería/hogar):
+  9 precios cambiados y 48 productos nuevos (388 en total), 44 con foto de tiendas online
+  recortada. Sin foto: mate cocido Rosamonte, salame Milán Fox, queso Reggiano Punta del Agua y
+  ricotta Tío Pujio. El "Tomate" del afiche quedó como el «Tomate perita» que ya estaba ($1.690).
+- Lista del 11/12 (Vim, Sedal, Dove, Granby, Ala, Skip, Comfort): 17 productos nuevos con foto
+  (405 en total). Se partió de la versión que el dueño guardó desde AGL (foto propia del Monster).
+- Carteles del 12/12 (autoservicio y verdulería): Goggi, Milán Cate, papa y tomate perita (con
+  promo de 2 kg), «Pimiento» pasó a «Pimiento verde»; 10 nuevos (415 en total). Sin foto: queso
+  barra Las Tres Niñas Danbo y mortadela bocha 254 (en internet solo aparecen de otras marcas).
+- Listas del 13/12 y combos de Navidad: 5 precios (salchichas Granja Iris, pan de miga x 100,
+  repasador común con 2 x $1.500, orégano x kg, Doña Norita 4,5 L) y 28 nuevos (443 en total),
+  con pasillo nuevo «Promos de Navidad» (5 combos). Fotos recortadas con Adobe (Photoshop API vía
+  el conector; hosts at.adobe.com, acp-aep-cs-blobstore-prod-va6-data.adobe.io y
+  photoshop-api.adobe.io habilitados en el entorno). Sin foto: Upalala (4), Xulu, Ginkgo Modelife,
+  Mary Bosques (2), Doña Norita 900 ml, hilo choricero, merengue. «Azúcar $9.990» sin aplicar
+  (falta saber la presentación).
+- Lo más vendido primero: `lib/ventas.ts`. La góndola, el buscador y la tienda suiza ordenan por
+  la lista «Más vendidos» de AGL (`masVendido`) y después por unidades pedidas (`vendidos`, que AGL
+  cuenta de los pedidos cada vez que se guarda).
+- Adobe (13/12): con el conector de Adobe se recortaron las fotos nuevas y se bajaron 15 modelos 3D
+  gratis de Adobe Stock (ver `scripts/adornos-3d/adobe-stock/LEEME.md`). Usos: bastón de caramelo y
+  copo dorado en los colgantes de Navidad de la portada, y la escena «Combos de Navidad» del video
+  (142 s, 20 escenas). El dueño pidió **no tocar las fotos de productos que ya estaban ni el diseño**:
+  los recursos de Adobe van solo para adornos y video.
+- Ronda del 15/12 (artifact v88): en v87 se sacaron todos los efectos de botones; el dueño pidió
+  volver a ponerlos y en v88 están todos de nuevo (`lib/vidrio-botones.ts`, `Chispas`, destello,
+  text roll, border draw), junto con lo nuevo de esa ronda. Estados vacíos con
+  salida (búsqueda sin resultados con «Preguntar por WhatsApp», ticket vacío, pedidos de AGL),
+  siluetas de carga (`FotoConCarga.tsx`, pedidos, helados), validación campo por campo del registro
+  (`lib/clientes.ts` → `errorDeCampo`), 404 con salida (`app/not-found.tsx` y `dist/404.html` de la
+  tienda pública) y aviso para `#producto=` que ya no existe, aviso «Sin conexión»
+  (`SinConexion.tsx`). Texturas grano/pirita en WebP sin pérdida; adornos a 180 px de ancho (el
+  doble de lo que se ven). Las fotos de productos no se tocaron.
+- **Promos de Navidad** (15/12, a pedido con un video de referencia de un menú que «se arma solo»):
+  franja «Navidad» en la tienda (`NavidadDestacada`, debajo de la portada, enlace «Navidad» en el
+  menú) y apartado a pantalla completa (`PromosNavidad.tsx`, se abre con `#promos-navidad` o
+  `#promos-navidad=3`). Cada combo es una sección que no se desplaza libre: rueda, dedo, flechas,
+  pestañas N.º 1–5 o la flecha de abajo pasan de a uno. Al llegar, un video muestra cómo caen sobre
+  la tabla el pan de miga, el fiambre y el queso, con un estallido de chispas doradas; a los 2 s
+  aparece el texto (nombre, lo que trae, precio, cantidad y «Agregar al ticket»). Los videos y sus
+  cuadros de inicio y fin están en `public/navidad` (n1…n5, `-h` compu 1920×1080 y `-v` celu
+  1080×1440); se hacen con `remotion/scripts/navidad.sh` (composición `src/navidad/ArmadoNavidad.tsx`,
+  ingredientes recortados en `remotion/public/navidad`, generados con Figma y marcados «Imagen
+  ilustrativa»). La relación combo→video está en `CLIPS` de `PromosNavidad.tsx`: un combo nuevo sin
+  video se muestra con su foto. En AGL → Textos y secciones: interruptor «Promos de Navidad» y su
+  título y texto.
+  Ronda 2 (15/12): **modo claro y oscuro** (sigue al botón de la página y tiene su propio botón
+  dentro del apartado): videos `-claro` con fondo crema `#efe7da` y los oscuros `#0a0d14`, con
+  bordes del color del fondo; en el celu el texto va arriba y la escena abajo sin pisarse; en la
+  compu, si la pantalla es menos ancha que 16:9, el video se achica a la derecha. En la franja de la
+  tienda, las pastillas N.º 1–5 **muestran cada promo ahí mismo** (se arma, precio, cantidad,
+  agregar) y «Verlas en pantalla completa» abre el apartado.
+- Video (11/12): escena de los helados filmada cuadro por cuadro y «16 pasillos»; 134 s, 4 versiones
+  en remotion/out/sanbenito (cine y clásicas), control de calidad sin cuadros rotos.
+- Hosting: el programador del dueño propuso Hostinger (VPS) y dominio en NIC Argentina; pendiente.
+- 8 fotos ilustrativas generadas con Figma; ficha del negocio para Google (JSON-LD por
+  sucursal); accesibilidad sin fallas graves.
+- Video de presentación (horizontal y vertical, ~2 min) con escena de bebidas; pipeline en
+  `remotion/README.md`.
+
+## Revisión de diseño con criterio (6/12) — DESHECHA
+Se probó una pasada con reglas estrictas (avisos en minúscula, sin polvo dorado, sin estrellas en
+"Dejanos tu opinión", textos más concretos). Al dueño **no le gustó ("faltan cosas")** y se volvió
+al diseño anterior (código de `20791f4`). No volver a aplicar esos cambios sin que lo pida. Las
+reglas quedaron en la skill web-completa como guía, pero este diseño se respeta como está.
+
+## Pendiente o a confirmar
+- Netlify sin crédito este mes: el sitio público muestra la versión del 3 de diciembre. Se ofreció
+  pasarlo a Vercel (falta que el dueño decida).
+- jsoncut quedó configurado en `.mcp.json` pero necesita que el dueño inicie sesión (conector en
+  claude.ai) o cargue `JSONCUT_API_KEY` en el entorno.
+- El video todavía no muestra los botones de entrega del ticket.
+- Unos 37 productos siguen sin foto (marcas regionales sin fotos públicas).

@@ -33,6 +33,9 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
 - Nada de datos de clientes ni pedidos en el repo. Nada de opiniones inventadas.
 - Cada dato nuevo: tipo (`lib/tipos.ts`) + `lib/validar.ts` + editor en AGL.
 - Probar con Playwright en 390×844 y 1366×900, claro y oscuro, antes de entregar.
+- Botones: nada de brillo, luz, glow ni chispas al tocar. Hover solo con mouse y solo cambia el
+  color. No volver a agregar efectos de luz en botones (pedido del dueño, 15/12).
+- Fotos de productos: no tocarlas ni regenerarlas (pedido del dueño, 13/12).
 
 ## Hecho hasta ahora (lo más reciente)
 - Vitrina 3D de bebidas (curva que se desliza + detalle del color de la bebida) y vitrina de
@@ -65,6 +68,15 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   copo dorado en los colgantes de Navidad de la portada, y la escena «Combos de Navidad» del video
   (142 s, 20 escenas). El dueño pidió **no tocar las fotos de productos que ya estaban ni el diseño**:
   los recursos de Adobe van solo para adornos y video.
+- Ronda del 15/12 (artifact v87): **botones sin brillo** (se borraron la luz que sigue al dedo
+  `lib/vidrio-botones.ts`, las chispas al tocar, el destello del precio, los glows y el text roll;
+  al tocar solo se achica un poco; al pasar el **mouse** solo cambia el color). Estados vacíos con
+  salida (búsqueda sin resultados con «Preguntar por WhatsApp», ticket vacío, pedidos de AGL),
+  siluetas de carga (`FotoConCarga.tsx`, pedidos, helados), validación campo por campo del registro
+  (`lib/clientes.ts` → `errorDeCampo`), 404 con salida (`app/not-found.tsx` y `dist/404.html` de la
+  tienda pública) y aviso para `#producto=` que ya no existe, aviso «Sin conexión»
+  (`SinConexion.tsx`). Texturas grano/pirita en WebP sin pérdida; adornos a 180 px de ancho (el
+  doble de lo que se ven). Las fotos de productos no se tocaron.
 - Video (11/12): escena de los helados filmada cuadro por cuadro y «16 pasillos»; 134 s, 4 versiones
   en remotion/out/sanbenito (cine y clásicas), control de calidad sin cuadros rotos.
 - Hosting: el programador del dueño propuso Hostinger (VPS) y dominio en NIC Argentina; pendiente.

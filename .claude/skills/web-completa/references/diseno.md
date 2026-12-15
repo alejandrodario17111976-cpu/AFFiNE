@@ -90,8 +90,16 @@ Regla: textura a baja intensidad; si se nota antes que el producto, está muy fu
 - **Ticket térmico**: papel con borde dentado arriba y abajo, filas con puntos de relleno, código
   de barras Code 128 real con el número de pedido, impresora metálica arriba de donde "sale".
 - **Botones de vidrio ("liquid glass")**: mantienen su color propio y llevan una capa de vidrio
-  encima: translúcido, borde fino brillante y destellos de luz en los puntos medios de los bordes.
-  Así los pidió el dueño de este estilo; usalos en barras flotantes y controles sobre fondos ricos.
+  encima, translúcida y quieta (solo un reflejo fijo arriba). Usalos en barras flotantes y
+  controles sobre fondos ricos.
+- **Botones sin brillo (pedido del dueño, 15/12)**: nada de luz que sigue al dedo o al mouse,
+  glow, destellos, chispas al tocar, imán ni texto que rueda. Al tocar, el botón solo se achica un
+  poco (sin cambiar de color). Al pasar el **mouse** (`@media (hover:hover) and (pointer:fine)`)
+  solo cambia el color de fondo; nada de subir, crecer ni sombras nuevas.
+- **Estados con salida**: búsqueda sin resultados, ticket vacío y listas vacías dicen qué pasó y
+  ofrecen un botón para seguir (ver todo, borrar la búsqueda, preguntar por WhatsApp). Mientras
+  carga, silueta gris (`.esqueleto`) del tamaño de lo que viene; 404 con salida a la tienda; aviso
+  cuando se corta internet.
 - **Fichas de producto**: foto grande sobre halo del color del producto, nombre, presentación,
   precio, promos y cantidad; "Seguir comprando" vuelve exactamente adonde estaba.
 - Íconos de línea propios y coherentes (un solo grosor). Nada de emojis como íconos.

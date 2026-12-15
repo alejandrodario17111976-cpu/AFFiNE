@@ -213,7 +213,7 @@ export function EtiquetaPrecio({ producto, grande = false, className = "" }: { p
   const largo = texto.replace(/\s/g, "").length >= 7;
   const tam = grande ? "text-4xl" : largo ? "text-[22px] min-[360px]:text-[26px]" : "text-[25px] min-[360px]:text-[30px]";
   return (
-    <div className={`etiqueta-precio inline-flex max-w-full flex-col overflow-hidden rounded-md px-4 pt-2 pb-2 ${className}`}>
+    <div className={`etiqueta-precio destello inline-flex max-w-full flex-col overflow-hidden rounded-md px-4 pt-2 pb-2 ${className}`}>
       {producto.precioAnterior && off > 0 && (
         <span className="text-xs text-tinta-3 tabular-nums line-through decoration-carmesi">
           {precio(producto.precioAnterior)}
@@ -261,7 +261,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
   const cambio = useTempoTransition(motionTransition.menu);
 
   return (
-    <article className="tarjeta-producto group relative flex h-full flex-col rounded-[20px] border border-tinta/8 bg-papel p-2 shadow-suave transition-colors duration-150 ease-sb [@media(hover:hover)_and_(pointer:fine)]:hover:border-tinta/20">
+    <article className="tarjeta-producto group relative flex h-full flex-col rounded-[20px] border border-tinta/8 bg-papel p-2 shadow-suave transition-[transform,box-shadow] duration-300 ease-sb [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-flotante">
       {/* Tocar la foto abre la ficha del producto (con el teclado, el nombre hace lo mismo) */}
       <div
         onClick={() => abrir(producto.id)}

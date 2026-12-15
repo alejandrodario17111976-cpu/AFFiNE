@@ -96,6 +96,26 @@ export function Estrella3D({ llena, tono, className = "" }: { llena: boolean; to
   );
 }
 
+/** Chispitas que salen de la estrella que se tocó. */
+function Destello({ tono }: { tono: Tono }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0">
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const a = (-90 + i * 60) * GRADOS;
+        return (
+          <motion.span
+            key={i}
+            className={`absolute top-1/2 left-1/2 size-1.5 rounded-full ${tono === "claro" ? "bg-[#E7B94A]" : "bg-oro-claro"}`}
+            initial={{ x: "-50%", y: "-50%", opacity: 1, scale: 1 }}
+            animate={{ x: `calc(-50% + ${Math.cos(a) * 30}px)`, y: `calc(-50% + ${Math.sin(a) * 30}px)`, opacity: 0, scale: 0.4 }}
+            transition={{ duration: 0.55, ease: CURVA }}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
 /* ---------- Estilos de cada tono ---------- */
 
 const TONOS = {
@@ -203,8 +223,10 @@ type Previa = { estrellas: number; fecha: string };
 
 export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio; envio: EnvioValoracion; tono: Tono }) {
   const t = TONOS[tono];
+  const reducir = useShouldReduceMotion();
   const [estrellas, setEstrellas] = useState(0);
   const [encima, setEncima] = useState(0);
+  const [destello, setDestello] = useState({ i: 0, n: 0 });
   const [sucursal, setSucursal] = useState("");
   const [mejor, setMejor] = useState<string[]>([]);
   const [mejorar, setMejorar] = useState<string[]>([]);
@@ -320,6 +342,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
   const elegir = (n: number) => {
     setEstrellas(n);
     setAviso(false);
+    if (!reducir) setDestello((d) => ({ i: n, n: d.n + 1 }));
     if (estado === "error") setEstado("eligiendo");
   };
 
@@ -373,6 +396,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
             className={`relative flex shrink-0 cursor-pointer items-center justify-center rounded-xl transition-[transform,background-color] duration-150 ease-sb focus-visible:outline-2 active:scale-90 ${clase} ${t.estrella}`}
           >
             <Estrella3D llena={i <= mostrar} tono={tono} className="size-[78%] transition-transform duration-200 ease-sb" />
+            {destello.i === i && destello.n > 0 && <Destello key={destello.n} tono={tono} />}
           </button>
         ) : (
           <span key={i} className={`flex shrink-0 items-center justify-center ${clase}`}>

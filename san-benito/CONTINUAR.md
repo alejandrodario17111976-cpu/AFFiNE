@@ -33,8 +33,10 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
 - Nada de datos de clientes ni pedidos en el repo. Nada de opiniones inventadas.
 - Cada dato nuevo: tipo (`lib/tipos.ts`) + `lib/validar.ts` + editor en AGL.
 - Probar con Playwright en 390×844 y 1366×900, claro y oscuro, antes de entregar.
-- Botones: nada de brillo, luz, glow ni chispas al tocar. Hover solo con mouse y solo cambia el
-  color. No volver a agregar efectos de luz en botones (pedido del dueño, 15/12).
+- Efectos de botones y página (vidrio con destellos, luz que sigue al dedo, glow, imán, chispas,
+  destello del precio, texto que rueda, border draw, tarjetas que suben): **se quedan**. El 15/12 se
+  sacaron todos y el dueño pidió volver a ponerlos el mismo día. No sacar efectos que él pidió sin
+  preguntarle antes cuál le molesta.
 - Fotos de productos: no tocarlas ni regenerarlas (pedido del dueño, 13/12).
 
 ## Hecho hasta ahora (lo más reciente)
@@ -68,9 +70,9 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   copo dorado en los colgantes de Navidad de la portada, y la escena «Combos de Navidad» del video
   (142 s, 20 escenas). El dueño pidió **no tocar las fotos de productos que ya estaban ni el diseño**:
   los recursos de Adobe van solo para adornos y video.
-- Ronda del 15/12 (artifact v87): **botones sin brillo** (se borraron la luz que sigue al dedo
-  `lib/vidrio-botones.ts`, las chispas al tocar, el destello del precio, los glows y el text roll;
-  al tocar solo se achica un poco; al pasar el **mouse** solo cambia el color). Estados vacíos con
+- Ronda del 15/12 (artifact v88): en v87 se sacaron todos los efectos de botones; el dueño pidió
+  volver a ponerlos y en v88 están todos de nuevo (`lib/vidrio-botones.ts`, `Chispas`, destello,
+  text roll, border draw), junto con lo nuevo de esa ronda. Estados vacíos con
   salida (búsqueda sin resultados con «Preguntar por WhatsApp», ticket vacío, pedidos de AGL),
   siluetas de carga (`FotoConCarga.tsx`, pedidos, helados), validación campo por campo del registro
   (`lib/clientes.ts` → `errorDeCampo`), 404 con salida (`app/not-found.tsx` y `dist/404.html` de la

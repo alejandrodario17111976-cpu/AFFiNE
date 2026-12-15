@@ -94,7 +94,7 @@ export function Afiches({ tienda }: { tienda: Tienda }) {
                     src={urlMedio("afiches", a.imagen)}
                     alt={a.titulo}
                     loading="lazy"
-                    className="aspect-[2/3] w-full object-cover"
+                    className="aspect-[2/3] w-full object-cover transition-transform duration-500 ease-sb [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
                   />
                 </span>
               </motion.button>

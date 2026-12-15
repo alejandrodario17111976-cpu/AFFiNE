@@ -6,6 +6,7 @@ import type { Tienda as DatosTienda } from "@/lib/tipos";
 import { estiloMarca, marca3D, ProveedorMarca } from "@/lib/marca";
 import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import { iniciarDesplazamiento, irA } from "@/lib/desplazamiento";
+import { iniciarVidrioBotones } from "@/lib/vidrio-botones";
 import { iniciarCortina } from "@/lib/cortina";
 import { precargarSonidos } from "@/lib/sonidos";
 import Escena3D from "@/components/escena/Escena3D";
@@ -24,7 +25,7 @@ import { Afiches, Ofertas, Pie } from "./Secciones";
 import ComoComprar from "./ComoComprar";
 import Ticket from "./Ticket";
 import { estiloTemporada, ParticulasTemporada, ProveedorTemporada, useTemporada } from "./Temporada";
-import { Marquesina } from "./Detalles";
+import { Chispas, Marquesina } from "./Detalles";
 import TiendaSuiza from "./TiendaSuiza";
 import SinConexion from "./SinConexion";
 import type { EnvioValoracion } from "./Valoracion";
@@ -111,6 +112,7 @@ export default function Tienda({
 
   // Scroll suave con inercia en computadoras (en el celular queda el nativo).
   useEffect(() => iniciarDesplazamiento(), []);
+  useEffect(() => iniciarVidrioBotones(), []);
   // Cortina en los textos (solo en la tienda clásica: la suiza no tiene esta raíz)
   useEffect(() => (raiz.current ? iniciarCortina(raiz.current) : undefined), []);
 
@@ -243,6 +245,7 @@ export default function Tienda({
             <CapaEfectos />
             <SinConexion />
             <ParticulasTemporada />
+            <Chispas />
             {fuentesListas && <Escena3D />}
           </Raiz>
           </ProveedorFicha>

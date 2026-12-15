@@ -7,6 +7,82 @@ import { useTemporada } from "./Temporada";
 const reducido = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
+ * Chispas al tocar (ClickSpark de React Bits, adaptado): ocho rayitas doradas salen del punto
+ * donde se toca un botón o un enlace. En una fecha especial toman sus colores.
+ */
+export function Chispas() {
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  const t = useTemporada();
+  const colores = useRef<string[]>([]);
+  useEffect(() => {
+    colores.current = t && !t.solemne ? [...t.colores, "#E9C46A"] : [];
+  }, [t]);
+
+  useEffect(() => {
+    const c = lienzo.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx || reducido()) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const medir = () => {
+      c.width = Math.round(innerWidth * dpr);
+      c.height = Math.round(innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    type Chispa = { x: number; y: number; a: number; inicio: number; color: string };
+    let chispas: Chispa[] = [];
+    const oro = getComputedStyle(document.documentElement).getPropertyValue("--sb-acento").trim() || "#C9A44C";
+    const tocar = (e: PointerEvent) => {
+      if (!(e.target as Element)?.closest?.("button, a, [role=button], label")) return;
+      const ahora = performance.now();
+      const n = 8;
+      for (let i = 0; i < n; i++) {
+        const paleta = colores.current;
+        chispas.push({
+          x: e.clientX,
+          y: e.clientY,
+          a: (i / n) * Math.PI * 2,
+          inicio: ahora,
+          color: paleta.length ? paleta[i % paleta.length] : oro,
+        });
+      }
+    };
+    window.addEventListener("pointerdown", tocar, { passive: true });
+    const dur = 420;
+    const tic = () => {
+      if (!chispas.length) return;
+      const ahora = performance.now();
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      chispas = chispas.filter((s) => {
+        const p = (ahora - s.inicio) / dur;
+        if (p >= 1) return false;
+        const e = p * (2 - p);
+        const d = e * 26;
+        const largo = 9 * (1 - e);
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(s.x + d * Math.cos(s.a), s.y + d * Math.sin(s.a));
+        ctx.lineTo(s.x + (d + largo) * Math.cos(s.a), s.y + (d + largo) * Math.sin(s.a));
+        ctx.stroke();
+        return true;
+      });
+      if (!chispas.length) ctx.clearRect(0, 0, innerWidth, innerHeight);
+    };
+    gsap.ticker.add(tic);
+    return () => {
+      gsap.ticker.remove(tic);
+      window.removeEventListener("pointerdown", tocar);
+      window.removeEventListener("resize", medir);
+    };
+  }, []);
+
+  return <canvas ref={lienzo} aria-hidden className="pointer-events-none fixed inset-0 z-[90] h-full w-full" />;
+}
+
+/**
  * Marquesina de pasillos (ScrollVelocity de React Bits, hecho con GSAP): avanza sola y,
  * cuando se hace scroll, acelera en esa dirección y se inclina un poco, como una cinta.
  */

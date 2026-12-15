@@ -316,7 +316,7 @@ function Bento({
                         type="button"
                         onClick={() => abrir(p.id)}
                         aria-label={`Ver ${p.nombre}`}
-                        className="flex aspect-square cursor-pointer items-center justify-center rounded-lg bg-white p-4 transition-[background-color,scale] duration-150 hover:bg-[#f2f2f0] active:scale-[0.98]"
+                        className="flex aspect-square cursor-pointer items-center justify-center rounded-lg bg-white p-4 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
                       >
                         <Foto producto={p} className="h-full w-full" />
                       </button>

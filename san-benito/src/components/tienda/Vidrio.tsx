@@ -92,6 +92,18 @@ export default function Vidrio({
     return () => ro.disconnect();
   }, [refracta, radio, borde, id]);
 
+  // Brillo especular que sigue al puntero sobre el vidrio
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !window.matchMedia("(hover: hover)").matches) return;
+    const mover = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--brillo-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+    };
+    el.addEventListener("pointermove", mover);
+    return () => el.removeEventListener("pointermove", mover);
+  }, []);
+
   const filtro = `filtro-vidrio-${id}`;
   return (
     <Etiqueta

@@ -1,12 +1,21 @@
 /**
- * Las secciones (Almacén, Bebidas…) llevan las clases "rueda" y "con-borde": con el teclado, el
- * elemento enfocado se marca con una línea que recorre su contorno (border draw). Al pasar el mouse
- * o al tocar solo cambia el color (el texto ya no rueda). Los estilos están en globals.css.
+ * Efectos de las secciones (Almacén, Bebidas…): el nombre que rueda al pasar el mouse (text roll)
+ * y el borde que se dibuja alrededor (border draw). El elemento que los dispara lleva las clases
+ * "rueda" y "con-borde"; los estilos están en globals.css.
  */
 
-/** El nombre de la sección, quieto. */
+/** El texto sube y entra una copia desde abajo. La copia es solo visual. */
 export function TextoRueda({ children, className = "" }: { children: string; className?: string }) {
-  return <span className={className || undefined}>{children}</span>;
+  return (
+    <span className={`texto-rueda ${className}`}>
+      <span className="texto-rueda-pista">
+        <span>{children}</span>
+        <span aria-hidden className="texto-rueda-copia">
+          {children}
+        </span>
+      </span>
+    </span>
+  );
 }
 
 /**

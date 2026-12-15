@@ -78,11 +78,11 @@ function Miniatura({ producto }: { producto: Producto }) {
   const color = useColorFoto(producto.imagen ? urlMedio("imagenes", producto.imagen) : undefined, "#C9A44C");
   return (
     <span
-      className="tono-fijo relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl p-4 transition-[background-color] duration-150"
+      className="tono-fijo relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl p-4 transition-[box-shadow,background-color] duration-300 group-hover:shadow-flotante"
       style={{ backgroundColor: `color-mix(in oklab, ${color} 24%, var(--color-papel))` }}
     >
       <span aria-hidden className="absolute inset-x-[20%] bottom-[10%] h-[14%] rounded-[50%] blur-xl" style={{ backgroundColor: color, opacity: 0.45 }} />
-      <Foto producto={producto} className="relative h-full w-full" />
+      <Foto producto={producto} className="relative h-full w-full transition-transform duration-300 ease-sb group-hover:-translate-y-1" />
     </span>
   );
 }

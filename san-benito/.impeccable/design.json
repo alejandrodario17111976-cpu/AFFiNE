@@ -414,7 +414,7 @@
     "textures": [
       {
         "name": "lapislazuli",
-        "value": "/texturas/lapis.webp + /texturas/pirita.png + /texturas/grano.png",
+        "value": "/texturas/lapis.webp + /texturas/pirita.webp + /texturas/grano.webp",
         "purpose": "La piedra azul de portada, encabezado y pie."
       },
       {

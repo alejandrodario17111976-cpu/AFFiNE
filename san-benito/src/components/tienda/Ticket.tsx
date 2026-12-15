@@ -419,7 +419,17 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                 <Corte />
 
                 {!hayAlgo ? (
-                  <p className="py-6 text-center text-[13px] uppercase">Tu ticket está vacío</p>
+                  <div className="flex flex-col items-center gap-3 py-6 text-center">
+                    <p className="text-[13px] uppercase">Tu ticket está vacío</p>
+                    <p className="max-w-[26ch] text-[13px] normal-case opacity-75">Tocá «Agregar» en cualquier producto y aparece acá, con el total al instante.</p>
+                    <button
+                      type="button"
+                      onClick={seguirComprando}
+                      className="mt-1 h-11 cursor-pointer rounded-full border border-current/30 px-6 text-[13px] font-semibold uppercase transition-colors duration-150 hover:bg-black/5"
+                    >
+                      Ver productos
+                    </button>
+                  </div>
                 ) : (
                   <ul className="flex flex-col gap-4 text-[13px]">
                     <AnimatePresence initial>

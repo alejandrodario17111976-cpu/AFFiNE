@@ -169,13 +169,13 @@ input[type="search"]::-webkit-search-cancel-button {
 /* Piedra (nubes y vetas de calcita) + grano fino; la pirita va al mismo tamaño que la piedra,
    así las motas doradas caen sobre las vetas como en el lapislázuli real */
 .grano::before {
-  background-image: url("/texturas/lapis.webp"), url("/texturas/grano.png");
+  background-image: url("/texturas/lapis.webp"), url("/texturas/grano.webp");
   background-size: 900px, 256px;
   mix-blend-mode: soft-light;
   opacity: 0.55;
 }
 .grano::after {
-  background-image: url("/texturas/pirita.png");
+  background-image: url("/texturas/pirita.webp");
   background-size: 900px;
   opacity: 0.55;
 }
@@ -209,9 +209,6 @@ input[type="search"]::-webkit-search-cancel-button {
   .boton-oro:hover {
     filter: brightness(1.06) saturate(1.05);
   }
-}
-.boton-oro:active {
-  filter: brightness(0.96);
 }
 .texto-oro {
   background: var(--oro-metal);
@@ -326,35 +323,6 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
-/* Destello dorado que recorre la etiqueta de precio al pasar el dedo o el mouse */
-.destello::after {
-  content: "";
-  position: absolute;
-  inset: -40% auto -40% -60%;
-  width: 45%;
-  pointer-events: none;
-  background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--sb-acento) 35%, white 40%), transparent);
-  transform: translateX(0) skewX(-18deg);
-  opacity: 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  .group:hover .destello::after {
-    animation: destello 900ms var(--curva) forwards;
-  }
-}
-@keyframes destello {
-  0% {
-    opacity: 0;
-    transform: translateX(0) skewX(-18deg);
-  }
-  20% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(420%) skewX(-18deg);
-  }
-}
 
 
 /* ---------- Modo oscuro (lo elige quien mira, botón del encabezado) ----------
@@ -467,40 +435,18 @@ html.cambiando-tema::view-transition-new(root) {
 }
 
 /* ---------- Botones de vidrio (liquid glass, estilo SantaWeb) ----------
- * Cada botón conserva su color y lleva encima una capa de vidrio: un brillo con un reflejo que
- * sigue al puntero (::before, debajo de las letras) y un borde fino de luz con destellos en el
- * medio de cada borde, fuerte arriba y suave abajo y a los costados (::after).
+ * Cada botón conserva su color y su vidrio, sin brillos que se muevan: nada sigue al dedo ni al
+ * mouse, no hay resplandores ni destellos en el borde y al tocarlo no cambia de color (solo se
+ * achica apenas al apretarlo). Con mouse, al pasar por encima solo cambia el color.
  * Los de oro y lapislázuli lo llevan solos; el resto, con .vb, más .vb-claro sobre papel o
- * .vb-noche sobre fondos oscuros (estos dos ponen el vidrio a los botones sin color propio).
- * Solo en la tienda clásica: la suiza queda lisa. --mx/--my los pone vidrio-botones.ts. */
-/* Color del brillo que recorre el borde siguiendo al mouse (glow border); registrado para que
-   aparezca y se vaya con una transición suave */
-@property --vb-borde-luz {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
+ * .vb-noche sobre fondos oscuros. Solo en la tienda clásica: la suiza queda lisa. */
 @layer components {
 .tienda :is(.boton-oro, .boton-lapis, .vb) {
-  --vb-halo: rgba(190, 212, 255, 0.85);
-  --vb-fl: #ffffff;
-  --vb-fl2: rgba(255, 255, 255, 0.72);
-  --vb-b1: rgba(255, 255, 255, 0.34);
-  --vb-b2: rgba(255, 255, 255, 0.08);
-  --vb-b3: rgba(255, 255, 255, 0.16);
-  --vb-mouse: rgba(255, 255, 255, 0.42);
   position: relative;
   isolation: isolate;
 }
-/* Sobre papel claro: vidrio blanco con destellos azules (en modo oscuro, azul de noche) */
+/* Sobre papel claro: vidrio blanco (en modo oscuro, azul de noche) */
 .tienda .vb-claro {
-  --vb-halo: color-mix(in oklab, var(--sb-principal) 80%, transparent);
-  --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
-  --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
-  --vb-b1: rgba(255, 255, 255, 0.7);
-  --vb-b2: rgba(255, 255, 255, 0.18);
-  --vb-b3: rgba(255, 255, 255, 0.3);
-  --vb-mouse: rgba(255, 255, 255, 0.62);
   background-color: color-mix(in oklab, var(--sb-principal) 16%, rgba(255, 255, 255, 0.62));
   -webkit-backdrop-filter: blur(18px) saturate(180%);
   backdrop-filter: blur(18px) saturate(180%);
@@ -508,50 +454,29 @@ html.cambiando-tema::view-transition-new(root) {
     inset 0 1px 0 #ffffff,
     inset 0 0 0 1px color-mix(in oklab, var(--sb-principal) 42%, transparent),
     inset 0 -2px 3px color-mix(in oklab, var(--sb-principal) 22%, transparent),
-    0 10px 26px -12px color-mix(in oklab, var(--sb-principal) 60%, transparent),
-    0 0 22px -8px var(--vb-fl2);
+    0 10px 26px -12px color-mix(in oklab, var(--sb-principal) 60%, transparent);
 }
 [data-tema="oscuro"] .tienda .vb-claro {
-  --vb-halo: rgba(140, 180, 255, 0.9);
-  --vb-fl: color-mix(in oklab, var(--sb-principal) 18%, #ffffff);
-  --vb-fl2: rgba(140, 180, 255, 0.85);
-  --vb-b1: rgba(150, 185, 255, 0.16);
-  --vb-b2: rgba(150, 185, 255, 0.03);
-  --vb-b3: rgba(150, 185, 255, 0.05);
-  --vb-mouse: rgba(140, 178, 255, 0.18);
   background-color: color-mix(in oklab, var(--sb-principal) 62%, rgba(8, 18, 44, 0.6));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     inset 0 0 0 1px rgba(150, 190, 255, 0.42),
     inset 0 -2px 3px rgba(0, 0, 0, 0.35),
-    0 10px 28px -12px rgba(0, 0, 0, 0.65),
-    0 0 24px -8px var(--vb-fl2);
+    0 10px 28px -12px rgba(0, 0, 0, 0.65);
 }
 /* Lo que conserva su tono claro en modo oscuro (vitrina de ofertas, especial del día, papel)
    sigue con el vidrio claro, para que la letra oscura se siga leyendo */
 [data-tema="oscuro"] .tienda :is(.tono-fijo, .etiqueta-precio, .ticket-papel) .vb-claro,
 [data-tema="oscuro"] .tienda .vb-claro.tono-fijo {
-  --vb-halo: color-mix(in oklab, var(--sb-principal) 80%, transparent);
-  --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
-  --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
-  --vb-b1: rgba(255, 255, 255, 0.7);
-  --vb-b2: rgba(255, 255, 255, 0.18);
-  --vb-b3: rgba(255, 255, 255, 0.3);
-  --vb-mouse: rgba(255, 255, 255, 0.62);
   background-color: color-mix(in oklab, var(--sb-principal) 16%, rgba(255, 255, 255, 0.62));
   box-shadow:
     inset 0 1px 0 #ffffff,
     inset 0 0 0 1px color-mix(in oklab, var(--sb-principal) 42%, transparent),
     inset 0 -2px 3px color-mix(in oklab, var(--sb-principal) 22%, transparent),
-    0 10px 26px -12px color-mix(in oklab, var(--sb-principal) 60%, transparent),
-    0 0 22px -8px var(--vb-fl2);
+    0 10px 26px -12px color-mix(in oklab, var(--sb-principal) 60%, transparent);
 }
-/* Sobre fondos oscuros (encabezado, ticket, portada, menú): vidrio azul de noche y destellos blancos */
+/* Sobre fondos oscuros (encabezado, ticket, portada, menú): vidrio azul de noche */
 .tienda .vb-noche {
-  --vb-halo: rgba(170, 205, 255, 0.95);
-  --vb-fl: #ffffff;
-  --vb-fl2: rgba(205, 222, 255, 0.95);
-  --vb-mouse: rgba(160, 190, 255, 0.26);
   background-color: color-mix(in oklab, var(--sb-principal) 58%, rgba(10, 22, 52, 0.5));
   -webkit-backdrop-filter: blur(18px) saturate(180%);
   backdrop-filter: blur(18px) saturate(180%);
@@ -559,21 +484,14 @@ html.cambiando-tema::view-transition-new(root) {
     inset 0 1px 0 rgba(255, 255, 255, 0.38),
     inset 0 0 0 1px rgba(170, 200, 255, 0.4),
     inset 0 -2px 3px rgba(0, 0, 0, 0.32),
-    0 10px 28px -12px rgba(0, 0, 0, 0.6),
-    0 0 24px -8px var(--vb-fl2);
+    0 10px 28px -12px rgba(0, 0, 0, 0.6);
 }
 /* Nunca vidrio dentro de vidrio: adentro de una superficie de vidrio, el botón no desenfoca */
 .tienda :is(.vidrio, .vb, [class*="backdrop-blur"]) .vb {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* Botones de tinta (las flechas de ofertas): en modo oscuro son claros, el destello va azul */
-[data-tema="oscuro"] .tienda .vb.bg-tinta {
-  --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
-  --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
-}
-
-/* Capa 1: el brillo del vidrio (arriba) y el reflejo que sigue al puntero */
+/* El vidrio: una luz quieta arriba, igual siempre (no sigue al dedo ni al mouse) */
 .tienda :is(.boton-oro, .boton-lapis, .vb)::before {
   content: "";
   position: absolute;
@@ -581,106 +499,55 @@ html.cambiando-tema::view-transition-new(root) {
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background:
-    radial-gradient(32% 12px at var(--mx, 50%) 0, color-mix(in srgb, var(--vb-fl) 30%, transparent), transparent),
-    radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), rgba(255, 255, 255, 0.26), transparent 70%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 50%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 50%);
 }
 .tienda .vb-claro::before {
-  background:
-    radial-gradient(32% 12px at var(--mx, 50%) 0, color-mix(in srgb, var(--vb-fl) 30%, transparent), transparent),
-    linear-gradient(135deg, var(--vb-b1) 0%, var(--vb-b2) 42%, transparent 60%, var(--vb-b3) 100%),
-    radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), var(--vb-mouse), transparent 70%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.14) 42%, transparent 60%);
 }
-.tienda .vb-noche::before {
-  background:
-    radial-gradient(32% 12px at var(--mx, 50%) 0, color-mix(in srgb, var(--vb-fl) 30%, transparent), transparent),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 55%),
-    radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), var(--vb-mouse), transparent 70%);
-}
-/* Capa 2: el borde. Un anillo de 2px con los destellos en el medio de cada borde y, al pasar el
-   mouse, un brillo que recorre el borde siguiendo al cursor (glow border) */
-.tienda :is(.boton-oro, .boton-lapis, .vb)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 2px;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 1;
-  mix-blend-mode: normal;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  background:
-    radial-gradient(120px circle at var(--mx, 50%) var(--my, 0%), var(--vb-borde-luz), transparent 70%),
-    radial-gradient(48% 2px at var(--mx, 50%) 0, var(--vb-fl), transparent),
-    radial-gradient(22% 2.5px at var(--mx, 50%) 0, #ffffff, transparent),
-    radial-gradient(34% 1.4px at calc(100% - var(--mx, 50%)) 100%, var(--vb-fl2), transparent),
-    radial-gradient(1.4px 42% at 0 50%, var(--vb-fl2), transparent),
-    radial-gradient(1.4px 42% at 100% 50%, var(--vb-fl2), transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vb-fl) 38%, transparent);
-  transition: opacity 200ms var(--curva);
+[data-tema="oscuro"] .tienda .vb-claro::before {
+  background: linear-gradient(180deg, rgba(150, 185, 255, 0.14), transparent 50%);
 }
 }
-/* Al pasar el mouse el botón sube apenas; al apretarlo se achica un poco (fuera de las capas,
-   para que valga sobre las transiciones de cada botón) */
+/* Al apretar se achica apenas (sin cambiar de color); con mouse, al pasar solo cambia el color */
 .tienda :is(button, a, div):is(.boton-oro, .boton-lapis, .vb) {
-  transition-property: transform, translate, scale, filter, background-color, border-color, color, box-shadow, opacity, --vb-borde-luz;
-  transition-duration: 450ms, 420ms, 150ms, 220ms, 150ms, 150ms, 150ms, 300ms, 200ms, 300ms;
+  transition-property: background-color, border-color, color, filter, scale;
+  transition-duration: 150ms;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
-/* Glow border en reposo: todos los botones de vidrio tienen un resplandor suave, como el Ticket */
-.tienda :is(button, a, div):is(.boton-lapis, .vb) {
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--vb-halo) 55%, transparent));
-}
-@media (hover: hover) and (pointer: fine) {
-  .tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):not(:disabled):hover {
-    transform: translateY(-2px);
-  }
-  .tienda :is(button, a, div):is(.boton-oro, .boton-lapis, .vb):not(:disabled):hover {
-    --vb-borde-luz: var(--vb-halo);
-  }
-  /* Glow border: al pasar el mouse el resplandor crece */
-  .tienda :is(button, a, div):is(.boton-lapis, .vb):not(:disabled):hover {
-    filter: drop-shadow(0 0 12px var(--vb-halo));
-  }
-  .tienda :is(.boton-oro, .boton-lapis, .vb):hover::after {
-    opacity: 1;
-  }
-}
 .tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):not(:disabled):active {
-  transform: scale(0.96);
-  transition-duration: 120ms;
+  scale: 0.97;
+  transition-duration: 100ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):is(:hover, :active) {
-    transform: none;
+  .tienda :is(button, a):is(.boton-oro, .boton-lapis, .vb):not(:disabled):active {
+    scale: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .tienda .vb-claro:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--sb-principal) 28%, rgba(255, 255, 255, 0.7));
+  }
+  [data-tema="oscuro"] .tienda .vb-claro:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--sb-principal) 74%, rgba(8, 18, 44, 0.6));
+  }
+  .tienda .vb-noche:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--sb-principal) 72%, rgba(10, 22, 52, 0.5));
   }
 }
 /* Más color y contraste: el oro más rico y el lapislázuli más azul, con el vidrio encima */
 .tienda .boton-oro {
-  --vb-halo: color-mix(in oklab, var(--sb-acento) 80%, #fff3c4);
-  filter: saturate(1.25) contrast(1.08) drop-shadow(0 0 6px color-mix(in srgb, var(--vb-halo) 55%, transparent));
+  filter: saturate(1.25) contrast(1.08);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 -2px 2px rgba(80, 50, 0, 0.28),
-    0 8px 20px -8px color-mix(in oklab, var(--sb-acento) 75%, transparent),
-    0 0 22px -8px color-mix(in oklab, var(--sb-acento) 65%, transparent);
+    0 8px 20px -8px color-mix(in oklab, var(--sb-acento) 75%, transparent);
 }
 @media (hover: hover) and (pointer: fine) {
-  .tienda .boton-oro:hover {
-    filter: saturate(1.32) contrast(1.1) brightness(1.06) drop-shadow(0 0 12px var(--vb-halo));
+  .tienda .boton-oro:not(:disabled):hover {
+    filter: saturate(1.3) contrast(1.08) brightness(1.07);
   }
 }
-.tienda .boton-oro:active {
-  filter: saturate(1.25) contrast(1.08) brightness(0.96) drop-shadow(0 0 8px var(--vb-halo));
-}
 .tienda .boton-lapis {
-  --vb-halo: color-mix(in oklab, var(--sb-principal) 55%, #a9c8ff);
   background-color: color-mix(in oklab, var(--sb-principal) 82%, #08183a);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
@@ -688,7 +555,7 @@ html.cambiando-tema::view-transition-new(root) {
     0 8px 20px -10px color-mix(in oklab, var(--sb-principal) 80%, transparent);
 }
 @media (hover: hover) and (pointer: fine) {
-  .tienda .boton-lapis:hover {
+  .tienda .boton-lapis:not(:disabled):hover {
     background-color: color-mix(in oklab, var(--sb-principal) 92%, #ffffff);
   }
 }
@@ -740,42 +607,37 @@ html.cambiando-tema::view-transition-new(root) {
   display: inline-block;
 }
 
-/* ---------- Texto que rueda (text roll) ----------
- * Al pasar el mouse por una sección (Almacén, Bebidas…) el nombre sube y entra otra copia desde
- * abajo. La copia es solo visual (aria-hidden). */
-.texto-rueda {
-  position: relative;
-  display: inline-block;
-  max-width: calc(100% + 0.6em);
-  /* La copia de abajo no cuenta para el scroll del contenedor (si no, aparece una barra) */
-  contain: paint;
-  padding: 0.14em 0.3em;
-  margin: -0.14em -0.3em;
+/* ---------- Esqueleto de carga (skeleton) ----------
+ * La silueta gris que ocupa el lugar de una foto o de una sección mientras se carga. Late suave;
+ * con "reducir movimiento" queda quieta. */
+.esqueleto {
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--color-tinta) 7%, transparent) 30%,
+    color-mix(in oklab, var(--color-tinta) 13%, transparent) 50%,
+    color-mix(in oklab, var(--color-tinta) 7%, transparent) 70%
+  );
+  background-size: 300% 100%;
+  animation: esqueleto 1.4s ease-in-out infinite;
 }
-.texto-rueda-pista {
-  position: relative;
-  display: block;
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.texto-rueda-copia {
-  position: absolute;
-  top: calc(100% + 0.3em);
-  left: 0;
-  right: 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  .rueda:hover .texto-rueda-pista {
-    transform: translateY(calc(-100% - 0.3em));
+@keyframes esqueleto {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
   }
 }
-.rueda:focus-visible .texto-rueda-pista {
-  transform: translateY(calc(-100% - 0.3em));
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto {
+    animation: none;
+  }
 }
 
 /* ---------- Borde que se dibuja (border draw) ----------
- * Una línea recorre el contorno de la sección al pasar el mouse o al enfocarla con el teclado;
- * en el celu, al tocarla, y en las tarjetas de pasillo (.con-borde-vista) se dibuja sola cuando
- * aparecen en pantalla (data-en-vista). */
+ * Con el teclado, el elemento enfocado se marca con una línea que recorre su contorno; las tarjetas
+ * de pasillo (.con-borde-vista) la dibujan solas cuando aparecen en pantalla (data-en-vista).
+ * Al pasar el mouse o al tocar no se dibuja nada: solo cambia el color. */
 .borde-dibujo {
   position: absolute;
   inset: 1px;
@@ -784,9 +646,6 @@ html.cambiando-tema::view-transition-new(root) {
   overflow: visible;
   pointer-events: none;
   z-index: 2;
-}
-.con-borde:is(:hover, :focus-visible) .borde-dibujo {
-  filter: drop-shadow(0 0 4px var(--borde-dibujo, currentColor));
 }
 .borde-dibujo rect {
   fill: none;
@@ -797,18 +656,11 @@ html.cambiando-tema::view-transition-new(root) {
   stroke-dashoffset: 1;
   transition: stroke-dashoffset 0.75s cubic-bezier(0.65, 0, 0.35, 1);
 }
-@media (hover: hover) and (pointer: fine) {
-  .con-borde:hover .borde-dibujo rect {
-    stroke-dashoffset: 0;
-  }
-}
 .con-borde:focus-visible .borde-dibujo rect,
-.con-borde:active .borde-dibujo rect,
 .con-borde-vista[data-en-vista] .borde-dibujo rect {
   stroke-dashoffset: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .texto-rueda-pista,
   .borde-dibujo rect {
     transition: none;
   }
@@ -1186,9 +1038,11 @@ html.cambiando-tema::view-transition-new(root) {
     0 14px 26px -14px rgba(30, 24, 16, 0.4),
     inset 0 1px 0 #ffffff,
     inset 0 -1px 0 rgba(0, 0, 0, 0.08);
-  transition: transform 160ms var(--ease-sb, ease);
+  transition: transform 160ms var(--ease-sb, ease), filter 160ms var(--ease-sb, ease);
 }
-.vitrina-bebidas-placa:hover { transform: translateY(-2px); }
+@media (hover: hover) and (pointer: fine) {
+  .vitrina-bebidas-placa:hover { filter: brightness(0.96); }
+}
 .vitrina-bebidas-placa:active { transform: scale(0.98); }
 [data-tema="oscuro"] .tienda .vitrina-bebidas-placa {
   color: #f4efe6;
@@ -1250,11 +1104,32 @@ html.cambiando-tema::view-transition-new(root) {
   color: var(--ink);
   font-family: "Archivo", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+/* Mientras cargan las fotos: el color de fondo y un esqueleto de la bandeja; después, todo junto */
+.hl > :not(.hl-fondo) {
   opacity: 0;
   transition: opacity 0.6s ease;
 }
-.hl.hl-listo {
+.hl.hl-listo > :not(.hl-fondo) {
   opacity: 1;
+}
+.hl:not(.hl-listo)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(64vw, 56vh, 440px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.18) 30%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0.18) 70%);
+  background-size: 300% 100%;
+  animation: esqueleto 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl:not(.hl-listo)::after {
+    animation: none;
+  }
 }
 /* Fondo en dos capas (este balde y el siguiente) con las ondas incluidas: el cambio de color es
    un fundido por opacidad de la capa de arriba, que no obliga a repintar la pantalla en el celu */

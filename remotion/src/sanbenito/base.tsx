@@ -98,7 +98,7 @@ export const FondoLapis: React.FC<{ deriva?: number; claro?: boolean }> = ({ der
       />
       <AbsoluteFill
         style={{
-          backgroundImage: `url(${staticFile("sanbenito/texturas/pirita.png")})`,
+          backgroundImage: `url(${staticFile("sanbenito/texturas/pirita.webp")})`,
           backgroundSize: `${Math.round(Math.max(W, H) * 0.62)}px`,
           backgroundPosition: `${-mov * 1.3}px ${mov * 0.6}px`,
           opacity: 0.4,

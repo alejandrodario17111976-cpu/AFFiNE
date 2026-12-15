@@ -15,6 +15,7 @@ import { useCarrito } from "./carrito";
 import { IconoMas, IconoMenos } from "./Iconos";
 import { useFicha } from "./ficha";
 import { BotonColor, PanelColores } from "./SelectorColor";
+import FotoConCarga from "./FotoConCarga";
 
 /**
  * Si el elemento está en pantalla o cerca. Con cientos de productos, solo los que se ven
@@ -75,12 +76,11 @@ export function Vista3D({ producto, className = "" }: { producto: Producto; clas
           className="pointer-events-none absolute inset-x-[4%] top-[26%] h-[65%] transition-opacity duration-500 ease-sb"
           style={{ opacity: verFoto ? 1 : 0 }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- foto recortada servida desde /medios */}
-          <img
+          <FotoConCarga
             src={urlMedio("imagenes", producto.imagen)}
-            alt=""
             loading="lazy"
             decoding="async"
+            claseEsqueleto="absolute inset-x-[16%] inset-y-[6%] rounded-2xl"
             className="h-full w-full object-contain drop-shadow-[0_10px_12px_rgba(31,27,22,0.18)]"
           />
         </div>
@@ -115,12 +115,11 @@ export function FilaProducto({ producto }: { producto: Producto }) {
         className="escenario-producto relative grid size-16 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg bg-[radial-gradient(circle_at_50%_30%,var(--color-papel),var(--color-crema))] md:size-20"
       >
         {producto.imagen ? (
-          // eslint-disable-next-line @next/next/no-img-element -- foto recortada servida desde /medios
-          <img
+          <FotoConCarga
             src={urlMedio("imagenes", producto.imagen)}
-            alt=""
             loading="lazy"
             decoding="async"
+            claseEsqueleto="absolute inset-[10%] rounded-md"
             className="h-[86%] w-[86%] object-contain"
           />
         ) : (
@@ -214,7 +213,7 @@ export function EtiquetaPrecio({ producto, grande = false, className = "" }: { p
   const largo = texto.replace(/\s/g, "").length >= 7;
   const tam = grande ? "text-4xl" : largo ? "text-[22px] min-[360px]:text-[26px]" : "text-[25px] min-[360px]:text-[30px]";
   return (
-    <div className={`etiqueta-precio destello inline-flex max-w-full flex-col overflow-hidden rounded-md px-4 pt-2 pb-2 ${className}`}>
+    <div className={`etiqueta-precio inline-flex max-w-full flex-col overflow-hidden rounded-md px-4 pt-2 pb-2 ${className}`}>
       {producto.precioAnterior && off > 0 && (
         <span className="text-xs text-tinta-3 tabular-nums line-through decoration-carmesi">
           {precio(producto.precioAnterior)}
@@ -262,7 +261,7 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
   const cambio = useTempoTransition(motionTransition.menu);
 
   return (
-    <article className="tarjeta-producto group relative flex h-full flex-col rounded-[20px] border border-tinta/8 bg-papel p-2 shadow-suave transition-[transform,box-shadow] duration-300 ease-sb [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-flotante">
+    <article className="tarjeta-producto group relative flex h-full flex-col rounded-[20px] border border-tinta/8 bg-papel p-2 shadow-suave transition-colors duration-150 ease-sb [@media(hover:hover)_and_(pointer:fine)]:hover:border-tinta/20">
       {/* Tocar la foto abre la ficha del producto (con el teclado, el nombre hace lo mismo) */}
       <div
         onClick={() => abrir(producto.id)}

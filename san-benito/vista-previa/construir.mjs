@@ -9,7 +9,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { cuerpoPagina, documentoPublico } from "./pagina.mjs";
+import { cuerpoPagina, documento404, documentoPublico } from "./pagina.mjs";
 
 const aca = dirname(fileURLToPath(import.meta.url));
 const raiz = join(aca, "..");
@@ -79,6 +79,8 @@ if (process.env.SITIO_PUBLICO_URL) {
   // Tienda pública (GitHub Pages): documento completo, ícono y sin procesar con Jekyll
   writeFileSync(join(dist, "index.html"), documentoPublico(tienda, process.env.SITIO_PUBLICO_URL));
   writeFileSync(join(dist, ".nojekyll"), "");
+  // Página para direcciones que no existen, con salidas a la tienda (GitHub Pages y Netlify la usan solas)
+  writeFileSync(join(dist, "404.html"), documento404(tienda, process.env.SITIO_PUBLICO_URL));
   // Función de Netlify que guarda las opiniones y arma el resumen del gráfico (con todo adentro:
   // Netlify no tiene que instalar nada)
   await build({

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { scale, spring, transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
-import { validarCliente } from "@/lib/clientes";
+import { CAMPOS_CLIENTE, errorDeCampo, validarCliente } from "@/lib/clientes";
 import { guardarMiCliente, useMiClienteGuardado } from "@/lib/mis-datos";
 import { sonar } from "@/lib/sonidos";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
@@ -26,32 +26,65 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
     ...guardado,
   }));
   const [error, setError] = useState("");
+  // Validación en línea: cada campo dice qué le falta apenas se sale de él (y deja de decirlo en
+  // cuanto se corrige, mientras se escribe)
+  const [tocados, setTocados] = useState<Partial<Record<keyof Cliente, boolean>>>({});
+  const id = useId();
+  const refs = useRef<Partial<Record<keyof Cliente, HTMLInputElement | null>>>({});
   const presion = useTempoTransition(spring.press);
 
-  const campo = (clave: keyof Cliente, etiqueta: string, extra: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <label className="flex flex-col gap-2">
-      <span className="text-xs text-marfil/60">{etiqueta}</span>
-      <input
-        {...extra}
-        value={datos[clave] ?? ""}
-        onChange={(e) => {
-          setDatos((d) => ({ ...d, [clave]: e.target.value }));
-          setError("");
-        }}
-        className={claseCampo}
-      />
-    </label>
-  );
+  const campo = (clave: keyof Cliente, etiqueta: string, extra: React.InputHTMLAttributes<HTMLInputElement>) => {
+    const problema = tocados[clave] ? errorDeCampo(clave, datos) : "";
+    const bien = tocados[clave] && !problema;
+    const idError = `${id}-${clave}-error`;
+    return (
+      <label className="flex flex-col gap-2">
+        <span className="flex items-center gap-1 text-xs text-marfil/60">
+          {etiqueta}
+          {bien && (
+            <span aria-hidden className="text-[#8fd6a3]">
+              ✓
+            </span>
+          )}
+        </span>
+        <input
+          {...extra}
+          ref={(el) => void (refs.current[clave] = el)}
+          value={datos[clave] ?? ""}
+          aria-invalid={problema ? true : undefined}
+          aria-describedby={problema ? idError : undefined}
+          onChange={(e) => {
+            setDatos((d) => ({ ...d, [clave]: e.target.value }));
+            setError("");
+          }}
+          onBlur={() => {
+            if ((datos[clave] ?? "").trim()) setTocados((t) => ({ ...t, [clave]: true }));
+          }}
+          className={`${claseCampo} ${problema ? "border-[#ff9b9b] focus:border-[#ff9b9b]" : ""}`}
+        />
+        {problema && (
+          <span id={idError} className="text-xs leading-snug text-[#ffb4b4]">
+            {problema}
+          </span>
+        )}
+      </label>
+    );
+  };
 
   return (
     <form
+      noValidate
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         const r = validarCliente(datos);
         if (!r.ok) {
           sonar("error");
-          setError(r.error);
+          // Todos los campos muestran lo que les falta y el cursor va al primero con problemas
+          setTocados(Object.fromEntries(CAMPOS_CLIENTE.map((c) => [c, true])));
+          const primero = CAMPOS_CLIENTE.find((c) => errorDeCampo(c, datos));
+          if (primero) refs.current[primero]?.focus();
+          else setError(r.error);
           return;
         }
         guardarMiCliente(r.cliente);

@@ -353,10 +353,24 @@ export function PanelPedidos({
           {problema}
         </div>
       ) : pedidos === null ? (
-        <p className="text-tinta-2">Cargando pedidos…</p>
+        // Esqueleto mientras llegan los pedidos: el lugar de tres tarjetas
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Cargando pedidos">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="flex flex-col gap-3 rounded-2xl border border-tinta/10 bg-papel p-5">
+              <span className="esqueleto h-5 w-2/5 rounded-md" />
+              <span className="esqueleto h-4 w-3/5 rounded-md" />
+              <span className="esqueleto h-24 w-full rounded-xl" />
+              <span className="esqueleto h-10 w-1/2 rounded-full" />
+            </li>
+          ))}
+        </ul>
       ) : visibles.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-tinta/15 p-10 text-center text-tinta-2">
-          {filtro === "pendiente" ? "No hay pedidos pendientes" : "No hay pedidos en esta lista"}
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-tinta/15 p-10 text-center text-tinta-2">
+          <p className="font-titulo text-2xl text-tinta">{filtro === "pendiente" ? "No hay pedidos pendientes" : "No hay pedidos en esta lista"}</p>
+          <p className="max-w-[44ch] text-sm">
+            Cuando un cliente mande su ticket desde la página, aparece acá con todos sus datos.
+            {acciones.cargarPedido ? " Los que llegan por WhatsApp los podés sumar con «Cargar pedido de WhatsApp»." : ""}
+          </p>
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

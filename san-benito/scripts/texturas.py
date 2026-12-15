@@ -170,10 +170,12 @@ if __name__ == "__main__":
     salida.mkdir(parents=True, exist_ok=True)
     lap, vetas = lapislazuli()
     gris(lap, salida / "lapis.webp", 84)
-    pirita(vetas).save(salida / "pirita.png", optimize=True)
+    # pirita y grano van en WebP sin pérdida: el grano fino se ensucia con la compresión común
+    pirita(vetas).save(salida / "pirita.webp", "WEBP", lossless=True, method=6)
     gris(papel(), salida / "papel.webp", 90)
     gris(cepillado(), salida / "cepillado.webp", 80)
     gris(terciopelo(), salida / "terciopelo.webp", 82)
-    gris(grano(), salida / "grano.png")
+    Image.fromarray(np.clip(grano() * 255, 0, 255).round().astype(np.uint8), "L").save(
+        salida / "grano.webp", "WEBP", lossless=True, method=6)
     for f in sorted(salida.iterdir()):
         print(f"{f.name:16} {f.stat().st_size // 1024} KB")

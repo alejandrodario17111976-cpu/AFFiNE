@@ -2,26 +2,53 @@ import type { Cliente } from "./tipos";
 
 const NOMBRE = /^[\p{L}][\p{L}' .-]{0,39}$/u;
 
+type Campo = keyof Cliente;
+export const CAMPOS_CLIENTE: Campo[] = ["nombre", "apellido", "dni", "telefono", "domicilio", "localidad"];
+
+/** Los datos como se guardan: sin espacios de más, el DNI solo con números. */
+function limpiar(v: Partial<Cliente> | null | undefined): Cliente {
+  return {
+    nombre: String(v?.nombre ?? "").trim().replace(/\s+/g, " "),
+    apellido: String(v?.apellido ?? "").trim().replace(/\s+/g, " "),
+    dni: String(v?.dni ?? "").replace(/\D/g, ""),
+    telefono: String(v?.telefono ?? "").trim(),
+    domicilio: String(v?.domicilio ?? "").trim().replace(/\s+/g, " ").slice(0, 90),
+    localidad: String(v?.localidad ?? "").trim().replace(/\s+/g, " ").slice(0, 60),
+  };
+}
+
+/** El problema de un campo (para mostrarlo debajo, en el momento) o "" si está bien. */
+export function errorDeCampo(campo: Campo, v: Partial<Cliente> | null | undefined): string {
+  const c = limpiar(v);
+  switch (campo) {
+    case "nombre":
+      return NOMBRE.test(c.nombre) ? "" : c.nombre ? "Usá solo letras" : "Escribí tu nombre";
+    case "apellido":
+      return NOMBRE.test(c.apellido) ? "" : c.apellido ? "Usá solo letras" : "Escribí tu apellido";
+    case "dni":
+      return c.dni.length >= 7 && c.dni.length <= 8 ? "" : "El DNI tiene que tener 7 u 8 números";
+    case "telefono": {
+      const d = c.telefono.replace(/\D/g, "");
+      return d.length >= 10 && d.length <= 13 ? "" : "Con código de área, sin 0 ni 15 (por ejemplo 263 4123456)";
+    }
+    case "domicilio":
+      return c.domicilio.length >= 5 && /\p{L}/u.test(c.domicilio) ? "" : "Calle y número (o manzana y casa)";
+    case "localidad":
+      return c.localidad.length >= 3 && /\p{L}/u.test(c.localidad) ? "" : "Escribí tu localidad o barrio";
+  }
+}
+
 /** Revisa los datos que carga el cliente. Devuelve el cliente limpio o el primer error para mostrar. */
 export function validarCliente(v: Partial<Cliente> | null | undefined): { ok: true; cliente: Cliente } | { ok: false; error: string } {
-  const nombre = String(v?.nombre ?? "").trim().replace(/\s+/g, " ");
-  const apellido = String(v?.apellido ?? "").trim().replace(/\s+/g, " ");
-  const dni = String(v?.dni ?? "").replace(/\D/g, "");
-  const telefono = String(v?.telefono ?? "").trim();
-  const digitos = telefono.replace(/\D/g, "");
-  const domicilio = String(v?.domicilio ?? "").trim().replace(/\s+/g, " ").slice(0, 90);
-  const localidad = String(v?.localidad ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
-  if (!NOMBRE.test(nombre)) return { ok: false, error: "Escribí tu nombre" };
-  if (!NOMBRE.test(apellido)) return { ok: false, error: "Escribí tu apellido" };
-  if (dni.length < 7 || dni.length > 8) return { ok: false, error: "El DNI tiene que tener 7 u 8 números" };
-  if (digitos.length < 10 || digitos.length > 13) {
-    return { ok: false, error: "Escribí el celular con código de área, sin 0 ni 15 (por ejemplo 263 4123456)" };
+  for (const campo of CAMPOS_CLIENTE) {
+    const e = errorDeCampo(campo, v);
+    if (!e) continue;
+    const min = `${e.charAt(0).toLowerCase()}${e.slice(1)}`;
+    if (campo === "telefono") return { ok: false, error: `Escribí el celular ${min}` };
+    if (campo === "domicilio") return { ok: false, error: `Escribí tu domicilio: ${min}` };
+    return { ok: false, error: e };
   }
-  if (domicilio.length < 5 || !/\p{L}/u.test(domicilio)) {
-    return { ok: false, error: "Escribí tu domicilio: calle y número (o manzana y casa)" };
-  }
-  if (localidad.length < 3 || !/\p{L}/u.test(localidad)) return { ok: false, error: "Escribí tu localidad o barrio" };
-  return { ok: true, cliente: { nombre, apellido, dni, telefono, domicilio, localidad } };
+  return { ok: true, cliente: limpiar(v) };
 }
 
 /**

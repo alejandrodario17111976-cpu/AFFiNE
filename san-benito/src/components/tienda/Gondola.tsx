@@ -252,11 +252,77 @@ export default function Gondola({
         )}
 
         {filtrados.length === 0 && (
-          <p className="rounded-2xl border border-tinta/8 bg-papel p-8 text-tinta-2">
-            No hay productos que coincidan con la búsqueda.
-          </p>
+          <SinResultados
+            busqueda={busqueda.trim()}
+            pasillo={filtro === "todas" ? null : (porCategoria.get(filtro)?.nombre ?? null)}
+            whatsapp={tienda.negocio.whatsapp}
+            borrar={() => setBusqueda("")}
+            verTodo={() => {
+              setBusqueda("");
+              setFiltro("todas");
+            }}
+          />
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * Estado vacío de la góndola: dice qué se buscó y ofrece por dónde seguir (borrar la búsqueda, buscar
+ * en todos los pasillos o preguntarle al negocio, que puede tenerlo aunque no esté cargado).
+ */
+function SinResultados({
+  busqueda,
+  pasillo,
+  whatsapp,
+  borrar,
+  verTodo,
+}: {
+  busqueda: string;
+  pasillo: string | null;
+  whatsapp: string;
+  borrar: () => void;
+  verTodo: () => void;
+}) {
+  const pregunta = `Hola, ¿tienen ${busqueda || "este producto"}?`;
+  return (
+    <div role="status" className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-tinta/15 bg-papel p-8 md:p-10">
+      <h3 className="font-titulo text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.1] text-tinta">
+        {busqueda ? <>No encontramos «{busqueda}»{pasillo ? ` en ${pasillo}` : ""}</> : `Todavía no hay productos en ${pasillo ?? "este pasillo"}`}
+      </h3>
+      <p className="max-w-[40rem] text-tinta-2">
+        {busqueda
+          ? "Probá con otra palabra o con la primera letra del producto. Si no está en la página, preguntanos: puede que lo tengamos en el local."
+          : "Mirá los demás pasillos o preguntanos por lo que buscás."}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {busqueda && pasillo && (
+          <button type="button" onClick={verTodo} className="boton-lapis h-11 cursor-pointer rounded-full px-6 text-[15px] font-medium text-marfil">
+            Buscar en todos los pasillos
+          </button>
+        )}
+        {busqueda && (
+          <button type="button" onClick={borrar} className="vb vb-claro h-11 cursor-pointer rounded-full px-6 text-[15px] font-medium text-tinta">
+            Borrar la búsqueda
+          </button>
+        )}
+        {!busqueda && (
+          <button type="button" onClick={verTodo} className="boton-lapis h-11 cursor-pointer rounded-full px-6 text-[15px] font-medium text-marfil">
+            Ver todos los productos
+          </button>
+        )}
+        {whatsapp && (
+          <a
+            href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(pregunta)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="vb vb-claro inline-flex h-11 items-center rounded-full px-6 text-[15px] font-medium text-tinta"
+          >
+            Preguntar por WhatsApp
+          </a>
+        )}
+      </div>
+    </div>
   );
 }

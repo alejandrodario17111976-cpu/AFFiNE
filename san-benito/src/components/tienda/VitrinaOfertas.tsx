@@ -336,7 +336,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(-1)}
                 aria-label="Oferta anterior"
-                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-95"
+                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-[background-color,scale] duration-150 hover:bg-tinta/85 active:scale-95"
               >
                 <IconoFlecha className="rotate-180" />
               </button>
@@ -367,7 +367,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(1)}
                 aria-label="Oferta siguiente"
-                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-95"
+                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-[background-color,scale] duration-150 hover:bg-tinta/85 active:scale-95"
               >
                 <IconoFlecha />
               </button>

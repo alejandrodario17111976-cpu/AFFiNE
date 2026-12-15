@@ -86,6 +86,37 @@ function caida(frame: number, t0: number, alto: number) {
 }
 
 const ORO = ["#F6DE96", "#E9C46A", "#C9A44C", "#FFF4D6", "#FFFFFF", "#D8B25A"];
+/** En el modo claro las chispas son de oro más hondo (el blanco no se vería sobre la crema). */
+const ORO_CLARO = ["#B8862F", "#D4A748", "#A8741C", "#C9A44C", "#E0B95A", "#9C6B1E"];
+
+export type TemaNavidad = "oscuro" | "claro";
+/** Colores de cada modo. El fondo es el mismo de la página (PromosNavidad), para que no se vean bordes. */
+const PALETA = {
+  oscuro: {
+    fondo: "#0a0d14",
+    luzTabla: "rgba(201,164,76,0.16), rgba(201,164,76,0.05) 45%, transparent 70%",
+    luzEsquina: "rgba(38,97,156,0.22)",
+    sombraTabla: "rgba(0,0,0,0.7), rgba(0,0,0,0.35) 60%, transparent",
+    sombraPieza: "20,10,4",
+    gotaSombra: "28,12,2",
+    brillo: 0.16,
+    resplandor: "rgba(255,232,170,0.75), rgba(240,200,110,0.35) 35%, rgba(201,164,76,0.12) 60%, transparent 80%",
+    mezcla: "screen" as const,
+    grano: 0.07,
+  },
+  claro: {
+    fondo: "#efe7da",
+    luzTabla: "rgba(255,252,244,0.9), rgba(255,248,232,0.45) 45%, transparent 72%",
+    luzEsquina: "rgba(255,255,255,0.35)",
+    sombraTabla: "rgba(70,45,20,0.42), rgba(70,45,20,0.18) 60%, transparent",
+    sombraPieza: "70,40,15",
+    gotaSombra: "70,40,15",
+    brillo: 0.06,
+    resplandor: "rgba(255,240,196,0.85), rgba(240,206,130,0.4) 35%, rgba(214,170,80,0.14) 60%, transparent 80%",
+    mezcla: "normal" as const,
+    grano: 0.05,
+  },
+};
 
 /** Posición de una chispa a los tau segundos: sale disparada, frena con el aire y cae. */
 function trayecto(i: number, tau: number, cx: number, cy: number, escala: number, ancho: number) {
@@ -99,7 +130,8 @@ function trayecto(i: number, tau: number, cx: number, cy: number, escala: number
   };
 }
 
-function Chispas({ cx, cy, escala, ancho }: { cx: number; cy: number; escala: number; ancho: number }) {
+function Chispas({ cx, cy, escala, ancho, claro }: { cx: number; cy: number; escala: number; ancho: number; claro: boolean }) {
+  const oro = claro ? ORO_CLARO : ORO;
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const n = 320;
@@ -115,7 +147,7 @@ function Chispas({ cx, cy, escala, ancho }: { cx: number; cy: number; escala: nu
     const vidaP = tau / vida;
     const brillo = (0.6 + 0.4 * Math.sin(tau * (14 + random(`b${i}`) * 18) + i)) * interpolate(vidaP, [0, 0.06, 0.65, 1], [0, 1, 0.85, 0]);
     const r = (1.8 + random(`r${i}`) ** 2.2 * 8) * escala;
-    const color = random(`c${i}`) < 0.07 ? "#E0283C" : ORO[Math.floor(random(`o${i}`) * ORO.length)];
+    const color = random(`c${i}`) < 0.07 ? (claro ? "#B3202F" : "#E0283C") : oro[Math.floor(random(`o${i}`) * oro.length)];
     // estela del movimiento (más larga al principio, cuando va rápido)
     estelas.push(
       <line key={`e${i}`} x1={atras.x} y1={atras.y} x2={x} y2={y} stroke={color} strokeWidth={Math.max(1.2 * escala, r * 0.7)} strokeLinecap="round" opacity={brillo * 0.7} />,
@@ -138,16 +170,16 @@ function Chispas({ cx, cy, escala, ancho }: { cx: number; cy: number; escala: nu
     const x = cx + (random(`gx${i}`) - 0.5) * 900 * escala * ancho + Math.sin(tau * 3 + i) * 10 * escala;
     const y = cy - (380 + random(`gy${i}`) * 260) * escala + tau * (120 + random(`gv${i}`) * 80) * escala;
     const op = interpolate(tau, [0, 0.2, 1.3, 1.8], [0, 1, 0.7, 0]) * (0.5 + 0.5 * Math.sin(tau * 16 + i));
-    partes.push(<circle key={`g${i}`} cx={x} cy={y} r={(1.4 + random(`gr${i}`) * 2.6) * escala} fill={ORO[i % ORO.length]} opacity={op} />);
+    partes.push(<circle key={`g${i}`} cx={x} cy={y} r={(1.4 + random(`gr${i}`) * 2.6) * escala} fill={oro[i % oro.length]} opacity={op} />);
   }
   return (
-    <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", mixBlendMode: "screen" }}>
+    <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", mixBlendMode: claro ? "normal" : "screen" }}>
       <defs>
         <filter id="halo" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation={7 * escala} />
         </filter>
       </defs>
-      <g filter="url(#halo)">
+      <g filter="url(#halo)" opacity={claro ? 0.55 : 1}>
         {estelas}
         {partes}
       </g>
@@ -159,7 +191,7 @@ function Chispas({ cx, cy, escala, ancho }: { cx: number; cy: number; escala: nu
   );
 }
 
-function Nieve({ ancho, alto, escala }: { ancho: number; alto: number; escala: number }) {
+function Nieve({ ancho, alto, escala, claro }: { ancho: number; alto: number; escala: number; claro: boolean }) {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const op = interpolate(t, [2.5, 3.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -171,7 +203,8 @@ function Nieve({ ancho, alto, escala }: { ancho: number; alto: number; escala: n
     const y = ((random(`ny${i}`) * alto + (t - 2.5) * vel) % (alto + 40)) - 20;
     const x = x0 + Math.sin(t * (0.8 + random(`nw${i}`)) + i) * 14 * escala;
     const r = (1.2 + random(`nr${i}`) ** 2 * 3.6) * escala;
-    copos.push(<circle key={i} cx={x} cy={y} r={r} fill="#ffffff" opacity={(0.25 + random(`no${i}`) * 0.5) * op} />);
+    const color = claro ? (i % 3 === 0 ? "#9aa3ad" : "#c9a44c") : "#ffffff";
+    copos.push(<circle key={i} cx={x} cy={y} r={r * (claro ? 0.8 : 1)} fill={color} opacity={(0.25 + random(`no${i}`) * 0.5) * op * (claro ? 0.8 : 1)} />);
   }
   return (
     <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
@@ -185,7 +218,9 @@ function Nieve({ ancho, alto, escala }: { ancho: number; alto: number; escala: n
   );
 }
 
-export const ArmadoNavidad: React.FC<{ combo: number }> = ({ combo }) => {
+export const ArmadoNavidad: React.FC<{ combo: number; tema?: TemaNavidad }> = ({ combo, tema = "oscuro" }) => {
+  const P = PALETA[tema];
+  const claro = tema === "claro";
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const vertical = height > width;
@@ -211,11 +246,11 @@ export const ArmadoNavidad: React.FC<{ combo: number }> = ({ combo }) => {
   const ls = lugares(combo);
 
   return (
-    <AbsoluteFill style={{ background: "#0a0d14", overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: P.fondo, overflow: "hidden" }}>
       {/* Escenario: noche azul, una luz cálida detrás de la tabla y grano */}
       <AbsoluteFill
         style={{
-          background: `radial-gradient(${B * 0.95}px ${B * 0.6}px at ${cx}px ${cy + 40 * u}px, rgba(201,164,76,0.16), rgba(201,164,76,0.05) 45%, transparent 70%), radial-gradient(60% 50% at 12% 0%, rgba(38,97,156,0.22), transparent 70%)`,
+          background: `radial-gradient(${B * 0.95}px ${B * 0.6}px at ${cx}px ${cy + 40 * u}px, ${P.luzTabla}), radial-gradient(60% 50% at 12% 0%, ${P.luzEsquina}, transparent 70%)`,
         }}
       />
       {/* Sombra de la tabla sobre el piso */}
@@ -227,11 +262,11 @@ export const ArmadoNavidad: React.FC<{ combo: number }> = ({ combo }) => {
           width: B * 1.12,
           height: H * 0.5,
           borderRadius: "50%",
-          background: "radial-gradient(closest-side, rgba(0,0,0,0.7), rgba(0,0,0,0.35) 60%, transparent)",
+          background: `radial-gradient(closest-side, ${P.sombraTabla})`,
           filter: `blur(${18 * u}px)`,
         }}
       />
-      <div style={{ position: "absolute", left: izq, top: arriba, width: B, height: H, filter: `brightness(${1 + 0.16 * fuego}) saturate(${1 + 0.1 * fuego})` }}>
+      <div style={{ position: "absolute", left: izq, top: arriba, width: B, height: H, filter: `brightness(${1 + P.brillo * fuego}) saturate(${1 + 0.1 * fuego})` }}>
         <Img src={staticFile("navidad/tabla.webp")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
         {ls.map((l) => {
           const [tw, th] = TAM[l.pieza];
@@ -249,8 +284,10 @@ export const ArmadoNavidad: React.FC<{ combo: number }> = ({ combo }) => {
           // aparece cuando apoya, para que no "flote" pegada mientras cae
           const apoyada = interpolate(frame - l.t0 * FPS, [7, 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
           const filtros = [
+            // Sobre la crema el pan de miga se ve gris: en el modo claro se aclara un poco
+            claro && l.pieza === "miga" ? "brightness(1.12) saturate(1.06)" : "",
             desenfoque ? `blur(${desenfoque * 0.35 * u}px)` : "",
-            apoyada > 0 ? `drop-shadow(${10 * u}px ${12 * u}px ${12 * u}px rgba(28,12,2,${0.55 * apoyada * l.sombra * 1.6}))` : "",
+            apoyada > 0 ? `drop-shadow(${10 * u}px ${12 * u}px ${12 * u}px rgba(${P.gotaSombra},${(claro ? 0.4 : 0.55) * apoyada * l.sombra * 1.6}))` : "",
           ].join(" ").trim();
           return (
             <React.Fragment key={l.pieza}>
@@ -262,7 +299,7 @@ export const ArmadoNavidad: React.FC<{ combo: number }> = ({ combo }) => {
                   width: w * 0.92,
                   height: h * 0.22,
                   borderRadius: "50%",
-                  background: "radial-gradient(closest-side, rgba(20,10,4,0.75), rgba(20,10,4,0.3) 60%, transparent)",
+                  background: `radial-gradient(closest-side, rgba(${P.sombraPieza},${claro ? 0.5 : 0.75}), rgba(${P.sombraPieza},${claro ? 0.2 : 0.3}) 60%, transparent)`,
                   opacity: l.sombra * cercania,
                   transform: `scale(${0.6 + 0.4 * cercania})`,
                   filter: `blur(${8 * u}px)`,
@@ -293,9 +330,9 @@ export const ArmadoNavidad: React.FC<{ combo: number }> = ({ combo }) => {
           top: cy - 900 * u,
           width: 2200 * u,
           height: 1700 * u,
-          background: "radial-gradient(closest-side, rgba(255,232,170,0.75), rgba(240,200,110,0.35) 35%, rgba(201,164,76,0.12) 60%, transparent 80%)",
-          opacity: fuego,
-          mixBlendMode: "screen",
+          background: `radial-gradient(closest-side, ${P.resplandor})`,
+          opacity: fuego * (claro ? 0.8 : 1),
+          mixBlendMode: P.mezcla,
         }}
       />
       <div
@@ -309,14 +346,20 @@ export const ArmadoNavidad: React.FC<{ combo: number }> = ({ combo }) => {
           background: "radial-gradient(closest-side, rgba(255,250,230,0.95), rgba(255,220,140,0.5) 40%, transparent)",
           opacity: interpolate(t, [1.8, 1.95, 2.5], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
           transform: `scale(${interpolate(t, [1.8, 2.5], [0.3, 2.4], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })})`,
-          mixBlendMode: "screen",
+          mixBlendMode: P.mezcla,
         }}
       />
-      <Chispas cx={cx} cy={cy - H * 0.1} escala={u * (vertical ? 0.9 : 1)} ancho={vertical ? 0.85 : 1.25} />
-      <Nieve ancho={width} alto={height} escala={u} />
+      <Chispas cx={cx} cy={cy - H * 0.1} escala={u * (vertical ? 0.9 : 1)} ancho={vertical ? 0.85 : 1.25} claro={claro} />
+      <Nieve ancho={width} alto={height} escala={u} claro={claro} />
       {/* Grano y viñeta para que el fondo no haga escalones */}
-      <AbsoluteFill style={{ backgroundImage: `url(${staticFile("sanbenito/texturas/grano.webp")})`, backgroundSize: `${256 * u}px`, opacity: 0.07, mixBlendMode: "overlay" }} />
-      <AbsoluteFill style={{ background: "radial-gradient(120% 100% at 55% 55%, transparent 55%, rgba(10,13,20,0.9) 100%)" }} />
+      <AbsoluteFill style={{ backgroundImage: `url(${staticFile("sanbenito/texturas/grano.webp")})`, backgroundSize: `${256 * u}px`, opacity: P.grano, mixBlendMode: "overlay" }} />
+      <AbsoluteFill style={{ background: `radial-gradient(120% 100% at 55% 55%, transparent 55%, color-mix(in srgb, ${P.fondo} 90%, transparent) 100%)` }} />
+      {/* Bordes exactamente del color de la página: si el video se achica para no tapar el texto, no se nota dónde termina */}
+      <AbsoluteFill
+        style={{
+          background: `linear-gradient(180deg, ${P.fondo}, transparent 7%, transparent 93%, ${P.fondo}), linear-gradient(90deg, ${P.fondo}, transparent 5%, transparent 95%, ${P.fondo})`,
+        }}
+      />
     </AbsoluteFill>
   );
 };

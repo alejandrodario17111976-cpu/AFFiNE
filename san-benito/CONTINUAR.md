@@ -92,6 +92,12 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   ilustrativa»). La relación combo→video está en `CLIPS` de `PromosNavidad.tsx`: un combo nuevo sin
   video se muestra con su foto. En AGL → Textos y secciones: interruptor «Promos de Navidad» y su
   título y texto.
+  Ronda 2 (15/12): **modo claro y oscuro** (sigue al botón de la página y tiene su propio botón
+  dentro del apartado): videos `-claro` con fondo crema `#efe7da` y los oscuros `#0a0d14`, con
+  bordes del color del fondo; en el celu el texto va arriba y la escena abajo sin pisarse; en la
+  compu, si la pantalla es menos ancha que 16:9, el video se achica a la derecha. En la franja de la
+  tienda, las pastillas N.º 1–5 **muestran cada promo ahí mismo** (se arma, precio, cantidad,
+  agregar) y «Verlas en pantalla completa» abre el apartado.
 - Video (11/12): escena de los helados filmada cuadro por cuadro y «16 pasillos»; 134 s, 4 versiones
   en remotion/out/sanbenito (cine y clásicas), control de calidad sin cuadros rotos.
 - Hosting: el programador del dueño propuso Hostinger (VPS) y dominio en NIC Argentina; pendiente.

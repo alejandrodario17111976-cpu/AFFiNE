@@ -128,6 +128,10 @@ del armado; al terminar queda la foto del último cuadro. Solo la interfaz se an
   página para que no se vean bordes.
 - En la compu dejá el producto dentro de lo que se ve en 16:10 y 3:2 (esas pantallas recortan los
   costados de un video 16:9).
+- Que siga el modo claro u oscuro de la página: un juego de videos por modo, con el fondo y los
+  bordes del video del mismo color que la sección. En el celu, texto arriba y escena abajo (nunca
+  encima de los botones). En la franja de la tienda, los botones de cada producto lo muestran ahí
+  mismo (se arma, precio, agregar), sin obligar a abrir la pantalla completa.
 - Enlace propio para compartir por WhatsApp (#promos-navidad=3), «atrás» lo cierra, el ticket se
   abre encima, y un producto sin video se muestra con su foto.
 - Ejemplo completo: `san-benito/src/components/tienda/PromosNavidad.tsx` y

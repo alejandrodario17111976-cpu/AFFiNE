@@ -88,6 +88,8 @@ chispas doradas lo termina; en la compu la tabla se corre a la derecha (el texto
 - Composición: `src/navidad/ArmadoNavidad.tsx` (`NavidadHorizontal` 1920×1080 y `NavidadVertical`
   1080×1440, prop `combo` 1–5; qué lleva cada combo está en `COMBOS`).
 - Ingredientes: `public/navidad/*.webp`, fotos ilustrativas generadas con Figma y recortadas.
-- Render: `./scripts/navidad.sh` (o `COMBOS="2 3" FORMATOS=h ./scripts/navidad.sh`). Deja en
-  `out/navidad/web` el MP4 para la web y el primer y último cuadro en WebP; se copian a
+- Modo claro y oscuro: prop `tema` (`oscuro` fondo azul noche, `claro` fondo crema); los archivos
+  del modo claro llevan `-claro`.
+- Render: `./scripts/navidad.sh` (o `COMBOS="2 3" FORMATOS=h TEMAS=claro ./scripts/navidad.sh`). Deja
+  en `out/navidad/web` el MP4 para la web y el primer y último cuadro en WebP; se copian a
   `san-benito/public/navidad`.

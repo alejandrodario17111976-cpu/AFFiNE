@@ -13,6 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import type { Producto, Tienda } from "@/lib/tipos";
 import { urlMedio } from "@/lib/formato";
 import { pausarDesplazamiento } from "@/lib/desplazamiento";
+import { cambiarTema, useTema, type Tema } from "@/lib/tema";
 import { useCarrito } from "./carrito";
 
 export const PASILLO_NAVIDAD = "navidad";
@@ -89,29 +90,132 @@ function suscribirCelu(avisar: () => void) {
 const useCelu = () => useSyncExternalStore(suscribirCelu, () => window.matchMedia(CONSULTA_CELU).matches, () => false);
 const reducido = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- Sección dentro de la tienda: invita a abrir el apartado ---------- */
+/* ---------- Sección dentro de la tienda: cada promo se ve ahí mismo ---------- */
+
+type Fase = "quieto" | "armando" | "listo";
+
+/** Archivos de un combo según el formato (compu o celu) y el modo de la página. */
+const archivo = (clip: string, f: "h" | "v", tema: Tema, final: string) => ruta(`${clip}-${f}${tema === "oscuro" ? "" : "-claro"}${final}`);
 
 export function NavidadDestacada({ tienda }: { tienda: Tienda }) {
-  const { precio } = useCarrito();
+  const { precio, sumar, cantidadDe } = useCarrito();
   const productos = useMemo(() => promosNavidad(tienda), [tienda]);
-  if (!tienda.secciones.navidad || productos.length === 0) return null;
-  const desde = Math.min(...productos.map((p) => p.precio));
-  const clip = CLIPS[productos[0].id];
+  const tema = useTema();
+  const celu = useCelu();
+  const f = celu ? "v" : "h";
+  const [sel, setSel] = useState(0);
+  const [fase, setFase] = useState<Fase>("quieto");
+  // El modo y el formato con que se armó: si cambian a mitad del armado, queda el combo armado
+  const [armadoCon, setArmadoCon] = useState("");
+  const [visto, setVisto] = useState(false);
+  const [cantidad, setCantidad] = useState(1);
+  const [agregado, setAgregado] = useState(false);
+  const seccion = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const hay = tienda.secciones.navidad && productos.length > 0;
+
+  // La primera vez que la franja aparece en pantalla, el combo elegido se arma solo
+  useEffect(() => {
+    const el = seccion.current;
+    if (!el || visto) return;
+    const ob = new IntersectionObserver(
+      (e) => {
+        if (e.some((x) => x.isIntersecting)) {
+          setVisto(true);
+          ob.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    ob.observe(el);
+    return () => ob.disconnect();
+  }, [visto, hay]);
+
+  // Armar el combo elegido: video desde el principio y, al terminar, la foto del combo armado
+  useEffect(() => {
+    const v = video.current;
+    if (!visto || !v) return;
+    let vivo = true;
+    const clave = `${tema}|${f}`;
+    const terminar = () => vivo && setFase("listo");
+    if (reducido()) {
+      terminar();
+      return;
+    }
+    const falla = window.setTimeout(terminar, 9000);
+    v.onplaying = () => {
+      if (!vivo) return;
+      window.clearTimeout(falla);
+      setArmadoCon(clave);
+      setFase("armando");
+    };
+    v.onended = terminar;
+    try {
+      v.currentTime = 0;
+    } catch {
+      // sin datos todavía
+    }
+    v.play()?.catch(terminar);
+    return () => {
+      vivo = false;
+      window.clearTimeout(falla);
+      v.onplaying = null;
+      v.onended = null;
+    };
+    // Solo al elegir otro combo o al aparecer la franja (el modo y el formato no lo vuelven a armar)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sel, visto]);
+
+  if (!hay) return null;
+  const p = productos[Math.min(sel, productos.length - 1)];
+  const clip = CLIPS[p.id];
+  const desde = Math.min(...productos.map((x) => x.precio));
   const { navidadTitulo, navidadTexto } = tienda.textos;
+  const faseVista: Fase = fase === "armando" && armadoCon !== `${tema}|${f}` ? "listo" : fase;
+  const enTicket = cantidadDe(p.id);
+
+  const elegir = (i: number) => {
+    if (i === sel) return;
+    setSel(i);
+    setFase("quieto");
+    setCantidad(1);
+    setAgregado(false);
+    setVisto(true);
+  };
+  const agregar = () => {
+    sumar(p.id, cantidad);
+    setAgregado(true);
+    window.setTimeout(() => setAgregado(false), 1600);
+  };
+
   return (
-    <section id="navidad" aria-labelledby="titulo-navidad" className="pn-destacada tono-fijo scroll-mt-16">
-      {clip ? (
-        <picture className="pn-destacada-foto">
-          <source media={CONSULTA_CELU} srcSet={ruta(`${clip}-v-fin.webp`)} />
-          <img src={ruta(`${clip}-h-fin.webp`)} alt="" loading="lazy" decoding="async" />
-        </picture>
-      ) : (
-        <div className="pn-destacada-foto pn-destacada-sola">
-          {/* eslint-disable-next-line @next/next/no-img-element -- foto recortada servida desde /medios */}
-          <img src={urlMedio("imagenes", productos[0].imagen)} alt="" loading="lazy" decoding="async" />
-        </div>
-      )}
-      <div className="pn-destacada-copia">
+    <section ref={seccion} id="navidad" aria-labelledby="titulo-navidad" className="pn-destacada scroll-mt-16">
+      <div className={`pn-destacada-escena pn-${faseVista}`}>
+        {clip ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- primer cuadro del video */}
+            <img className="pn-inicio" src={archivo(clip, f, tema, "-inicio.webp")} alt="" decoding="async" />
+            <video
+              ref={video}
+              key={`${clip}-${f}-${tema}`}
+              className="pn-video"
+              src={archivo(clip, f, tema, ".mp4")}
+              muted
+              playsInline
+              preload={visto ? "auto" : "none"}
+              aria-hidden="true"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- último cuadro del video */}
+            <img className="pn-fin" src={archivo(clip, f, tema, "-fin.webp")} alt={`${p.nombre}: ${p.descripcion}`} decoding="async" />
+          </>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element -- foto recortada servida desde /medios
+          <img className="pn-fin pn-solo" src={urlMedio("imagenes", p.imagen)} alt={p.nombre} decoding="async" />
+        )}
+        {p.fotoIlustrativa && <span className="pn-destacada-ilustrativa">Imagen ilustrativa</span>}
+      </div>
+
+      <div className="pn-destacada-cabeza">
         <p className="pn-destacada-antetitulo">Navidad</p>
         <h2 id="titulo-navidad" className="titulo-seccion pn-destacada-titulo">
           {navidadTitulo}
@@ -120,22 +224,53 @@ export function NavidadDestacada({ tienda }: { tienda: Tienda }) {
         <p className="pn-destacada-dato">
           {productos.length === 1 ? "1 combo" : `${productos.length} combos`} · desde {precio(desde)}
         </p>
-        <div className="pn-destacada-acciones">
-          <button type="button" onClick={() => abrirPromosNavidad(0)} className="boton-oro pn-destacada-boton">
-            Ver cómo se arman
-          </button>
-          {productos.length > 1 && (
-            <ul className="pn-destacada-combos" aria-label="Ir a un combo">
-              {productos.map((p, i) => (
-                <li key={p.id}>
-                  <button type="button" onClick={() => abrirPromosNavidad(i)} aria-label={`Ver ${p.nombre}`}>
-                    {etiquetaCombo(p, i)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      </div>
+
+      {productos.length > 1 && (
+        <ul className="pn-destacada-combos" aria-label="Elegí una promo">
+          {productos.map((x, i) => (
+            <li key={x.id}>
+              <button type="button" aria-pressed={i === sel} aria-label={x.nombre} onClick={() => elegir(i)}>
+                {etiquetaCombo(x, i)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="pn-destacada-combo" aria-live="polite">
+        <h3 className="pn-destacada-nombre">{p.nombre}</h3>
+        {p.descripcion && <p className="pn-destacada-lleva">{frases(p.descripcion)}</p>}
+        <p className="pn-destacada-precio">{precio(p.precio)}</p>
+        {p.disponible ? (
+          <div className="pn-destacada-fila">
+            <div className="pn-paso">
+              <button type="button" aria-label="Uno menos" disabled={cantidad <= 1} onClick={() => setCantidad((c) => Math.max(1, c - 1))}>
+                <svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M3 9h12" />
+                </svg>
+              </button>
+              <span aria-label={`Cantidad: ${cantidad}`}>{cantidad}</span>
+              <button type="button" aria-label="Uno más" disabled={cantidad >= 9} onClick={() => setCantidad((c) => Math.min(9, c + 1))}>
+                <svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M3 9h12M9 3v12" />
+                </svg>
+              </button>
+            </div>
+            <button type="button" className="boton-oro pn-agregar" onClick={agregar}>
+              {agregado ? "Agregado al ticket" : "Agregar al ticket"}
+            </button>
+          </div>
+        ) : (
+          <p className="pn-agotado">Sin stock por ahora</p>
+        )}
+        <p className="pn-nota">{enTicket > 0 ? `En tu ticket: ${enTicket}` : " "}</p>
+        <button type="button" className="pn-destacada-grande" onClick={() => abrirPromosNavidad(sel)}>
+          Verlas en pantalla completa
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
       </div>
     </section>
   );
@@ -205,8 +340,6 @@ export default function PromosNavidad({ tienda }: { tienda: Tienda }) {
   return <Escenario productos={productos} inicial={abierto} nombreNegocio={tienda.negocio.nombre} alCerrar={cerrar} alCambiar={alCambiar} />;
 }
 
-type Fase = "quieto" | "armando" | "listo";
-
 function Escenario({
   productos,
   inicial,
@@ -223,6 +356,7 @@ function Escenario({
   const { sumar, unidades, abrir: abrirTicket, abierto: ticketAbierto, precio, cantidadDe } = useCarrito();
   const celu = useCelu();
   const f = celu ? "v" : "h";
+  const tema = useTema();
   const n = productos.length;
 
   const [idx, setIdx] = useState(inicial);
@@ -278,7 +412,9 @@ function Escenario({
         window.clearTimeout(falla);
         terminar();
       };
+      const fuente = v.getAttribute("src");
       const mirar = () => {
+        if (v.getAttribute("src") !== fuente) return;
         if (v.currentTime >= REVELAR || v.ended) {
           setMostrados((x) => fijar(x, i, true));
           return;
@@ -314,6 +450,17 @@ function Escenario({
       window.clearTimeout(t);
     };
   }, [armar, esperar, inicial]);
+
+  // Si cambia el modo (claro u oscuro) o el formato mientras se arma un combo, queda armado:
+  // el video nuevo no arranca solo y se ve el combo terminado
+  const vistaActual = useRef(`${tema}|${f}`);
+  useEffect(() => {
+    if (vistaActual.current === `${tema}|${f}`) return;
+    vistaActual.current = `${tema}|${f}`;
+    const hechas = construidas.current;
+    setFases((x) => x.map((v, k) => (v === "armando" || (hechas.has(k) && v === "quieto") ? "listo" : v)));
+    setMostrados((x) => x.map((m, k) => m || hechas.has(k)));
+  }, [tema, f]);
 
   // Al salir: soltar relojes y cuadros pendientes
   useEffect(() => {
@@ -506,6 +653,23 @@ function Escenario({
             </button>
           </nav>
           <div className="pn-acciones">
+            <button
+              type="button"
+              className="pn-icono"
+              onClick={(e) => cambiarTema(tema === "oscuro" ? "claro" : "oscuro", { x: e.clientX, y: e.clientY })}
+              aria-label={tema === "oscuro" ? "Pasar a modo claro" : "Pasar a modo oscuro"}
+            >
+              {tema === "oscuro" ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" strokeLinecap="round" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" strokeLinejoin="round" />
+                </svg>
+              )}
+            </button>
             <button type="button" className="pn-icono" onClick={abrirTicket} aria-label={`Abrir ticket (${unidades} ${unidades === 1 ? "producto" : "productos"})`}>
               <svg viewBox="0 0 36 38" aria-hidden="true">
                 <path d="M4 12h28l-2 23H6z" strokeLinejoin="round" />
@@ -561,20 +725,20 @@ function Escenario({
                 {clip ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element -- primer cuadro del video */}
-                    <img className="pn-inicio" src={ruta(`${clip}-${f}-inicio.webp`)} alt="" decoding="async" />
+                    <img className="pn-inicio" src={archivo(clip, f, tema, "-inicio.webp")} alt="" decoding="async" />
                     <video
                       ref={(v) => {
                         videos.current[i] = v;
                       }}
                       className="pn-video"
-                      src={ruta(`${clip}-${f}.mp4`)}
+                      src={archivo(clip, f, tema, ".mp4")}
                       muted
                       playsInline
                       preload={cerca ? "auto" : "none"}
                       aria-hidden="true"
                     />
                     {/* eslint-disable-next-line @next/next/no-img-element -- último cuadro del video */}
-                    <img className="pn-fin" src={ruta(`${clip}-${f}-fin.webp`)} alt={`${p.nombre}: ${p.descripcion}`} decoding="async" />
+                    <img className="pn-fin" src={archivo(clip, f, tema, "-fin.webp")} alt={`${p.nombre}: ${p.descripcion}`} decoding="async" />
                   </>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- foto recortada servida desde /medios
@@ -583,7 +747,7 @@ function Escenario({
               </div>
               <div className="pn-copia">
                 <h2 className="pn-titulo">
-                  {l1}
+                  {l1}{" "}
                   <br />
                   {l2}
                 </h2>

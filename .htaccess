@@ -5,6 +5,9 @@ Options -Indexes
 RewriteEngine On
 # «Tu opinión»: guarda y resume las opiniones
 RewriteRule ^api/opiniones/?$ api/opiniones.php [L,QSA]
+# Pedidos: los guarda la página; el conector de AGL los lee con su llave
+RewriteRule ^api/pedidos/?$ api/pedidos.php [L]
+RewriteRule ^api/mcp/([A-Za-z0-9_-]{32,100})/?$ api/pedidos.php?mcp=$1 [L]
 # La función de Netlify no corre acá: que no se pueda bajar
 RewriteRule ^netlify/ - [R=404,L]
 </IfModule>

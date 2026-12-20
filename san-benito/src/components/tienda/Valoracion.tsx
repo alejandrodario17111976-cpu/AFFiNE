@@ -299,8 +299,10 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
       cambios: cambios.trim(),
       nombre: nombre.trim(),
     };
-    // Va a los dos lados: a la función (que la cuenta para el gráfico) y a Formularios de Netlify
-    // (donde el dueño la lee). Con que llegue a uno, ya está.
+    // Va a la función que la guarda y la cuenta para el gráfico (en Hostinger, api/opiniones.php). En
+    // Netlify va también a Formularios, y con que llegue a uno ya está. En otro hosting, un POST a «/»
+    // devuelve la página y parecería enviada sin haberse guardado: ahí solo cuenta la función.
+    const enNetlify = /\.netlify\.app$/i.test(window.location.hostname);
     const funcion = fetch(RUTA_OPINIONES, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -312,7 +314,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
       if (res?.resumen) window.dispatchEvent(new CustomEvent(EVENTO_OPINION, { detail: res.resumen }));
       return "ok";
     });
-    const formulario = fetch("/", {
+    const formulario = !enNetlify ? Promise.reject(new Error("sin Formularios de Netlify")) : fetch("/", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({

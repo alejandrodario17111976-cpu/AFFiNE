@@ -4,10 +4,10 @@
 //    vista-previa/.clave-agl (fuera del repositorio) para los armados siguientes.
 //  - DATOS_TIENDA: otro tienda.json (por ejemplo, el que se editó desde la página publicada).
 import { execFileSync } from "node:child_process";
-import { pbkdf2Sync, randomBytes } from "node:crypto";
+import { createHash, pbkdf2Sync, randomBytes } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { cuerpoPagina, documento404, documentoPublico } from "./pagina.mjs";
 
@@ -79,11 +79,53 @@ if (existsSync(join(aca, "miniatura.jpg"))) cpSync(join(aca, "miniatura.jpg"), j
 // La página, con los datos de la tienda adentro (AGL los cambia publicando una versión nueva)
 const tienda = JSON.parse(readFileSync(process.env.DATOS_TIENDA || join(raiz, "data/tienda.json"), "utf8"));
 if (process.env.SITIO_PUBLICO_URL) {
-  // Tienda pública (GitHub Pages): documento completo, ícono y sin procesar con Jekyll
-  writeFileSync(join(dist, "index.html"), documentoPublico(tienda, process.env.SITIO_PUBLICO_URL));
+  // Tienda pública (Hostinger; también sirve para Netlify y GitHub Pages): documento completo e ícono.
+  // tienda.js y estilos.css van con ?v=<huella>: el hosting los guarda 7 días en cada navegador, y así
+  // cada versión nueva se baja sola en vez de mezclarse con la anterior.
+  const version = createHash("sha256")
+    .update(readFileSync(join(dist, "tienda.js")))
+    .update(readFileSync(join(dist, "estilos.css")))
+    .digest("hex")
+    .slice(0, 10);
+  writeFileSync(join(dist, "index.html"), documentoPublico(tienda, process.env.SITIO_PUBLICO_URL, version));
   writeFileSync(join(dist, ".nojekyll"), "");
-  // Página para direcciones que no existen, con salidas a la tienda (GitHub Pages y Netlify la usan solas)
+  // Página para direcciones que no existen, con salidas a la tienda (GitHub Pages y Netlify la usan solas;
+  // Hostinger, por el .htaccess)
   writeFileSync(join(dist, "404.html"), documento404(tienda, process.env.SITIO_PUBLICO_URL));
+  // Hostinger: «Tu opinión» en PHP (api/opiniones.php, con las mismas opciones que el formulario) y el
+  // .htaccess que la conecta, usa nuestra página 404 y no deja listar carpetas
+  await build({
+    entryPoints: [join(raiz, "src/lib/opiniones.ts")],
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    outfile: join(dist, "opciones-opiniones.mjs"),
+    logLevel: "warning",
+  });
+  const { A_MEJORAR, LO_MEJOR } = await import(pathToFileURL(join(dist, "opciones-opiniones.mjs")).href);
+  rmSync(join(dist, "opciones-opiniones.mjs"), { force: true });
+  const listaPhp = (l) => `[${l.map((s) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`).join(", ")}]`;
+  mkdirSync(join(dist, "api"), { recursive: true });
+  writeFileSync(
+    join(dist, "api/opiniones.php"),
+    readFileSync(join(aca, "funciones/opiniones.php"), "utf8").replace("__LO_MEJOR__", listaPhp(LO_MEJOR)).replace("__A_MEJORAR__", listaPhp(A_MEJORAR)),
+  );
+  writeFileSync(
+    join(dist, ".htaccess"),
+    [
+      "# Tienda pública San Benito en Hostinger (lo arma vista-previa/construir.mjs: no editar acá)",
+      "ErrorDocument 404 /404.html",
+      "Options -Indexes",
+      "<IfModule mod_rewrite.c>",
+      "RewriteEngine On",
+      "# «Tu opinión»: guarda y resume las opiniones",
+      "RewriteRule ^api/opiniones/?$ api/opiniones.php [L,QSA]",
+      "# La función de Netlify no corre acá: que no se pueda bajar",
+      "RewriteRule ^netlify/ - [R=404,L]",
+      "</IfModule>",
+      "",
+    ].join("\n"),
+  );
   // Función de Netlify que guarda las opiniones y arma el resumen del gráfico (con todo adentro:
   // Netlify no tiene que instalar nada)
   await build({

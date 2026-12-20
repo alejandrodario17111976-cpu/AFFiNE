@@ -59,7 +59,7 @@ export function documentoCompleto(tienda) {
  * La tienda pública (GitHub Pages): documento completo con título, descripción e imagen para
  * que el enlace se vea lindo al compartirlo por WhatsApp o en redes. `url` es la dirección pública.
  */
-export function documentoPublico(tienda, url) {
+export function documentoPublico(tienda, url, version = "") {
   const n = tienda?.negocio ?? {};
   const nombre = escapar(n.nombre || "San Benito");
   const unaLinea = (t) => String(t ?? "").replace(/\s*\n\s*/g, " ").trim();
@@ -95,7 +95,10 @@ export function documentoPublico(tienda, url) {
 </head>
 <body>
 ${sinJavascript(tienda)}
-${cuerpoPagina(tienda).replace(/^<meta charset="utf-8">\n<title>[^\n]*<\/title>\n<link rel="artifact-thumbnail"[^\n]*\n/, "")}
+${cuerpoPagina(tienda)
+  .replace(/^<meta charset="utf-8">\n<title>[^\n]*<\/title>\n<link rel="artifact-thumbnail"[^\n]*\n/, "")
+  .replace('href="estilos.css"', version ? `href="estilos.css?v=${version}"` : 'href="estilos.css"')
+  .replace('src="tienda.js"', version ? `src="tienda.js?v=${version}"` : 'src="tienda.js"')}
 <!-- Formulario de valoraciones: Netlify lo detecta al publicar y guarda lo que mandan los clientes -->
 <form name="valoraciones" data-netlify="true" netlify-honeypot="bot-field" hidden>
 <input type="hidden" name="form-name" value="valoraciones"><input name="estrellas"><input name="sucursal"><input name="lo_mejor"><input name="a_mejorar"><textarea name="opinion"></textarea><textarea name="cambios"></textarea><input name="nombre"><input name="bot-field">

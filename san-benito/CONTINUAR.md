@@ -12,10 +12,28 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   + Lenis). Video: `remotion/`. Skill general de páginas web: `.claude/skills/web-completa/`
   (leela antes de tocar diseño, animaciones, secciones o el panel).
 - Rama de trabajo: `claude/remotion-setup-dwtzlf`. Rama del sitio público: `pagina-san-benito`
-  (la despliega Netlify).
+  (la despliega Hostinger sola en cada push; tarda menos de un minuto).
 - Tienda en claude.ai (con AGL y pedidos): https://claude.ai/artifact/MFV5Bm52B73549uRyTnPmw
-- Sitio público: https://san-benito-web.netlify.app (plan gratis de Netlify: cuando se acaba el
-  crédito del mes, los despliegues quedan "skipped"; ver con el MCP de Netlify).
+- **Sitio público: https://sanbenitomza.com** (desde el 20/12/2026). Hostinger, plan «Ilimitado» de
+  hosting compartido por 12 meses (vence en diciembre de 2027), servidor en Sudamérica (Brasil),
+  dominio `sanbenitomza.com` gratis el primer año. hPanel → Sitios web → sanbenitomza.com →
+  Git: repositorio AFFiNE, rama `pagina-san-benito`, carpeta `/` → `public_html`, despliegue
+  automático (app de GitHub de Hostinger). El dueño tiene que verificar el correo del registro del
+  dominio. La tarea diaria (22:52 Mendoza) sube lo de AGL a esa rama y Hostinger lo publica.
+  - Lo arma `construir.mjs` en modo público: `index.html` con `tienda.js?v=<huella>` y
+    `estilos.css?v=<huella>` (Hostinger guarda esos archivos 7 días en el navegador), `404.html`,
+    `.htaccess` (404 propia, sin listar carpetas, `/api/opiniones` → `api/opiniones.php`,
+    `/netlify/` cerrado) y `api/opiniones.php`.
+  - «Tu opinión» en Hostinger: `vista-previa/funciones/opiniones.php` (mismo contrato que la
+    función de Netlify). Guarda en `opiniones-san-benito/` **afuera de public_html** (un nivel
+    arriba, en la carpeta del dominio): `opiniones.csv` (cada opinión, se abre con Excel o Sheets;
+    el dueño la baja desde hPanel → Administrador de archivos), `resumen.json`, `limites.json`
+    (4 por día por conexión; el CDN pasa la IP real en REMOTE_ADDR y no se puede falsear) y
+    `sal.txt`. Pruebas: encabezado `x-prueba: 1` al mandar y `?prueba=1` al leer (carpeta
+    `prueba/`). El 20/12 se mandaron 2 opiniones de prueba ahí; el conteo real quedó en 0.
+  - El formulario solo manda a Formularios de Netlify si está en `*.netlify.app` (en Hostinger un
+    POST a `/` devuelve 200 con la página y parecía enviado sin guardarse).
+- Sitio viejo: https://san-benito-web.netlify.app (Netlify sin crédito; quedó en una versión vieja).
 
 ## Cómo publicar (sin pisar lo que el dueño guardó desde AGL)
 1. Leer la página publicada (Artifact `read`) y comparar su `datos-tienda` con la copia de
@@ -100,7 +118,8 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   agregar) y «Verlas en pantalla completa» abre el apartado.
 - Video (11/12): escena de los helados filmada cuadro por cuadro y «16 pasillos»; 134 s, 4 versiones
   en remotion/out/sanbenito (cine y clásicas), control de calidad sin cuadros rotos.
-- Hosting: el programador del dueño propuso Hostinger (VPS) y dominio en NIC Argentina; pendiente.
+- Hosting (20/12): el dueño contrató Hostinger «Ilimitado» (hosting compartido, más barato que el
+  VPS) con el dominio sanbenitomza.com; ver «Dónde está todo».
 - 8 fotos ilustrativas generadas con Figma; ficha del negocio para Google (JSON-LD por
   sucursal); accesibilidad sin fallas graves.
 - Video de presentación (horizontal y vertical, ~2 min) con escena de bebidas; pipeline en
@@ -113,8 +132,9 @@ al diseño anterior (código de `20791f4`). No volver a aplicar esos cambios sin
 reglas quedaron en la skill web-completa como guía, pero este diseño se respeta como está.
 
 ## Pendiente o a confirmar
-- Netlify sin crédito este mes: el sitio público muestra la versión del 3 de diciembre. Se ofreció
-  pasarlo a Vercel (falta que el dueño decida).
+- El video de presentación todavía dice «san-benito-web.netlify.app» (escenas finales y narración):
+  ofrecer cambiarlo a sanbenitomza.com.
+- Avisarle al dueño, cerca de noviembre de 2027, que se renueva el hosting y el dominio.
 - jsoncut quedó configurado en `.mcp.json` pero necesita que el dueño inicie sesión (conector en
   claude.ai) o cargue `JSONCUT_API_KEY` en el entorno.
 - El video todavía no muestra los botones de entrega del ticket.

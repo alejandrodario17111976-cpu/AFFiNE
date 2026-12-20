@@ -1,0 +1,10 @@
+# Tienda pública San Benito en Hostinger (lo arma vista-previa/construir.mjs: no editar acá)
+ErrorDocument 404 /404.html
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# «Tu opinión»: guarda y resume las opiniones
+RewriteRule ^api/opiniones/?$ api/opiniones.php [L,QSA]
+# La función de Netlify no corre acá: que no se pueda bajar
+RewriteRule ^netlify/ - [R=404,L]
+</IfModule>

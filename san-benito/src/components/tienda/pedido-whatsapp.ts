@@ -82,5 +82,9 @@ export function usePedidoWhatsapp() {
     vaciar(false);
     return { resultado: "enviado", renglones };
   };
-  return { hayAlgo, mandar, hayWhatsapp: Boolean(wa) };
+  /** Solo abrir el chat con el negocio (para consultar). */
+  const chat = () => {
+    if (wa) window.open(`https://wa.me/${wa}`, "_blank", "noopener");
+  };
+  return { hayAlgo, mandar, chat, hayWhatsapp: Boolean(wa) };
 }

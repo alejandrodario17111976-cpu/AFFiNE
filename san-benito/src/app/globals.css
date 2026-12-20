@@ -2475,3 +2475,9 @@ html.cambiando-tema::view-transition-new(root) {
     scale: 0.96;
   }
 }
+
+/* Botón flotante (Gestos.tsx): abierto, el vidrio de noche se oscurece un poco para que el menú se
+   lea bien sobre cualquier sección (sigue con desenfoque, reflejo y destellos del borde) */
+.tienda .vb-noche.flotante-abierto {
+  background-color: color-mix(in oklab, var(--sb-principal) 30%, rgba(8, 16, 34, 0.86));
+}

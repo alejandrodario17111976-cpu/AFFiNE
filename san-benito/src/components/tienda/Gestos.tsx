@@ -8,9 +8,10 @@
  *  - AvisoDeshacer: el aviso con «Deshacer» que queda unos segundos después de quitar algo.
  *  - TirarParaActualizar: arrastrar hacia abajo arriba de una lista muestra una ruedita que gira con
  *    el tirón; soltando después de 70 px, la lista se vuelve a cargar.
- *  - BotonFlotante: un botón redondo de vidrio (celu y compu) que con un toque manda el pedido por
- *    WhatsApp: hace lo mismo que el WhatsApp del ticket (usePedidoWhatsapp). Lo eligió el dueño en
- *    lugar del menú de 3 acciones (20/12).
+ *  - BotonFlotante: el + redondo de vidrio (celu y compu) que se transforma en un menú y se cierra
+ *    tocando afuera: «Enviar mi pedido por WhatsApp» (manda lo que dice el ticket, igual que el
+ *    WhatsApp del ticket, con usePedidoWhatsapp), «Escribinos por WhatsApp» (el chat), «Buscar un
+ *    producto» y «Ver mi ticket». Así lo pidió el dueño el 20/12.
  *
  * La hoja de la ficha (que se arrastra a la mitad, entera o para cerrar) y el visor de afiches (que
  * se cierra bajándolo) están en FichaProducto.tsx y Secciones.tsx.
@@ -20,10 +21,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from "motion/react";
 import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 import { CURVA_ENTRADA, entradaConRebote } from "@/lib/movimiento";
+import { irA } from "@/lib/desplazamiento";
 import { sonar } from "@/lib/sonidos";
 import { useUltimoPedido } from "@/lib/mis-datos";
 import { useCarrito } from "./carrito";
-import { IconoMensaje } from "./Iconos";
+import { IconoBuscar, IconoMensaje, IconoTicket } from "./Iconos";
 import { usePedidoWhatsapp, type Renglon } from "./pedido-whatsapp";
 
 /* ---------- Deslizar para quitar ---------- */
@@ -215,16 +217,18 @@ export function TirarParaActualizar({ alActualizar, children }: { alActualizar: 
   );
 }
 
-/* ---------- Botón flotante: el pedido por WhatsApp con un toque ---------- */
+/* ---------- Botón flotante con menú ---------- */
 
 export function BotonFlotante() {
-  const { unidades, servicio, reponer } = useCarrito();
+  const { abrir, unidades, servicio, reponer } = useCarrito();
   const whatsapp = usePedidoWhatsapp();
-  const ultimo = useUltimoPedido();
-  const reducir = useShouldReduceMotion();
-  const [visible, setVisible] = useState(false);
   // Lo que se mandó por WhatsApp desde acá, para poder deshacerlo
   const [mandado, setMandado] = useState<Renglon[] | null>(null);
+  const ultimo = useUltimoPedido();
+  const reducir = useShouldReduceMotion();
+  const [abierto, setAbierto] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
   // El aviso del pedido ocupa el borde de abajo: si está, el botón va más arriba
   const conAviso = Boolean(servicio && ultimo && ultimo.estado !== "entregado");
 
@@ -236,41 +240,184 @@ export function BotonFlotante() {
     return () => window.removeEventListener("scroll", mirar);
   }, []);
 
-  if (!whatsapp.hayWhatsapp) return null;
-  // Hace lo mismo que el WhatsApp del ticket: con productos manda el pedido (y el ticket queda vacío);
-  // si faltan tus datos o dónde retirás, abre el ticket; sin productos, abre el chat con el negocio
-  const mandar = () => {
+  // Se cierra tocando afuera o con Escape
+  useEffect(() => {
+    if (!abierto) return;
+    const afuera = (e: PointerEvent) => {
+      if (caja.current && !caja.current.contains(e.target as Node)) setAbierto(false);
+    };
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && setAbierto(false);
+    document.addEventListener("pointerdown", afuera);
+    window.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("pointerdown", afuera);
+      window.removeEventListener("keydown", tecla);
+    };
+  }, [abierto]);
+
+  const buscar = () => {
+    setAbierto(false);
+    irA(document.getElementById("productos"));
+    window.setTimeout(() => document.querySelector<HTMLInputElement>('#productos input[type="search"]')?.focus({ preventScroll: true }), 700);
+  };
+  // Manda el pedido con lo que dice el ticket, igual que el WhatsApp del ticket (y el ticket queda
+  // vacío); si faltan tus datos o dónde retirás, abre el ticket para completarlos
+  const enviarPedido = () => {
+    setAbierto(false);
     const r = whatsapp.mandar();
     if (r.resultado === "enviado" && r.renglones) setMandado(r.renglones);
   };
-  const etiqueta = whatsapp.hayAlgo ? "Enviar mi pedido por WhatsApp" : "Escribinos por WhatsApp";
+  const acciones: { texto: string; ayuda?: string; icono: ReactNode; alTocar: () => void; destacada?: boolean; apagada?: boolean }[] = [
+    ...(whatsapp.hayWhatsapp
+      ? [
+          {
+            texto: "Enviar mi pedido por WhatsApp",
+            ayuda: whatsapp.hayAlgo ? "Con lo que tenés en el ticket" : "Primero agregá productos al ticket",
+            icono: <IconoEnviar />,
+            alTocar: enviarPedido,
+            destacada: true,
+            apagada: !whatsapp.hayAlgo,
+          },
+          {
+            texto: "Escribinos por WhatsApp",
+            icono: <IconoMensaje />,
+            alTocar: () => {
+              setAbierto(false);
+              whatsapp.chat();
+            },
+          },
+        ]
+      : []),
+    { texto: "Buscar un producto", icono: <IconoBuscar />, alTocar: buscar },
+    {
+      texto: unidades ? `Ver mi ticket (${unidades})` : "Ver mi ticket",
+      icono: <IconoTicket />,
+      alTocar: () => (setAbierto(false), abrir()),
+    },
+  ];
   const resorte = reducir ? { duration: 0 } : { type: "spring" as const, stiffness: 300, damping: 26 };
 
   return (
     <>
       <AnimatePresence>
-        {visible && (
-          <motion.button
+        {(visible || abierto) && (
+          <motion.div
+            ref={caja}
             key="flotante"
-            type="button"
-            onClick={mandar}
-            aria-label={etiqueta}
-            title={etiqueta}
-            // Vidrio líquido como los botones del encabezado: desenfoca lo de atrás, el reflejo sigue
-            // al dedo y el borde tiene destellos
-            className="vb vb-noche tono-fijo fixed right-4 z-[42] flex size-14 cursor-pointer items-center justify-center rounded-full border border-marfil/20 text-marfil md:right-8"
-            style={{ bottom: conAviso ? "calc(max(12px, env(safe-area-inset-bottom, 0px)) + 104px)" : "max(16px, env(safe-area-inset-bottom, 0px))" }}
+            className="fixed right-4 z-[42] md:right-8"
+            style={{
+              bottom: conAviso ? "calc(max(12px, env(safe-area-inset-bottom, 0px)) + 104px)" : "max(16px, env(safe-area-inset-bottom, 0px))",
+            }}
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1, transition: resorte }}
             exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.15 } }}
           >
-            <IconoMensaje className="text-[24px]" />
-            {unidades > 0 && (
-              <span className="absolute -top-1 -right-1 flex min-w-6 items-center justify-center rounded-full bg-oro px-1 py-0.5 text-[12px] font-bold text-tinta tabular-nums">
-                {unidades}
-              </span>
-            )}
-          </motion.button>
+            {/* Vidrio líquido como los botones del encabezado (vb vb-noche): desenfoca lo de atrás, el
+              reflejo sigue al dedo y el borde tiene destellos. Cerrado es un botón redondo; abierto,
+              el mismo vidrio se agranda y se vuelve el menú. */}
+            <motion.div
+              layout
+              transition={resorte}
+              className={`vb vb-noche tono-fijo overflow-hidden border border-marfil/20 text-marfil ${abierto ? "flotante-abierto" : ""}`}
+              style={{ borderRadius: abierto ? 20 : 28 }}
+            >
+              <AnimatePresence initial={false} mode="popLayout">
+                {abierto ? (
+                  <motion.ul
+                    key="menu"
+                    className="flex w-72 flex-col p-2"
+                    initial={{ opacity: 0 }}
+                    animate={{
+                      opacity: 1,
+                      transition: { delay: 0.08, duration: 0.2 },
+                    }}
+                    exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                    aria-label="Accesos rápidos"
+                  >
+                    {acciones.map((a, i) => {
+                      const contenido = (
+                        <>
+                          <span
+                            className={`flex size-10 shrink-0 items-center justify-center rounded-xl text-lg ${
+                              a.destacada ? "bg-oro text-tinta" : "bg-white/8 text-oro-claro"
+                            }`}
+                          >
+                            {a.icono}
+                          </span>
+                          <span className="flex min-w-0 flex-col">
+                            <span className="text-[15px] font-medium">{a.texto}</span>
+                            {a.ayuda && <span className="text-[12px] text-marfil/65">{a.ayuda}</span>}
+                          </span>
+                        </>
+                      );
+                      const clase =
+                        "flex min-h-12 w-full cursor-pointer items-center gap-4 rounded-xl px-2 py-1 text-left transition-colors duration-150 hover:bg-white/8";
+                      return (
+                        <motion.li
+                          key={a.texto}
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{
+                            opacity: 1,
+                            y: 0,
+                            transition: {
+                              delay: 0.06 + i * 0.06,
+                              duration: 0.22,
+                              ease: CURVA_ENTRADA,
+                            },
+                          }}
+                        >
+                          <button
+                            type="button"
+                            className={`${clase} disabled:cursor-not-allowed disabled:opacity-55`}
+                            onClick={a.alTocar}
+                            disabled={a.apagada}
+                          >
+                            {contenido}
+                          </button>
+                        </motion.li>
+                      );
+                    })}
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setAbierto(false)}
+                        className="mt-1 h-10 w-full cursor-pointer rounded-xl text-sm text-marfil/70 hover:bg-white/8"
+                      >
+                        Cerrar
+                      </button>
+                    </li>
+                  </motion.ul>
+                ) : (
+                  <motion.button
+                    key="boton"
+                    type="button"
+                    onClick={() => {
+                      sonar("menu");
+                      setAbierto(true);
+                    }}
+                    aria-label="Accesos rápidos: enviar mi pedido, WhatsApp, buscar y ticket"
+                    aria-expanded={false}
+                    className="flex size-14 cursor-pointer items-center justify-center"
+                    initial={{ opacity: 0 }}
+                    animate={{
+                      opacity: 1,
+                      transition: { delay: 0.06, duration: 0.15 },
+                    }}
+                    exit={{ opacity: 0, transition: { duration: 0.08 } }}
+                  >
+                    <svg viewBox="0 0 24 24" className="size-6" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    {unidades > 0 && (
+                      <span className="absolute top-1 right-1 flex min-w-5 items-center justify-center rounded-full bg-oro px-1 text-[11px] font-bold text-tinta tabular-nums">
+                        {unidades}
+                      </span>
+                    )}
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
       <AvisoDeshacer
@@ -282,5 +429,24 @@ export function BotonFlotante() {
         }}
       />
     </>
+  );
+}
+
+/** Avión de papel: mandar el pedido. */
+function IconoEnviar() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-5"
+      aria-hidden
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 3 10 14" />
+      <path d="m21 3-7 18-4-7-7-4 18-7Z" />
+    </svg>
   );
 }

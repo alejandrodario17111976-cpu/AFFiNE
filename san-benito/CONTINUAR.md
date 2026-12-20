@@ -77,11 +77,13 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
     rebote a 1,04 con resorte 300/20).
   - Gestos del celular (`components/tienda/Gestos.tsx`): ficha como hoja que se arrastra (mitad,
     entera, cerrar), deslizar para quitar renglones del ticket con «Deshacer», tirar para actualizar
-    en Pedidos de AGL, afiche que se cierra bajándolo y botón flotante con 3 accesos (de vidrio
-    líquido `vb vb-noche`, como los del encabezado: lo pidió el dueño). Se ve en celu y compu y,
-    **con un toque, manda el pedido por WhatsApp** (el dueño eligió esto en lugar del menú de 3
-    acciones): hace lo mismo que el WhatsApp del ticket (`pedido-whatsapp.ts`); si faltan los datos o
-    dónde retira, abre el ticket; vacío, abre el chat. Ícono de mensaje con la cantidad del ticket.
+    en Pedidos de AGL, afiche que se cierra bajándolo y botón flotante «+» (de vidrio líquido
+    `vb vb-noche`, como los del encabezado: lo pidió el dueño), en celu y compu, con la cantidad del
+    ticket. Se abre como menú: **«Enviar mi pedido por WhatsApp»** (dorado; hace lo mismo que el
+    WhatsApp del ticket con `pedido-whatsapp.ts`: si faltan los datos o dónde retira, abre el ticket;
+    con el ticket vacío queda apagado y dice «Primero agregá productos al ticket»), «Escribinos por
+    WhatsApp» (solo el chat), «Buscar un producto» y «Ver mi ticket». El 20/12 el dueño aclaró que
+    quería los botones de antes **más** el de enviar: no volver al botón de un solo toque.
   - **Al mandar el pedido por WhatsApp el ticket queda vacío** (pedido del dueño, 20/12), con un
     aviso «Deshacer» por si WhatsApp no se abrió (`reponer` en el carrito).
 - Vitrina 3D de bebidas (curva que se desliza + detalle del color de la bebida) y vitrina de

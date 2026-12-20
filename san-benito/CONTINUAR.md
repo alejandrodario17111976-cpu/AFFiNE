@@ -54,9 +54,9 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
     llevan `origen: "web"` y la tarjeta dice «desde sanbenitomza.com». Para cambiar la llave:
     generar otra, guardar su huella en `mcp-huella.txt`, actualizar `pedidos/conector-web` y que el
     dueño cambie la dirección del conector.
-  - Google (20/12): `robots.txt` (cierra `/api/`) y `sitemap.xml`. Falta que el dueño registre el
-    sitio en Google Search Console; si manda el código de la etiqueta o el nombre del archivo
-    `googleXXXX.html`, va en `vista-previa/google-verificacion.txt` y el armado lo pone solo.
+  - Google (20/12): `robots.txt` (cierra `/api/`), `sitemap.xml` y la etiqueta de verificación de
+    Google Search Console (código en `vista-previa/google-verificacion.txt`; el armado la pone sola
+    en el `<head>`). El dueño verifica en Search Console, carga el sitemap y pide la indexación.
 - Sitio viejo: https://san-benito-web.netlify.app (Netlify sin crédito; quedó en una versión vieja).
 
 ## Cómo publicar (sin pisar lo que el dueño guardó desde AGL)

@@ -2441,7 +2441,7 @@ html.cambiando-tema::view-transition-new(root) {
   }
 }
 
-/* ---------- Navidad: cuenta regresiva, calendario de Adviento y caja de regalo (Navidad.tsx) ---------- */
+/* ---------- Navidad: cuenta regresiva (Navidad.tsx) ---------- */
 .cuenta-regresiva {
   background: rgba(6, 14, 26, 0.5);
   backdrop-filter: blur(8px);
@@ -2460,92 +2460,6 @@ html.cambiando-tema::view-transition-new(root) {
   background: rgba(0, 0, 0, 0.45);
 }
 
-.adviento {
-  --av-fondo: #f4ede1;
-  --av-texto: #1f1b16;
-  --av-detras: #fffdf7;
-  --av-borde: rgba(31, 27, 22, 0.12);
-  --av-futura: rgba(31, 27, 22, 0.05);
-  background: var(--av-fondo);
-  color: var(--av-texto);
-}
-[data-tema="oscuro"] .adviento {
-  --av-fondo: #0a0d14;
-  --av-texto: #f7f3ea;
-  --av-detras: #161b26;
-  --av-borde: rgba(247, 243, 234, 0.12);
-  --av-futura: rgba(247, 243, 234, 0.05);
-}
-.adviento-puerta {
-  transform-style: preserve-3d;
-  transition: scale 0.08s ease;
-}
-.adviento-puerta:active:not(:disabled) {
-  scale: 0.96;
-}
-.adviento-detras {
-  background: var(--av-detras);
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--av-borde);
-}
-.adviento-hoja {
-  /* Puertas rojas y verdes alternadas, con número dorado y filete interior */
-  background: linear-gradient(160deg, #b3162f 0%, #8e0b22 100%);
-  color: #f1d78a;
-  box-shadow: inset 0 0 0 1px rgba(241, 215, 138, 0.45), inset 0 0 0 5px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.18);
-}
-.adviento li:nth-child(even) .adviento-puerta:not(:disabled) .adviento-hoja {
-  background: linear-gradient(160deg, #1f5a42 0%, #143d2d 100%);
-}
-.adviento-puerta:disabled .adviento-hoja {
-  background: var(--av-futura);
-  color: var(--av-texto);
-  box-shadow: inset 0 0 0 1px var(--av-borde);
-}
-.adviento-puerta.es-hoy .adviento-hoja {
-  box-shadow: inset 0 0 0 2px #f1d78a, 0 0 0 2px rgba(201, 164, 76, 0.55), 0 0 24px rgba(241, 215, 138, 0.45);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .adviento-puerta.es-hoy:not(.elegida) .adviento-hoja {
-    animation: adviento-brillo 2.4s ease-in-out infinite;
-  }
-}
-@keyframes adviento-brillo {
-  50% {
-    box-shadow: inset 0 0 0 2px #f1d78a, 0 0 0 4px rgba(201, 164, 76, 0.35), 0 0 32px rgba(241, 215, 138, 0.6);
-  }
-}
-.adviento-puerta.elegida {
-  outline: 2px solid #c9a44c;
-  outline-offset: 4px;
-}
-.adviento-puerta:focus-visible {
-  outline: 2px solid #c9a44c;
-  outline-offset: 4px;
-}
-.adviento-codigo {
-  background: var(--av-detras);
-  box-shadow: inset 0 0 0 1px #c9a44c;
-}
-
-.regalo-luz {
-  background: radial-gradient(circle, rgba(241, 215, 138, 0.38) 0%, transparent 65%);
-}
-.regalo-caja {
-  background: linear-gradient(180deg, #c8102e 0%, #9b0d25 100%);
-  box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.22), inset -14px 0 24px rgba(0, 0, 0, 0.16), 0 24px 36px rgba(0, 0, 0, 0.28);
-}
-.regalo-tapa {
-  background: linear-gradient(180deg, #e0213f 0%, #b3162f 100%);
-  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.2), 0 10px 16px rgba(0, 0, 0, 0.25);
-}
-.regalo-cinta {
-  background: linear-gradient(90deg, #a9822f 0%, #f1d78a 45%, #c9a44c 100%);
-}
-.regalo-tarjeta {
-  background: var(--av-detras);
-  color: var(--av-texto);
-  box-shadow: inset 0 0 0 1px #c9a44c, 0 10px 20px rgba(0, 0, 0, 0.2);
-}
 
 /* Anticipación (principio 3, 20/12): al apretar, los botones se achican a 0,96 en 80 ms, antes de la
    acción (el clic recién se dispara al soltar). Los que ya se mueven con Motion (data-presion) o
@@ -2560,4 +2474,10 @@ html.cambiando-tema::view-transition-new(root) {
   to {
     scale: 0.96;
   }
+}
+
+/* Botón flotante (Gestos.tsx): abierto, el vidrio de noche se oscurece un poco para que el menú se
+   lea bien sobre cualquier sección (sigue con desenfoque, reflejo y destellos del borde) */
+.tienda .vb-noche.flotante-abierto {
+  background-color: color-mix(in oklab, var(--sb-principal) 30%, rgba(8, 16, 34, 0.86));
 }

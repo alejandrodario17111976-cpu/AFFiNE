@@ -29,7 +29,7 @@ import { Chispas, Marquesina } from "./Detalles";
 import TiendaSuiza from "./TiendaSuiza";
 import SinConexion from "./SinConexion";
 import PromosNavidad, { NavidadDestacada, promosNavidad } from "./PromosNavidad";
-import { CalendarioAdviento, PapelitosNavidad } from "./Navidad";
+import { PapelitosNavidad } from "./Navidad";
 import { BotonFlotante } from "./Gestos";
 import type { EnvioValoracion } from "./Valoracion";
 import FichaProducto from "./FichaProducto";
@@ -237,7 +237,6 @@ export default function Tienda({
               <Portada tienda={tienda} irAPasillo={irAPasillo} />
               {especiales.length > 0 && <EspecialDelDia tienda={tienda} categorias={especiales} />}
               <NavidadDestacada tienda={tienda} />
-              <CalendarioAdviento tienda={tienda} />
               <Gondola tienda={tienda} filtro={filtro} setFiltro={setFiltro} />
               {secciones.ofertas && <Ofertas tienda={tienda} />}
               {hayBebidas && <VitrinaBebidas tienda={tienda} />}

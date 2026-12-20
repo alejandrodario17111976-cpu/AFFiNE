@@ -186,20 +186,8 @@ export interface Textos {
   /** Lo que muestra WhatsApp al compartir el enlace (vacío: se arma solo con los datos del negocio). */
   compartirTitulo: string;
   compartirTexto: string;
-  /**
-   * Calendario de Adviento: lo que hay detrás de cada una de las 24 puertas (del 1 al 24 de
-   * diciembre). Vacía: la puerta muestra una oferta de la tienda de ese momento.
-   */
-  adviento: PuertaAdviento[];
   pasos: PasoCompra[];
   pieTexto: string;
-}
-
-export interface PuertaAdviento {
-  /** Lo que dice la puerta (por ejemplo, «10 % en pan dulce»). */
-  texto: string;
-  /** Código para mencionar en el pedido (opcional). */
-  codigo: string;
 }
 
 export interface Secciones {
@@ -209,8 +197,6 @@ export interface Secciones {
   comoComprar: boolean;
   /** Promos de Navidad: sección en la tienda y apartado a pantalla completa con los combos que se arman. */
   navidad: boolean;
-  /** Calendario de Adviento (se ve del 1 al 25 de diciembre). */
-  adviento: boolean;
 }
 
 export interface Tienda {

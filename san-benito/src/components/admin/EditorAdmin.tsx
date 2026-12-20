@@ -1992,7 +1992,6 @@ export default function EditorAdmin({
                     ["afiches", "Afiches"],
                     ["comoComprar", "Cómo comprar"],
                     ["navidad", "Promos de Navidad"],
-                    ["adviento", "Calendario de Adviento (diciembre)"],
                   ] as [keyof Secciones, string][]
                 ).map(([campo, nombre]) => (
                   <label key={campo} className="flex h-10 items-center gap-2 text-sm">
@@ -2055,49 +2054,6 @@ export default function EditorAdmin({
               <Campo etiqueta="Texto del pie de página">
                 <input value={textos.pieTexto} onChange={(e) => cambiarTexto("pieTexto", e.target.value)} className={claseCampo} />
               </Campo>
-            </Tarjeta>
-
-            <Tarjeta>
-              <details>
-                <summary className="cursor-pointer font-medium">Calendario de Adviento: qué hay detrás de cada puerta</summary>
-                <p className="mt-2 text-sm text-tinta-2">
-                  Del 1 al 24 de diciembre se abre una puerta por día. Si dejás una vacía, muestra una oferta de la tienda. Si escribís un código, el
-                  cliente lo ve grande para mencionarlo en el pedido.
-                </p>
-                <ol className="mt-4 grid gap-2 md:grid-cols-2">
-                  {textos.adviento.map((puerta, i) => (
-                    <li key={i} className="grid grid-cols-[2.5rem_1fr_8rem] items-center gap-2">
-                      <span className="font-titulo text-xl text-oro-tinta tabular-nums">{i + 1}</span>
-                      <input
-                        value={puerta.texto}
-                        maxLength={140}
-                        aria-label={`Puerta ${i + 1}: texto`}
-                        placeholder="Oferta de la tienda"
-                        onChange={(e) =>
-                          cambiarTexto(
-                            "adviento",
-                            textos.adviento.map((x, j) => (j === i ? { ...x, texto: e.target.value } : x)),
-                          )
-                        }
-                        className={claseCampo}
-                      />
-                      <input
-                        value={puerta.codigo}
-                        maxLength={24}
-                        aria-label={`Puerta ${i + 1}: código`}
-                        placeholder="Código"
-                        onChange={(e) =>
-                          cambiarTexto(
-                            "adviento",
-                            textos.adviento.map((x, j) => (j === i ? { ...x, codigo: e.target.value.toUpperCase().replace(/\s+/g, "") } : x)),
-                          )
-                        }
-                        className={`${claseCampo} uppercase`}
-                      />
-                    </li>
-                  ))}
-                </ol>
-              </details>
             </Tarjeta>
 
             <Tarjeta className="grid gap-3">

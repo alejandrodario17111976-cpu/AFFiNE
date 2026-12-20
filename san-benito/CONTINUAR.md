@@ -70,15 +70,15 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   - Vista previa al compartir: `lib/compartir.mjs` (título < 60, descripción < 150; editables en
     AGL → Textos), `vista-previa/miniatura.jpg` 1200×630 con `?v=<huella>`; también en `404.html`.
   - Navidad (`components/tienda/Navidad.tsx`): nieve detrás del texto de la portada, cuenta
-    regresiva con números que se dan vuelta, **calendario de Adviento** (`textos.adviento`, 24
-    puertas editables en AGL; vacías muestran ofertas reales, nunca códigos inventados) con caja
-    de regalo que se abre con el scroll, papelitos rojos y dorados al agregar.
+    regresiva con números que se dan vuelta y papelitos rojos y dorados al agregar. El calendario de
+    Adviento (con su caja de regalo) se hizo y **el dueño pidió sacarlo** el 20/12: no volver a ponerlo.
   - 5 principios de animación en `lib/movimiento.ts` (curva 0.22,1,0.36,1; 60 ms entre tarjetas;
     0,96 al apretar en 80 ms — `PRESION` + regla CSS `@keyframes presion`; seguimiento de 8 px;
     rebote a 1,04 con resorte 300/20).
   - Gestos del celular (`components/tienda/Gestos.tsx`): ficha como hoja que se arrastra (mitad,
     entera, cerrar), deslizar para quitar renglones del ticket con «Deshacer», tirar para actualizar
-    en Pedidos de AGL, afiche que se cierra bajándolo y botón flotante con 3 accesos.
+    en Pedidos de AGL, afiche que se cierra bajándolo y botón flotante con 3 accesos (de vidrio
+    líquido `vb vb-noche`, como los del encabezado: lo pidió el dueño).
 - Vitrina 3D de bebidas (curva que se desliza + detalle del color de la bebida) y vitrina de
   ofertas; en AGL, pestañas «Vitrina de ofertas» y «Vitrina de bebidas» para ordenar, sacar,
   agregar y editar (campo `vitrinas` de cada producto; lógica en `lib/vitrinas.ts`).

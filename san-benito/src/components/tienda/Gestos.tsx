@@ -271,10 +271,13 @@ export function BotonFlotante({ tienda }: { tienda: Tienda }) {
           animate={{ opacity: 1, scale: 1, transition: resorte }}
           exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.15 } }}
         >
+          {/* Vidrio líquido como los botones del encabezado (vb vb-noche): desenfoca lo de atrás, el
+              reflejo sigue al dedo y el borde tiene destellos. Cerrado es un botón redondo; abierto,
+              el mismo vidrio se agranda y se vuelve el menú. */}
           <motion.div
             layout
             transition={resorte}
-            className="tono-fijo flotante-menu overflow-hidden bg-lapis-noche text-marfil shadow-flotante"
+            className={`vb vb-noche tono-fijo overflow-hidden border border-marfil/20 text-marfil ${abierto ? "flotante-abierto" : ""}`}
             style={{ borderRadius: abierto ? 20 : 28 }}
           >
             <AnimatePresence initial={false} mode="popLayout">

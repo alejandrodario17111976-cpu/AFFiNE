@@ -254,7 +254,7 @@ export default function Tienda({
             <SinConexion />
             <PromosNavidad tienda={tienda} />
             <PapelitosNavidad />
-            <BotonFlotante tienda={tienda} />
+            <BotonFlotante />
             <ParticulasTemporada />
             <Chispas />
             {fuentesListas && <Escena3D />}

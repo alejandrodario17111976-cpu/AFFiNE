@@ -25,6 +25,7 @@ import PrecioAnimado from "./PrecioAnimado";
 import { IconoCerrar, IconoCopiar, IconoFlecha, IconoMas, IconoMenos, IconoMensaje } from "./Iconos";
 import { CURVA_ENTRADA, ESCALONADO, PRESION } from "@/lib/movimiento";
 import { AvisoDeshacer, LineaDeslizable } from "./Gestos";
+import { CLAVE_ENTREGA, CLAVE_PAGO, dos, leerEntregaGuardada, type Renglon } from "./pedido-whatsapp";
 
 /** Código de barras Code 128 con el número de pedido (se puede escanear). */
 function CodigoBarras({ valor }: { valor: string }) {
@@ -46,10 +47,8 @@ function CodigoBarras({ valor }: { valor: string }) {
   );
 }
 
-const dos = (n: number) => String(n).padStart(2, "0");
 
 /** Una fila del ticket: texto a la izquierda, importe a la derecha y puntos de relleno al medio. */
-const CLAVE_PAGO = "san-benito-pago";
 
 function Fila({ izquierda, derecha, fuerte = false }: { izquierda: string; derecha: string; fuerte?: boolean }) {
   return (
@@ -70,19 +69,6 @@ function Corte() {
 }
 
 const ESTADO_TEXTO = { pendiente: "En preparación", listo: "¡Listo para retirar!", entregado: "Entregado" } as const;
-const CLAVE_ENTREGA = "san-benito-entrega";
-
-/** Cómo va a recibir el pedido, guardado en el teléfono como "retiro:Las Catitas" o "domicilio". */
-function leerEntregaGuardada(sucursales: string[]): EleccionEntrega | undefined {
-  try {
-    const g = window.localStorage.getItem(CLAVE_ENTREGA) ?? "";
-    if (g === "domicilio") return { tipo: "domicilio" };
-    const s = g.startsWith("retiro:") ? g.slice(7) : "";
-    return s && sucursales.includes(s) ? { tipo: "retiro", sucursal: s } : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 const mismaEntrega = (a?: EleccionEntrega, b?: EleccionEntrega) =>
   !!a && !!b && a.tipo === b.tipo && (a.tipo === "domicilio" || (b.tipo === "retiro" && a.sucursal === b.sucursal));
@@ -117,10 +103,10 @@ function desdeCarrito(l: LineaTicket): LineaVista {
 
 function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   useSinDesplazamiento();
-  const { lineas, total, ahorro, unidades, cerrar, agregar, quitar, eliminar, sumar, vaciar, precio, negocio, servicio } = useCarrito();
-  // Lo último que se quitó deslizando, para poder deshacerlo
-  const [quitado, setQuitado] = useState<{ id: string; color?: string; cantidad: number; nombre: string } | null>(null);
-  const cerrarDeshacer = useCallback(() => setQuitado(null), []);
+  const { lineas, total, ahorro, unidades, cerrar, agregar, quitar, eliminar, reponer, vaciar, precio, negocio, servicio } = useCarrito();
+  // Lo último que se quitó (deslizando un renglón o mandando el pedido), para poder deshacerlo
+  const [deshacer, setDeshacer] = useState<{ texto: string; renglones: Renglon[] } | null>(null);
+  const cerrarDeshacer = useCallback(() => setDeshacer(null), []);
   const cliente = useMiCliente();
   const temporada = useTemporada();
   const ultimo = useUltimoPedido();
@@ -298,6 +284,20 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
     vaciar(false);
   };
 
+  // Mandado por WhatsApp, el pedido terminó: el ticket queda completamente vacío (con «Deshacer» por
+  // si WhatsApp no se abrió). Se vacía un instante después, cuando el enlace ya salió con el texto.
+  const terminarPorWhatsapp = () => {
+    sonar("pedido");
+    const renglones: Renglon[] = lineas.map((l) => ({ id: l.producto.id, cantidad: l.cantidad, ...(l.color ? { color: l.color } : {}) }));
+    window.setTimeout(() => {
+      if (renglones.length) {
+        vaciar(false);
+        setDeshacer({ texto: "Pedido enviado por WhatsApp: el ticket quedó vacío", renglones });
+      }
+      setEnviado(null);
+    }, 300);
+  };
+
   // Cierra el ticket y vuelve a los productos; lo que ya está en el ticket queda guardado
   const seguirComprando = () => {
     alSeguir();
@@ -458,7 +458,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                             alQuitar={() => {
                               if (!l.editable) return;
                               eliminar(l.id, l.color);
-                              setQuitado({ id: l.id, color: l.color, cantidad: l.cantidad, nombre: l.nombre });
+                              setDeshacer({ texto: `Quitaste ${l.nombre}`, renglones: [{ id: l.id, cantidad: l.cantidad, ...(l.color ? { color: l.color } : {}) }] });
                             }}
                           >
                           <p className="text-[12px]">
@@ -573,7 +573,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                     rel="noopener noreferrer"
                     onClick={(e) => {
                       if (faltaEntrega()) e.preventDefault();
-                      else sonar("pedido");
+                      else terminarPorWhatsapp();
                     }}
                     whileTap={PRESION}
                     data-presion
@@ -765,7 +765,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                     rel="noopener noreferrer"
                     onClick={(e) => {
                       if (faltaEntrega()) e.preventDefault();
-                      else sonar("pedido");
+                      else terminarPorWhatsapp();
                     }}
                     whileTap={PRESION}
                     data-presion
@@ -780,11 +780,11 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
         )}
       </motion.aside>
       <AvisoDeshacer
-        texto={quitado ? `Quitaste ${quitado.nombre}` : null}
+        texto={deshacer?.texto ?? null}
         alCerrar={cerrarDeshacer}
         alDeshacer={() => {
-          if (quitado) sumar(quitado.id, quitado.cantidad, quitado.color);
-          setQuitado(null);
+          if (deshacer) reponer(deshacer.renglones);
+          setDeshacer(null);
         }}
       />
     </>

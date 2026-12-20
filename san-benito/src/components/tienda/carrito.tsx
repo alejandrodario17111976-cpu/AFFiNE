@@ -44,6 +44,8 @@ interface ValorCarrito {
   quitar: (id: string, color?: string) => void;
   /** Saca el renglón entero (deslizar para quitar en el ticket). */
   eliminar: (id: string, color?: string) => void;
+  /** Vuelve a poner renglones (deshacer después de vaciar o mandar el pedido). */
+  reponer: (renglones: { id: string; color?: string; cantidad: number }[]) => void;
   vaciar: (conSonido?: boolean) => void;
   abierto: boolean;
   abrir: () => void;
@@ -188,6 +190,10 @@ export function CarritoProvider({
     eliminar: (id, color) => {
       sonar("quitar");
       cambiar(claveLinea(id, color), -999);
+    },
+    reponer: (renglones) => {
+      sonar("agregar");
+      for (const r of renglones) cambiar(claveLinea(r.id, r.color), r.cantidad);
     },
     vaciar: (conSonido = true) => {
       if (conSonido) sonar("quitar");

@@ -78,7 +78,12 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
   - Gestos del celular (`components/tienda/Gestos.tsx`): ficha como hoja que se arrastra (mitad,
     entera, cerrar), deslizar para quitar renglones del ticket con «Deshacer», tirar para actualizar
     en Pedidos de AGL, afiche que se cierra bajándolo y botón flotante con 3 accesos (de vidrio
-    líquido `vb vb-noche`, como los del encabezado: lo pidió el dueño).
+    líquido `vb vb-noche`, como los del encabezado: lo pidió el dueño). Se ve en celu y compu; su
+    WhatsApp es un acceso directo que hace lo mismo que el WhatsApp del ticket
+    (`pedido-whatsapp.ts`): con productos manda el pedido; si faltan los datos o dónde retira, abre
+    el ticket; vacío, abre el chat.
+  - **Al mandar el pedido por WhatsApp el ticket queda vacío** (pedido del dueño, 20/12), con un
+    aviso «Deshacer» por si WhatsApp no se abrió (`reponer` en el carrito).
 - Vitrina 3D de bebidas (curva que se desliza + detalle del color de la bebida) y vitrina de
   ofertas; en AGL, pestañas «Vitrina de ofertas» y «Vitrina de bebidas» para ordenar, sacar,
   agregar y editar (campo `vitrinas` de cada producto; lógica en `lib/vitrinas.ts`).

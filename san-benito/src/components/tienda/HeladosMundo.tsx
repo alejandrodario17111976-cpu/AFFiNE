@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { Producto, Tienda } from "@/lib/tipos";
 import { urlMedio } from "@/lib/formato";
 import { sonar } from "@/lib/sonidos";
@@ -17,6 +17,9 @@ import { lanzarVuelo } from "./Efectos";
  * Se puede girar a mano: con el mouse o el dedo se agarra el anillo y se lo hace girar; al soltar
  * se acomoda solo en el balde más cercano (con el envión del gesto). Tocar un bowl de los costados
  * lo trae al centro. Las flechas hacen lo mismo de a un paso.
+ *
+ * El botón «AGREGAR» suma el balde de adelante; si ya hay de ese balde en el ticket, en su lugar
+ * aparecen − y + con la cantidad (como en los demás productos), así no hay que tocar uno por uno.
  *
  * Sigue el prompt «Gelato Lab: Marble Lazy-Susan Flavour Carousel Hero» (tiempos, curva, geometría,
  * colores y utilería), con los 4 baldes de la heladería.
@@ -80,7 +83,7 @@ function cortes([a, b, c]: readonly string[]): string[][] {
 }
 
 export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
-  const { agregar, precio } = useCarrito();
+  const { agregar, quitar, cantidadDe, precio } = useCarrito();
   // El formato de precio va por ref: así el bucle no se reinicia cada vez que cambia el ticket
   const precioRef = useRef(precio);
   useEffect(() => {
@@ -101,14 +104,19 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
   const ceja = useRef<HTMLDivElement>(null);
   const bajada = useRef<HTMLParagraphElement>(null);
   const precioEl = useRef<HTMLParagraphElement>(null);
-  const boton = useRef<HTMLButtonElement>(null);
+  /** La caja del botón (agregar, o − cantidad +), que el bucle ubica. */
+  const boton = useRef<HTMLDivElement>(null);
   const nota = useRef<HTMLParagraphElement>(null);
   const fondo = useRef<HTMLDivElement>(null);
   const fondoSig = useRef<HTMLDivElement>(null);
   /** El balde que se ve al frente (el que agrega el botón). */
   const actual = useRef(0);
+  /** El mismo, para dibujar el botón y la cantidad (cambia cuando los sabores no se ven). */
+  const [frente, setFrente] = useState(0);
   /** Pedido de las flechas: −1 o +1 (lo toma el bucle). */
   const pedido = useRef(0);
+  /** Al agregar o quitar, el giro solo espera un rato (así se ve la cantidad y se puede sumar otro). */
+  const esperar = useRef(false);
 
   useEffect(() => {
     const sec = seccion.current;
@@ -396,12 +404,7 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
           if (precioEl.current) precioEl.current.style.top = `${(tituloY + forma.lineas.length * f + PRECIO_GAP) * u}px`;
         }
         if (precioEl.current) precioEl.current.textContent = precioRef.current(b.producto.precio);
-        if (boton.current) {
-          const p = b.producto;
-          boton.current.setAttribute("aria-label", `Agregar al ticket: ${p.nombre}, ${precioRef.current(p.precio)}`);
-          boton.current.disabled = p.disponible === false;
-          boton.current.textContent = p.disponible === false ? "SIN STOCK" : "AGREGAR";
-        }
+        setFrente(frente);
       }
       const fase = nuevo ? 1 - t : t;
       for (const el of [titulo.current, precioEl.current]) {
@@ -443,6 +446,10 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
       // Pestaña en segundo plano: se retoma desde una pausa, sin saltar
       if (previo && ahora - previo > 250 && modo.tipo === "solo") modo.inicio += ahora - previo;
       previo = ahora;
+      if (esperar.current) {
+        esperar.current = false;
+        if (modo.tipo === "solo" && ahora - modo.inicio < HOLD) modo.inicio = ahora + PAUSA;
+      }
       if (pedido.current && modo.tipo !== "mano") {
         ir(Math.round(modo.tipo === "va" ? obj : P) + pedido.current);
         pedido.current = 0;
@@ -664,12 +671,15 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
 
   if (N < 2) return null;
   const primero = baldes[0];
+  const alFrente = (baldes[frente] ?? primero).producto;
+  const cantidad = cantidadDe(alFrente.id);
 
   const agregarActual = () => {
     const b = baldes[actual.current];
     if (!b || b.producto.disponible === false) return;
     if (boton.current) lanzarVuelo(boton.current.getBoundingClientRect(), urlMedio("imagenes", b.producto.imagen));
     agregar(b.producto.id);
+    esperar.current = true;
   };
   const mover = (d: 1 | -1) => {
     sonar("pestana");
@@ -716,9 +726,41 @@ export default function HeladosMundo({ tienda }: { tienda: Tienda }) {
         <p className="hl-bajada" ref={bajada}>
           BALDE DE <br />3 SABORES
         </p>
-        <button type="button" className="hl-comprar" ref={boton} onClick={agregarActual} aria-label={`Agregar al ticket: ${primero.producto.nombre}`}>
-          AGREGAR
-        </button>
+        <div className="hl-compra" ref={boton}>
+          {cantidad === 0 || alFrente.disponible === false ? (
+            <button
+              type="button"
+              className="hl-comprar"
+              onClick={agregarActual}
+              disabled={alFrente.disponible === false}
+              aria-label={`Agregar al ticket: ${alFrente.nombre}, ${precio(alFrente.precio)}`}
+            >
+              {alFrente.disponible === false ? "SIN STOCK" : "AGREGAR"}
+            </button>
+          ) : (
+            <div className="hl-cantidad" role="group" aria-label={`${alFrente.nombre} en el ticket`}>
+              <button
+                type="button"
+                onClick={() => {
+                  sonar("menu");
+                  quitar(alFrente.id);
+                  esperar.current = true;
+                }}
+                aria-label={`Quitar un ${alFrente.nombre}`}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M5 12h14" />
+                </svg>
+              </button>
+              <span aria-live="polite">{cantidad}</span>
+              <button type="button" onClick={agregarActual} aria-label={`Agregar otro ${alFrente.nombre}`}>
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+            </div>
+          )}
+        </div>
         <p className="hl-precio" ref={precioEl}>
           {precio(primero.producto.precio)}
         </p>

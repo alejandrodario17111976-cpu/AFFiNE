@@ -1445,13 +1445,18 @@ html.cambiando-tema::view-transition-new(root) {
   color: var(--ink);
   will-change: transform, opacity;
 }
-.hl-comprar {
+/* La caja del botón de los helados: «AGREGAR» o, si ya hay en el ticket, − cantidad + */
+.hl-compra {
   position: absolute;
   z-index: 200;
   width: calc(210 * var(--u));
   height: calc(64 * var(--u));
   min-height: 44px;
   min-width: 140px;
+}
+.hl-comprar {
+  width: 100%;
+  height: 100%;
   border: calc(2 * var(--u)) solid var(--ink);
   border-radius: calc(16 * var(--u));
   background: transparent;
@@ -1558,12 +1563,60 @@ html.cambiando-tema::view-transition-new(root) {
   font-size: max(20px, calc(32 * var(--u)));
   line-height: calc(40 * var(--u));
 }
-.hl-retrato .hl-comprar {
+.hl-retrato .hl-compra {
   left: 50% !important;
   width: calc(184 * var(--u));
   height: calc(56 * var(--u));
-  font-size: max(13px, calc(16 * var(--u)));
   translate: -50% 0;
+}
+.hl-retrato .hl-comprar {
+  font-size: max(13px, calc(16 * var(--u)));
+}
+.hl-cantidad {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: calc(2 * var(--u)) solid var(--ink);
+  border-radius: calc(16 * var(--u));
+  color: var(--ink);
+  transition: color 0.4s ease, border-color 0.4s ease;
+}
+.hl-cantidad button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, scale 0.15s ease;
+}
+.hl-cantidad button:hover,
+.hl-cantidad button:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+.hl-cantidad button:active {
+  scale: 0.96;
+}
+.hl-cantidad svg {
+  width: max(18px, calc(24 * var(--u)));
+  height: max(18px, calc(24 * var(--u)));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.hl-cantidad span {
+  display: grid;
+  place-items: center;
+  min-width: calc(48 * var(--u));
+  font-weight: 700;
+  font-size: max(16px, calc(24 * var(--u)));
+  font-variant-numeric: tabular-nums;
 }
 .hl-retrato .hl-nota {
   width: calc(358 * var(--u));
@@ -2386,4 +2439,110 @@ html.cambiando-tema::view-transition-new(root) {
   .pn-destacada-precio {
     font-size: 36px;
   }
+}
+
+/* ---------- Navidad: cuenta regresiva, calendario de Adviento y caja de regalo (Navidad.tsx) ---------- */
+.cuenta-regresiva {
+  background: rgba(6, 14, 26, 0.5);
+  backdrop-filter: blur(8px);
+}
+.cuenta-digito {
+  background: linear-gradient(180deg, #1d2f4a 0%, #16263d 50%, #0f1d31 50%, #132239 100%);
+  color: #f1d78a;
+  font-size: 18px;
+  box-shadow: inset 0 0 0 1px rgba(241, 215, 138, 0.18), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.cuenta-digito::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.adviento {
+  --av-fondo: #f4ede1;
+  --av-texto: #1f1b16;
+  --av-detras: #fffdf7;
+  --av-borde: rgba(31, 27, 22, 0.12);
+  --av-futura: rgba(31, 27, 22, 0.05);
+  background: var(--av-fondo);
+  color: var(--av-texto);
+}
+[data-tema="oscuro"] .adviento {
+  --av-fondo: #0a0d14;
+  --av-texto: #f7f3ea;
+  --av-detras: #161b26;
+  --av-borde: rgba(247, 243, 234, 0.12);
+  --av-futura: rgba(247, 243, 234, 0.05);
+}
+.adviento-puerta {
+  transform-style: preserve-3d;
+  transition: scale 0.08s ease;
+}
+.adviento-puerta:active:not(:disabled) {
+  scale: 0.96;
+}
+.adviento-detras {
+  background: var(--av-detras);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--av-borde);
+}
+.adviento-hoja {
+  /* Puertas rojas y verdes alternadas, con número dorado y filete interior */
+  background: linear-gradient(160deg, #b3162f 0%, #8e0b22 100%);
+  color: #f1d78a;
+  box-shadow: inset 0 0 0 1px rgba(241, 215, 138, 0.45), inset 0 0 0 5px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+.adviento li:nth-child(even) .adviento-puerta:not(:disabled) .adviento-hoja {
+  background: linear-gradient(160deg, #1f5a42 0%, #143d2d 100%);
+}
+.adviento-puerta:disabled .adviento-hoja {
+  background: var(--av-futura);
+  color: var(--av-texto);
+  box-shadow: inset 0 0 0 1px var(--av-borde);
+}
+.adviento-puerta.es-hoy .adviento-hoja {
+  box-shadow: inset 0 0 0 2px #f1d78a, 0 0 0 2px rgba(201, 164, 76, 0.55), 0 0 24px rgba(241, 215, 138, 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .adviento-puerta.es-hoy:not(.elegida) .adviento-hoja {
+    animation: adviento-brillo 2.4s ease-in-out infinite;
+  }
+}
+@keyframes adviento-brillo {
+  50% {
+    box-shadow: inset 0 0 0 2px #f1d78a, 0 0 0 4px rgba(201, 164, 76, 0.35), 0 0 32px rgba(241, 215, 138, 0.6);
+  }
+}
+.adviento-puerta.elegida {
+  outline: 2px solid #c9a44c;
+  outline-offset: 4px;
+}
+.adviento-puerta:focus-visible {
+  outline: 2px solid #c9a44c;
+  outline-offset: 4px;
+}
+.adviento-codigo {
+  background: var(--av-detras);
+  box-shadow: inset 0 0 0 1px #c9a44c;
+}
+
+.regalo-luz {
+  background: radial-gradient(circle, rgba(241, 215, 138, 0.38) 0%, transparent 65%);
+}
+.regalo-caja {
+  background: linear-gradient(180deg, #c8102e 0%, #9b0d25 100%);
+  box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.22), inset -14px 0 24px rgba(0, 0, 0, 0.16), 0 24px 36px rgba(0, 0, 0, 0.28);
+}
+.regalo-tapa {
+  background: linear-gradient(180deg, #e0213f 0%, #b3162f 100%);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.2), 0 10px 16px rgba(0, 0, 0, 0.25);
+}
+.regalo-cinta {
+  background: linear-gradient(90deg, #a9822f 0%, #f1d78a 45%, #c9a44c 100%);
+}
+.regalo-tarjeta {
+  background: var(--av-detras);
+  color: var(--av-texto);
+  box-shadow: inset 0 0 0 1px #c9a44c, 0 10px 20px rgba(0, 0, 0, 0.2);
 }

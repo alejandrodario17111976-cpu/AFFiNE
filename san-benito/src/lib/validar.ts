@@ -48,6 +48,9 @@ export const TEXTOS_INICIALES: Textos = {
   comoComprarTitulo: "Cómo comprar",
   navidadTitulo: "Promos de Navidad",
   navidadTexto: "Mirá cómo se arma cada combo y sumalo al ticket desde ahí.",
+  compartirTitulo: "",
+  compartirTexto: "",
+  adviento: Array.from({ length: 24 }, () => ({ texto: "", codigo: "" })),
   pasos: [
     { titulo: "Elegí tus productos", texto: "Sumalos al ticket con el botón Agregar." },
     { titulo: "Revisá tu ticket", texto: "Ajustá las cantidades y mirá el total antes de enviarlo." },
@@ -56,7 +59,7 @@ export const TEXTOS_INICIALES: Textos = {
   pieTexto: "",
 };
 
-export const SECCIONES_INICIALES: Secciones = { pasillos: true, ofertas: true, afiches: true, comoComprar: true, navidad: true };
+export const SECCIONES_INICIALES: Secciones = { pasillos: true, ofertas: true, afiches: true, comoComprar: true, navidad: true, adviento: true };
 
 /** Nombre de archivo de una imagen guardada en el servidor (data/imagenes o data/afiches). */
 export const ARCHIVO_IMAGEN = /^[a-z0-9][a-z0-9-]{0,80}\.(webp|png|jpg|jpeg)$/;
@@ -208,6 +211,8 @@ function normalizarNegocio(v: unknown): Negocio {
     pagos: Array.isArray(n.pagos) ? METODOS_PAGO.filter((m) => (n.pagos as unknown[]).includes(m)) : ["efectivo"],
     cotizacionUsd: cotizacion(n.cotizacionUsd),
     aliasPago: texto(n.aliasPago, "Alias o CBU", { ...LIBRE, requerido: false }).replace(/\s+/g, " "),
+    // Apagado si no se dijo lo contrario: el 20/12 el dueño pidió sacarlo hasta que esté disponible
+    envioDomicilio: n.envioDomicilio === true,
     costoEnvio: costoEnvio(n.costoEnvio),
     locale: texto(n.locale, "Formato regional", { max: 12 }),
     moneda,
@@ -339,7 +344,7 @@ function normalizarApariencia(v: unknown): Apariencia {
 
 function normalizarTextos(v: unknown): Textos {
   const t = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
-  const campo = (clave: Exclude<keyof Textos, "pasos">, nombre: string, max = 160) =>
+  const campo = (clave: Exclude<keyof Textos, "pasos" | "adviento">, nombre: string, max = 160) =>
     t[clave] === undefined ? TEXTOS_INICIALES[clave] : texto(t[clave], nombre, { max, requerido: false });
   const pasosEntrada = Array.isArray(t.pasos) ? t.pasos : TEXTOS_INICIALES.pasos;
   if (pasosEntrada.length > 6) throw new ErrorDatos("Puede haber hasta 6 pasos en Cómo comprar.");
@@ -358,6 +363,18 @@ function normalizarTextos(v: unknown): Textos {
     comoComprarTitulo: campo("comoComprarTitulo", "El título de cómo comprar", 60) || TEXTOS_INICIALES.comoComprarTitulo,
     navidadTitulo: campo("navidadTitulo", "El título de las promos de Navidad", 60) || TEXTOS_INICIALES.navidadTitulo,
     navidadTexto: campo("navidadTexto", "El texto de las promos de Navidad", 240),
+    compartirTitulo: campo("compartirTitulo", "El título para compartir", 60),
+    compartirTexto: campo("compartirTexto", "La descripción para compartir", 150),
+    adviento: Array.from({ length: 24 }, (_, i) => {
+      const e = Array.isArray(t.adviento) ? t.adviento[i] : undefined;
+      const p = e && typeof e === "object" ? (e as Record<string, unknown>) : {};
+      return {
+        texto: texto(p.texto, `La puerta ${i + 1} del calendario de Adviento`, { max: 140, requerido: false }),
+        codigo: texto(p.codigo, `El código de la puerta ${i + 1}`, { max: 24, requerido: false })
+          .toUpperCase()
+          .replace(/\s+/g, ""),
+      };
+    }),
     pasos: pasosEntrada.map((paso, i) => {
       const p = obj(paso, `Paso ${i + 1}`);
       return {
@@ -377,6 +394,7 @@ function normalizarSecciones(v: unknown): Secciones {
     afiches: s.afiches !== false,
     comoComprar: s.comoComprar !== false,
     navidad: s.navidad !== false,
+    adviento: s.adviento !== false,
   };
 }
 

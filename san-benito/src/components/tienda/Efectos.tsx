@@ -7,10 +7,11 @@ import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 /*
  * Efectos que cruzan la página: el producto que vuela al ticket al agregarlo,
  * el saltito del botón del ticket y la lluvia de papelitos dorados al mandar un pedido.
+ * En Navidad, además, cada «Agregar» tira un puñadito de papelitos rojos y dorados desde el botón.
  */
 
 type Vuelo = { id: number; x: number; y: number; imagen?: string };
-type Papelito = { id: number; x: number; y: number; dx: number; dy: number; giro: number; color: string; ancho: number };
+type Papelito = { id: number; x: number; y: number; dx: number; dy: number; giro: number; color: string; ancho: number; duracion?: number; caida?: number };
 
 let siguiente = 0;
 const oyentesVuelo = new Set<(v: Vuelo) => void>();
@@ -23,11 +24,41 @@ function golpearTicket() {
   oyentesGolpe.forEach((f) => f());
 }
 
+/** Colores de los papelitos al agregar (solo en fechas que los tienen, como Navidad). */
+let coloresAlAgregar: string[] | null = null;
+export function papelitosAlAgregar(colores: string[] | null) {
+  coloresAlAgregar = colores;
+}
+
 /** Lanza la foto del producto (o una moneda dorada) desde un botón hasta el ticket. */
 export function lanzarVuelo(desde: DOMRect, imagen?: string) {
   const v = { id: siguiente++, x: desde.left + desde.width / 2, y: desde.top + desde.height / 2, imagen };
   if (oyentesVuelo.size === 0) golpearTicket();
   oyentesVuelo.forEach((f) => f(v));
+  if (coloresAlAgregar) lanzarPunado(v.x, v.y, coloresAlAgregar);
+}
+
+/** Un puñadito de papelitos que salta desde un botón (sutil: pocos, chicos y cortos). */
+export function lanzarPunado(x: number, y: number, colores: string[]) {
+  const n = 14;
+  const papelitos = Array.from({ length: n }, (_, i) => {
+    // Hacia arriba, en abanico
+    const angulo = -Math.PI / 2 + ((i / (n - 1)) - 0.5) * Math.PI * 0.9 + (Math.random() - 0.5) * 0.3;
+    const fuerza = 50 + Math.random() * 70;
+    return {
+      id: siguiente++,
+      x,
+      y,
+      dx: Math.cos(angulo) * fuerza,
+      dy: Math.sin(angulo) * fuerza,
+      giro: (Math.random() - 0.5) * 540,
+      color: colores[i % colores.length],
+      ancho: 4 + Math.random() * 4,
+      duracion: 0.9,
+      caida: 110,
+    };
+  });
+  oyentesConfeti.forEach((f) => f(papelitos));
 }
 
 /** Lluvia de papelitos desde un punto de la pantalla (por defecto, el centro). */
@@ -129,8 +160,8 @@ export function CapaEfectos() {
             className="absolute top-0 left-0 block h-2.5 rounded-[2px]"
             style={{ background: p.color, width: p.ancho }}
             initial={{ x: p.x, y: p.y, rotate: 0, opacity: 1 }}
-            animate={{ x: p.x + p.dx, y: [p.y, p.y + p.dy, p.y + p.dy + 520], rotate: p.giro, opacity: [1, 1, 0] }}
-            transition={{ duration: 1.7, ease: [0.2, 0.7, 0.4, 1], times: [0, 0.35, 1] }}
+            animate={{ x: p.x + p.dx, y: [p.y, p.y + p.dy, p.y + p.dy + (p.caida ?? 520)], rotate: p.giro, opacity: [1, 1, 0] }}
+            transition={{ duration: p.duracion ?? 1.7, ease: [0.22, 1, 0.36, 1], times: [0, 0.35, 1] }}
           />
         ))}
       </AnimatePresence>

@@ -129,6 +129,8 @@ export interface Negocio {
   cotizacionUsd: number;
   /** Alias o CBU para transferencias y Mercado Pago (opcional). */
   aliasPago: string;
+  /** Si hay envío a domicilio (apagado: el ticket solo ofrece retirar en una sucursal). */
+  envioDomicilio: boolean;
   /** Lo que cuesta el envío a domicilio, en pesos (0: sin cargo). */
   costoEnvio: number;
   locale: string;
@@ -181,8 +183,23 @@ export interface Textos {
   /** Sección «Promos de Navidad»: título y texto de la invitación en la tienda. */
   navidadTitulo: string;
   navidadTexto: string;
+  /** Lo que muestra WhatsApp al compartir el enlace (vacío: se arma solo con los datos del negocio). */
+  compartirTitulo: string;
+  compartirTexto: string;
+  /**
+   * Calendario de Adviento: lo que hay detrás de cada una de las 24 puertas (del 1 al 24 de
+   * diciembre). Vacía: la puerta muestra una oferta de la tienda de ese momento.
+   */
+  adviento: PuertaAdviento[];
   pasos: PasoCompra[];
   pieTexto: string;
+}
+
+export interface PuertaAdviento {
+  /** Lo que dice la puerta (por ejemplo, «10 % en pan dulce»). */
+  texto: string;
+  /** Código para mencionar en el pedido (opcional). */
+  codigo: string;
 }
 
 export interface Secciones {
@@ -192,6 +209,8 @@ export interface Secciones {
   comoComprar: boolean;
   /** Promos de Navidad: sección en la tienda y apartado a pantalla completa con los combos que se arman. */
   navidad: boolean;
+  /** Calendario de Adviento (se ve del 1 al 25 de diciembre). */
+  adviento: boolean;
 }
 
 export interface Tienda {

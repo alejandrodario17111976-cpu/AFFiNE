@@ -87,11 +87,13 @@ if (process.env.SITIO_PUBLICO_URL) {
     .update(readFileSync(join(dist, "estilos.css")))
     .digest("hex")
     .slice(0, 10);
-  writeFileSync(join(dist, "index.html"), documentoPublico(tienda, process.env.SITIO_PUBLICO_URL, version));
+  // La imagen para compartir también lleva su huella: si cambia, WhatsApp y Facebook la bajan de nuevo
+  const versionImagen = existsSync(join(aca, "miniatura.jpg")) ? createHash("sha256").update(readFileSync(join(aca, "miniatura.jpg"))).digest("hex").slice(0, 8) : "";
+  writeFileSync(join(dist, "index.html"), documentoPublico(tienda, process.env.SITIO_PUBLICO_URL, version, versionImagen));
   writeFileSync(join(dist, ".nojekyll"), "");
   // Página para direcciones que no existen, con salidas a la tienda (GitHub Pages y Netlify la usan solas;
   // Hostinger, por el .htaccess)
-  writeFileSync(join(dist, "404.html"), documento404(tienda, process.env.SITIO_PUBLICO_URL));
+  writeFileSync(join(dist, "404.html"), documento404(tienda, process.env.SITIO_PUBLICO_URL, versionImagen));
   // Hostinger: «Tu opinión» en PHP (api/opiniones.php, con las mismas opciones que el formulario) y el
   // .htaccess que la conecta, usa nuestra página 404 y no deja listar carpetas
   await build({

@@ -29,6 +29,7 @@ import { Chispas, Marquesina } from "./Detalles";
 import TiendaSuiza from "./TiendaSuiza";
 import SinConexion from "./SinConexion";
 import PromosNavidad, { NavidadDestacada, promosNavidad } from "./PromosNavidad";
+import { CalendarioAdviento, PapelitosNavidad } from "./Navidad";
 import type { EnvioValoracion } from "./Valoracion";
 import FichaProducto from "./FichaProducto";
 import { ProveedorFicha } from "./ficha";
@@ -207,6 +208,7 @@ export default function Tienda({
                   <CapaEfectos />
                   <SinConexion />
                   <PromosNavidad tienda={tienda} />
+                  <PapelitosNavidad />
                 </RaizSuiza>
               </ProveedorFicha>
             </ProveedorTemporada>
@@ -234,6 +236,7 @@ export default function Tienda({
               <Portada tienda={tienda} irAPasillo={irAPasillo} />
               {especiales.length > 0 && <EspecialDelDia tienda={tienda} categorias={especiales} />}
               <NavidadDestacada tienda={tienda} />
+              <CalendarioAdviento tienda={tienda} />
               <Gondola tienda={tienda} filtro={filtro} setFiltro={setFiltro} />
               {secciones.ofertas && <Ofertas tienda={tienda} />}
               {hayBebidas && <VitrinaBebidas tienda={tienda} />}
@@ -250,6 +253,7 @@ export default function Tienda({
             <CapaEfectos />
             <SinConexion />
             <PromosNavidad tienda={tienda} />
+            <PapelitosNavidad />
             <ParticulasTemporada />
             <Chispas />
             {fuentesListas && <Escena3D />}

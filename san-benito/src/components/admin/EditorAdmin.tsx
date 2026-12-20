@@ -34,6 +34,7 @@ import {
 import { IconoCampana, IconoPago } from "@/components/tienda/Iconos";
 import { listaAvisos } from "@/components/tienda/Avisos";
 import { NOMBRES_DIA, ORDEN_SEMANA, textoDias, tieneDias } from "@/lib/dias";
+import { compartirAutomatico, MAX_TEXTO_COMPARTIR, MAX_TITULO_COMPARTIR } from "@/lib/compartir.mjs";
 
 export type ModoAcceso = "libre" | "clave" | "sin-configurar";
 export type Resultado = { ok: true } | { ok: false; error: string };
@@ -883,6 +884,7 @@ export default function EditorAdmin({
     pagos: inicial.negocio.pagos ?? ["efectivo"],
     cotizacionUsd: inicial.negocio.cotizacionUsd ?? 0,
     aliasPago: inicial.negocio.aliasPago ?? "",
+    envioDomicilio: inicial.negocio.envioDomicilio ?? false,
     costoEnvio: inicial.negocio.costoEnvio ?? 0,
   }));
   // La cotización se escribe como texto ("1.250,50") y se guarda como número
@@ -899,6 +901,8 @@ export default function EditorAdmin({
   const avisosCargados = useMemo(() => listaAvisos(negocio.avisos), [negocio.avisos]);
   const [apariencia, setApariencia] = useState<Apariencia>(inicial.apariencia);
   const [textos, setTextos] = useState<Textos>(inicial.textos);
+  // Lo que se ve al compartir el enlace si no se escribe nada (se arma con los datos del negocio)
+  const compartirAuto = useMemo(() => compartirAutomatico({ negocio }), [negocio]);
   const [secciones, setSecciones] = useState<Secciones>(inicial.secciones);
   const [categorias, setCategorias] = useState<Categoria[]>(inicial.categorias);
   const [filas, setFilas] = useState<Fila[]>(() => inicial.productos.map((p) => ({ uid: nuevoUid(), p })));
@@ -1988,6 +1992,7 @@ export default function EditorAdmin({
                     ["afiches", "Afiches"],
                     ["comoComprar", "Cómo comprar"],
                     ["navidad", "Promos de Navidad"],
+                    ["adviento", "Calendario de Adviento (diciembre)"],
                   ] as [keyof Secciones, string][]
                 ).map(([campo, nombre]) => (
                   <label key={campo} className="flex h-10 items-center gap-2 text-sm">
@@ -2049,6 +2054,78 @@ export default function EditorAdmin({
               </Campo>
               <Campo etiqueta="Texto del pie de página">
                 <input value={textos.pieTexto} onChange={(e) => cambiarTexto("pieTexto", e.target.value)} className={claseCampo} />
+              </Campo>
+            </Tarjeta>
+
+            <Tarjeta>
+              <details>
+                <summary className="cursor-pointer font-medium">Calendario de Adviento: qué hay detrás de cada puerta</summary>
+                <p className="mt-2 text-sm text-tinta-2">
+                  Del 1 al 24 de diciembre se abre una puerta por día. Si dejás una vacía, muestra una oferta de la tienda. Si escribís un código, el
+                  cliente lo ve grande para mencionarlo en el pedido.
+                </p>
+                <ol className="mt-4 grid gap-2 md:grid-cols-2">
+                  {textos.adviento.map((puerta, i) => (
+                    <li key={i} className="grid grid-cols-[2.5rem_1fr_8rem] items-center gap-2">
+                      <span className="font-titulo text-xl text-oro-tinta tabular-nums">{i + 1}</span>
+                      <input
+                        value={puerta.texto}
+                        maxLength={140}
+                        aria-label={`Puerta ${i + 1}: texto`}
+                        placeholder="Oferta de la tienda"
+                        onChange={(e) =>
+                          cambiarTexto(
+                            "adviento",
+                            textos.adviento.map((x, j) => (j === i ? { ...x, texto: e.target.value } : x)),
+                          )
+                        }
+                        className={claseCampo}
+                      />
+                      <input
+                        value={puerta.codigo}
+                        maxLength={24}
+                        aria-label={`Puerta ${i + 1}: código`}
+                        placeholder="Código"
+                        onChange={(e) =>
+                          cambiarTexto(
+                            "adviento",
+                            textos.adviento.map((x, j) => (j === i ? { ...x, codigo: e.target.value.toUpperCase().replace(/\s+/g, "") } : x)),
+                          )
+                        }
+                        className={`${claseCampo} uppercase`}
+                      />
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </Tarjeta>
+
+            <Tarjeta className="grid gap-3">
+              <div>
+                <h3 className="font-medium">Al compartir el enlace (WhatsApp, Facebook, Google)</h3>
+                <p className="mt-1 text-sm text-tinta-2">
+                  Lo que aparece debajo de la foto cuando alguien manda el enlace de la tienda. Vacío: se arma solo con el nombre y las sucursales.
+                  Si ya lo habías mandado, WhatsApp guarda la vista vieja un tiempo: probá agregando ?v=2 al final del enlace.
+                </p>
+              </div>
+              <Campo etiqueta={`Título (hasta ${MAX_TITULO_COMPARTIR} letras, va ${(textos.compartirTitulo || compartirAuto.titulo).length})`}>
+                <input
+                  value={textos.compartirTitulo}
+                  maxLength={MAX_TITULO_COMPARTIR}
+                  placeholder={compartirAuto.titulo}
+                  onChange={(e) => cambiarTexto("compartirTitulo", e.target.value)}
+                  className={claseCampo}
+                />
+              </Campo>
+              <Campo etiqueta={`Descripción (hasta ${MAX_TEXTO_COMPARTIR} letras, va ${(textos.compartirTexto || compartirAuto.descripcion).length})`}>
+                <textarea
+                  value={textos.compartirTexto}
+                  maxLength={MAX_TEXTO_COMPARTIR}
+                  rows={2}
+                  placeholder={compartirAuto.descripcion}
+                  onChange={(e) => cambiarTexto("compartirTexto", e.target.value)}
+                  className={`${claseCampo} resize-y`}
+                />
               </Campo>
             </Tarjeta>
 
@@ -2418,6 +2495,24 @@ export default function EditorAdmin({
                     )}
                   </div>
                 )}
+                <label className="mt-4 flex min-h-10 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={negocio.envioDomicilio}
+                    onChange={(e) => {
+                      setNegocio((n) => ({ ...n, envioDomicilio: e.target.checked }));
+                      marcar();
+                    }}
+                    className="size-4 accent-[var(--sb-principal)]"
+                  />
+                  Hacemos envíos a domicilio
+                </label>
+                <p className="text-xs text-tinta-3">
+                  {negocio.envioDomicilio
+                    ? "El ticket ofrece «Envío a domicilio» además de retirar en el local."
+                    : "Apagado: el ticket solo ofrece retirar en el local. Prendelo cuando tengas envíos."}
+                </p>
+                {negocio.envioDomicilio && (
                 <div className="mt-4 grid gap-3 md:grid-cols-2">
                   <Campo etiqueta="Envío a domicilio: cuánto cuesta">
                     <div className="flex items-center gap-2">
@@ -2442,6 +2537,7 @@ export default function EditorAdmin({
                     </span>
                   </Campo>
                 </div>
+                )}
               </Tarjeta>
               <Tarjeta>
                 <h3 className="mb-3 font-medium">Ubicación</h3>
@@ -2537,7 +2633,7 @@ export default function EditorAdmin({
                     ["nombre", "Nombre del negocio"],
                     ["moneda", "Moneda de los precios (ej: ARS)"],
                     ["locale", "Formato regional (ej: es-AR)"],
-                  ] as [Exclude<keyof Negocio, "sucursales" | "avisos" | "horarios" | "eslogan" | "pagos" | "cotizacionUsd" | "aliasPago">, string][]
+                  ] as [Exclude<keyof Negocio, "sucursales" | "avisos" | "horarios" | "eslogan" | "pagos" | "cotizacionUsd" | "aliasPago" | "envioDomicilio">, string][]
                 ).map(([campo, etiqueta]) => (
                   <Campo key={campo} etiqueta={etiqueta}>
                     <input

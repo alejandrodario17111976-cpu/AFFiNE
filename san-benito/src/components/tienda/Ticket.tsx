@@ -150,8 +150,12 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   // Cómo lo recibe: lo retira en una de las sucursales o se lo llevan (con el costo del envío)
   const sucursales = negocio.sucursales.filter((s) => s.nombre);
   const costoEnvio = Math.max(0, negocio.costoEnvio || 0);
+  // El envío a domicilio se ofrece solo si está prendido en AGL (Datos del negocio)
+  const hayEnvio = negocio.envioDomicilio === true;
   const pideEntrega = sucursales.length > 0;
-  const [entrega, setEntrega] = useState<EleccionEntrega | undefined>(() => leerEntregaGuardada(sucursales.map((s) => s.nombre)));
+  const [entregaGuardada, setEntrega] = useState<EleccionEntrega | undefined>(() => leerEntregaGuardada(sucursales.map((s) => s.nombre)));
+  // Si había elegido envío y ahora no hay, tiene que volver a elegir dónde retira
+  const entrega = entregaGuardada?.tipo === "domicilio" && !hayEnvio ? undefined : entregaGuardada;
   const elegirEntrega = (e: EleccionEntrega) => {
     setEntrega(e);
     setError("");
@@ -624,6 +628,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                       </button>
                     );
                   })}
+                  {hayEnvio && (
                   <button
                     type="button"
                     role="radio"
@@ -639,6 +644,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                     </span>
                     <span className="shrink-0 text-[19px] font-semibold tabular-nums">{costoEnvio > 0 ? `+ ${precio(costoEnvio)}` : "Sin cargo"}</span>
                   </button>
+                  )}
                 </div>
                 {entrega?.tipo === "domicilio" && cliente?.domicilio && (
                   <p className="mt-2 px-1 text-xs text-marfil/70">

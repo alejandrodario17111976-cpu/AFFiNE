@@ -1,6 +1,7 @@
 // La página de la vista previa, tal como se publica en claude.ai. La usan el armado
 // (construir.mjs) y el panel AGL de la propia página, que se guarda a sí misma
 // publicando una versión nueva con los datos cambiados adentro.
+import { textosParaCompartir } from "../src/lib/compartir.mjs";
 
 /** Estilos base que agrega la herramienta de publicación (tienen que ser idénticos). */
 export const RESET =
@@ -59,35 +60,17 @@ export function documentoCompleto(tienda) {
  * La tienda pública (GitHub Pages): documento completo con título, descripción e imagen para
  * que el enlace se vea lindo al compartirlo por WhatsApp o en redes. `url` es la dirección pública.
  */
-export function documentoPublico(tienda, url, version = "") {
+export function documentoPublico(tienda, url, version = "", versionImagen = "") {
   const n = tienda?.negocio ?? {};
   const nombre = escapar(n.nombre || "San Benito");
-  const unaLinea = (t) => String(t ?? "").replace(/\s*\n\s*/g, " ").trim();
-  const descripcion = escapar(
-    [unaLinea(n.eslogan), unaLinea(tienda?.textos?.portadaTexto), (n.sucursales ?? []).map((s) => unaLinea(s.nombre)).filter(Boolean).join(" y ")]
-      .filter(Boolean)
-      .join(" · "),
-  );
-  const imagen = escapar(new URL("miniatura.jpg", url).href);
   const fichaGoogle = datosEstructurados(tienda, url).replace(/</g, "\\u003c");
   return `<!doctype html>
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${nombre} — ${escapar(unaLinea(n.eslogan) || "Tu mejor elección")}</title>
-<meta name="description" content="${descripcion}">
+${metaCompartir(tienda, url, versionImagen)}
 <meta name="theme-color" content="#0f2238">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="es_AR">
-<meta property="og:site_name" content="${nombre}">
-<meta property="og:title" content="${nombre}">
-<meta property="og:description" content="${descripcion}">
-<meta property="og:url" content="${escapar(url)}">
-<meta property="og:image" content="${imagen}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico">
 <link rel="canonical" href="${escapar(url)}">
 <script type="application/ld+json">${fichaGoogle}</script>
@@ -109,10 +92,43 @@ ${cuerpoPagina(tienda)
 }
 
 /**
+ * Lo que leen WhatsApp, Facebook y Google al compartir el enlace (va arriba de todo en <head>):
+ * título de menos de 60 letras, descripción de menos de 150 que dice qué se vende y dónde, y la
+ * imagen de 1200 × 630 con dirección completa. La imagen lleva ?v=<huella>: si cambia, WhatsApp la
+ * vuelve a bajar en vez de mostrar la vieja.
+ */
+export function metaCompartir(tienda, url, versionImagen = "") {
+  const n = tienda?.negocio ?? {};
+  const { titulo, descripcion } = textosParaCompartir(tienda);
+  const imagen = new URL(`miniatura.jpg${versionImagen ? `?v=${versionImagen}` : ""}`, url).href;
+  const alt = `${n.nombre || "San Benito"}: productos del almacén sobre una bandeja de mármol`;
+  return [
+    `<title>${escapar(titulo)}</title>`,
+    `<meta name="description" content="${escapar(descripcion)}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:locale" content="es_AR">`,
+    `<meta property="og:site_name" content="${escapar(n.nombre || "San Benito")}">`,
+    `<meta property="og:title" content="${escapar(titulo)}">`,
+    `<meta property="og:description" content="${escapar(descripcion)}">`,
+    `<meta property="og:url" content="${escapar(url)}">`,
+    `<meta property="og:image" content="${escapar(imagen)}">`,
+    `<meta property="og:image:secure_url" content="${escapar(imagen)}">`,
+    `<meta property="og:image:type" content="image/jpeg">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="${escapar(alt)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${escapar(titulo)}">`,
+    `<meta name="twitter:description" content="${escapar(descripcion)}">`,
+    `<meta name="twitter:image" content="${escapar(imagen)}">`,
+  ].join("\n");
+}
+
+/**
  * Página 404 de la tienda pública: dice que esa dirección no existe y da salidas claras (la
  * tienda, los productos y WhatsApp). Sin JavaScript, con los colores de la marca.
  */
-export function documento404(tienda, url) {
+export function documento404(tienda, url, versionImagen = "") {
   const n = tienda?.negocio ?? {};
   const nombre = escapar(n.nombre || "San Benito");
   const inicio = escapar(url);
@@ -124,6 +140,7 @@ export function documento404(tienda, url) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Página no encontrada — ${nombre}</title>
 <meta name="robots" content="noindex">
+${metaCompartir(tienda, url, versionImagen).split("\n").filter((l) => !/^<title>|name="description"/.test(l)).join("\n")}
 <meta name="theme-color" content="#0f2238">
 <link rel="icon" href="${inicio}favicon.ico">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">

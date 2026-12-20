@@ -14,6 +14,8 @@ import { AvisosPortada } from "./Avisos";
 import Vidrio from "./Vidrio";
 import { BordeDibujo, TextoRueda } from "./Rueda";
 import TiraConFlechas from "./TiraConFlechas";
+import { CuentaRegresiva, NieveHero } from "./Navidad";
+import { abrirPromosNavidad, promosNavidad } from "./PromosNavidad";
 
 /** true en celulares (menos de 768 px de ancho). En el servidor arranca en false. */
 function useAngosto() {
@@ -52,6 +54,7 @@ export default function Portada({
   const destacados = (marcados.length ? marcados : disponibles).slice(0, angosto ? 4 : 6);
   const ofertas = disponibles.filter((p) => descuento(p) > 0).length;
   const conProductos = categorias.filter((c) => productos.some((p) => p.categoria === c.id));
+  const hayPromosNavidad = secciones.navidad && promosNavidad(tienda).length > 0;
 
   useGSAP(
     () => {
@@ -117,6 +120,9 @@ export default function Portada({
       ref={seccion}
       className="grano relative flex min-h-[100svh] flex-col overflow-hidden bg-[linear-gradient(180deg,var(--color-lapis-medio)_0%,var(--color-lapis-hondo)_55%,var(--color-lapis-noche)_100%)] pt-[var(--alto-encabezado)] text-marfil"
     >
+      {/* En Navidad: nieve detrás del texto y la cuenta regresiva arriba */}
+      <NieveHero />
+      <CuentaRegresiva alVerPromos={hayPromosNavidad ? () => abrirPromosNavidad(0) : undefined} />
       <div className="mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-y-4 px-4 md:grid-cols-12 md:gap-x-8 md:px-8">
         <div className="relative z-20 pt-12 md:col-span-5 md:pt-0">
           {t && (

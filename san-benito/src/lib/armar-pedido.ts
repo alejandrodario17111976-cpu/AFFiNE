@@ -82,14 +82,14 @@ export function pagoDelPedido(pago: unknown, negocio: Pick<Negocio, "pagos" | "c
  * Cómo recibe el pedido, solo si es una sucursal del negocio o el envío a domicilio. El costo del
  * envío lo pone el negocio (el que está cargado en AGL), nunca el que manda el cliente.
  */
-export function entregaDelPedido(eleccion: unknown, negocio: Pick<Negocio, "sucursales" | "costoEnvio">): Entrega | undefined {
+export function entregaDelPedido(eleccion: unknown, negocio: Pick<Negocio, "sucursales" | "costoEnvio" | "envioDomicilio">): Entrega | undefined {
   if (!eleccion || typeof eleccion !== "object") return undefined;
   const e = eleccion as Record<string, unknown>;
   if (e.tipo === "retiro") {
     const s = (negocio.sucursales ?? []).find((x) => x.nombre && x.nombre === e.sucursal);
     return s ? { tipo: "retiro", sucursal: s.nombre } : undefined;
   }
-  if (e.tipo === "domicilio") return { tipo: "domicilio", costo: Math.max(0, Math.round(negocio.costoEnvio || 0)) };
+  if (e.tipo === "domicilio" && negocio.envioDomicilio) return { tipo: "domicilio", costo: Math.max(0, Math.round(negocio.costoEnvio || 0)) };
   return undefined;
 }
 

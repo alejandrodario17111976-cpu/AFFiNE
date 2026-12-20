@@ -14,6 +14,10 @@ import { codigo, usarCapacidad } from "./capacidades";
  * en el documento de cada uno; los que se cargan en AGL desde WhatsApp, cada uno en el suyo.
  * Quien abre la página sin cuenta o solo para mirar no puede guardar: manda el pedido por WhatsApp
  * y el negocio lo carga en AGL.
+ *
+ * Los pedidos de la tienda pública (sanbenitomza.com) quedan guardados en el hosting
+ * (api/pedidos.php). AGL los suma a la lista con el conector «Pedidos San Benito» (capacidad `mcp`),
+ * que el dueño agrega una vez en claude.ai → Configuración → Conectores.
  */
 
 const RAIZ = "pedidos";
@@ -46,6 +50,119 @@ interface Usuario {
 }
 
 const SOLO_DUENA = "Los pedidos los ve solo la cuenta de claude.ai dueña de la página. Abrila en claude.ai con esa cuenta.";
+
+/* ---------- Pedidos de sanbenitomza.com (conector «Pedidos San Benito») ---------- */
+
+export const CONECTOR_WEB = "Pedidos San Benito";
+/** Cada cuánto se vuelve a leer la página pública (AGL pregunta cada 10 segundos). */
+const CADA_WEB = 30000;
+
+interface ResultadoMcp {
+  payload?: unknown;
+}
+interface Mcp {
+  callTool(servidor: string, herramienta: string, entrada?: unknown, opciones?: { cache?: false }): Promise<ResultadoMcp>;
+}
+
+const web: {
+  lista: Pedido[];
+  cuando: number;
+  aviso: { texto: string; boton?: string; copiar?: string } | null;
+  /** Tras una negativa o un conector que falta, no se vuelve a probar solo (hasta tocar el botón). */
+  frenado: boolean;
+  enCurso: Promise<void> | null;
+} = { lista: [], cuando: 0, aviso: null, frenado: false, enCurso: null };
+
+function avisoPorCodigo(c: string): { texto: string; boton?: string; frenar: boolean; borrar: boolean } {
+  const nombre = `«${CONECTOR_WEB}»`;
+  switch (c) {
+    case "server_not_connected":
+    case "server_not_found":
+      return {
+        texto: `Los pedidos de sanbenitomza.com todavía no llegan acá: falta agregar el conector ${nombre} en claude.ai → Configuración → Conectores (una sola vez).`,
+        boton: "Ya lo agregué",
+        frenar: true,
+        borrar: true,
+      };
+    case "selection_required":
+      return { texto: `Hay más de un conector llamado ${nombre}: elegí cuál usar cuando claude.ai lo pregunte.`, boton: "Elegir", frenar: true, borrar: true };
+    case "not_in_manifest":
+    case "approval_required":
+    case "consent_required":
+      return { texto: `Para ver acá los pedidos de sanbenitomza.com, permití el conector ${nombre} cuando claude.ai lo pregunte.`, boton: "Permitir", frenar: true, borrar: true };
+    case "needs_reauth":
+      return { texto: `Volvé a conectar ${nombre} en claude.ai → Configuración → Conectores.`, boton: "Ya lo conecté", frenar: true, borrar: true };
+    case "blocked_by_policy":
+      return { texto: `La organización no deja usar el conector ${nombre} en esta página.`, frenar: true, borrar: true };
+    case "not_granted":
+    case "capability_disabled":
+    case "capability_removed":
+      return { texto: "Los pedidos de sanbenitomza.com se ven en AGL abierto en claude.ai.", frenar: true, borrar: true };
+    case "tool_error":
+      return { texto: "sanbenitomza.com no pudo leer sus pedidos recién. Se vuelve a intentar sola.", frenar: false, borrar: false };
+    default:
+      return { texto: "No se pudo conectar con sanbenitomza.com recién. Se vuelve a intentar sola.", frenar: false, borrar: false };
+  }
+}
+
+/**
+ * El enlace del conector (con su llave): está en la base de la página, en pedidos/conector-web, que
+ * solo leen la dueña y los editores. No va en el código: el repositorio es público.
+ */
+async function enlaceDelConector(): Promise<string | undefined> {
+  try {
+    const db = await usarCapacidad<BaseDeDatos>("db");
+    const s = await db?.doc(`${RAIZ}/conector-web`).get();
+    const enlace = s?.exists ? s.data()?.enlace : undefined;
+    return typeof enlace === "string" && /^https:\/\/[\w.-]+\/api\/mcp\/[\w-]{32,100}$/.test(enlace) ? enlace : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Los pedidos de sanbenitomza.com, leídos como mucho cada 30 segundos. Nunca falla: si no se pueden leer, deja un aviso. */
+async function pedidosWeb(): Promise<Pedido[]> {
+  if (web.frenado || Date.now() - web.cuando < CADA_WEB) return web.lista;
+  if (!web.enCurso) {
+    web.enCurso = (async () => {
+      const mcp = await usarCapacidad<Mcp>("mcp");
+      if (!mcp) {
+        Object.assign(web, { aviso: { texto: "Los pedidos de sanbenitomza.com se ven en AGL abierto en claude.ai." }, frenado: true, lista: [] });
+        return;
+      }
+      try {
+        const r = await mcp.callTool(CONECTOR_WEB, "ver_pedidos", {}, { cache: false });
+        const datos = r.payload && typeof r.payload === "object" ? (r.payload as { pedidos?: unknown }) : {};
+        const lista = (Array.isArray(datos.pedidos) ? datos.pedidos : [])
+          .map((p) => limpiarPedido(p && typeof p === "object" ? { ...(p as object), origen: "web" } : p))
+          .filter((p): p is Pedido => p !== null);
+        Object.assign(web, { lista, cuando: Date.now(), aviso: null });
+      } catch (e) {
+        const c = codigo(e);
+        const a = avisoPorCodigo(c);
+        web.aviso = a.boton ? { texto: a.texto, boton: a.boton } : { texto: a.texto };
+        // Sin el conector, el dueño ve el enlace para agregarlo (guardado en la base, solo para AGL)
+        if (c === "server_not_connected" || c === "server_not_found") {
+          const enlace = await enlaceDelConector();
+          if (enlace) web.aviso.copiar = enlace;
+        }
+        web.frenado = a.frenar;
+        web.cuando = Date.now();
+        if (a.borrar) web.lista = [];
+      }
+    })().finally(() => {
+      web.enCurso = null;
+    });
+  }
+  await web.enCurso;
+  return web.lista;
+}
+
+/** Los pedidos de la página y los de sanbenitomza.com juntos, del más nuevo al más viejo (sin repetir números). */
+function juntar(propios: Pedido[], deLaWeb: Pedido[]) {
+  const vistos = new Set(propios.map((p) => p.numero));
+  return [...propios, ...deLaWeb.filter((p) => !vistos.has(p.numero))].sort((a, b) => b.creado.localeCompare(a.creado));
+}
 
 /* ---------- Lado del negocio (AGL) ---------- */
 
@@ -118,13 +235,43 @@ async function pedidosAlDia() {
   throw new Error(estado.error ?? "Todavía no se pudo conectar con los pedidos. Revisá la conexión; se vuelve a intentar sola.");
 }
 
+async function todosLosPedidos() {
+  // La lectura de la web no frena la lista: si tarda (por ejemplo, mientras claude.ai pregunta si se
+  // permite el conector), se muestran los de la página y los de la web entran en la próxima vuelta
+  const web4 = Promise.race([pedidosWeb(), new Promise<void>((r) => window.setTimeout(r, 4000))]);
+  const [propios] = await Promise.all([pedidosAlDia(), web4]);
+  return juntar(propios.lista ?? [], web.lista);
+}
+
 export function crearAccionesPedidos(): AccionesPedidos {
   return {
-    verPedidos: async () => (await pedidosAlDia()).lista,
+    verPedidos: todosLosPedidos,
+    avisoWeb: () => web.aviso,
+    reintentarWeb: () => {
+      web.frenado = false;
+      web.cuando = 0;
+    },
 
     cambiarEstadoPedido: async (_clave, numero, estado: EstadoPedido) => {
       const vivoAhora = await pedidosAlDia();
       const docId = vivoAhora.donde.get(numero);
+      // Un pedido de sanbenitomza.com: el estado se cambia allá, con el conector
+      const deLaWeb = web.lista.find((p) => p.numero === numero);
+      if (!docId && deLaWeb) {
+        const mcp = await usarCapacidad<Mcp>("mcp");
+        if (!mcp) return null;
+        try {
+          const r = await mcp.callTool(CONECTOR_WEB, "cambiar_estado_pedido", { numero, estado });
+          const datos = r.payload && typeof r.payload === "object" ? (r.payload as { pedido?: unknown }) : {};
+          const nuevo = limpiarPedido(datos.pedido && typeof datos.pedido === "object" ? { ...(datos.pedido as object), origen: "web" } : null);
+          if (nuevo) web.lista = web.lista.map((p) => (p.numero === numero ? nuevo : p));
+          web.cuando = 0; // la próxima lectura trae el estado de allá
+          return nuevo;
+        } catch {
+          web.cuando = 0;
+          return null;
+        }
+      }
       const db = await usarCapacidad<BaseDeDatos>("db");
       if (!docId || !db) return null;
       const ahora = new Date().toISOString();
@@ -138,7 +285,7 @@ export function crearAccionesPedidos(): AccionesPedidos {
     },
 
     verClientes: async () => {
-      const lista = (await pedidosAlDia()).lista ?? [];
+      const lista = await todosLosPedidos();
       const porPersona = new Map<string, ClienteRegistrado>();
       for (const p of [...lista].reverse()) {
         const clave = p.cliente.dni || p.cliente.telefono.replace(/\D/g, "") || `${p.cliente.nombre} ${p.cliente.apellido}`.trim();
@@ -158,7 +305,9 @@ export function crearAccionesPedidos(): AccionesPedidos {
       const db = await usarCapacidad<BaseDeDatos>("db");
       if (!db) return { ok: false, error: SOLO_DUENA };
       const vivoAhora = await pedidosAlDia().catch(() => null);
-      if (vivoAhora?.donde.has(pedido.numero)) return { ok: false, error: `El pedido N.º ${pedido.numero} ya está cargado.` };
+      if (vivoAhora?.donde.has(pedido.numero) || web.lista.some((p) => p.numero === pedido.numero)) {
+        return { ok: false, error: `El pedido N.º ${pedido.numero} ya está cargado.` };
+      }
       const id = `whatsapp-${pedido.numero.replace(/[^\w.~:@+-]/g, "-")}`.slice(0, 120);
       try {
         await db.doc(`${RAIZ}/${id}`).set({ origen: "whatsapp", lista: { [pedido.numero]: pedido } });

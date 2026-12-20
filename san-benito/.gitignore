@@ -54,3 +54,4 @@ next-env.d.ts
 
 # Huella del PIN de AGL para la página de claude.ai (no se sube)
 /vista-previa/.clave-agl
+/vista-previa/.llave-mcp

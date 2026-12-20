@@ -33,6 +33,30 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
     `prueba/`). El 20/12 se mandaron 2 opiniones de prueba ahí; el conteo real quedó en 0.
   - El formulario solo manda a Formularios de Netlify si está en `*.netlify.app` (en Hostinger un
     POST a `/` devuelve 200 con la página y parecía enviado sin guardarse).
+  - **Pedidos de sanbenitomza.com → AGL (20/12)**. Antes solo salían por WhatsApp y no llegaban a
+    AGL. Ahora, al mandar por WhatsApp (ticket o botón flotante), la página también los guarda en
+    segundo plano (`src/components/tienda/pedido-web.ts`, solo si el armado puso `PEDIDOS_WEB=1`)
+    en `api/pedidos.php` (`vista-previa/funciones/pedidos.php`), con el **mismo número** del
+    mensaje (ahora con dos cifras al azar al final: `261220-153847`). El PHP recalcula precios y
+    total con el catálogo que le pone el armado (igual que `armarLineas`), tope de 6 cada 10 min y
+    25 por día por conexión, y guarda en `pedidos-san-benito/pedidos.json` **afuera de public_html**
+    (pruebas: `x-prueba: 1` → `prueba/`; el 20/12 quedó un pedido de prueba ahí).
+  - AGL los lee con el **conector MCP «Pedidos San Benito»**: el mismo PHP en
+    `/api/mcp/<llave>` (JSON-RPC, herramientas `ver_pedidos` y `cambiar_estado_pedido`; probado con
+    el cliente oficial de MCP). En el repositorio solo está la huella SHA-256 de la llave
+    (`funciones/mcp-huella.txt`); la llave está en la base de la página de claude.ai, documento
+    `pedidos/conector-web` (lo leen solo la dueña y los editores) y en `vista-previa/.llave-mcp`
+    (ignorado, se pierde con el contenedor). La página declara la capacidad
+    `mcp: {servers: [{server: "Pedidos San Benito", tools: [ver_pedidos, cambiar_estado_pedido]}]}`
+    además de artifact, assets, db (2 reglas) y user: **si se vuelve a publicar con `capabilities`,
+    incluirla**. Sin el conector, AGL → Pedidos muestra los pasos y el enlace para copiar
+    (`claude.ai/customize/connectors` → «Agregar conector personalizado»). Los pedidos de la web
+    llevan `origen: "web"` y la tarjeta dice «desde sanbenitomza.com». Para cambiar la llave:
+    generar otra, guardar su huella en `mcp-huella.txt`, actualizar `pedidos/conector-web` y que el
+    dueño cambie la dirección del conector.
+  - Google (20/12): `robots.txt` (cierra `/api/`) y `sitemap.xml`. Falta que el dueño registre el
+    sitio en Google Search Console; si manda el código de la etiqueta o el nombre del archivo
+    `googleXXXX.html`, va en `vista-previa/google-verificacion.txt` y el armado lo pone solo.
 - Sitio viejo: https://san-benito-web.netlify.app (Netlify sin crédito; quedó en una versión vieja).
 
 ## Cómo publicar (sin pisar lo que el dueño guardó desde AGL)

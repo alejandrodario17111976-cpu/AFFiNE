@@ -270,6 +270,8 @@ export interface Pedido {
   cotizacionUsd?: number;
   /** Si lo retira (y en qué sucursal) o se lo llevan. El total ya incluye el envío. */
   entrega?: Entrega;
+  /** "web": lo mandó un cliente desde sanbenitomza.com (se guardó en el hosting, api/pedidos.php). */
+  origen?: "web";
 }
 
 export interface ClienteRegistrado extends Cliente {

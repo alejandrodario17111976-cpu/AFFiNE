@@ -11,12 +11,25 @@ import { FUENTE_TICKET } from "@/lib/fuentes";
 import { PRESION } from "@/lib/movimiento";
 import { TirarParaActualizar } from "@/components/tienda/Gestos";
 
+/** Lo que falta para ver los pedidos de sanbenitomza.com; `copiar`: el enlace del conector (solo lo ve el dueño). */
+export interface AvisoWeb {
+  texto: string;
+  boton?: string;
+  copiar?: string;
+}
+
 export interface AccionesPedidos {
   verPedidos: (clave: string) => Promise<Pedido[] | null>;
   cambiarEstadoPedido: (clave: string, numero: string, estado: EstadoPedido) => Promise<Pedido | null>;
   verClientes: (clave: string) => Promise<ClienteRegistrado[] | null>;
   /** Guardar un pedido que llegó por otro lado (por ejemplo, un mensaje de WhatsApp). */
   cargarPedido?: (clave: string, pedido: Pedido) => Promise<Respuesta<Pedido>>;
+  /**
+   * Los pedidos de sanbenitomza.com (los lee el conector «Pedidos San Benito»): qué hace falta para
+   * verlos, o null si llegan bien. `reintentar` vuelve a probar el conector (por ejemplo, para permitirlo).
+   */
+  avisoWeb?: () => AvisoWeb | null;
+  reintentarWeb?: () => void;
 }
 
 const ETIQUETA: Record<EstadoPedido, string> = { pendiente: "Pendiente", listo: "Listo", entregado: "Entregado" };
@@ -100,6 +113,7 @@ function TarjetaPedido({
           <p className="font-titulo text-2xl leading-none font-semibold tabular-nums">N.º {p.numero}</p>
           <p className="mt-1 text-sm text-tinta-3">
             {new Date(p.creado).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })} · {haceCuanto(p.creado, ahora)}
+            {p.origen === "web" && " · desde sanbenitomza.com"}
           </p>
         </div>
         <span className={`rounded-full border px-3 py-1 text-xs font-medium ${COLOR[p.estado]}`}>{ETIQUETA[p.estado]}</span>
@@ -230,6 +244,67 @@ function TarjetaPedido({
   );
 }
 
+/**
+ * Los pasos para agregar el conector «Pedidos San Benito», con su enlace para copiar. El enlace lleva
+ * la llave que deja leer los pedidos de la web: está guardado en la base de la página y solo lo ve
+ * el dueño (nunca va en el código ni en el repositorio).
+ */
+function EnlaceConector({ enlace }: { enlace: string }) {
+  const [copiado, setCopiado] = useState<"no" | "si" | "error">("no");
+  const copiar = async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(enlace);
+      ok = true;
+    } catch {
+      // Copia de respaldo (dentro de claude.ai a veces no se puede usar el portapapeles)
+      const area = document.createElement("textarea");
+      area.value = enlace;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      ok = document.execCommand("copy");
+      area.remove();
+    }
+    setCopiado(ok ? "si" : "error");
+    window.setTimeout(() => setCopiado("no"), 2400);
+  };
+  return (
+    <div className="flex w-full flex-col gap-2 border-t border-oro/30 pt-3">
+      <ol className="list-decimal space-y-1 pl-5">
+        <li>Tocá «Copiar enlace».</li>
+        <li>
+          Abrí{" "}
+          <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-2">
+            claude.ai → Conectores
+          </a>{" "}
+          y elegí «Agregar conector personalizado».
+        </li>
+        <li>En nombre poné «Pedidos San Benito» y en la dirección pegá el enlace. Tocá «Agregar».</li>
+        <li>Volvé acá, tocá «Ya lo agregué» y después «Permitir».</li>
+      </ol>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          readOnly
+          value={enlace}
+          aria-label="Enlace del conector"
+          onFocus={(e) => e.currentTarget.select()}
+          className="h-10 min-w-0 flex-1 rounded-lg border border-tinta/15 bg-papel px-3 text-xs text-tinta"
+        />
+        <button
+          type="button"
+          onClick={copiar}
+          className="h-10 cursor-pointer rounded-lg border border-tinta/20 bg-papel px-4 font-medium text-tinta hover:bg-crema"
+        >
+          {copiado === "si" ? "Copiado" : copiado === "error" ? "Copialo a mano" : "Copiar enlace"}
+        </button>
+      </div>
+      <p className="text-xs text-tinta-3">Este enlace deja ver los pedidos con los datos de los clientes: no lo compartas.</p>
+    </div>
+  );
+}
+
 type Filtro = EstadoPedido | "todos";
 
 /** Registro de pedidos: llegan solos (se revisa cada 10 segundos) y suena una campanita con cada uno nuevo. */
@@ -246,6 +321,7 @@ export function PanelPedidos({
 }) {
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
   const [problema, setProblema] = useState("");
+  const [avisoWeb, setAvisoWeb] = useState<AvisoWeb | null>(null);
   const [cargando, setCargando] = useState(false);
   const [filtro, setFiltro] = useState<Filtro>("pendiente");
   const [ahora, setAhora] = useState(() => Date.now());
@@ -259,6 +335,7 @@ export function PanelPedidos({
     } catch (e) {
       setProblema(e instanceof Error ? e.message : "No se pudieron leer los pedidos.");
     }
+    setAvisoWeb(acciones.avisoWeb?.() ?? null);
     if (!lista) return;
     const previos = conocidos.current;
     const nuevos = previos ? lista.filter((p) => !previos.has(p.numero) && p.estado === "pendiente") : [];
@@ -333,6 +410,25 @@ export function PanelPedidos({
           ))}
         </div>
       </div>
+
+      {avisoWeb && (
+        <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-oro/40 bg-oro-claro/40 px-4 py-3 text-sm text-tinta-2" role="status">
+          <p className="max-w-[72ch] flex-1">{avisoWeb.texto}</p>
+          {avisoWeb.copiar && <EnlaceConector enlace={avisoWeb.copiar} />}
+          {avisoWeb.boton && acciones.reintentarWeb && (
+            <button
+              type="button"
+              onClick={() => {
+                acciones.reintentarWeb?.();
+                void cargar();
+              }}
+              className="h-10 cursor-pointer rounded-lg bg-lapis-hondo px-4 font-medium text-marfil hover:bg-lapis-medio"
+            >
+              {avisoWeb.boton}
+            </button>
+          )}
+        </div>
+      )}
 
       {cargando && acciones.cargarPedido && (
         <CargarDeWhatsApp

@@ -10,10 +10,10 @@ import { useMiCliente } from "@/lib/mis-datos";
 import { sonar } from "@/lib/sonidos";
 import type { EleccionEntrega, Entrega, MetodoPago, Negocio } from "@/lib/tipos";
 import { textoPedido, useCarrito } from "./carrito";
+import { numeroNuevo, registrarPedidoWeb } from "./pedido-web";
 
 export const CLAVE_PAGO = "san-benito-pago";
 export const CLAVE_ENTREGA = "san-benito-entrega";
-export const dos = (n: number) => String(n).padStart(2, "0");
 
 /** Cómo va a recibir el pedido, guardado en el teléfono como "retiro:Las Catitas" o "domicilio". */
 export function leerEntregaGuardada(sucursales: string[]): EleccionEntrega | undefined {
@@ -26,10 +26,6 @@ export function leerEntregaGuardada(sucursales: string[]): EleccionEntrega | und
     return undefined;
   }
 }
-
-/** El número del pedido que arma el ticket (año, mes, día, hora y minutos). */
-export const numeroDelMomento = (d: Date) =>
-  `${String(d.getFullYear()).slice(2)}${dos(d.getMonth() + 1)}${dos(d.getDate())}-${dos(d.getHours())}${dos(d.getMinutes())}`;
 
 /** Dónde retira (o el envío, si está prendido en AGL), como lo arma el ticket. */
 export function entregaDelTelefono(negocio: Negocio): Entrega | undefined {
@@ -75,10 +71,14 @@ export function usePedidoWhatsapp() {
       return { resultado: "ticket" };
     }
     const envio = entrega?.tipo === "domicilio" ? entrega.costo : 0;
-    const texto = textoPedido(lineas, total + envio, negocio, numeroDelMomento(new Date()), cliente, pagoDelTelefono(negocio), negocio.cotizacionUsd, entrega);
+    const numero = numeroNuevo();
+    const pago = pagoDelTelefono(negocio);
+    const texto = textoPedido(lineas, total + envio, negocio, numero, cliente, pago, negocio.cotizacionUsd, entrega);
     window.open(`https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
     sonar("pedido");
     const renglones = lineas.map((l) => ({ id: l.producto.id, cantidad: l.cantidad, ...(l.color ? { color: l.color } : {}) }));
+    // En sanbenitomza.com el pedido también queda guardado para AGL, con el mismo número del mensaje
+    registrarPedidoWeb({ numero, cliente, items: renglones, pago, entrega });
     vaciar(false);
     return { resultado: "enviado", renglones };
   };

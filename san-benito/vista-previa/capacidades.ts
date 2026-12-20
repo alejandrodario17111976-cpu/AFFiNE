@@ -20,7 +20,7 @@ export interface CapacidadAssets {
 
 type ClaudeDePagina = { use(nombre: string): Promise<unknown> };
 
-export async function usarCapacidad<T>(nombre: "artifact" | "assets" | "db" | "user"): Promise<T | null> {
+export async function usarCapacidad<T>(nombre: "artifact" | "assets" | "db" | "user" | "mcp"): Promise<T | null> {
   const claude = (window as unknown as { claude?: ClaudeDePagina }).claude;
   if (!claude || typeof claude.use !== "function") return null;
   try {

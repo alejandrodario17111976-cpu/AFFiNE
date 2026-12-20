@@ -59,6 +59,9 @@ await build({
     "process.env.NEXT_PUBLIC_BASE_NAVIDAD": '"navidad"',
     "process.env.CLAVE_AGL_HASH": JSON.stringify(huella),
     "process.env.ENLACE_AGL": JSON.stringify(process.env.ENLACE_AGL ?? ""),
+    // En la tienda pública (Hostinger) cada pedido que sale por WhatsApp también se guarda en
+    // api/pedidos.php, para que aparezca en AGL
+    "process.env.PEDIDOS_WEB": JSON.stringify(process.env.SITIO_PUBLICO_URL ? "1" : ""),
   },
   logLevel: "warning",
   tsconfig: join(raiz, "tsconfig.json"),
@@ -112,6 +115,52 @@ if (process.env.SITIO_PUBLICO_URL) {
     join(dist, "api/opiniones.php"),
     readFileSync(join(aca, "funciones/opiniones.php"), "utf8").replace("__LO_MEJOR__", listaPhp(LO_MEJOR)).replace("__A_MEJORAR__", listaPhp(A_MEJORAR)),
   );
+  // Pedidos (api/pedidos.php): guarda los que salen por WhatsApp y atiende el conector de AGL. Lleva
+  // adentro el catálogo con los mismos precios que la página (para calcular el total acá, nunca con
+  // lo que manda el navegador) y la huella de la llave del conector (la llave no está en el repositorio).
+  await build({
+    entryPoints: [join(raiz, "src/lib/validar.ts")],
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    outfile: join(dist, "validar.mjs"),
+    logLevel: "warning",
+    tsconfig: join(raiz, "tsconfig.json"),
+  });
+  const { normalizarTienda } = await import(pathToFileURL(join(dist, "validar.mjs")).href);
+  rmSync(join(dist, "validar.mjs"), { force: true });
+  const limpia = normalizarTienda(tienda);
+  const catalogo = {};
+  for (const p of limpia.productos) {
+    if (!p.disponible || !p.visible) continue;
+    catalogo[p.id] = {
+      nombre: p.nombre,
+      presentacion: p.presentacion ?? "",
+      precio: p.precio,
+      promos: (p.promos ?? []).map((x) => [x.cantidad, x.precio]),
+      colores: (p.colores ?? []).map((c) => c.nombre),
+    };
+  }
+  const negocio = limpia.negocio;
+  const datosPedidos = {
+    productos: catalogo,
+    negocio: {
+      sucursales: negocio.sucursales.filter((s) => s.nombre).map((s) => s.nombre),
+      pagos: negocio.pagos ?? [],
+      envioDomicilio: negocio.envioDomicilio === true,
+      costoEnvio: negocio.costoEnvio || 0,
+      cotizacionUsd: negocio.cotizacionUsd || 0,
+    },
+  };
+  const archivoHuellaMcp = join(aca, "funciones/mcp-huella.txt");
+  const huellaMcp = existsSync(archivoHuellaMcp) ? readFileSync(archivoHuellaMcp, "utf8").trim() : "";
+  if (!/^[0-9a-f]{64}$/.test(huellaMcp)) console.warn("Sin funciones/mcp-huella.txt: el conector de AGL queda apagado.");
+  writeFileSync(
+    join(dist, "api/pedidos.php"),
+    readFileSync(join(aca, "funciones/pedidos.php"), "utf8")
+      .replace("__HUELLA_MCP__", /^[0-9a-f]{64}$/.test(huellaMcp) ? huellaMcp : "")
+      .replace("__DATOS_TIENDA__", Buffer.from(JSON.stringify(datosPedidos)).toString("base64")),
+  );
   writeFileSync(
     join(dist, ".htaccess"),
     [
@@ -122,12 +171,37 @@ if (process.env.SITIO_PUBLICO_URL) {
       "RewriteEngine On",
       "# «Tu opinión»: guarda y resume las opiniones",
       "RewriteRule ^api/opiniones/?$ api/opiniones.php [L,QSA]",
+      "# Pedidos: los guarda la página; el conector de AGL los lee con su llave",
+      "RewriteRule ^api/pedidos/?$ api/pedidos.php [L]",
+      "RewriteRule ^api/mcp/([A-Za-z0-9_-]{32,100})/?$ api/pedidos.php?mcp=$1 [L]",
       "# La función de Netlify no corre acá: que no se pueda bajar",
       "RewriteRule ^netlify/ - [R=404,L]",
       "</IfModule>",
       "",
     ].join("\n"),
   );
+  // Para Google: qué puede recorrer y la lista de páginas
+  const base = process.env.SITIO_PUBLICO_URL.replace(/\/?$/, "/");
+  writeFileSync(join(dist, "robots.txt"), ["User-agent: *", "Allow: /", "Disallow: /api/", "", `Sitemap: ${base}sitemap.xml`, ""].join("\n"));
+  writeFileSync(
+    join(dist, "sitemap.xml"),
+    [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      `  <url><loc>${base}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+      "</urlset>",
+      "",
+    ].join("\n"),
+  );
+  // Archivo de verificación de Google Search Console (el que baja el dueño: googleXXXX.html)
+  const archivoGoogle = join(aca, "google-verificacion.txt");
+  const google = existsSync(archivoGoogle) ? readFileSync(archivoGoogle, "utf8").trim() : "";
+  if (/^google[0-9a-f]{8,32}\.html$/.test(google)) writeFileSync(join(dist, google), `google-site-verification: ${google}`);
+  // …o el código de la etiqueta <meta name="google-site-verification">
+  else if (/^[A-Za-z0-9_-]{20,80}$/.test(google)) {
+    const pagina = readFileSync(join(dist, "index.html"), "utf8");
+    writeFileSync(join(dist, "index.html"), pagina.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta name="google-site-verification" content="${google}">`));
+  }
   // Función de Netlify que guarda las opiniones y arma el resumen del gráfico (con todo adentro:
   // Netlify no tiene que instalar nada)
   await build({

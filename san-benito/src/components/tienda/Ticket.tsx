@@ -25,7 +25,8 @@ import PrecioAnimado from "./PrecioAnimado";
 import { IconoCerrar, IconoCopiar, IconoFlecha, IconoMas, IconoMenos, IconoMensaje } from "./Iconos";
 import { CURVA_ENTRADA, ESCALONADO, PRESION } from "@/lib/movimiento";
 import { AvisoDeshacer, LineaDeslizable } from "./Gestos";
-import { CLAVE_ENTREGA, CLAVE_PAGO, dos, leerEntregaGuardada, type Renglon } from "./pedido-whatsapp";
+import { CLAVE_ENTREGA, CLAVE_PAGO, leerEntregaGuardada, type Renglon } from "./pedido-whatsapp";
+import { numeroNuevo, registrarPedidoWeb } from "./pedido-web";
 
 /** Código de barras Code 128 con el número de pedido (se puede escanear). */
 function CodigoBarras({ valor }: { valor: string }) {
@@ -116,7 +117,9 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   const [enviado, setEnviado] = useState<Pedido | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
-  const [ahora] = useState(() => new Date());
+  const [ahora, setAhora] = useState(() => new Date());
+  // El número que va en el mensaje (con dos cifras al azar); uno nuevo después de cada pedido
+  const [numeroLocal, setNumeroLocal] = useState(() => numeroNuevo(ahora));
   // Cómo va a pagar (se recuerda en este teléfono para la próxima)
   const metodos = negocio.pagos ?? [];
   const [pago, setPago] = useState<MetodoPago | undefined>(() => {
@@ -164,7 +167,6 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   const salir = useTempoTransition(motionTransition.dismiss);
   const cambio = useTempoTransition(motionTransition.menu);
 
-  const numeroLocal = `${String(ahora.getFullYear()).slice(2)}${dos(ahora.getMonth() + 1)}${dos(ahora.getDate())}-${dos(ahora.getHours())}${dos(ahora.getMinutes())}`;
   const numero = enviado?.numero ?? numeroLocal;
   const fechaPedido = enviado ? new Date(enviado.creado) : ahora;
   const fecha = new Intl.DateTimeFormat(negocio.locale, { dateStyle: "short" }).format(fechaPedido);
@@ -289,6 +291,15 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   const terminarPorWhatsapp = () => {
     sonar("pedido");
     const renglones: Renglon[] = lineas.map((l) => ({ id: l.producto.id, cantidad: l.cantidad, ...(l.color ? { color: l.color } : {}) }));
+    // En sanbenitomza.com el pedido también queda guardado para AGL, con el mismo número del mensaje
+    if (!enviado && cliente && renglones.length) {
+      registrarPedidoWeb({ numero, cliente, items: renglones, pago, entrega: entregaElegida });
+      const nuevo = new Date();
+      window.setTimeout(() => {
+        setAhora(nuevo);
+        setNumeroLocal(numeroNuevo(nuevo));
+      }, 300);
+    }
     window.setTimeout(() => {
       if (renglones.length) {
         vaciar(false);

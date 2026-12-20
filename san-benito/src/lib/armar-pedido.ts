@@ -179,6 +179,7 @@ export function limpiarPedido(v: unknown): Pedido | null {
     ...(METODOS_PAGO.includes(p.pago as MetodoPago) ? { pago: p.pago as MetodoPago } : {}),
     ...(num(p.cotizacionUsd) > 0 ? { cotizacionUsd: num(p.cotizacionUsd) } : {}),
     ...(entrega ? { entrega } : {}),
+    ...(p.origen === "web" ? { origen: "web" as const } : {}),
   };
 }
 

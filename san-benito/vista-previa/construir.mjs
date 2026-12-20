@@ -193,14 +193,19 @@ if (process.env.SITIO_PUBLICO_URL) {
       "",
     ].join("\n"),
   );
-  // Archivo de verificación de Google Search Console (el que baja el dueño: googleXXXX.html)
+  // Verificación de Google Search Console: un código por renglón (cada cuenta de Google tiene el suyo
+  // y pueden convivir). Puede ser el archivo que baja el dueño (googleXXXX.html) o el código de la
+  // etiqueta <meta name="google-site-verification">.
   const archivoGoogle = join(aca, "google-verificacion.txt");
-  const google = existsSync(archivoGoogle) ? readFileSync(archivoGoogle, "utf8").trim() : "";
-  if (/^google[0-9a-f]{8,32}\.html$/.test(google)) writeFileSync(join(dist, google), `google-site-verification: ${google}`);
-  // …o el código de la etiqueta <meta name="google-site-verification">
-  else if (/^[A-Za-z0-9_-]{20,80}$/.test(google)) {
+  const codigosGoogle = existsSync(archivoGoogle) ? readFileSync(archivoGoogle, "utf8").split(/\s+/).filter(Boolean) : [];
+  const etiquetasGoogle = [];
+  for (const g of codigosGoogle) {
+    if (/^google[0-9a-f]{8,32}\.html$/.test(g)) writeFileSync(join(dist, g), `google-site-verification: ${g}`);
+    else if (/^[A-Za-z0-9_-]{20,80}$/.test(g)) etiquetasGoogle.push(`<meta name="google-site-verification" content="${g}">`);
+  }
+  if (etiquetasGoogle.length) {
     const pagina = readFileSync(join(dist, "index.html"), "utf8");
-    writeFileSync(join(dist, "index.html"), pagina.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta name="google-site-verification" content="${google}">`));
+    writeFileSync(join(dist, "index.html"), pagina.replace('<meta charset="utf-8">', ['<meta charset="utf-8">', ...etiquetasGoogle].join("\n")));
   }
   // Función de Netlify que guarda las opiniones y arma el resumen del gráfico (con todo adentro:
   // Netlify no tiene que instalar nada)

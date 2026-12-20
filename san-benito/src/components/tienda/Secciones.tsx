@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
-import { scale, spring, transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
+import { AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
+import { transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { NOMBRES_PAGO, type Afiche, type Tienda } from "@/lib/tipos";
 import { enlaceMapa, formatearPrecio, urlMedio } from "@/lib/formato";
 import Valoracion, { EnlaceOpinion, type EnvioValoracion } from "./Valoracion";
@@ -13,6 +13,7 @@ import { AdornoTitulo, useTemporada } from "./Temporada";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import { IconoCamara, IconoCampana, IconoCerrar, IconoCorreo, IconoMensaje, IconoPago, IconoRed, IconoReloj, IconoTelefono, IconoUbicacion } from "./Iconos";
 import { listaAvisos } from "./Avisos";
+import { PRESION, entradaConRebote } from "@/lib/movimiento";
 
 /** Las ofertas, en la vitrina grande (una a la vez, con las vecinas a los costados). */
 export function Ofertas({ tienda }: { tienda: Tienda }) {
@@ -23,17 +24,19 @@ export function Ofertas({ tienda }: { tienda: Tienda }) {
 function AficheAmpliado({ afiche, cerrar }: { afiche: Afiche; cerrar: () => void }) {
   useSinDesplazamiento();
   const reducir = useShouldReduceMotion();
-  const entrar = useTempoTransition(spring.dialog);
   const salir = useTempoTransition(motionTransition.dismiss);
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => e.key === "Escape" && cerrar();
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
   }, [cerrar]);
+  // Bajar para cerrar: la imagen sigue al dedo, el fondo se va apagando y pasados 120 px se cierra
+  const bajada = useMotionValue(0);
+  const fondo = useTransform(bajada, [-300, 0, 300], [0.25, 1, 0.25]);
   return (
     <motion.div
       data-lenis-prevent
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-lapis-noche/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, transition: motionTransition.overlay }}
       exit={{ opacity: 0, transition: salir }}
@@ -42,12 +45,21 @@ function AficheAmpliado({ afiche, cerrar }: { afiche: Afiche; cerrar: () => void
       aria-modal="true"
       aria-label={afiche.titulo || "Afiche"}
     >
+      <motion.div aria-hidden className="absolute inset-0 bg-lapis-noche/80 backdrop-blur-sm" style={{ opacity: fondo }} />
       <motion.img
         src={urlMedio("afiches", afiche.imagen)}
         alt={afiche.titulo}
-        className="max-h-[88svh] max-w-full rounded-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]"
-        initial={{ opacity: 0, scale: reducir ? 1 : scale.dialog }}
-        animate={{ opacity: 1, scale: 1, transition: entrar }}
+        className="relative max-h-[88svh] max-w-full touch-none rounded-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]"
+        drag={reducir ? false : "y"}
+        dragSnapToOrigin
+        dragElastic={0.9}
+        style={{ y: bajada }}
+        onClick={(e) => e.stopPropagation()}
+        onDragEnd={(_, info) => {
+          if (Math.abs(info.offset.y) > 120 || Math.abs(info.velocity.y) > 900) cerrar();
+        }}
+        draggable={false}
+        {...entradaConRebote(reducir)}
         exit={{ opacity: 0, scale: reducir ? 1 : 0.96, transition: salir }}
       />
       <button
@@ -65,7 +77,6 @@ function AficheAmpliado({ afiche, cerrar }: { afiche: Afiche; cerrar: () => void
 export function Afiches({ tienda }: { tienda: Tienda }) {
   const { textos, afiches } = tienda;
   const [abierto, setAbierto] = useState<Afiche | null>(null);
-  const presion = useTempoTransition(spring.press);
   if (afiches.length === 0) return null;
 
   return (
@@ -84,7 +95,8 @@ export function Afiches({ tienda }: { tienda: Tienda }) {
               <motion.button
                 type="button"
                 onClick={() => setAbierto(a)}
-                whileTap={{ scale: scale.choice, transition: presion }}
+                whileTap={PRESION}
+                data-presion
                 className="group block w-full cursor-zoom-in rounded-xl bg-[var(--oro-metal)] p-[3px] shadow-[0_20px_40px_-18px_rgba(0,0,0,0.7)]"
                 aria-label={`Ver afiche: ${a.titulo}`}
               >

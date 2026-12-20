@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { code128 } from "@/lib/code128";
 import {
-  scale,
-  spring,
+  
+  
   transition as motionTransition,
   useShouldReduceMotion,
   useTempoTransition,
@@ -23,6 +23,8 @@ import { FormularioCliente } from "./MisDatos";
 import { useTemporada } from "./Temporada";
 import PrecioAnimado from "./PrecioAnimado";
 import { IconoCerrar, IconoCopiar, IconoFlecha, IconoMas, IconoMenos, IconoMensaje } from "./Iconos";
+import { CURVA_ENTRADA, ESCALONADO, PRESION } from "@/lib/movimiento";
+import { AvisoDeshacer, LineaDeslizable } from "./Gestos";
 
 /** Código de barras Code 128 con el número de pedido (se puede escanear). */
 function CodigoBarras({ valor }: { valor: string }) {
@@ -115,7 +117,10 @@ function desdeCarrito(l: LineaTicket): LineaVista {
 
 function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   useSinDesplazamiento();
-  const { lineas, total, ahorro, unidades, cerrar, agregar, quitar, vaciar, precio, negocio, servicio } = useCarrito();
+  const { lineas, total, ahorro, unidades, cerrar, agregar, quitar, eliminar, sumar, vaciar, precio, negocio, servicio } = useCarrito();
+  // Lo último que se quitó deslizando, para poder deshacerlo
+  const [quitado, setQuitado] = useState<{ id: string; color?: string; cantidad: number; nombre: string } | null>(null);
+  const cerrarDeshacer = useCallback(() => setQuitado(null), []);
   const cliente = useMiCliente();
   const temporada = useTemporada();
   const ultimo = useUltimoPedido();
@@ -171,7 +176,6 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
   const reducir = useShouldReduceMotion();
   const entrar = useTempoTransition(motionTransition.sheet);
   const salir = useTempoTransition(motionTransition.dismiss);
-  const presion = useTempoTransition(spring.press);
   const cambio = useTempoTransition(motionTransition.menu);
 
   const numeroLocal = `${String(ahora.getFullYear()).slice(2)}${dos(ahora.getMonth() + 1)}${dos(ahora.getDate())}-${dos(ahora.getHours())}${dos(ahora.getMinutes())}`;
@@ -340,7 +344,8 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
               ref={botonCerrar}
               type="button"
               onClick={cerrar}
-              whileTap={{ scale: 0.92, transition: presion }}
+              whileTap={PRESION}
+              data-presion
               aria-label="Cerrar ticket"
               className="vb vb-noche flex size-9 cursor-pointer items-center justify-center rounded-lg text-lg text-marfil/70 transition-colors hover:bg-white/10 hover:text-marfil"
             >
@@ -445,8 +450,17 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                           initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
                           animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
                           exit={{ opacity: 0, transition: salir }}
-                          transition={{ delay: 0.55 + Math.min(i, 8) * 0.09, duration: 0.18, ease: "linear" }}
+                          transition={{ delay: 0.55 + Math.min(i, 8) * ESCALONADO, duration: 0.2, ease: CURVA_ENTRADA }}
                         >
+                          {/* Deslizar a la izquierda para quitar el renglón (con «Deshacer») */}
+                          <LineaDeslizable
+                            fondo={l.editable ? "#f7f5ef" : "transparent"}
+                            alQuitar={() => {
+                              if (!l.editable) return;
+                              eliminar(l.id, l.color);
+                              setQuitado({ id: l.id, color: l.color, cantidad: l.cantidad, nombre: l.nombre });
+                            }}
+                          >
                           <p className="text-[12px]">
                             {l.cantidad} x {precio(l.unitario)}
                           </p>
@@ -476,6 +490,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                               </span>
                             )}
                           </div>
+                          </LineaDeslizable>
                         </motion.li>
                       ))}
                     </AnimatePresence>
@@ -544,7 +559,8 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                 <motion.button
                   type="button"
                   onClick={copiar}
-                  whileTap={{ scale: scale.press, transition: presion }}
+                  whileTap={PRESION}
+                  data-presion
                   className={`vb vb-noche flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-marfil/20 text-sm font-medium hover:bg-white/5 ${enlaceWhatsapp ? "" : "col-span-2"}`}
                 >
                   <IconoCopiar />
@@ -559,7 +575,8 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                       if (faltaEntrega()) e.preventDefault();
                       else sonar("pedido");
                     }}
-                    whileTap={{ scale: scale.press, transition: presion }}
+                    whileTap={PRESION}
+                    data-presion
                     className="vb vb-noche flex h-12 items-center justify-center gap-2 rounded-xl border border-marfil/20 text-sm font-medium hover:bg-white/5"
                   >
                     <IconoMensaje /> WhatsApp
@@ -618,7 +635,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                         role="radio"
                         aria-checked={activo}
                         onClick={() => elegirEntrega(eleccion)}
-                        className={`vb vb-noche flex min-h-[68px] cursor-pointer flex-col items-start justify-center rounded-xl border px-4 py-2 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.98] ${
+                        className={`vb vb-noche flex min-h-[68px] cursor-pointer flex-col items-start justify-center rounded-xl border px-4 py-2 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.96] ${
                           activo ? "border-oro bg-oro text-tinta" : "border-marfil/25 text-marfil hover:bg-white/5"
                         }`}
                       >
@@ -634,7 +651,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                     role="radio"
                     aria-checked={entrega?.tipo === "domicilio"}
                     onClick={() => elegirEntrega({ tipo: "domicilio" })}
-                    className={`vb vb-noche col-span-full flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.98] ${
+                    className={`vb vb-noche col-span-full flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 text-left transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.96] ${
                       entrega?.tipo === "domicilio" ? "border-oro bg-oro text-tinta" : "border-marfil/25 text-marfil hover:bg-white/5"
                     }`}
                   >
@@ -675,7 +692,7 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                       role="radio"
                       aria-checked={pago === m}
                       onClick={() => elegirPago(m)}
-                      className={`vb vb-noche h-10 shrink-0 cursor-pointer snap-start rounded-full border px-4 text-[14px] whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${
+                      className={`vb vb-noche h-10 shrink-0 cursor-pointer snap-start rounded-full border px-4 text-[14px] whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.96] ${
                         pago === m ? "border-oro bg-oro font-medium text-tinta" : "border-marfil/20 text-marfil/85 hover:bg-white/5"
                       }`}
                     >
@@ -710,7 +727,8 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
               <motion.button
                 type="button"
                 onClick={() => setPaso("datos")}
-                whileTap={{ scale: scale.press, transition: presion }}
+                whileTap={PRESION}
+                data-presion
                 className="boton-oro flex h-12 cursor-pointer items-center justify-center rounded-xl font-medium text-tinta"
               >
                 Continuar con mis datos
@@ -721,7 +739,8 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                 type="button"
                 onClick={enviar}
                 disabled={enviando}
-                whileTap={{ scale: scale.press, transition: presion }}
+                whileTap={PRESION}
+                data-presion
                 className="boton-oro flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl font-medium text-tinta disabled:opacity-70"
               >
                 {enviando ? "Enviando…" : "Enviar pedido al negocio"}
@@ -732,7 +751,8 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                 <motion.button
                   type="button"
                   onClick={copiar}
-                  whileTap={{ scale: scale.press, transition: presion }}
+                  whileTap={PRESION}
+                  data-presion
                   className={`boton-oro flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-medium text-tinta ${enlaceWhatsapp ? "" : "col-span-2"}`}
                 >
                   <IconoCopiar />
@@ -747,7 +767,8 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
                       if (faltaEntrega()) e.preventDefault();
                       else sonar("pedido");
                     }}
-                    whileTap={{ scale: scale.press, transition: presion }}
+                    whileTap={PRESION}
+                    data-presion
                     className="vb vb-noche flex h-12 items-center justify-center gap-2 rounded-xl border border-marfil/20 text-sm font-medium hover:bg-white/5"
                   >
                     <IconoMensaje /> WhatsApp
@@ -758,18 +779,26 @@ function PanelTicket({ alSeguir }: { alSeguir: () => void }) {
           </motion.div>
         )}
       </motion.aside>
+      <AvisoDeshacer
+        texto={quitado ? `Quitaste ${quitado.nombre}` : null}
+        alCerrar={cerrarDeshacer}
+        alDeshacer={() => {
+          if (quitado) sumar(quitado.id, quitado.cantidad, quitado.color);
+          setQuitado(null);
+        }}
+      />
     </>
   );
 }
 
 /** Botón para volver a la tienda sin perder el ticket. */
 function BotonSeguir({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  const presion = useTempoTransition(spring.press);
   return (
     <motion.button
       type="button"
       onClick={onClick}
-      whileTap={{ scale: scale.press, transition: presion }}
+      whileTap={PRESION}
+      data-presion
       className="vb vb-noche flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-marfil/30 text-[15px] font-medium text-marfil transition-colors duration-150 hover:bg-white/10 active:bg-white/15"
     >
       <IconoFlecha className="rotate-180" />

@@ -17,7 +17,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { PerspectiveCamera, View } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { scale, spring, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
+import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 import type { Producto, Tienda } from "@/lib/tipos";
 import { descuento, urlMedio } from "@/lib/formato";
 import { useColorFoto } from "@/lib/color-foto";
@@ -33,6 +33,7 @@ import { EtiquetaPrecio } from "./TarjetaProducto";
 import { PromosGrandes } from "./VitrinaOfertas";
 import { IconoCerrar, IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
 import { ORDEN_ENVASE, productosDeVitrina } from "@/lib/vitrinas";
+import { PRESION } from "@/lib/movimiento";
 
 const CADA = 5200;
 const CURVA = [0.16, 1, 0.3, 1] as const;
@@ -313,7 +314,6 @@ function Destacada({ p, oscuro, color }: { p: Producto; oscuro: boolean; color: 
 function Comprar({ p }: { p: Producto }) {
   const { agregar, quitar, cantidadDe } = useCarrito();
   const { abrir } = useFicha();
-  const presion = useTempoTransition(spring.press);
   const cantidad = cantidadDe(p.id);
   return (
     <div className="flex flex-wrap items-center gap-4">
@@ -326,7 +326,8 @@ function Comprar({ p }: { p: Producto }) {
             lanzarVuelo(e.currentTarget.getBoundingClientRect(), urlMedio("imagenes", p.imagen));
             agregar(p.id);
           }}
-          whileTap={{ scale: scale.press, transition: presion }}
+          whileTap={PRESION}
+          data-presion
           className="boton-oro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] px-6 text-[16px] font-medium text-[#1f1b16]"
         >
           <IconoTicket className="text-lg" /> Agregar al ticket

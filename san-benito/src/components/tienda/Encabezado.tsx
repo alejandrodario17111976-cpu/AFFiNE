@@ -39,6 +39,7 @@ import Vidrio from "./Vidrio";
 import { BordeDibujo, TextoRueda } from "./Rueda";
 import MenuPasillos, { type PasilloMenu } from "./MenuPasillos";
 import { GuirnaldaEncabezado } from "./Temporada";
+import { PRESION } from "@/lib/movimiento";
 
 /** Sol y luna: el sol se esconde girando y la luna aparece (y al revés). */
 function IconoTema({ oscuro }: { oscuro: boolean }) {
@@ -117,7 +118,6 @@ export default function Encabezado({
   const sonido = useSonidoActivado();
   const reducir = useShouldReduceMotion();
   const enMenu = useTempoTransition(motionTransition.menu);
-  const presion = useTempoTransition(spring.press);
   const pop = useTempoTransition(spring.pop);
   const panel = useRef<HTMLDivElement>(null);
   const tema = useTema();
@@ -187,7 +187,8 @@ export default function Encabezado({
             data-destino-ticket
             initial={golpe > 0 && !reducir ? { scale: 1.12 } : false}
             animate={{ scale: 1, transition: pop }}
-            whileTap={{ scale: scale.press, transition: presion }}
+            whileTap={PRESION}
+            data-presion
             className="boton-oro flex h-10 cursor-pointer items-center gap-2 rounded-[10px] px-4 text-sm font-medium text-tinta"
             aria-label={`Abrir ticket, ${unidades} ${unidades === 1 ? "producto" : "productos"}`}
           >
@@ -216,7 +217,8 @@ export default function Encabezado({
           <motion.button
             type="button"
             onClick={alternarMenu}
-            whileTap={{ scale: scale.press, transition: presion }}
+            whileTap={PRESION}
+            data-presion
             aria-expanded={menu}
             aria-haspopup="menu"
             aria-label={menu ? "Cerrar menú" : "Abrir menú"}

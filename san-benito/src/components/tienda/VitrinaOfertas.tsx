@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { scale, spring, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
+import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 import type { Producto, Tienda } from "@/lib/tipos";
 import { descuento, urlMedio } from "@/lib/formato";
 import { productosDeVitrina } from "@/lib/vitrinas";
@@ -21,6 +21,7 @@ import { useFicha } from "./ficha";
 import { EtiquetaPrecio } from "./TarjetaProducto";
 import { AdornoTitulo } from "./Temporada";
 import { IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
+import { PRESION } from "@/lib/movimiento";
 
 const CURVA = [0.16, 1, 0.3, 1] as const;
 const CADA = 6500;
@@ -36,7 +37,6 @@ function Foto({ p, className = "" }: { p: Producto; className?: string }) {
 function Comprar({ p }: { p: Producto }) {
   const { agregar, quitar, cantidadDe } = useCarrito();
   const { abrir } = useFicha();
-  const presion = useTempoTransition(spring.press);
   const cantidad = cantidadDe(p.id);
   // Con colores para elegir, el color se elige en la ficha
   const conColores = (p.colores?.length ?? 0) > 0;
@@ -46,7 +46,8 @@ function Comprar({ p }: { p: Producto }) {
         <motion.button
           type="button"
           onClick={() => abrir(p.id)}
-          whileTap={{ scale: scale.press, transition: presion }}
+          whileTap={PRESION}
+          data-presion
           className="boton-oro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] px-6 text-[16px] font-medium text-tinta"
         >
           <IconoTicket className="text-lg" /> {cantidad > 0 ? `${cantidad} en el ticket · Elegir otro color` : "Elegir color"}
@@ -58,7 +59,8 @@ function Comprar({ p }: { p: Producto }) {
             lanzarVuelo(e.currentTarget.getBoundingClientRect(), urlMedio("imagenes", p.imagen));
             agregar(p.id);
           }}
-          whileTap={{ scale: scale.press, transition: presion }}
+          whileTap={PRESION}
+          data-presion
           className="boton-oro flex h-13 cursor-pointer items-center gap-2 rounded-[12px] px-6 text-[16px] font-medium text-tinta"
         >
           <IconoTicket className="text-lg" /> Agregar al ticket
@@ -281,7 +283,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(-1)}
                 aria-label={`Oferta anterior: ${antes.nombre}`}
-                className="absolute top-[34%] left-0 flex h-[26%] w-[24%] cursor-pointer items-center justify-center opacity-70 blur-[1.5px] transition-[opacity,filter,transform] duration-200 hover:opacity-100 hover:blur-none active:scale-95"
+                className="absolute top-[34%] left-0 flex h-[26%] w-[24%] cursor-pointer items-center justify-center opacity-70 blur-[1.5px] transition-[opacity,filter,transform] duration-200 hover:opacity-100 hover:blur-none active:scale-[0.96]"
               >
                 <Foto p={antes} className="h-full w-full drop-shadow-[0_10px_14px_rgba(0,0,0,0.25)]" />
               </button>
@@ -291,7 +293,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(1)}
                 aria-label={`Oferta siguiente: ${despues.nombre}`}
-                className="absolute top-[34%] right-0 flex h-[26%] w-[24%] cursor-pointer items-center justify-center opacity-70 blur-[1.5px] transition-[opacity,filter,transform] duration-200 hover:opacity-100 hover:blur-none active:scale-95"
+                className="absolute top-[34%] right-0 flex h-[26%] w-[24%] cursor-pointer items-center justify-center opacity-70 blur-[1.5px] transition-[opacity,filter,transform] duration-200 hover:opacity-100 hover:blur-none active:scale-[0.96]"
               >
                 <Foto p={despues} className="h-full w-full drop-shadow-[0_10px_14px_rgba(0,0,0,0.25)]" />
               </button>
@@ -336,7 +338,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(-1)}
                 aria-label="Oferta anterior"
-                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-95"
+                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-[0.96]"
               >
                 <IconoFlecha className="rotate-180" />
               </button>
@@ -354,7 +356,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                     }}
                     aria-label={`Ver ${p.nombre}`}
                     aria-current={k === idx}
-                    className={`vb vb-claro flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border p-1 transition-[background-color,border-color,transform] duration-200 active:scale-95 ${
+                    className={`vb vb-claro flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border p-1 transition-[background-color,border-color,transform] duration-200 active:scale-[0.96] ${
                       k === idx ? "border-tinta/60 bg-papel/90" : "border-transparent bg-papel/40 hover:bg-papel/70"
                     }`}
                   >
@@ -367,7 +369,7 @@ export default function VitrinaOfertas({ tienda }: { tienda: Tienda }) {
                 type="button"
                 onClick={() => tocar(1)}
                 aria-label="Oferta siguiente"
-                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-95"
+                className="vb flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-tinta text-xl text-marfil shadow-[0_12px_24px_-12px_rgba(0,0,0,0.6)] transition-transform duration-150 hover:scale-105 active:scale-[0.96]"
               >
                 <IconoFlecha />
               </button>

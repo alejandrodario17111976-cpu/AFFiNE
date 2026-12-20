@@ -58,6 +58,27 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
 - Fotos de productos: no tocarlas ni regenerarlas (pedido del dueño, 13/12).
 
 ## Hecho hasta ahora (lo más reciente)
+- **Ronda del 20/12** (artifact v92 y siguientes, sanbenitomza.com):
+  - Listas del 20/12: 24 precios y 42 productos nuevos (28 con foto; scripts en el scratchpad
+    `catalogo8/`). «Tomate» del cartel = Tomate perita ($850, el dueño lo dejó sin stock en AGL);
+    «Cebolla» → «Cebolla chica» $450 y «Cebolla de primera» → «Cebolla grande» $750 (a confirmar);
+    Ananá $2.500 «de $2.500 a $3.500 según tamaño». **Chocolate $6.600 y Bon o Bon $8.990 quedaron
+    ocultos** hasta saber la presentación. Las cervezas nuevas llevan «Beber con moderación…».
+  - Envío a domicilio: `negocio.envioDomicilio` (interruptor en AGL → Datos del negocio, apagado).
+  - Refrescos: el arco sigue al dedo con la física de los helados (`moverMotor` en VitrinaBebidas).
+    Helados: − y + del balde de adelante; el giro espera 3,5 s después de agregar.
+  - Vista previa al compartir: `lib/compartir.mjs` (título < 60, descripción < 150; editables en
+    AGL → Textos), `vista-previa/miniatura.jpg` 1200×630 con `?v=<huella>`; también en `404.html`.
+  - Navidad (`components/tienda/Navidad.tsx`): nieve detrás del texto de la portada, cuenta
+    regresiva con números que se dan vuelta, **calendario de Adviento** (`textos.adviento`, 24
+    puertas editables en AGL; vacías muestran ofertas reales, nunca códigos inventados) con caja
+    de regalo que se abre con el scroll, papelitos rojos y dorados al agregar.
+  - 5 principios de animación en `lib/movimiento.ts` (curva 0.22,1,0.36,1; 60 ms entre tarjetas;
+    0,96 al apretar en 80 ms — `PRESION` + regla CSS `@keyframes presion`; seguimiento de 8 px;
+    rebote a 1,04 con resorte 300/20).
+  - Gestos del celular (`components/tienda/Gestos.tsx`): ficha como hoja que se arrastra (mitad,
+    entera, cerrar), deslizar para quitar renglones del ticket con «Deshacer», tirar para actualizar
+    en Pedidos de AGL, afiche que se cierra bajándolo y botón flotante con 3 accesos.
 - Vitrina 3D de bebidas (curva que se desliza + detalle del color de la bebida) y vitrina de
   ofertas; en AGL, pestañas «Vitrina de ofertas» y «Vitrina de bebidas» para ordenar, sacar,
   agregar y editar (campo `vitrinas` de cada producto; lógica en `lib/vitrinas.ts`).
@@ -132,6 +153,9 @@ al diseño anterior (código de `20791f4`). No volver a aplicar esos cambios sin
 reglas quedaron en la skill web-completa como guía, pero este diseño se respeta como está.
 
 ## Pendiente o a confirmar
+- Presentación de «Chocolate $6.600» y «Bon o Bon $8.990» (cargados ocultos), y si las cebollas
+  están bien asignadas. Sin foto todavía: esencia de pan dulce 120 cc, crocante Caviwax, fruta
+  escurrida Dolce, almidón Jumala y Simiente, queso Tybo Orcovi, sardo Punta del Agua, grasa bovina.
 - El video de presentación todavía dice «san-benito-web.netlify.app» (escenas finales y narración):
   ofrecer cambiarlo a sanbenitomza.com.
 - Avisarle al dueño, cerca de noviembre de 2027, que se renueva el hosting y el dominio.

@@ -2,13 +2,14 @@
 
 import { startTransition, useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 import { motion } from "motion/react";
-import { scale, spring, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { dniConPuntos, whatsappDe } from "@/lib/clientes";
 import { enDolares, formatearPrecio } from "@/lib/formato";
 import { sonar } from "@/lib/sonidos";
 import { NOMBRES_PAGO, type Cliente, type ClienteRegistrado, type EstadoPedido, type Negocio, type Pedido, type Producto } from "@/lib/tipos";
 import { armarPedido, fechaCorta, horaCorta, leerPedidoDeTexto, pagoDelPedido, type PedidoLeido, type Respuesta } from "@/lib/armar-pedido";
 import { FUENTE_TICKET } from "@/lib/fuentes";
+import { PRESION } from "@/lib/movimiento";
+import { TirarParaActualizar } from "@/components/tienda/Gestos";
 
 export interface AccionesPedidos {
   verPedidos: (clave: string) => Promise<Pedido[] | null>;
@@ -90,7 +91,6 @@ function TarjetaPedido({
   ahora: number;
   alCambiar: (numero: string, estado: EstadoPedido) => void;
 }) {
-  const presion = useTempoTransition(spring.press);
   const precio = (v: number) => formatearPrecio(v, negocio);
   const p = pedido;
   return (
@@ -189,7 +189,8 @@ function TarjetaPedido({
             sonar("listo");
             alCambiar(p.numero, "listo");
           }}
-          whileTap={{ scale: scale.press, transition: presion }}
+          whileTap={PRESION}
+          data-presion
           className="boton-oro flex h-12 items-center justify-center rounded-[10px] text-base font-semibold text-tinta"
         >
           ¡Pedido Listo!
@@ -208,7 +209,8 @@ function TarjetaPedido({
           <motion.button
             type="button"
             onClick={() => alCambiar(p.numero, "entregado")}
-            whileTap={{ scale: scale.press, transition: presion }}
+            whileTap={PRESION}
+            data-presion
             className="h-11 cursor-pointer rounded-[10px] bg-lapis-hondo text-sm font-medium text-marfil hover:bg-lapis-medio"
           >
             Entregado
@@ -301,10 +303,11 @@ export function PanelPedidos({
 
   return (
     <section>
+      <TirarParaActualizar alActualizar={cargar}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="font-titulo text-3xl tracking-[-0.02em] md:text-4xl">Pedidos</h2>
-          <p className="mt-1 text-sm text-tinta-3">Se actualiza solo cada 10 segundos</p>
+          <p className="mt-1 text-sm text-tinta-3">Se actualiza solo cada 10 segundos (en el celu, tirá hacia abajo para actualizar ya)</p>
           {acciones.cargarPedido && !cargando && (
             <button
               type="button"
@@ -383,6 +386,7 @@ export function PanelPedidos({
           ))}
         </ul>
       )}
+      </TirarParaActualizar>
     </section>
   );
 }

@@ -184,7 +184,7 @@ function Chips({
               type="button"
               aria-pressed={si}
               onClick={() => cambiar(si ? elegidas.filter((x) => x !== o) : [...elegidas, o])}
-              className={`flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-[15px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${si ? t.chipSi : t.chip}`}
+              className={`flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-[15px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.96] ${si ? t.chipSi : t.chip}`}
             >
               {si && (
                 <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0">
@@ -470,7 +470,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
                         role="radio"
                         aria-checked={sucursal === s}
                         onClick={() => setSucursal(sucursal === s ? "" : s)}
-                        className={`h-11 cursor-pointer rounded-full border px-6 text-[15px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.97] ${
+                        className={`h-11 cursor-pointer rounded-full border px-6 text-[15px] transition-[background-color,border-color,color,transform] duration-150 ease-sb active:scale-[0.96] ${
                           sucursal === s ? t.chipSi : t.chip
                         }`}
                       >
@@ -529,7 +529,7 @@ export default function Valoracion({ negocio, envio, tono }: { negocio: Negocio;
                 <button
                   type="submit"
                   disabled={estado === "enviando"}
-                  className={`flex h-14 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-[17px] font-medium transition-[background-color,transform] duration-150 ease-sb active:scale-[0.98] disabled:cursor-default disabled:opacity-70 sm:self-start ${t.boton}`}
+                  className={`flex h-14 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-[17px] font-medium transition-[background-color,transform] duration-150 ease-sb active:scale-[0.96] disabled:cursor-default disabled:opacity-70 sm:self-start ${t.boton}`}
                 >
                   {estado === "enviando" ? "Enviando…" : envio === "whatsapp" ? "Enviar mi opinión por WhatsApp" : "Enviar mi opinión"}
                 </button>

@@ -8,6 +8,7 @@ import { sonar } from "@/lib/sonidos";
 import { useCarrito } from "./carrito";
 import { lanzarConfeti } from "./Efectos";
 import { IconoCerrar } from "./Iconos";
+import { REBOTE } from "@/lib/movimiento";
 
 /**
  * Aviso flotante con el estado del último pedido del cliente. Pregunta al negocio cada 20 segundos;
@@ -59,7 +60,14 @@ export default function EstadoMiPedido() {
             listo ? "border-oro/60 bg-lapis-hondo/95 text-white" : "border-white/15 bg-lapis-noche/90 text-white"
           }`}
           initial={{ opacity: 0, scale: reducir ? 1 : scale.toast, filter: reducir ? "none" : blur.surface, transform: reducir ? "none" : "translateY(24px)" }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transform: "translateY(0px)", transition: entrar }}
+          animate={{
+            opacity: 1,
+            scale: 1,
+            filter: "blur(0px)",
+            transform: "translateY(0px)",
+            // El aviso crece hasta ~1,04 y se asienta con el resorte del rebote
+            transition: { ...entrar, scale: reducir ? { duration: 0 } : { ...REBOTE, velocity: 2 } },
+          }}
           exit={{ opacity: 0, transform: reducir ? "none" : "translateY(24px)", transition: salir }}
         >
           <motion.span

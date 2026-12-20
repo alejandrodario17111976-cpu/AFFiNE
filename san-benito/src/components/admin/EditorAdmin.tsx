@@ -2208,7 +2208,7 @@ export default function EditorAdmin({
                         setApariencia((a) => ({ ...a, estilo: id }));
                         marcar();
                       }}
-                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition-[background-color,border-color] duration-150 active:scale-[0.99] ${
+                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition-[background-color,border-color] duration-150 active:scale-[0.96] ${
                         elegido ? "border-lapis-hondo bg-lapis-hondo/5" : "border-tinta/15 bg-papel hover:border-tinta/30"
                       }`}
                     >
@@ -2429,7 +2429,7 @@ export default function EditorAdmin({
                           }));
                           marcar();
                         }}
-                        className={`flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm transition-[background-color,border-color,color] duration-150 active:scale-[0.97] ${
+                        className={`flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm transition-[background-color,border-color,color] duration-150 active:scale-[0.96] ${
                           activo ? "border-lapis-hondo bg-lapis-hondo text-marfil" : "border-tinta/15 bg-papel text-tinta-2 hover:border-tinta/30"
                         }`}
                       >

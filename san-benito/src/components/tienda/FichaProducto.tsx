@@ -7,9 +7,9 @@
  * la foto va sobre el color de su propio paquete, como en la vitrina de ofertas.
  */
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { scale, spring, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { animate, AnimatePresence, motion, useDragControls, useMotionValue, type PanInfo } from "motion/react";
+import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 import type { Producto, Tienda as DatosTienda } from "@/lib/tipos";
 import { NOMBRES_PAGO } from "@/lib/tipos";
 import { descuento, estaEnOferta, urlMedio } from "@/lib/formato";
@@ -23,6 +23,7 @@ import FotoConCarga from "./FotoConCarga";
 import { palabraDe } from "./VitrinaOfertas";
 import { useColorFoto } from "@/lib/color-foto";
 import { IconoCerrar, IconoCheck, IconoMas, IconoMenos, IconoPago, IconoReloj, IconoTicket, IconoUbicacion } from "./Iconos";
+import { CURVA_ENTRADA, PRESION } from "@/lib/movimiento";
 
 const CURVA = [0.16, 1, 0.3, 1] as const;
 
@@ -103,7 +104,6 @@ function Comprar({
 }) {
   const { sumar, cantidadDe } = useCarrito();
   const conColores = (producto.colores?.length ?? 0) > 0;
-  const presion = useTempoTransition(spring.press);
   const [cantidad, setCantidad] = useState(1);
   const [sumado, setSumado] = useState(false);
   const enTicket = cantidadDe(producto.id);
@@ -144,7 +144,8 @@ function Comprar({
         <motion.button
           type="button"
           onClick={sumarAlTicket}
-          whileTap={{ scale: scale.press, transition: presion }}
+          whileTap={PRESION}
+          data-presion
           className="boton-oro flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 font-medium text-tinta"
         >
           <IconoTicket className="shrink-0 text-lg" />
@@ -164,6 +165,19 @@ function Comprar({
         </button>
       </div>
     </div>
+  );
+}
+
+/** true en celulares (la ficha es una hoja que sube desde abajo y se arrastra). */
+function useCelu() {
+  return useSyncExternalStore(
+    (avisar) => {
+      const mq = window.matchMedia("(max-width: 767px)");
+      mq.addEventListener("change", avisar);
+      return () => mq.removeEventListener("change", avisar);
+    },
+    () => window.matchMedia("(max-width: 767px)").matches,
+    () => false,
   );
 }
 
@@ -211,7 +225,24 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
     carrito.abrir();
   };
 
-  const entrada = reducir ? { opacity: 0 } : { opacity: 0, transform: "translateY(32px)" };
+  // En el celu la ficha es una hoja: se arrastra de la manija (o de la barra de arriba), queda a la
+  // mitad o entera, y bajándola se cierra
+  const celu = useCelu();
+  const hoja = useRef<HTMLDivElement>(null);
+  const y = useMotionValue(0);
+  const controles = useDragControls();
+  const resorte = reducir ? { duration: 0 } : { type: "spring" as const, stiffness: 300, damping: 30 };
+  const alSoltarHoja = (_: PointerEvent, info: PanInfo) => {
+    const alto = hoja.current?.offsetHeight ?? window.innerHeight;
+    const destino = y.get() + info.velocity.y * 0.2;
+    if (destino > alto * 0.72) cerrar();
+    else void animate(y, destino > alto * 0.22 ? Math.round(alto * 0.45) : 0, resorte);
+  };
+  const agarrar = (e: React.PointerEvent) => {
+    if (celu) controles.start(e);
+  };
+
+  const entrada = reducir ? { opacity: 0 } : { opacity: 0, y: 32 };
 
   return (
     <>
@@ -226,13 +257,26 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
         role="dialog"
         aria-modal="true"
         aria-labelledby="ficha-nombre"
+        ref={hoja}
         className="fixed inset-x-0 bottom-0 z-[55] flex h-[calc(100dvh-max(16px,env(safe-area-inset-top,0px)))] flex-col overflow-hidden rounded-t-2xl bg-papel text-tinta shadow-flotante md:inset-0 md:m-auto md:h-[min(820px,calc(100dvh-64px))] md:w-[min(1120px,calc(100vw-64px))] md:rounded-2xl"
+        style={{ y }}
+        drag={celu ? "y" : false}
+        dragListener={false}
+        dragControls={controles}
+        dragConstraints={{ top: 0, bottom: 2000 }}
+        dragElastic={{ top: 0.04, bottom: 0 }}
+        dragMomentum={false}
+        onDragEnd={alSoltarHoja}
         initial={entrada}
-        animate={{ opacity: 1, transform: "translateY(0px)", transition: { duration: reducir ? 0.2 : 0.45, ease: CURVA } }}
-        exit={{ ...entrada, transition: { duration: 0.2 } }}
+        animate={{ opacity: 1, y: 0, transition: { duration: reducir ? 0.2 : 0.45, ease: CURVA } }}
+        exit={celu && !reducir ? { y: typeof window === "undefined" ? 800 : window.innerHeight, transition: { duration: 0.24, ease: CURVA } } : { ...entrada, transition: { duration: 0.2 } }}
       >
-        {/* Barra de arriba: de qué pasillo es y el botón para cerrar */}
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-tinta/10 py-2 pr-2 pl-6 md:pl-8">
+        {/* Manija para arrastrar la hoja (celu) */}
+        <div onPointerDown={agarrar} className="flex shrink-0 touch-none justify-center pt-2 pb-1 md:hidden" aria-hidden>
+          <span className="h-1 w-10 rounded-full bg-tinta/25" />
+        </div>
+        {/* Barra de arriba: de qué pasillo es y el botón para cerrar (en el celu también arrastra la hoja) */}
+        <div onPointerDown={agarrar} className="flex shrink-0 touch-none items-center justify-between gap-4 border-b border-tinta/10 py-2 pr-2 pl-6 md:touch-auto md:pl-8">
           <p className="min-w-0 truncate text-sm text-tinta-3">
             {textos.productosTitulo}
             {pasillo && <span> / {pasillo.nombre}</span>}
@@ -252,8 +296,12 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={producto.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.2 } }}
+              initial={{ opacity: 0, y: 0 }}
+              animate={{
+                opacity: 1,
+                ...(reducir ? {} : { y: [0, -8, 0] }),
+                transition: { opacity: { duration: 0.2 }, y: { delay: 0.41, duration: 0.2, times: [0, 0.4, 1], ease: CURVA_ENTRADA } },
+              }}
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
             >
               <div className="grid gap-6 px-6 pt-6 pb-8 md:grid-cols-2 md:gap-10 md:px-8 md:pt-8">
@@ -365,7 +413,7 @@ function Panel({ producto, tienda }: { producto: Producto; tienda: DatosTienda }
                         <button
                           type="button"
                           onClick={() => abrir(p.id)}
-                          className="group flex w-full cursor-pointer flex-col rounded-xl text-left transition-transform duration-150 active:scale-[0.98]"
+                          className="group flex w-full cursor-pointer flex-col rounded-xl text-left transition-transform duration-150 active:scale-[0.96]"
                         >
                           <Miniatura producto={p} />
                           <span className="mt-2 line-clamp-2 text-sm leading-snug">{p.nombre}</span>

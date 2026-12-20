@@ -42,6 +42,8 @@ interface ValorCarrito {
   /** Suma varias unidades de una vez (la ficha del producto). */
   sumar: (id: string, cantidad: number, color?: string) => void;
   quitar: (id: string, color?: string) => void;
+  /** Saca el renglón entero (deslizar para quitar en el ticket). */
+  eliminar: (id: string, color?: string) => void;
   vaciar: (conSonido?: boolean) => void;
   abierto: boolean;
   abrir: () => void;
@@ -182,6 +184,10 @@ export function CarritoProvider({
     quitar: (id, color) => {
       sonar("quitar");
       cambiar(claveLinea(id, color), -1);
+    },
+    eliminar: (id, color) => {
+      sonar("quitar");
+      cambiar(claveLinea(id, color), -999);
     },
     vaciar: (conSonido = true) => {
       if (conSonido) sonar("quitar");

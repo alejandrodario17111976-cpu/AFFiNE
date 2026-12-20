@@ -14,6 +14,7 @@ import { BordeDibujo, TextoRueda } from "./Rueda";
 import TiraConFlechas from "./TiraConFlechas";
 import { irA } from "@/lib/desplazamiento";
 import { AdornoTitulo } from "./Temporada";
+import { CURVA_ENTRADA, ESCALONADO, PRESION } from "@/lib/movimiento";
 
 const sinAcentos = (s: string) =>
   s
@@ -209,7 +210,7 @@ export default function Gondola({
                   whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
                   viewport={{ once: true, margin: "0px 0px -6% 0px" }}
                   exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
-                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: (i % 4) * 0.06 }}
+                  transition={{ duration: 0.5, ease: CURVA_ENTRADA, delay: (i % 4) * ESCALONADO }}
                 >
                   <TarjetaProducto producto={p} categoria={porCategoria.get(p.categoria)} />
                 </motion.li>
@@ -224,7 +225,7 @@ export default function Gondola({
                 initial={reducir ? false : { opacity: 0, x: -10 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay: (i % 8) * 0.025 }}
+                transition={{ duration: 0.4, ease: CURVA_ENTRADA, delay: (i % 8) * ESCALONADO }}
               >
                 <FilaProducto producto={p} />
               </motion.li>
@@ -240,7 +241,8 @@ export default function Gondola({
                 sonar("mas");
                 setTanda({ clave, tope: tope + POR_TANDA });
               }}
-              whileTap={{ scale: 0.97 }}
+              whileTap={PRESION}
+              data-presion
               className="boton-oro h-12 cursor-pointer rounded-[10px] px-6 font-medium text-tinta"
             >
               Ver más productos

@@ -33,7 +33,7 @@ const GRILLA = "grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-6";
 /* ---------- Botones (todos con estado al pasar el mouse y al apretar) ---------- */
 
 const BOTON_BASE =
-  "inline-flex cursor-pointer items-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color,transform] duration-150 ease-sb select-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sz-acento disabled:cursor-default disabled:opacity-40";
+  "inline-flex cursor-pointer items-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color,transform] duration-150 ease-sb select-none active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sz-acento disabled:cursor-default disabled:opacity-40";
 const BOTON_PRINCIPAL = `${BOTON_BASE} justify-center h-14 px-8 text-[17px] bg-sz-acento text-white hover:bg-sz-acento-hondo active:bg-sz-acento-hondo`;
 const BOTON_NEGRO = `${BOTON_BASE} justify-center h-10 px-4 text-sm bg-sz-tinta text-white hover:bg-[#2b2b2b] active:bg-black`;
 const BOTON_LINEA = `${BOTON_BASE} justify-center h-12 px-6 text-[15px] border border-sz-tinta/20 bg-white text-sz-tinta hover:border-sz-tinta hover:bg-sz-superficie active:bg-sz-linea`;
@@ -316,7 +316,7 @@ function Bento({
                         type="button"
                         onClick={() => abrir(p.id)}
                         aria-label={`Ver ${p.nombre}`}
-                        className="flex aspect-square cursor-pointer items-center justify-center rounded-lg bg-white p-4 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+                        className="flex aspect-square cursor-pointer items-center justify-center rounded-lg bg-white p-4 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.96]"
                       >
                         <Foto producto={p} className="h-full w-full" />
                       </button>

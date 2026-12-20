@@ -10,7 +10,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { scale, spring, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
+import { useShouldReduceMotion } from "@animate-ui/react/utils/motion";
 import type { Categoria, Producto, Tienda } from "@/lib/tipos";
 import { urlMedio } from "@/lib/formato";
 import { llegaHoy, textoDias, textoProxima, useDiaHoy } from "@/lib/dias";
@@ -20,6 +20,7 @@ import { useCarrito } from "./carrito";
 import { lanzarVuelo } from "./Efectos";
 import { useFicha } from "./ficha";
 import { IconoFlecha, IconoMas, IconoMenos, IconoTicket } from "./Iconos";
+import { PRESION } from "@/lib/movimiento";
 
 const CADA = 5200;
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -33,7 +34,6 @@ function Foto({ p, className = "" }: { p: Producto; className?: string }) {
 function Comprar({ p }: { p: Producto }) {
   const { agregar, quitar, cantidadDe } = useCarrito();
   const { abrir } = useFicha();
-  const presion = useTempoTransition(spring.press);
   const cantidad = cantidadDe(p.id);
   const paso = "flex w-12 cursor-pointer items-center justify-center text-tinta hover:bg-black/5 active:bg-black/10";
   return (
@@ -45,7 +45,8 @@ function Comprar({ p }: { p: Producto }) {
             lanzarVuelo(e.currentTarget.getBoundingClientRect(), urlMedio("imagenes", p.imagen));
             agregar(p.id);
           }}
-          whileTap={{ scale: scale.press, transition: presion }}
+          whileTap={PRESION}
+          data-presion
           className="boton-oro flex h-13 cursor-pointer items-center gap-2 rounded-full px-8 text-[16px] font-semibold text-tinta shadow-[0_14px_28px_-14px_rgba(0,0,0,0.55)]"
         >
           <IconoTicket className="text-lg" /> Agregar al ticket
@@ -128,7 +129,7 @@ export default function EspecialDelDia({ tienda, categorias }: { tienda: Tienda;
   const salir = { opacity: 0, x: reducir ? 0 : `${-dir * 30}%`, scale: reducir ? 1 : 0.8, rotate: reducir ? 0 : -dir * 6 };
   const entrar = { opacity: 0, x: reducir ? 0 : `${dir * 30}%`, scale: reducir ? 1 : 0.8, rotate: reducir ? 0 : dir * 6 };
   const flecha =
-    "vb flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#1F1B16] text-white shadow-[0_14px_28px_-12px_rgba(0,0,0,0.6)] transition-[transform,background-color] duration-150 ease-sb hover:bg-black active:scale-95 md:size-16";
+    "vb flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#1F1B16] text-white shadow-[0_14px_28px_-12px_rgba(0,0,0,0.6)] transition-[transform,background-color] duration-150 ease-sb hover:bg-black active:scale-[0.96] md:size-16";
   // Como la vitrina de ofertas: todo el fondo toma el color del producto que se ve, más claro, y la V
   // ese mismo color más intenso
   const fondo = `color-mix(in oklab, ${color} 34%, #FBF7EE)`;

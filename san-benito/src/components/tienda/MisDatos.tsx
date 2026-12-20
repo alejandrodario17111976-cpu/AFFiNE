@@ -2,13 +2,14 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { scale, spring, transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
+import { transition as motionTransition, useShouldReduceMotion, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { CAMPOS_CLIENTE, errorDeCampo, validarCliente } from "@/lib/clientes";
 import { guardarMiCliente, useMiClienteGuardado } from "@/lib/mis-datos";
 import { sonar } from "@/lib/sonidos";
 import { useSinDesplazamiento } from "@/lib/desplazamiento";
 import type { Cliente } from "@/lib/tipos";
 import { IconoCerrar } from "./Iconos";
+import { PRESION, entradaConRebote } from "@/lib/movimiento";
 
 const claseCampo =
   "h-11 w-full rounded-[10px] border border-marfil/20 bg-white/5 px-4 text-base text-marfil outline-none transition-colors placeholder:text-marfil/35 focus:border-oro";
@@ -31,7 +32,6 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
   const [tocados, setTocados] = useState<Partial<Record<keyof Cliente, boolean>>>({});
   const id = useId();
   const refs = useRef<Partial<Record<keyof Cliente, HTMLInputElement | null>>>({});
-  const presion = useTempoTransition(spring.press);
 
   const campo = (clave: keyof Cliente, etiqueta: string, extra: React.InputHTMLAttributes<HTMLInputElement>) => {
     const problema = tocados[clave] ? errorDeCampo(clave, datos) : "";
@@ -117,7 +117,8 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
       </p>
       <motion.button
         type="submit"
-        whileTap={{ scale: scale.press, transition: presion }}
+        whileTap={PRESION}
+        data-presion
         className="boton-oro h-12 cursor-pointer rounded-[10px] font-medium text-tinta"
       >
         {textoBoton}
@@ -130,7 +131,6 @@ export function FormularioCliente({ alGuardar, textoBoton = "Guardar mis datos" 
 export function VentanaMisDatos({ abierta, cerrar }: { abierta: boolean; cerrar: () => void }) {
   useSinDesplazamiento(abierta);
   const reducir = useShouldReduceMotion();
-  const entrar = useTempoTransition(spring.dialog);
   const salir = useTempoTransition(motionTransition.dismiss);
   useEffect(() => {
     if (!abierta) return;
@@ -156,8 +156,7 @@ export function VentanaMisDatos({ abierta, cerrar }: { abierta: boolean; cerrar:
             aria-labelledby="titulo-mis-datos"
             onClick={(e) => e.stopPropagation()}
             className="grano relative w-full max-w-md overflow-hidden rounded-[34px] border border-oro/25 bg-lapis-hondo p-6 text-marfil shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]"
-            initial={{ opacity: 0, scale: reducir ? 1 : scale.dialog, transform: reducir ? "none" : "translateY(16px)" }}
-            animate={{ opacity: 1, scale: 1, transform: "translateY(0px)", transition: entrar }}
+            {...entradaConRebote(reducir)}
             exit={{ opacity: 0, scale: reducir ? 1 : 0.97, transition: salir }}
           >
             <div className="mb-4 flex items-center justify-between">

@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { PerspectiveCamera, View } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { scale, spring, transition as motionTransition, useTempoTransition } from "@animate-ui/react/utils/motion";
+import { transition as motionTransition, useTempoTransition } from "@animate-ui/react/utils/motion";
 import type { Categoria, Producto } from "@/lib/tipos";
 import { descuento, urlMedio } from "@/lib/formato";
 import { lanzarVuelo } from "./Efectos";
@@ -16,6 +16,7 @@ import { IconoMas, IconoMenos } from "./Iconos";
 import { useFicha } from "./ficha";
 import { BotonColor, PanelColores } from "./SelectorColor";
 import FotoConCarga from "./FotoConCarga";
+import { PRESION } from "@/lib/movimiento";
 
 /**
  * Si el elemento está en pantalla o cerca. Con cientos de productos, solo los que se ven
@@ -102,7 +103,6 @@ export function FilaProducto({ producto }: { producto: Producto }) {
   const { agregar, quitar, cantidadDe, precio } = useCarrito();
   const { abrir } = useFicha();
   const cantidad = cantidadDe(producto.id);
-  const presion = useTempoTransition(spring.press);
   const off = descuento(producto);
   const promo = producto.promos.find((p) => p.precio < p.cantidad * producto.precio);
   return (
@@ -170,7 +170,8 @@ export function FilaProducto({ producto }: { producto: Producto }) {
               lanzarVuelo(e.currentTarget.getBoundingClientRect(), producto.imagen ? urlMedio("imagenes", producto.imagen) : undefined);
               agregar(producto.id);
             }}
-            whileTap={{ scale: scale.press, transition: presion }}
+            whileTap={PRESION}
+            data-presion
             aria-label={`Agregar ${producto.nombre}`}
             className="boton-lapis tono-fijo flex h-9 cursor-pointer items-center gap-1 rounded-[9px] bg-lapis-hondo px-4 text-sm font-medium text-marfil transition-colors duration-150 ease-sb hover:bg-lapis-medio"
           >
@@ -257,7 +258,6 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
   const [paleta, setPaleta] = useState<"cerrada" | "elegir" | "elegir-y-agregar">("cerrada");
   const cantidad = conColores ? (color ? cantidadDe(producto.id, color) : 0) : cantidadDe(producto.id);
   const off = descuento(producto);
-  const presion = useTempoTransition(spring.press);
   const cambio = useTempoTransition(motionTransition.menu);
 
   return (
@@ -331,7 +331,8 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     initial={{ opacity: 0, filter: "blur(2px)" }}
                     animate={{ opacity: 1, filter: "blur(0px)", transition: cambio }}
                     exit={{ opacity: 0, filter: "blur(2px)", transition: cambio }}
-                    whileTap={{ scale: scale.press, transition: presion }}
+                    whileTap={PRESION}
+                    data-presion
                     aria-label={`Agregar ${producto.nombre}`}
                     className="boton-lapis tono-fijo flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-lapis-hondo px-4 text-sm font-medium text-marfil shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-150 ease-sb hover:bg-lapis-medio"
                   >
@@ -348,7 +349,8 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     <motion.button
                       type="button"
                       onClick={() => quitar(producto.id, color)}
-                      whileTap={{ scale: 0.9, transition: presion }}
+                      whileTap={PRESION}
+                      data-presion
                       aria-label={`Quitar una unidad de ${producto.nombre}`}
                       className="flex w-10 cursor-pointer items-center justify-center text-tinta-2 transition-colors duration-150 hover:bg-crema"
                     >
@@ -369,7 +371,8 @@ export default function TarjetaProducto({ producto, categoria }: { producto: Pro
                     <motion.button
                       type="button"
                       onClick={() => agregar(producto.id, color)}
-                      whileTap={{ scale: 0.9, transition: presion }}
+                      whileTap={PRESION}
+                      data-presion
                       aria-label={`Agregar una unidad de ${producto.nombre}`}
                       className="flex w-10 cursor-pointer items-center justify-center text-tinta-2 transition-colors duration-150 hover:bg-crema"
                     >

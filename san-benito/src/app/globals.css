@@ -1215,7 +1215,7 @@ html.cambiando-tema::view-transition-new(root) {
   transition: transform 160ms var(--ease-sb, ease);
 }
 .vitrina-bebidas-placa:hover { transform: translateY(-2px); }
-.vitrina-bebidas-placa:active { transform: scale(0.98); }
+.vitrina-bebidas-placa:active { transform: scale(0.96); }
 [data-tema="oscuro"] .tienda .vitrina-bebidas-placa {
   color: #f4efe6;
   background: linear-gradient(180deg, #2a2c31 0%, #121316 100%);
@@ -1240,7 +1240,7 @@ html.cambiando-tema::view-transition-new(root) {
   transition: transform 150ms ease, background-color 150ms ease;
 }
 .vitrina-bebidas-flecha:hover { background: #ffffff; }
-.vitrina-bebidas-flecha:active { transform: scale(0.94); }
+.vitrina-bebidas-flecha:active { transform: scale(0.96); }
 [data-tema="oscuro"] .tienda .vitrina-bebidas-flecha {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.18);
@@ -1474,7 +1474,7 @@ html.cambiando-tema::view-transition-new(root) {
   color: var(--bg);
 }
 .hl-comprar:active:not(:disabled) {
-  scale: 0.97;
+  scale: 0.96;
 }
 .hl-comprar:disabled {
   opacity: 0.55;
@@ -2545,4 +2545,19 @@ html.cambiando-tema::view-transition-new(root) {
   background: var(--av-detras);
   color: var(--av-texto);
   box-shadow: inset 0 0 0 1px #c9a44c, 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Anticipación (principio 3, 20/12): al apretar, los botones se achican a 0,96 en 80 ms, antes de la
+   acción (el clic recién se dispara al soltar). Los que ya se mueven con Motion (data-presion) o
+   tienen su propio «apretado» quedan afuera para no achicarse dos veces. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.tienda, .tienda-suiza)
+    :is(button, [role="button"], a.boton-oro):not(:disabled):not([data-presion]):not(.vitrina-bebidas-flecha):not(.vitrina-bebidas-placa):not(.hl-comprar):active {
+    animation: presion 80ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+@keyframes presion {
+  to {
+    scale: 0.96;
+  }
 }

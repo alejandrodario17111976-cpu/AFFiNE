@@ -30,6 +30,7 @@ import TiendaSuiza from "./TiendaSuiza";
 import SinConexion from "./SinConexion";
 import PromosNavidad, { NavidadDestacada, promosNavidad } from "./PromosNavidad";
 import { CalendarioAdviento, PapelitosNavidad } from "./Navidad";
+import { BotonFlotante } from "./Gestos";
 import type { EnvioValoracion } from "./Valoracion";
 import FichaProducto from "./FichaProducto";
 import { ProveedorFicha } from "./ficha";
@@ -254,6 +255,7 @@ export default function Tienda({
             <SinConexion />
             <PromosNavidad tienda={tienda} />
             <PapelitosNavidad />
+            <BotonFlotante tienda={tienda} />
             <ParticulasTemporada />
             <Chispas />
             {fuentesListas && <Escena3D />}

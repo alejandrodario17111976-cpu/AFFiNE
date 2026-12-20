@@ -127,7 +127,10 @@ async function pedidosWeb(): Promise<Pedido[]> {
     web.enCurso = (async () => {
       const mcp = await usarCapacidad<Mcp>("mcp");
       if (!mcp) {
-        Object.assign(web, { aviso: { texto: "Los pedidos de sanbenitomza.com se ven en AGL abierto en claude.ai." }, frenado: true, lista: [] });
+        // Esta vista no puede usar conectores (por ejemplo, la app de Claude): igual se muestra el enlace
+        const enlace = await enlaceDelConector();
+        const texto = `Los pedidos de sanbenitomza.com se ven en AGL abierto en claude.ai desde Chrome. Si todavía no agregaste el conector «${CONECTOR_WEB}», seguí estos pasos:`;
+        Object.assign(web, { aviso: enlace ? { texto, copiar: enlace } : { texto }, frenado: true, lista: [] });
         return;
       }
       try {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Ayudas } from "@/components/tienda/Ayudas";
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
 import Link from "next/link";
 import { descuento, enDolares, estaEnOferta, formatearPrecio, urlMedio } from "@/lib/formato";
@@ -1242,6 +1243,7 @@ export default function EditorAdmin({
 
   return (
     <div className="marca min-h-svh bg-marfil font-texto text-tinta" style={estiloMarca(apariencia)}>
+      <Ayudas />
       <header className="sticky top-0 z-40 border-b border-marfil/10 bg-lapis-noche text-marfil">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:px-8">
           <h1 className="font-titulo text-2xl font-semibold tracking-[0.18em] text-oro">AGL</h1>

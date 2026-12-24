@@ -54,6 +54,13 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
     llevan `origen: "web"` y la tarjeta dice «desde sanbenitomza.com». Para cambiar la llave:
     generar otra, guardar su huella en `mcp-huella.txt`, actualizar `pedidos/conector-web` y que el
     dueño cambie la dirección del conector.
+  - **Tooltips y toast (24/12)**, de una lista del dueño (toast, modal, tooltip, skeleton, badge;
+    safe triangle, radio interno y text-wrap: balance ya estaban del 15/12): `Ayudas.tsx`.
+    `Ayudas` muestra un cartelito con el aria-label de cualquier botón que sea solo un ícono, al
+    pasar el mouse (450 ms) o con el teclado; nunca al tocar; `data-ayuda` cambia el texto (vacío
+    lo apaga). Montado en la tienda (las dos variantes) y en AGL. `Notificaciones` + `avisar()`:
+    el carrito avisa «Agregaste … · Ver ticket» si el ticket está cerrado (celu: arriba, bajo el
+    encabezado; compu: abajo al centro; se va a los 2,6 s; un solo aviso que se reemplaza).
   - **Icono propio (24/12)**, pedido por el dueño en lugar del «mundito» y de la «N» de Next: «SB»
     en Cormorant Garamond 700 dorado (#e2c779) sobre azul lapislázuli, con aro dorado. Diseño en
     `vista-previa/iconos/diseno-icono.html` (también copiado en el Adobe Express del dueño, donde

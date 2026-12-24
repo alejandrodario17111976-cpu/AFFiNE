@@ -5,6 +5,7 @@ import { NOMBRES_PAGO, type Cliente, type EleccionEntrega, type Entrega, type Es
 import { dniConPuntos } from "@/lib/clientes";
 import { enDolares, formatearPrecio, precioPara } from "@/lib/formato";
 import { sonar } from "@/lib/sonidos";
+import { avisar } from "./Ayudas";
 
 const CLAVE = "san-benito-ticket";
 
@@ -165,6 +166,19 @@ export function CarritoProvider({
 
   const precio = useCallback((valor: number) => formatearPrecio(valor, negocio), [negocio]);
 
+  // Toast «Agregaste … · Ver ticket»: solo con el ticket cerrado (adentro ya se ve el cambio)
+  const avisarAgregado = (id: string, cantidad: number) => {
+    const nombre = porId.get(id)?.nombre;
+    if (abierto || !nombre) return;
+    avisar(`Agregaste ${cantidad > 1 ? `${cantidad} × ` : ""}${nombre}`, {
+      texto: "Ver ticket",
+      alTocar: () => {
+        sonar("ticket-abrir");
+        setAbierto(true);
+      },
+    });
+  };
+
   const valor: ValorCarrito = {
     lineas,
     total: lineas.reduce((s, l) => s + l.subtotal, 0),
@@ -178,10 +192,12 @@ export function CarritoProvider({
     agregar: (id, color) => {
       sonar("agregar");
       cambiar(claveLinea(id, color), 1);
+      avisarAgregado(id, 1);
     },
     sumar: (id, cantidad, color) => {
       sonar("agregar");
       cambiar(claveLinea(id, color), cantidad);
+      avisarAgregado(id, cantidad);
     },
     quitar: (id, color) => {
       sonar("quitar");

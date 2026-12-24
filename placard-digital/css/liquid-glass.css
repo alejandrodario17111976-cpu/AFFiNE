@@ -1,0 +1,224 @@
+/* =====================================================================
+   Liquid Glass · estilo SantaWeb
+   Botones de vidrio que conservan su color, borde de luz y destellos en
+   los bordes; tarjetas de vidrio; modo claro (blanco + azul cobalto) y
+   oscuro (negro profundo + azul eléctrico); cortina en los textos.
+   Sacado de la versión de SantaWeb que el dueño aprobó.
+   Para cambiar el color de la marca: tocá solo --c (y --c-oscuro).
+   ===================================================================== */
+
+/* ---------- 1. Colores y medidas ---------- */
+:root{
+  color-scheme:light;
+  /* color de la marca: el botón principal conserva este color debajo del vidrio */
+  --c:#1f4fd8;            /* azul cobalto (modo claro) */
+  --c-ink:#ffffff;        /* letra sobre el color de la marca */
+  --bg:#ffffff; --ink:#0b1630; --mut:#55617a; --line:#e2e8f3;
+  --soft:#f4f7fd; --card:#ffffff; --tint:#eaf0ff;
+  --ink-blue:#1d3fbf;     /* azul para enlaces y detalles */
+  --focus:#1f4fd8;
+  /* vidrio */
+  --glass:rgba(255,255,255,.34); --glassb:rgba(255,255,255,.95);
+  /* destellos del borde: --fl arriba (fuerte), --fl2 abajo y costados (suave) */
+  --fl:rgba(49,98,255,.95); --fl2:rgba(49,98,255,.5);
+  --brillo:rgba(255,255,255,.7); --brillo2:rgba(255,255,255,.18); --brillo3:rgba(255,255,255,.3); --brillo-mouse:rgba(255,255,255,.6);
+  --sombra-in:#fff; --sombra-in2:rgba(10,42,102,.08); --sombra:rgba(31,58,140,.28);
+  /* movimiento */
+  --ease:cubic-bezier(.16,1,.3,1); --ease-in:cubic-bezier(.7,0,.84,0);
+  --m1:100ms; --m2:150ms; --m3:200ms; --m4:300ms;
+  --cortina:.8s;          /* el dueño pidió la cortina en ~0,8 s */
+  /* letras: títulos en Playfair Display (serif elegante), texto en Inter */
+  --disp:"Playfair Display",Georgia,"Times New Roman",serif;
+  /* grano muy fino para que el vidrio no se vea plástico */
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* modo oscuro: negro profundo + azul eléctrico; el brillo del vidrio es azul, nunca plateado ni gris */
+:root[data-tema=oscuro]{
+  color-scheme:dark;
+  --c:#4f80ff; --c-ink:#030716;
+  --bg:#05070d; --ink:#e8edf9; --mut:#93a0ba; --line:#1a2234;
+  --soft:#0a0f1b; --card:#0b111e; --tint:#0f1d42;
+  --ink-blue:#8fb0ff; --focus:#8fb0ff;
+  --glass:rgba(24,46,118,.52); --glassb:rgba(160,190,255,.34);
+  --fl:#e4ecff; --fl2:rgba(140,180,255,.85);
+  --brillo:rgba(150,185,255,.16); --brillo2:rgba(150,185,255,.03); --brillo3:rgba(150,185,255,.05); --brillo-mouse:rgba(140,178,255,.12);
+  --sombra-in:rgba(255,255,255,.35); --sombra-in2:rgba(0,0,0,.35); --sombra:rgba(0,0,0,.55);
+}
+/* sin JavaScript, sigue la preferencia del equipo */
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema]){
+    color-scheme:dark;
+    --c:#4f80ff; --c-ink:#030716;
+    --bg:#05070d; --ink:#e8edf9; --mut:#93a0ba; --line:#1a2234;
+    --soft:#0a0f1b; --card:#0b111e; --tint:#0f1d42;
+    --ink-blue:#8fb0ff; --focus:#8fb0ff;
+    --glass:rgba(24,46,118,.52); --glassb:rgba(160,190,255,.34);
+    --fl:#e4ecff; --fl2:rgba(140,180,255,.85);
+    --brillo:rgba(150,185,255,.16); --brillo2:rgba(150,185,255,.03); --brillo3:rgba(150,185,255,.05); --brillo-mouse:rgba(140,178,255,.12);
+    --sombra-in:rgba(255,255,255,.35); --sombra-in2:rgba(0,0,0,.35); --sombra:rgba(0,0,0,.55);
+  }
+}
+
+/* ---------- 2. Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
+  /* una luz suave de fondo, para que el vidrio tenga algo que refractar */
+  background:radial-gradient(70vw 55vh at 92% -8%,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%),
+             radial-gradient(55vw 45vh at -12% 38%,color-mix(in srgb,var(--c) 10%,transparent),transparent 70%),var(--bg);
+  background-attachment:fixed;
+  transition:background-color var(--m4) var(--ease),color var(--m4) var(--ease);
+}
+a{color:var(--ink-blue);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* jerarquía natural: la dan los títulos (serif, peso normal), no los rótulos en mayúsculas */
+h1,h2,h3{font-family:var(--disp);font-weight:400;letter-spacing:-.005em;line-height:1.12;text-wrap:balance;margin:0 0 8px}
+h1{font-size:clamp(38px,6vw,66px)}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:clamp(20px,2.2vw,26px)}
+p{margin:0 0 16px;max-width:68ch}
+button,a,label,[role=tab],summary{touch-action:manipulation}
+
+/* ---------- 3. Botones de vidrio (todos los botones) ---------- */
+button,.btn{
+  --g:var(--glass); --gb:var(--glassb);
+  position:relative;isolation:isolate;overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:8px 16px;border-radius:14px;
+  font-family:inherit;font-weight:600;font-size:15px;line-height:1.2;color:var(--ink);text-decoration:none;cursor:pointer;
+  background:var(--g);border:1px solid var(--gb);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:inset 0 1px 0 var(--sombra-in),inset 0 -1px 1px var(--sombra-in2),0 8px 32px -10px var(--sombra),0 0 22px -8px var(--fl2);
+  transition:transform .45s var(--ease),box-shadow .35s var(--ease),background-color .35s var(--ease),border-color .35s var(--ease),color .2s;
+}
+/* capa 1: el brillo del vidrio (diagonal + reflejo que sigue al mouse + grano) */
+button::before,.btn::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:.95;
+  background:linear-gradient(135deg,var(--brillo) 0%,var(--brillo2) 42%,transparent 60%,var(--brillo3) 100%),
+             radial-gradient(140px 90px at var(--mx,25%) var(--my,-20%),var(--brillo-mouse),transparent 70%),var(--noise);
+  background-size:auto,auto,140px;
+}
+:root[data-tema=oscuro] :is(button,.btn)::before{background-size:auto,auto,0 0} /* en oscuro sin grano: si no, se ve plateado */
+/* capa 2: el borde de luz con destellos en el medio de cada borde (arriba fuerte, abajo y costados suaves) */
+button::after,.btn::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:.9;
+  background:radial-gradient(48% 2px at var(--mx,50%) 0,var(--fl),transparent),
+             radial-gradient(22% 2.5px at var(--mx,50%) 0,#fff,transparent),
+             radial-gradient(34% 1.4px at calc(100% - var(--mx,50%)) 100%,var(--fl2),transparent),
+             radial-gradient(1.4px 42% at 0 50%,var(--fl2),transparent),
+             radial-gradient(1.4px 42% at 100% 50%,var(--fl2),transparent),
+             radial-gradient(32% 12px at var(--mx,50%) 0,color-mix(in srgb,var(--fl) 30%,transparent),transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fl) 24%,transparent);
+  transition:opacity var(--m3) var(--ease);
+}
+button:hover,.btn:hover{
+  transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 45%,var(--gb));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fl) 60%,transparent),inset 0 -1px 2px rgba(0,0,0,.18),0 16px 30px -14px rgba(10,42,102,.55),0 0 28px -6px var(--fl2);
+}
+button:hover::after,.btn:hover::after{opacity:1}
+button:active,.btn:active{transform:scale(.96);transition-duration:.12s}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* botón principal: conserva el color de la marca debajo del vidrio, con destellos blancos */
+button.pri,.btn.pri{
+  --g:color-mix(in srgb,var(--c) 88%,transparent); --gb:color-mix(in srgb,#fff 38%,var(--c));
+  --fl:#fff; --fl2:rgba(215,228,255,.95);
+  color:var(--c-ink);
+}
+button.pri::before,.btn.pri::before{
+  background:radial-gradient(140px 90px at var(--mx,25%) var(--my,-20%),rgba(255,255,255,.3),transparent 70%),
+             linear-gradient(180deg,rgba(255,255,255,.2),transparent 50%),var(--noise);
+  background-size:auto,auto,140px;
+}
+button.pri:hover,.btn.pri:hover{border-color:color-mix(in srgb,#fff 55%,var(--c))}
+
+/* sobre fondos oscuros o fotos (portadas, franjas de color): vidrio azul oscuro con letra blanca */
+.sobre-oscuro :is(button,.btn):not(.pri),:is(button,.btn).oscuro{
+  --g:rgba(6,20,70,.32); --gb:rgba(255,255,255,.32); --fl:#fff; --fl2:rgba(205,222,255,.95); color:#fff;
+}
+.sobre-oscuro :is(button,.btn):not(.pri)::before,:is(button,.btn).oscuro::before{background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 55%)}
+
+/* tamaños y formas */
+:is(button,.btn).chico{min-height:38px;padding:8px 16px;font-size:14px;border-radius:12px}
+:is(button,.btn).grande{min-height:54px;padding:16px 24px;font-size:17px;border-radius:16px}
+:is(button,.btn).pildora{border-radius:999px}
+:is(button,.btn).redondo{width:44px;padding:0;border-radius:50%}
+
+/* enlace con forma de texto: sin vidrio */
+:is(button,.btn).link{background:none;border-color:transparent;box-shadow:none;color:var(--ink-blue);padding:8px 8px;-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(button,.btn).link::before,:is(button,.btn).link::after{display:none}
+:is(button,.btn).link:hover{transform:none;text-decoration:underline}
+
+/* nunca vidrio dentro de vidrio: lo que está adentro de una barra o panel de vidrio no lleva su propio desenfoque */
+:is(.lg-panel,.lg-barra,.lg-seg) :is(button,.btn){-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---------- 4. Superficies de vidrio ---------- */
+/* panel de vidrio esmerilado (barras, cajas flotantes, menús) */
+.lg-panel,.lg-barra{
+  position:relative;background:var(--glass);border:1px solid var(--glassb);border-radius:24px;
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+  box-shadow:inset 0 1px 0 var(--sombra-in),0 0 0 1px color-mix(in srgb,var(--c) 10%,transparent),0 24px 60px -34px var(--sombra);
+}
+.lg-barra{position:sticky;top:0;z-index:10;border-radius:0;border-width:0 0 1px;display:flex;align-items:center;gap:16px;padding:8px 24px;
+  background:color-mix(in srgb,var(--bg) 62%,transparent)}
+/* tarjeta: superficie firme con un hilo de luz arriba y abajo (como los botones, pero quieta) */
+.lg-tarjeta{
+  position:relative;padding:24px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 18%,var(--line));
+  background:radial-gradient(42% 1px at 50% 0,var(--fl),transparent) no-repeat,
+             radial-gradient(30% 1px at 50% 100%,var(--fl2),transparent) no-repeat,
+             linear-gradient(180deg,color-mix(in srgb,var(--c) 7%,var(--card)),var(--card) 60%),var(--noise);
+  background-size:auto,auto,auto,140px;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent),0 26px 50px -38px rgba(10,30,90,.65);
+  transition:border-color var(--m4) var(--ease),box-shadow var(--m4) var(--ease);
+}
+a.lg-tarjeta:hover,.lg-tarjeta.activa:hover{border-color:color-mix(in srgb,var(--c) 45%,var(--line));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 30px 60px -34px rgba(20,60,180,.6),0 0 30px -16px var(--fl2)}
+/* selector segmentado (por ejemplo Mensual / Anual) */
+.lg-seg{display:inline-flex;gap:8px;padding:8px;border-radius:99px;background:var(--glass);border:1px solid var(--glassb);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+.lg-seg button{min-height:38px;border-radius:99px;background:none;border-color:transparent;box-shadow:none}
+.lg-seg button::before,.lg-seg button::after{display:none}
+.lg-seg button[aria-pressed=true],.lg-seg button[aria-selected=true]{background:color-mix(in srgb,var(--c) 16%,var(--glass));border-color:color-mix(in srgb,var(--c) 45%,var(--glassb));color:var(--ink-blue)}
+.lg-seg button:hover{transform:none}
+
+/* ---------- 5. Campos de formulario ---------- */
+input,textarea,select{
+  font-family:inherit;font-size:16px;line-height:1.4;width:100%;box-sizing:border-box;min-height:46px;padding:8px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+}
+input:focus,textarea:focus,select:focus{border-color:var(--c);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 8px}
+select option{background-color:var(--card);color:var(--ink)}
+
+/* ---------- 6. Botón de modo claro / oscuro ---------- */
+.lg-tema{width:44px;padding:0;border-radius:50%}
+.lg-tema svg{grid-area:1/1;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--m4) var(--ease),opacity var(--m3) var(--ease)}
+.lg-tema{display:inline-grid;place-items:center}
+.lg-tema .luna{fill:currentColor;stroke:none;opacity:0;transform:rotate(-60deg) scale(.6)}
+:root[data-tema=oscuro] .lg-tema .sol{opacity:0;transform:rotate(60deg) scale(.6)}
+:root[data-tema=oscuro] .lg-tema .luna{opacity:1;transform:none}
+/* botón de sonido */
+.lg-sonido{width:44px;padding:0;border-radius:50%}
+.lg-sonido svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lg-sonido .apagado{display:none}.lg-sonido[aria-pressed=false] .prendido{display:none}.lg-sonido[aria-pressed=false] .apagado{display:block}
+
+/* ---------- 7. Cortina en los textos ---------- */
+/* el texto se descubre de arriba hacia abajo y sube apenas; vidrio.js pone las clases */
+.ct{
+  -webkit-mask-image:linear-gradient(180deg,#000 40%,transparent 60%);mask-image:linear-gradient(180deg,#000 40%,transparent 60%);
+  -webkit-mask-size:100% 250%;mask-size:100% 250%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:0 100%;mask-position:0 100%;transform:translateY(.45em);
+  transition:-webkit-mask-position var(--cortina) var(--ease),mask-position var(--cortina) var(--ease),transform var(--cortina) var(--ease);
+  transition-delay:var(--cd,0ms);
+}
+.ct.ctin{-webkit-mask-position:0 0;mask-position:0 0;transform:none}
+/* en los botones la cortina va en las letras, nunca en el botón (así no corta el brillo ni el borde de luz) */
+:is(button,.btn).ct{-webkit-mask-image:none!important;mask-image:none!important;transform:none!important}
+/* títulos grandes: cada letra sube desde atrás de una cortina (clase .cortina-letras) */
+.cortina-letras .wd{display:inline-block;clip-path:inset(-.35em -.35em -.28em -.35em)}
+.cortina-letras .ch{display:inline-block;transform:translateY(135%);animation:lgLetra .7s var(--ease) forwards;animation-delay:calc(var(--n) * 28ms + 150ms)}
+@keyframes lgLetra{to{transform:none}}
+
+/* ---------- 8. Menos movimiento ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  .ct{-webkit-mask-image:none;mask-image:none;transform:none}
+  .cortina-letras .ch{transform:none;animation:none}
+  button:hover,.btn:hover{transform:none}
+}

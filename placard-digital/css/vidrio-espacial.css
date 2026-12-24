@@ -1,0 +1,129 @@
+/* =====================================================================
+   Vidrio espacial · liquid glass estilo visionOS (del prompt "VirtualFit")
+   Vidrio esmerilado cálido, con luz en el canto de arriba y sombra larga.
+   Prefijo ve- en todas las clases para no pisar nada de tu página.
+   Cambiá los colores solo acá arriba.
+   ===================================================================== */
+:root{
+  --ve-tinta:#0F2A30;            /* letra e íconos sobre el vidrio */
+  --ve-tinta-2:rgba(15,42,48,.78);
+  --ve-acento:#85CED1;           /* brillo del borde animado */
+  --ve-acento-2:#F5F1E8;
+  --ve-lleno:rgba(255,255,255,.92); --ve-lleno-tinta:#0F2A30;   /* pieza activa: blanco casi sólido */
+  --ve-fuerte:#0F2A30; --ve-fuerte-tinta:#F5F1E8;                /* botón principal */
+  --ve-a:rgba(255,255,255,.52); --ve-b:rgba(255,255,255,.22); --ve-c:rgba(255,255,255,.4);
+  --ve-borde:rgba(255,255,255,.72);
+  --ve-luz:rgba(255,255,255,.9); --ve-luz-2:rgba(255,255,255,.22);
+  --ve-sombra:rgba(15,42,48,.45);
+  --ve-hover:rgba(255,255,255,.35);
+  --ve-ease:cubic-bezier(.2,.8,.2,1);
+  --ve-desenfoque:22px;
+}
+:root[data-tema=oscuro]{
+  --ve-tinta:#F5F1E8; --ve-tinta-2:rgba(245,241,232,.8);
+  --ve-lleno:#85CED1; --ve-lleno-tinta:#0F2A30;
+  --ve-fuerte:#85CED1; --ve-fuerte-tinta:#0F2A30;
+  --ve-a:rgba(24,62,70,.78); --ve-b:rgba(13,38,44,.66); --ve-c:rgba(20,54,61,.76);
+  --ve-borde:rgba(133,206,209,.36);
+  --ve-luz:rgba(190,232,233,.42); --ve-luz-2:rgba(133,206,209,.1);
+  --ve-sombra:rgba(0,0,0,.6); --ve-hover:rgba(133,206,209,.16);
+}
+
+/* ---------- 1. El material ---------- */
+.ve-vidrio{
+  color:var(--ve-tinta);
+  background:linear-gradient(155deg,var(--ve-a),var(--ve-b) 48%,var(--ve-c));
+  -webkit-backdrop-filter:blur(var(--ve-desenfoque)) saturate(1.5);backdrop-filter:blur(var(--ve-desenfoque)) saturate(1.5);
+  border:1px solid var(--ve-borde);
+  box-shadow:inset 0 1px 0 var(--ve-luz),inset 0 -1px 0 var(--ve-luz-2),0 20px 50px -24px var(--ve-sombra);
+}
+/* nunca vidrio adentro de vidrio: se ensucia y gasta batería */
+.ve-vidrio .ve-vidrio{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 var(--ve-luz)}
+
+/* todos los botones de este estilo parten limpios */
+.ve-boton,.ve-pestanas button,.ve-riel button,.ve-ficha button:not(.pri,.ve-principal){
+  appearance:none;border:0;background:none;box-shadow:none;margin:0;font:inherit;color:inherit;cursor:pointer;
+  -webkit-backdrop-filter:none;backdrop-filter:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:background-color .3s var(--ve-ease),color .3s var(--ve-ease),transform .3s var(--ve-ease),opacity .3s;
+}
+.ve-pestanas button::before,.ve-pestanas button::after,.ve-riel button::before,.ve-riel button::after,.ve-ficha button.ve-boton::before,.ve-ficha button.ve-boton::after{content:none}
+:is(.ve-boton,.ve-pestanas button,.ve-riel button):focus-visible{outline:3px solid var(--ve-tinta);outline-offset:2px}
+
+/* ---------- 2. Botón suelto ---------- */
+.ve-boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15px;line-height:1.1;text-decoration:none}
+.ve-boton.ve-vidrio{border:1px solid var(--ve-borde);background:linear-gradient(155deg,var(--ve-a),var(--ve-b) 48%,var(--ve-c));-webkit-backdrop-filter:blur(var(--ve-desenfoque)) saturate(1.5);backdrop-filter:blur(var(--ve-desenfoque)) saturate(1.5);box-shadow:inset 0 1px 0 var(--ve-luz),inset 0 -1px 0 var(--ve-luz-2),0 20px 50px -24px var(--ve-sombra)}
+.ve-boton:active{transform:scale(.95)}
+.ve-boton.ve-lleno{background:var(--ve-lleno);color:var(--ve-lleno-tinta)}
+/* la acción principal: color firme, no vidrio, para que no compita con nada */
+.ve-boton.ve-principal{background:var(--ve-fuerte);color:var(--ve-fuerte-tinta)}
+.ve-boton:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.ve-redondo{width:46px;min-width:46px;height:46px;min-height:46px;padding:0;border-radius:50%}
+.ve-boton svg,.ve-riel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- 3. Pestañas con pastilla que se desliza ---------- */
+.ve-pestanas{position:relative;display:flex;gap:0;padding:8px;border-radius:999px;max-width:100%;overflow-x:auto;scrollbar-width:none;isolation:isolate}
+.ve-pestanas::-webkit-scrollbar{display:none}
+.ve-pestanas button{position:relative;z-index:1;flex:none;min-height:38px;padding:0 24px;border-radius:999px;font-weight:500;font-size:14px;line-height:1;color:var(--ve-tinta-2);white-space:nowrap}
+.ve-pestanas button:is([aria-pressed=true],[aria-selected=true]){color:var(--ve-lleno-tinta)}
+.ve-pestanas .ve-pastilla{position:absolute;z-index:0;left:0;top:8px;bottom:8px;width:0;border-radius:999px;background:var(--ve-lleno);box-shadow:0 4px 14px -6px rgba(0,0,0,.35);transition:transform .6s var(--ve-ease),width .6s var(--ve-ease);pointer-events:none}
+
+/* ---------- 4. Riel de herramientas ---------- */
+.ve-riel{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:999px}
+.ve-riel.ve-acostado{flex-direction:row}
+.ve-riel button{display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;color:var(--ve-tinta-2)}
+@media (hover:hover){.ve-riel button:hover,.ve-pestanas button:hover:not([aria-pressed=true]):not([aria-selected=true]){background:var(--ve-hover);color:var(--ve-tinta)}}
+.ve-riel button[aria-pressed=true]{background:var(--ve-lleno);color:var(--ve-lleno-tinta)}
+.ve-riel button:active{transform:scale(.9)}
+.ve-riel button:disabled{opacity:.35;cursor:default;transform:none}
+
+/* ---------- 5. Tarjeta con destello que la cruza ---------- */
+.ve-tarjeta{position:relative;overflow:hidden;border-radius:22px}
+.ve-tarjeta>.ve-destello{position:absolute;inset:0;pointer-events:none;transform:translateX(-120%);background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%)}
+:root[data-tema=oscuro] .ve-tarjeta>.ve-destello{background:linear-gradient(105deg,transparent 40%,rgba(133,206,209,.28) 50%,transparent 60%)}
+.ve-tarjeta.ve-pasa>.ve-destello{animation:veDestello 1s var(--ve-ease)}
+@keyframes veDestello{to{transform:translateX(120%)}}
+
+/* ---------- 6. Ficha de abajo ---------- */
+.ve-ficha{--rx:24px;--pd:8px;display:flex;align-items:center;gap:24px;padding:var(--pd) 24px var(--pd) var(--pd);border-radius:var(--rx)} /* radio de adentro = afuera menos el espacio */
+.ve-ficha .ve-foto{width:64px;height:64px;flex:none;border-radius:calc(var(--rx) - var(--pd));background:var(--ve-hover);padding:8px;display:grid;place-items:center;overflow:hidden}
+.ve-ficha .ve-foto img{max-width:100%;max-height:100%}
+/* texto que rueda al cambiar */
+.ve-ln{display:block;position:relative;overflow:hidden;height:1.35em;line-height:1.35}
+.ve-ln>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 7. Borde que brilla: solo para la acción más importante ---------- */
+@property --ve-giro{syntax:"<angle>";inherits:true;initial-value:0deg}
+.ve-glow{position:relative;display:inline-flex;border-radius:var(--r,16px);isolation:isolate;animation:veGiro 5s linear infinite}
+.ve-glow::before,.ve-glow::after{content:"";position:absolute;inset:-2px;border-radius:calc(var(--r,16px) + 2px);z-index:-1;pointer-events:none;
+  background:conic-gradient(from var(--ve-giro),var(--ve-acento) 0 12%,var(--ve-acento-2) 22%,var(--ve-acento) 34%,color-mix(in srgb,var(--ve-acento) 35%,var(--ve-tinta)) 56%,var(--ve-acento) 72%,var(--ve-acento-2) 84%,var(--ve-acento))}
+.ve-glow::after{inset:-5px;filter:blur(11px);opacity:.75;transition:opacity .35s,inset .35s var(--ve-ease)}
+.ve-glow:hover::after,.ve-glow:focus-within::after{opacity:1;inset:-8px}
+.ve-glow>:is(button,a,.btn){flex:1;border-radius:var(--r,16px)}
+@keyframes veGiro{to{--ve-giro:360deg}}
+
+/* ---------- 8. Cursor de vidrio (solo con mouse) ---------- */
+.ve-cursor{position:fixed;left:0;top:0;z-index:100;width:58px;height:58px;translate:-50% -50%;pointer-events:none;opacity:0;transition:opacity .25s;display:grid;place-items:center}
+.ve-cursor.ve-on{opacity:1}
+.ve-cursor i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.95);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 20px -8px rgba(0,0,0,.35);transition:transform .5s var(--ve-ease),background-color .5s var(--ve-ease)}
+.ve-cursor b{position:relative;font:700 13px/1 inherit;font-family:inherit;color:#0F2A30;transform:scale(.4);opacity:0;transition:transform .45s var(--ve-ease),opacity .3s}
+.ve-cursor.ve-lleno i{transform:scale(1.5);background:rgba(255,255,255,.92)}
+.ve-cursor.ve-arrastra i{transform:scale(1.7);background:rgba(255,255,255,.72)}
+.ve-cursor:is(.ve-lleno,.ve-arrastra) b{transform:none;opacity:1}
+.ve-cursor.ve-aprieta i{transform:scale(1.15)}
+@media (hover:hover) and (pointer:fine){[data-cursor]{cursor:none}[data-cursor] :is(button,a,input,select){cursor:pointer}}
+
+/* ---------- 9. Cuidados ---------- */
+/* sin desenfoque (navegadores viejos) o con "reducir transparencia": superficie sólida, igual de legible */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--ve-a:rgba(250,248,243,.96);--ve-b:rgba(244,240,231,.94);--ve-c:rgba(250,248,243,.96)}
+  :root[data-tema=oscuro]{--ve-a:#1b4149;--ve-b:#14343b;--ve-c:#1b4149}
+}
+@media (prefers-reduced-transparency:reduce){
+  :root{--ve-a:#fbf9f4;--ve-b:#f5f1e8;--ve-c:#fbf9f4}
+  :root[data-tema=oscuro]{--ve-a:#1b4149;--ve-b:#14343b;--ve-c:#1b4149}
+}
+@media (prefers-reduced-motion:reduce){
+  .ve-glow{animation:none}
+  .ve-pestanas .ve-pastilla,.ve-cursor i,.ve-cursor b{transition:none}
+  .ve-tarjeta.ve-pasa>.ve-destello{animation:none}
+}

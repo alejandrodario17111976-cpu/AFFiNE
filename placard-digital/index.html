@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Placard digital</title>
+<meta name="claude:search" content="Placard digital para guardar tu ropa con fotos de la galería y ordenarla por secciones en un perchero y en tarjetas con buscador. La IA busca outfits de Pinterest y arma combinaciones solo con las prendas que tenés. Incluye pasarela de looks, probador con maniquí, favoritos, bolso, modo claro y oscuro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F5F1E8">
+<script src="js/tema.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/liquid-glass.css"><link rel="stylesheet" href="css/vidrio-espacial.css"><link rel="stylesheet" href="css/placard.css">
+</head>
+<body data-vista="ropa" data-modo="cargando">
+<header class="tapa">
+  <a class="marca sin-cortina" href="#ropa" aria-label="Placard, ir a mi ropa"><i data-ico="percha"></i><span>Placard</span></a>
+  <nav id="nav" class="ve-pestanas ve-vidrio sin-cortina" aria-label="Secciones">
+    <button type="button" value="ropa" aria-pressed="true">Mi ropa</button><button type="button" value="outfits" aria-pressed="false">Outfits</button><button type="button" value="probador" aria-pressed="false">Probador</button><button type="button" value="inspiracion" aria-pressed="false">Inspiración</button>
+  </nav>
+  <div class="utiles sin-cortina">
+    <button type="button" class="redondo util" id="abrir-fav" aria-haspopup="dialog"><i data-ico="corazon"></i><span class="num cero" id="n-fav" data-nombre="Favoritos">0</span></button>
+    <button type="button" class="redondo util" id="abrir-bolso" aria-expanded="false" aria-controls="bolso"><i data-ico="bolso"></i><span class="num cero" id="n-bolso" data-nombre="Bolso">0</span></button>
+    <button class="lg-sonido" type="button" aria-pressed="true" aria-label="Sonido de los botones: activado" data-tip="Sonido de los botones"><svg class="prendido" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="apagado" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+    <button class="lg-tema" type="button" aria-label="Cambiar a modo oscuro" data-tip="Modo claro / oscuro"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <!-- Mi ropa -->
+  <section id="v-ropa" class="vista" tabindex="-1" aria-label="Mi ropa">
+    <div id="escaparate">
+    <div id="cab-ropa">
+      <h1 class="titular sin-cortina"><span>Todo</span> <span>tu</span> <span>placard,</span> <span>a</span> <span>la</span> <span>vista</span></h1>
+      <div class="resumen sin-cortina"><p id="cartel" hidden><span id="cartel-txt" class="sin-cortina"></span></p><p id="cuantas"></p><button type="button" class="link" id="ver-tarjetas">Ver en tarjetas<i data-ico="abajo"></i></button></div>
+      <div class="barra-sec sin-cortina">
+        <div id="secciones" class="ve-pestanas ve-vidrio" role="group" aria-label="Sección del placard"></div>
+        <button type="button" id="ver-buscar" aria-label="Buscar una prenda"><i data-ico="lupa"></i><span class="solo-pc">Buscar</span></button>
+      </div>
+    </div>
+    <div id="perchero" class="sin-cortina">
+      <svg id="riel-svg" aria-hidden="true" preserveAspectRatio="none"><defs><linearGradient id="g-tubo" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset="0" stop-color="#3f6a72"/><stop offset=".45" stop-color="#0F2A30"/><stop offset="1" stop-color="#081a1e"/></linearGradient></defs><path id="interior"/><path id="r-sombra"/><path id="r-tubo"/><path id="r-luz"/></svg>
+      <div id="colgadas"></div>
+      <div id="vacio-ropa" class="vacio" hidden></div>
+    </div>
+    <div id="pie-ropa" class="sin-cortina">
+      <div id="rotulo"><p id="pista-texto"></p><div id="rotulo-prenda"></div></div>
+      <div id="pista" aria-hidden="true"><i></i></div>
+      <span class="ve-glow solo-pc" style="--r:16px"><button type="button" class="pri grande" data-agregar><i data-ico="mas"></i>Agregar prenda</button></span>
+    </div>
+    </div>
+
+    <!-- tarjetas: solo para mirar qué hay -->
+    <div id="tarjetas" class="sin-cortina" role="region" aria-labelledby="tar-t">
+      <div class="tar-cab">
+        <div><h2 id="tar-t">Lo que tenés</h2><p id="tar-n" role="status"></p></div>
+        <form id="buscar-ropa" role="search"><label class="oculto" for="busca">Buscar en tu placard</label><input id="busca" type="search" placeholder="Jean negro, talle M" maxlength="80" autocomplete="off" enterkeyhint="search"><span class="ve-glow" style="--r:16px"><button type="submit" class="pri grande"><i data-ico="lupa"></i>Buscar</button></span></form>
+      </div>
+      <div id="tar-sec" class="ve-pestanas ve-vidrio" role="group" aria-label="Qué sección mirar"></div>
+      <ul id="tar-lista"></ul>
+      <div id="tar-vacio" hidden></div>
+    </div>
+  </section>
+
+  <!-- Outfits -->
+  <section id="v-outfits" class="vista" tabindex="-1" aria-label="Outfits" hidden>
+    <div class="out-izq">
+      <div class="out-cab">
+        <div><h1 class="cortina-letras">Armá el look</h1><p id="out-sub" class="sin-cortina"></p></div>
+        <form id="pedido" class="sin-cortina">
+          <div class="tres"><div><label for="ocasion">Ocasión</label><select id="ocasion"><option value="diario">Diario</option><option value="trabajo">Trabajo</option><option value="salida">Salida</option><option value="deporte">Deporte</option><option value="evento">Evento</option></select></div>
+          <div><label for="clima">Clima</label><select id="clima"><option value="templado">Templado</option><option value="calor">Calor</option><option value="frio">Frío</option><option value="lluvia">Lluvia</option></select></div>
+          <div><label for="estilo">Estilo</label><select id="estilo"><option value="">Cualquiera</option></select></div></div>
+          <span class="ve-glow" style="--r:16px"><button type="submit" class="pri grande" id="armar"><i data-ico="brillo"></i>Armar outfits con IA</button></span>
+        </form>
+      </div>
+      <p id="nota-ia" class="sin-cortina" role="status" hidden></p>
+      <div id="tablado" class="sin-cortina" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Tus outfits" data-cursor="Arrastrar" data-cursor-tipo="arrastra">
+        <i class="rollo" aria-hidden="true"></i><svg class="papel" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M26 0H74V68C74 82 80 91 93 100H7C20 91 26 82 26 68Z"/></svg><div class="papel-luz" aria-hidden="true"></div>
+        <div id="cuerpos"></div><div id="chinches"></div><div id="vacio-looks" class="vacio" hidden></div>
+        <div id="trabajando" class="ve-vidrio" role="status" hidden><span class="pulso" aria-hidden="true"><i></i><i></i><i></i></span><span id="paso"></span><button type="button" class="ve-boton ve-lleno" id="parar">Detener</button></div>
+      </div>
+      <div class="controles sin-cortina"><button type="button" class="redondo" id="ant" aria-label="Look anterior"><i data-ico="izq"></i></button><button type="button" class="redondo" id="pausa" aria-label="Pausar"><i data-ico="pausa"></i></button><button type="button" class="redondo" id="sig" aria-label="Look siguiente"><i data-ico="der"></i></button><div id="ticks"></div><button type="button" id="ver-prendas" aria-pressed="false"><i data-ico="percha"></i><span>Ver prendas</span></button></div>
+      <p id="voz" class="oculto" aria-live="polite"></p>
+    </div>
+    <aside id="panel-look" class="sin-cortina" aria-label="En este look"></aside>
+  </section>
+
+  <!-- Probador -->
+  <section id="v-probador" class="vista sin-cortina" tabindex="-1" aria-label="Probador" hidden>
+    <div id="estudio" data-luz="estudio">
+      <div id="pared" aria-hidden="true"><svg class="papel" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M25 0H75V72C75 83 81 91 95 100H5C19 91 25 83 25 72Z"/></svg><div class="ventana"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div id="fantasma" aria-hidden="true"><span>L</span><span>O</span><span>O</span><span>K</span></div>
+      <div id="escena-prob" data-cursor="Arrastrar" data-cursor-tipo="arrastra"><div id="arco"></div></div>
+      <div id="maniqui"><div class="talla"><div class="respira"><img id="m-act" alt="Maniquí con el look elegido" draggable="false"><img id="m-nva" alt="" draggable="false"><div id="rejilla"></div><div id="scan"></div><div id="marcas-p"></div></div></div></div>
+      <div id="tabs-prob" class="ve-pestanas ve-vidrio" role="group" aria-label="Qué probarte"></div>
+      <div class="pie-prob"><div id="herr" class="ve-riel ve-vidrio" role="toolbar" aria-label="Herramientas del probador">
+        <button type="button" id="grilla-b" class="solo-chico" aria-expanded="false" aria-controls="panel-prob" aria-label="Ver tus outfits en grilla" data-tip="Tus outfits"><i data-ico="grilla"></i></button>
+        <button type="button" id="sorpresa" aria-label="Sorprendeme con un look al azar" data-tip="Sorprendeme"><i data-ico="dado"></i></button><button type="button" id="deshacer" aria-label="Deshacer" data-tip="Deshacer" disabled><i data-ico="deshacer"></i></button><button type="button" id="rehacer" aria-label="Rehacer" data-tip="Rehacer" disabled><i data-ico="rehacer"></i></button>
+        <button type="button" id="acercar" aria-pressed="false" aria-label="Acercar" data-tip="Acercar"><i data-ico="acercar"></i></button><button type="button" id="luz" aria-label="Cambiar la luz" data-tip="Cambiar la luz"><i data-ico="luz"></i></button><button type="button" id="vaciar" aria-label="Sacar toda la ropa" data-tip="Sacar toda la ropa"><i data-ico="desnudo"></i></button>
+      </div>
+      <div id="ficha-prob" class="ve-ficha ve-vidrio">
+        <div class="ve-foto" id="f-foto"><img alt=""></div><div class="f-txt" aria-live="polite"><span class="ve-ln" id="f-nom"></span><span class="ve-ln" id="f-det"></span></div><div id="f-acc"></div><div id="f-paleta" aria-hidden="true"></div>
+        <span class="ve-glow" style="--r:999px"><button type="button" class="pri" id="f-guardar" data-clave="look:" data-no="Guardar look" data-si="Guardado"><i data-ico="corazon"></i><span class="txt">Guardar look</span></button></span>
+      </div></div>
+      <button type="button" class="ve-boton ve-redondo ve-vidrio flecha" id="p-ant" aria-label="Anterior"><i data-ico="izq"></i></button><button type="button" class="ve-boton ve-redondo ve-vidrio flecha" id="p-sig" aria-label="Siguiente"><i data-ico="der"></i></button>
+      <div id="vacio-prob" class="vacio" hidden></div>
+    </div>
+    <aside id="panel-prob" class="ve-vidrio panel-prob" aria-label="Tus outfits">
+      <div class="pp-cab"><h2>Tus outfits</h2><span id="pp-cuantos"></span><button type="button" class="ve-boton ve-redondo solo-chico" id="pp-cerrar" aria-label="Cerrar"><i data-ico="cruz"></i></button></div>
+      <div id="pp-chips"></div><div id="pp-grilla"></div>
+      <h3>Lo que tiene puesto</h3><div id="pp-puesto"></div>
+      <details class="pp-mani"><summary>Maniquí</summary><div id="m-tonos" role="group" aria-label="Tono"></div><div class="rango"><label for="m-alto">Altura</label><input id="m-alto" type="range" min="90" max="106" value="100"></div><div class="rango"><label for="m-ancho">Contextura</label><input id="m-ancho" type="range" min="86" max="124" value="100"></div></details>
+    </aside>
+  </section>
+
+  <!-- Inspiración -->
+  <section id="v-inspiracion" class="vista" tabindex="-1" aria-label="Inspiración" hidden>
+    <h1 class="cortina-letras">Inspirate con Pinterest</h1>
+    <p class="bajada">Elegí un estilo, buscá una idea o subí la captura de un pin. La IA lo arma con lo que ya tenés colgado.</p>
+    <div id="desfile" class="sin-cortina" role="group" aria-label="Estilos"></div>
+    <div id="estilo-det" class="sin-cortina"></div>
+    <p class="fuente">Las tendencias marcadas salen de <a href="https://newsroom.pinterest.com/news/pinterest-predicts-2027/" target="_blank" rel="noopener noreferrer">Pinterest Predicts 2027</a>.</p>
+    <div class="ins-dos">
+      <div><h2>Buscá una idea</h2><form id="buscar-pin"><label for="q-pin">Qué te gustaría usar</label><div class="fila"><input id="q-pin" type="search" placeholder="Campera de cuero con jean ancho" maxlength="120" autocomplete="off"><button type="submit" class="pri"><i data-ico="lupa"></i><span class="sin-cortina">Buscar</span></button></div></form><div id="res-pin" class="sin-cortina" aria-live="polite"></div></div>
+      <div><h2>Tus pines</h2><p>Guardá la captura de un outfit y la IA lee qué prendas lleva y por qué funciona.</p><button type="button" id="subir-pin"><i data-ico="fotos"></i>Subir desde tu galería</button><p id="pin-nota" class="sin-cortina" role="status"></p><ul id="pines" class="sin-cortina"></ul><p id="sin-pines" class="chica">Todavía no subiste ninguno.</p></div>
+    </div>
+  </section>
+</main>
+
+<nav class="abajo ve-vidrio sin-cortina" aria-label="Secciones">
+  <button type="button" class="crudo" value="ropa"><i data-ico="percha"></i><span>Mi ropa</span></button><button type="button" class="crudo" value="outfits"><i data-ico="brillo"></i><span>Outfits</span></button>
+  <span class="ve-glow" style="--r:50%"><button type="button" class="pri redondo" data-agregar aria-label="Agregar prenda"><i data-ico="mas"></i></button></span>
+  <button type="button" class="crudo" value="probador"><i data-ico="vestidor"></i><span>Probador</span></button><button type="button" class="crudo" value="inspiracion"><i data-ico="pin"></i><span>Inspiración</span></button>
+</nav>
+
+<!-- ficha de una prenda -->
+<div id="ficha" class="sin-cortina" role="dialog" aria-modal="true" aria-label="Detalle de la prenda" hidden><div id="vara" aria-hidden="true"></div><div id="ficha-foto"></div><img id="ficha-img" alt="" draggable="false"><button type="button" class="pildora" id="ficha-cerrar">Cerrar<i data-ico="cruz"></i></button><div id="ficha-info"></div></div>
+
+<!-- bolso -->
+<div id="velo"></div>
+<aside id="bolso" class="sin-cortina" aria-label="Tu bolso" inert>
+  <div class="b-cab"><h2>Tu bolso</h2><span id="bolso-cuenta">0</span><button type="button" class="redondo" id="bolso-cerrar" aria-label="Cerrar el bolso"><i data-ico="cruz"></i></button></div>
+  <ul id="bolso-lista"></ul>
+  <div id="bolso-vacio" class="vacio"><p>Está vacío. Agregá prendas con el botón + y después probátelas juntas o pedile a la IA que arme looks con ellas.</p></div>
+  <div id="bolso-pie"><span class="ve-glow" style="--r:16px"><button type="button" class="pri grande" id="bolso-ia"><i data-ico="brillo"></i>Armar outfits con esto</button></span><div class="fila"><button type="button" id="bolso-probar"><i data-ico="vestidor"></i>Probármelo</button><button type="button" id="bolso-vaciar">Vaciar</button></div></div>
+</aside>
+
+<dialog id="d-fav" class="sin-cortina" aria-labelledby="fav-t"><div class="d-cab"><h2 id="fav-t">Favoritos</h2><div id="fav-tabs" class="ve-pestanas" role="group" aria-label="Qué ver"><button type="button" value="looks" aria-pressed="true">Outfits</button><button type="button" value="prendas" aria-pressed="false">Prendas</button></div><button type="button" class="redondo" data-cerrar aria-label="Cerrar"><i data-ico="cruz"></i></button></div><ul id="fav-lista"></ul></dialog>
+<dialog id="d-agregar" class="sin-cortina" aria-labelledby="ag-titulo"><div class="d-cab"><h2 id="ag-titulo">Agregar ropa</h2><button type="button" class="redondo" data-cerrar aria-label="Cerrar"><i data-ico="cruz"></i></button></div><div id="ag-pasos"></div></dialog>
+<input type="file" id="galeria" accept="image/*" multiple hidden><input type="file" id="camara" accept="image/*" capture="environment" hidden><input type="file" id="pin-galeria" accept="image/*" multiple hidden>
+<div id="avisos" class="sin-cortina" role="status" aria-live="polite" popover="manual"></div>
+
+<script src="js/prendas.js"></script><script src="js/figura.js"></script><script src="js/estilos.js"></script><script src="js/datos.js"></script><script src="js/util.js"></script><script src="js/ia.js"></script><script src="js/recorte.js"></script><script src="js/vidrio-espacial.js"></script>
+<script src="js/looks.js"></script><script src="js/perchero.js"></script><script src="js/pasarela.js"></script><script src="js/probador.js"></script><script src="js/agregar.js"></script><script src="js/inspiracion.js"></script><script src="js/app.js"></script><script src="js/vidrio.js"></script>
+</body>
+</html>

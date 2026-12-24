@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vidrio espacial, ejemplo</title>
+<link rel="stylesheet" href="vidrio-espacial.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ve-tinta);background:#F5F1E8}
+:root[data-tema=oscuro] body{background:#0F2A30}
+/* la escena: el vidrio necesita algo atrás */
+.escena{position:relative;min-height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;gap:24px;padding:24px;background:linear-gradient(180deg,#F5F1E8,#efe9dc 72%,#ddd4c0 72.2%,#eae3d3)}
+:root[data-tema=oscuro] .escena{background:linear-gradient(180deg,#17414a,#0F2A30 72%,#0a1f24 72.2%,#0d262c)}
+.escena::before{content:"";position:absolute;left:50%;top:0;width:min(560px,70vw);height:100%;transform:translateX(-50%);background:linear-gradient(180deg,#85CED1,#6fbcc0);border-radius:0 0 48px 48px}
+.escena::after{content:"";position:absolute;left:50%;top:18%;width:min(300px,44vw);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#e9dfcb 34%,#b89d72 78%,#8d7550);box-shadow:0 48px 64px -32px rgba(15,42,48,.55)}
+.escena>*{position:relative;z-index:1}
+.arriba{display:flex;justify-content:center;align-items:center;gap:16px;min-width:0}
+.medio{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px}
+.tarjeta{width:200px;padding:24px;justify-self:end}.tarjeta b{display:block;font-size:20px;line-height:1.2}.tarjeta p{margin:8px 0 0;color:var(--ve-tinta-2);font-size:14px}
+.ve-ficha{width:min(640px,100%);margin:0 auto}.texto{flex:1;min-width:0}.texto .ve-ln:first-child{font-weight:600}.texto .ve-ln+.ve-ln{font-size:14px;color:var(--ve-tinta-2)}
+.ve-foto i{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#e9dfcb 34%,#b89d72)}
+@media (max-width:640px){.escena{padding:16px;gap:16px}.arriba{justify-content:space-between}.tarjeta{width:152px;padding:16px}.ve-ficha{gap:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<main class="escena">
+  <div class="arriba">
+    <div class="ve-pestanas ve-vidrio" role="group" aria-label="Color"><button value="Arena" aria-pressed="true">Arena</button><button value="Perla" aria-pressed="false">Perla</button><button value="Bronce" aria-pressed="false">Bronce</button><button value="Marfil" aria-pressed="false">Marfil</button></div>
+    <button class="ve-boton ve-vidrio ve-redondo" id="tema" aria-label="Cambiar a modo oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500Z"/></svg></button>
+  </div>
+  <div class="medio">
+    <div class="ve-riel ve-vidrio" role="toolbar" aria-label="Herramientas"><button aria-label="Acercar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.500 15.500 5 5M10.500 8v5M8 10.500h5"/></svg></button><button aria-label="Cambiar la luz" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 18h5M10.300 21h3.400M8.500 14.800a6 6 0 1 1 7 0c-.6.500-1 1.200-1 2v.200h-5v-.200c0-.8-.4-1.500-1-2z"/></svg></button><button aria-label="Deshacer" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5 4 9.500 8.500 14M4.500 9.500H14a5.500 5.500 0 0 1 0 11h-3"/></svg></button></div>
+    <div data-cursor="Girar" data-cursor-tipo="arrastra" style="align-self:stretch"></div>
+    <article class="ve-tarjeta ve-vidrio tarjeta"><i class="ve-destello" aria-hidden="true"></i><b>Esfera</b><p>Pasá el mouse: la cruza un destello.</p></article>
+  </div>
+  <div class="ve-ficha ve-vidrio"><div class="ve-foto"><i></i></div><div class="texto" aria-live="polite"><span class="ve-ln" id="nombre"><span>Arena</span></span><span class="ve-ln"><span>Terminación elegida</span></span></div><span class="ve-glow" style="--r:999px"><button class="ve-boton ve-principal">Elegir</button></span></div>
+</main>
+<script src="vidrio-espacial.js"></script>
+<script>
+document.querySelector('.ve-pestanas').addEventListener('ve-cambio', e => VE.rodar(document.querySelector('#nombre'), e.detail.valor));
+document.querySelector('#tema').addEventListener('click', e => { const r = document.documentElement, o = r.dataset.tema === 'oscuro'; r.dataset.tema = o ? 'claro' : 'oscuro'; e.currentTarget.setAttribute('aria-label', o ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'); });
+document.querySelectorAll('.ve-riel [aria-pressed]').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
+</script>
+</body>
+</html>

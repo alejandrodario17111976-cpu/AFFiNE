@@ -1,0 +1,87 @@
+/* Agregar o editar una prenda: fotos de la galería (una o varias) o prendas dibujadas de la lista. */
+{
+const { $, h, ico } = U;
+const d = $('#d-agregar'), pasos = $('#ag-pasos'), T = Prendas.TIPOS;
+let cola = [], total = 0, b = null, vuelta = 0, corte = null;
+
+const cargar = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
+const achicar = (img, lado) => { const k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); return new Promise(ok => c.toBlob(ok, 'image/jpeg', .85)); };
+
+const inicio = () => {
+  b = null; cola = []; total = 0; $('#ag-titulo').textContent = 'Agregar ropa'; const fotos = Datos.puedeFotos;
+  pasos.replaceChildren(h('div.ag-inicio', h('button.crudo.soltar', { disabled: !fotos, onclick: () => $('#galeria').click() }, ico('fotos'), h('b', 'Elegir fotos de tu galería'), h('span', fotos ? 'Podés elegir varias juntas. Le saco el fondo a cada una.' : 'En esta vista no se pueden subir fotos. Podés usar las prendas de la lista.')),
+    h('div.fila', h('button', { onclick: () => manual() }, ico('percha'), 'Elegir de la lista'), fotos && matchMedia('(pointer:coarse)').matches && h('button', { onclick: () => $('#camara').click() }, ico('mas'), 'Sacar una foto')),
+    h('p.ayuda', 'Las fotos salen mejor con la prenda estirada sobre un fondo liso, de frente y con luz pareja.')));
+};
+const abrir = () => { inicio(); U.abrir(d); };
+const nueva = extra => ({ id: 'p' + Datos.nuevoId(), nombre: '', tipo: 'remera', color: '#f4f1ea', estampa: '', abrigo: 0, talle: '', foto: null, ajuste: { tam: 100, x: 0, y: 0 }, estado: 'activa', favorita: false, creado: Date.now(), ...extra });
+
+/* ---------- formulario ---------- */
+let form = null;
+const nombreAuto = p => T[p.tipo].nombre + ' ' + Estilos.nombreColor(p.color);
+const pintarForm = () => {
+  const p = b.p, campo = (t, c, id) => h('div.campo', h('label', { for: id }, t), c);
+  const seg = (nombre, ops, val, al) => h('div.lg-seg.sin-cortina', { role: 'group', 'aria-label': nombre }, ops.map(([v, t]) => h('button', { value: v, 'aria-pressed': String(String(v) === String(val)), onclick: () => al(v) }, t)));
+  const nom = h('input', { id: 'ag-nombre', maxlength: 60, value: p.nombre, placeholder: nombreAuto(p), autocomplete: 'off', oninput: e => { p.nombre = e.target.value; b.tocado.nombre = 1; } });
+  const tipo = h('select', { id: 'ag-tipo', onchange: e => { p.tipo = e.target.value; b.tocado.tipo = 1; b.manual && T[p.tipo].color && !b.tocado.color && (p.color = T[p.tipo].color); sinc(); } }, Object.values(Prendas.SECCIONES).map(([n, l]) => h('optgroup', { label: n }, l.split(' ').map(k => h('option', { value: k }, T[k].nombre))))); tipo.value = p.tipo;
+  const cols = h('div.colores', { role: 'group', 'aria-label': 'Color' }, Estilos.COLORES.map(([n, c]) => h('button.crudo.color', { style: { '--col': c }, 'aria-label': n, 'data-tip': n, 'data-c': c, onclick: () => { p.color = c; b.tocado.color = 1; sinc(); } })), h('label.otro', { 'data-tip': 'Otro color' }, h('input', { type: 'color', value: p.color, 'aria-label': 'Otro color', oninput: e => { p.color = e.target.value; b.tocado.color = 1; sinc(); } }), h('span', 'Otro')));
+  const vista = h('div.ag-vista', h('div.ag-foto', h('img', { id: 'ag-img', alt: '' }), h('p', { id: 'ag-estado', 'aria-live': 'polite' })), h('div.ag-mani', h('img', { id: 'ag-mani', alt: 'Cómo queda en el maniquí' })));
+  const rango = (t, id, min, max, val, al) => h('div.campo.rango', h('label', { for: id }, t), h('input', { id, type: 'range', min, max, value: val, oninput: e => { al(+e.target.value); mani(); } }));
+  form = h('form.ag-form', { onsubmit: e => { e.preventDefault(); guardar(); } }, vista, h('div.ag-datos',
+    b.aviso && h('p.ojo', b.aviso), campo('Nombre', nom, 'ag-nombre'), campo('Qué prenda es', tipo, 'ag-tipo'), h('div.campo', h('label', 'Color'), cols),
+    h('div.campo', h('label', 'Tela'), seg('Tela', [['', 'Lisa'], ['rayas', 'Rayas'], ['cuadros', 'Cuadros'], ['grafica', 'Con dibujo']], p.estampa, v => { p.estampa = v; b.tocado.estampa = 1; sinc(); })),
+    h('div.dos', h('div.campo', h('label', 'Abrigo'), seg('Cuánto abriga', [[1, 'Fresca'], [2, 'Media'], [3, 'Abrigada']], p.abrigo || T[p.tipo].abrigo, v => { p.abrigo = v; b.tocado.abrigo = 1; })), campo('Talle (si querés)', h('input', { id: 'ag-talle', maxlength: 6, value: p.talle || '', autocomplete: 'off', oninput: e => { p.talle = e.target.value.trim(); } }), 'ag-talle')),
+    (b.foto || p.foto) && h('details.ajustes', h('summary', 'Acomodar en el maniquí'), rango('Tamaño', 'ag-tam', 50, 160, p.ajuste?.tam || 100, v => { p.ajuste = { ...p.ajuste, tam: v }; }), rango('Altura', 'ag-y', -260, 260, p.ajuste?.y || 0, v => { p.ajuste = { ...p.ajuste, y: v }; }), rango('Costado', 'ag-x', -200, 200, p.ajuste?.x || 0, v => { p.ajuste = { ...p.ajuste, x: v }; })),
+    b.img && h('label.tilde', h('input', { type: 'checkbox', checked: b.sinFondo, onchange: e => { b.sinFondo = e.target.checked; recortar(); } }), 'Quitarle el fondo a la foto')),
+    h('div.ag-pie', b.edita ? h('button', { 'data-cerrar': true }, 'Cancelar') : cola.length ? h('button', { onclick: siguiente }, 'Saltear esta') : h('button', { onclick: inicio }, 'Volver'), h('button.pri.grande', { type: 'submit', id: 'ag-guardar' }, ico('listo'), b.edita ? 'Guardar cambios' : cola.length ? 'Guardar y seguir' : 'Guardar prenda')));
+  form.querySelectorAll('button:not([type=submit])').forEach(x => { x.type = 'button'; });
+  $('#ag-titulo').textContent = b.edita ? 'Editar prenda' : total > 1 ? `Foto ${total - cola.length} de ${total}` : b.manual ? 'Prenda de la lista' : 'Tu prenda'; pasos.replaceChildren(form); sinc();
+};
+const borrador = () => ({ ...b.p, id: 'borrador', foto: b.foto ? 'b' + b.foto.n : b.p.foto, _url: b.foto?.url });
+let relojM;
+const mani = () => { clearTimeout(relojM); relojM = setTimeout(() => { if (!b) return; const v = vuelta; Figura.armar([borrador()], true).then(r => { if (v === vuelta && $('#ag-mani')) $('#ag-mani').src = r.nitida; }).catch(() => {}); }, 60); };
+const sinc = () => {
+  if (!form || !b) return; const p = b.p; $('#ag-nombre').placeholder = nombreAuto(p); if ($('#ag-tipo').value !== p.tipo) $('#ag-tipo').value = p.tipo; const n = Estilos.nombreColor(p.color);
+  U.$$('.color', form).forEach(e => e.setAttribute('aria-pressed', String(e.dataset.c === p.color || e.dataset.tip === n))); const im = $('#ag-img');
+  if (b.foto) im.src = b.foto.url; else if (p.foto) Datos.urlFoto(p).then(u => { im.src = u; }); else if (!b.img) im.src = Figura.mini(p); mani();
+};
+const estado = t => { const e = $('#ag-estado'); if (e) e.textContent = t || ''; };
+
+/* ---------- fotos ---------- */
+let nf = 0;
+const recortar = async () => {
+  const v = vuelta, mio = b; estado(b.sinFondo ? 'Quitando el fondo…' : 'Preparando la foto…'); $('#ag-guardar').disabled = true;
+  try { const r = await Recorte.recortar(b.img, { quitarFondo: b.sinFondo, alAvanzar: x => { if (v === vuelta && x < 1) estado(`Preparando el recorte, solo la primera vez: ${Math.round(x * 100)}%`); } }); if (v !== vuelta || b !== mio) return;
+    b.foto = { blob: r.blob, url: URL.createObjectURL(r.blob), n: ++nf }; if (!b.tocado.color && !b.vio) b.p.color = r.color; estado(r.metodo === 'fallo' ? 'No pude separar la prenda del fondo. Quedó la foto entera.' : '');
+  } catch (e) { console.warn(e); if (v === vuelta) estado('No pude preparar esta foto. Probá con otra.'); return; }
+  $('#ag-guardar').disabled = false; sinc();
+};
+const siguiente = async () => {
+  const f = cola.shift(); if (!f) return U.cerrar(d); const v = ++vuelta; corte?.abort(); corte = new AbortController(); let img;
+  try { img = await cargar(f); } catch { U.aviso('No pude abrir “' + f.name.slice(0, 30) + '”. Guardala como JPG o PNG y probá de nuevo', { mal: true }); return cola.length ? siguiente() : inicio(); }
+  if (v !== vuelta) return; b = { p: nueva({ tipo: 'remera' }), img, foto: null, sinFondo: true, tocado: {}, aviso: '' }; pintarForm(); const r = recortar();
+  await IA.lista; if (!IA.ve) return; const mio = b;
+  try { const chica = await achicar(img, 900); r.then(() => { if (b === mio && !mio.vio) estado('Mirando qué prenda es…'); }); const x = await IA.mirarPrenda(chica, corte.signal); if (b !== mio) return; b.vio = true; const k = b.tocado, p = b.p;
+    if (x.tipo && !k.tipo) p.tipo = x.tipo; if (x.color && !k.color) p.color = x.color; if (!k.estampa) p.estampa = x.estampa; if (x.abrigo && !k.abrigo) p.abrigo = x.abrigo; if (x.nombre && !k.nombre) p.nombre = x.nombre; b.aviso = x.aviso; const g = $('#ag-guardar').disabled, foco = document.activeElement?.id; pintarForm(); $('#ag-guardar').disabled = g; if (foco) document.getElementById(foco)?.focus(); if (g) estado('Quitando el fondo…');
+  } catch (e) { if (b === mio && e?.code !== 'cancelled') { b.vio = true; estado(''); U.aviso('No pude reconocer la prenda. Completá los datos a mano'); } }
+};
+const recibir = fs => { const l = [...fs].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|avif)$/i.test(f.name)); if (!l.length) return U.aviso('Elegí archivos de imagen'); if (!Datos.puedeFotos) return U.aviso('En esta vista no se pueden subir fotos'); cola = l.slice(0, 40); total = cola.length; U.abrir(d); siguiente(); };
+for (const id of ['#galeria', '#camara']) $(id).addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) recibir(f); });
+
+const manual = () => { vuelta++; b = { p: nueva({ color: '#22344a' }), tocado: {}, manual: true }; total = 0; pintarForm(); };
+const editar = p => { vuelta++; cola = []; total = 0; b = { p: { ...p, ajuste: { tam: 100, x: 0, y: 0, ...p.ajuste } }, tocado: { nombre: 1, tipo: 1, color: 1 }, edita: true }; pintarForm(); U.abrir(d); };
+
+const guardar = () => {
+  const p = { ...b.p, nombre: b.p.nombre.trim() || nombreAuto(b.p), abrigo: +b.p.abrigo || T[b.p.tipo].abrigo }, foto = b.foto, edita = b.edita, otra = b.manual, primera = Datos.ejemplo && !edita; corte?.abort();
+  U.alInstante('guarda:' + p.id, () => edita && !foto ? Datos.guardar('prendas', p) : Datos.guardarConFoto('prendas', p, foto?.blob), { suma: false });
+  if (edita) { U.cerrar(d); Perchero.info(); return; }
+  U.aviso(primera ? 'Listo, arrancó tu placard' : p.nombre + ' ya está en tu placard'); location.hash = 'ropa'; if (cola.length) siguiente(); else if (otra) manual(); else { U.cerrar(d); setTimeout(() => { Perchero.irA('todas'); setTimeout(() => Perchero.mostrar(p.id), 350); }, 280); }
+};
+d.addEventListener('close', () => { vuelta++; corte?.abort(); b = null; form = null; });
+
+/* soltar o pegar fotos en cualquier parte */
+addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); document.body.classList.add('soltando'); } }); addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('soltando'); });
+addEventListener('drop', e => { document.body.classList.remove('soltando'); if (e.dataTransfer.files.length) { e.preventDefault(); recibir(e.dataTransfer.files); } });
+addEventListener('paste', e => { const f = [...e.clipboardData.files]; if (f.length && !e.target.closest('input,textarea') && !$('#d-agregar').open) recibir(f); });
+window.Agregar = { abrir, editar, recibir };
+}

@@ -38,8 +38,8 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
     segundo plano (`src/components/tienda/pedido-web.ts`, solo si el armado puso `PEDIDOS_WEB=1`)
     en `api/pedidos.php` (`vista-previa/funciones/pedidos.php`), con el **mismo número** del
     mensaje (ahora con dos cifras al azar al final: `261220-153847`). El PHP recalcula precios y
-    total con el catálogo que le pone el armado (igual que `armarLineas`), tope de 6 cada 10 min y
-    25 por día por conexión, y guarda en `pedidos-san-benito/pedidos.json` **afuera de public_html**
+    total con el catálogo que le pone el armado (igual que `armarLineas`), tope de 20 cada 10 min y
+    150 por día por conexión (alto a propósito: en el celu muchos clientes comparten IP), y guarda en `pedidos-san-benito/pedidos.json` **afuera de public_html**
     (pruebas: `x-prueba: 1` → `prueba/`; el 20/12 quedó un pedido de prueba ahí).
   - AGL los lee con el **conector MCP «Pedidos San Benito»**: el mismo PHP en
     `/api/mcp/<llave>` (JSON-RPC, herramientas `ver_pedidos` y `cambiar_estado_pedido`; probado con

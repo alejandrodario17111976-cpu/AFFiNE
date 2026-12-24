@@ -1,6 +1,7 @@
 # Tienda pública San Benito en Hostinger (lo arma vista-previa/construir.mjs: no editar acá)
 ErrorDocument 404 /404.html
 Options -Indexes
+AddType application/manifest+json .webmanifest
 <IfModule mod_rewrite.c>
 RewriteEngine On
 # «Tu opinión»: guarda y resume las opiniones

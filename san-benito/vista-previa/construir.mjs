@@ -223,8 +223,19 @@ if (process.env.SITIO_PUBLICO_URL) {
   });
   cpSync(join(raiz, "src/app/favicon.ico"), join(dist, "favicon.ico"));
   // Iconos de la página (pestaña, pantalla de inicio del celu, Google): diseño en iconos/diseno-icono.html
-  for (const f of ["favicon-96.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
-    cpSync(join(aca, "iconos", f), join(dist, f));
+  const iconos = ["favicon-96.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
+  for (const f of iconos) cpSync(join(aca, "iconos", f), join(dist, f));
+  // Los iconos llevan ?v=<huella>: el hosting los guarda 7 días en cada navegador, y así el que tenía
+  // el icono viejo baja el nuevo enseguida
+  const huellaIconos = createHash("sha256");
+  for (const f of ["favicon.ico", ...iconos]) huellaIconos.update(readFileSync(join(dist, f)));
+  const vi = huellaIconos.digest("hex").slice(0, 8);
+  for (const pagina of ["index.html", "404.html"]) {
+    const html = readFileSync(join(dist, pagina), "utf8").replace(
+      /(href="[^"]*?)(favicon\.ico|favicon-96\.png|apple-touch-icon\.png|manifest\.webmanifest)"/g,
+      `$1$2?v=${vi}"`,
+    );
+    writeFileSync(join(dist, pagina), html);
   }
   writeFileSync(
     join(dist, "manifest.webmanifest"),
@@ -238,9 +249,9 @@ if (process.env.SITIO_PUBLICO_URL) {
         background_color: "#0f2238",
         theme_color: "#0f2238",
         icons: [
-          { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: `icon-192.png?v=${vi}`, sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: `icon-512.png?v=${vi}`, sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: `icon-maskable-512.png?v=${vi}`, sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       null,

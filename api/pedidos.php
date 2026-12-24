@@ -22,9 +22,9 @@
  */
 declare(strict_types=1);
 
-const POR_RATO = 6;        // pedidos por conexión cada 10 minutos
+const POR_RATO = 20;       // pedidos por conexión cada 10 minutos (holgado: en el celu muchos clientes salen por la misma IP de la compañía)
 const RATO = 600;
-const POR_DIA = 25;        // y por día
+const POR_DIA = 150;       // y por día
 const DIA = 86400;
 const MAXIMO_GUARDADOS = 3000;
 const HUELLA_MCP = '0bd38819ba183b217b4b93046add5018b6725135337d3fdde31c9a48b7df7df3';

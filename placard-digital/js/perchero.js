@@ -161,11 +161,19 @@ const info = () => {
     n ? h('p.cuenta', `${n} de ${lista.length}`) : null, h('h2', p.nombre), h('p.det', U.detalle(p) + ['', ' · fresca', ' · de media estación', ' · abrigada'][p.abrigo || 0]),
     fuera ? h('div.fila', h('button.pri.grande', { onclick: () => { cerrar(); estado(p, 'activa'); } }, ico('volver'), 'Devolver al placard'), p.id.startsWith('ej-') ? null : h('button.grande', { onclick: () => borrar(p) }, ico('tacho'), 'Borrar para siempre')) : [
       h('div.fila', h('button.pri.grande.ancho', { 'data-clave': 'bolso:' + p.id, 'data-no': 'Agregar al bolso', 'data-si': 'Está en el bolso', onclick: () => { const suma = !Datos.enBolso(p.id); if (U.alBolso(p.id, $('#ficha-img')) && suma) setTimeout(() => cerrar(true), 60); } }, ico('bolso'), h('span.txt')), U.corazon(p, 'prenda', { clase: 'gran' })),
-      h('div.fila', h('button', { onclick: () => { cerrar(true); location.hash = 'probador'; Probador.poner(p); } }, ico('vestidor'), 'Probármela'), h('button', { onclick: () => Agregar.editar(p) }, ico('lapiz'), 'Editar'), h('button', { onclick: () => { cerrar(); setTimeout(() => estado(p, 'descartada', g.find(o => o.p.id === p.id)), 380); } }, ico('tacho'), 'Descartar')),
+      h('div.acciones', h('button', { onclick: () => { cerrar(true); location.hash = 'probador'; Probador.poner(p); } }, ico('vestidor'), 'Probármela'), h('button', { onclick: () => Agregar.reemplazar(p) }, ico('fotos'), 'Reemplazar foto'), h('button', { onclick: () => Agregar.editar(Datos.prenda(p.id) || p) }, ico('lapiz'), 'Editar'), h('button', { onclick: () => { cerrar(); setTimeout(() => estado(p, 'descartada', g.find(o => o.p.id === p.id)), 380); } }, ico('tacho'), 'Descartar')),
       van.length ? h('div.van', h('h3', 'Va bien con'), h('div.minis', van.map(q => h('button.crudo.mini', { 'aria-label': 'Ver ' + q.nombre, onclick: () => { const o = g.find(x => x.p.id === q.id); cambiar(o || { p: q }); } }, U.img(q), h('span', q.nombre))))) : null],
   ].flat().filter(Boolean)); U.marcas(qv);
 };
-const cargarFicha = async o => { ab = o.w ? { ...o } : { p: o.p, ...(await Figura.colgada(o.p)) }; $('#ficha-img').src = ab.url || o.img.src; info(); };
+/* lo que se ve de la prenda: su foto o, si es dibujada, con qué está dibujada */
+const cara = async p => p.foto ? await Datos.urlFoto(p) : [p.tipo, p.color, p.color2, p.estampa].join();
+let viene = '';
+/* si la foto cambió con la ficha abierta (la reemplazaron, o no se pudo guardar y volvió la anterior), la ficha la cambia también */
+const alDia = () => setTimeout(async () => {
+  if (!qv.classList.contains('on')) return; const id = ab.p.id, p = Datos.prenda(id); if (!p) return cerrar(true);
+  const c = await cara(p); if (ab.p.id !== id || c === ab.cara || c === viene || !qv.classList.contains('on')) return; viene = c; await cambiar({ p });
+}, 0);
+const cargarFicha = async o => { const c = await cara(o.p); ab = o.w ? { ...o } : { p: o.p, ...(await Figura.colgada(o.p)) }; ab.cara = c; viene = ''; $('#ficha-img').src = ab.url || o.img.src; info(); };
 const cambiar = async o => { await cargarFicha(o); colocar(); if (!U.calma()) $('#ficha-img').animate([{ transform: 'translateY(-30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)' }); };
 let origen = null;
 /* desde dónde sale (o adónde vuelve) la foto grande; la tarjeta deja aire a los costados, así que ahí manda el lado más corto */
@@ -199,7 +207,7 @@ for (const t of [tabs, tabs2]) t.addEventListener('ve-cambio', e => { limpiar();
 new ResizeObserver(() => { if (activo) { medidas(); if (!qv.hidden && ab) colocar(); } }).observe(vista);
 
 window.Perchero = {
-  pintar, info: () => { if (!qv.hidden) info(); }, mostrar(id) { limpiar(); const i = g.findIndex(o => o.p.id === id); if (i < 0) return; meta = entre(xs[i] - An / 2, 0, largo); mirar(i); arrancar(); }, irA,
+  pintar, alDia, pasarA(id) { if (qv.hidden) return; const p = Datos.prenda(id); if (origen?.e) origen.e.style.opacity = ''; origen = { p, tarjeta: origen?.tarjeta }; ab = { ...ab, p }; alDia(); }, info: () => { if (!qv.hidden) info(); }, mostrar(id) { limpiar(); const i = g.findIndex(o => o.p.id === id); if (i < 0) return; meta = entre(xs[i] - An / 2, 0, largo); mirar(i); arrancar(); }, irA,
   prender(si) { activo = si; if (si) { entro = true; medidas(); if (g.length) entrar(); arrancar(); } else if (!qv.hidden) cerrar(true); },
 };
 }

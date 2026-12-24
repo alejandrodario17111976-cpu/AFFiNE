@@ -44,7 +44,7 @@ const hacer = () => {
   $('#out-sub').textContent = Datos.modo === 'cargando' ? 'Abriendo tus looks…' : ej ? 'Así se ven con el placard de ejemplo. Con tu ropa, la IA arma los tuyos.' : 'Combinaciones hechas solo con tu ropa, inspiradas en Pinterest.'; pintarBolso(); if (df.open) pintarFav(); U.marcas(); clearTimeout(previa); if (Datos.modo !== 'cargando') previa = setTimeout(() => Looks.actuales().slice(0, 10).forEach(l => Figura.armar(Datos.vestir(l)).catch(() => {})), 1600); /* deja listas las figuras antes de que vayas a verlas */
 };
 /* los corazones y el bolso no esperan al resto: se pintan en el mismo toque */
-Datos.alCambiar(q => { if (q === 'bolso') { pintarBolso(); U.marcas(); return; } if (q === 'guardados' || q === 'prendas') U.marcas(); repintar(); });
+Datos.alCambiar(q => { if (q === 'bolso') { pintarBolso(); U.marcas(); return; } if (q === 'guardados' || q === 'prendas') U.marcas(); if (q === 'prendas') Perchero.alDia(); repintar(); });
 window.App = { repintar, ir };
 
 /* navegadores sin overflow:clip: si al enfocar algo de costado la pantalla se corre, vuelve a su lugar */

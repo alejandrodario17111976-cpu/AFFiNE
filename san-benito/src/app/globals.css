@@ -743,15 +743,18 @@ html.cambiando-tema::view-transition-new(root) {
 /* ---------- Esqueleto de carga (skeleton) ----------
  * La silueta gris que ocupa el lugar de una foto o de una sección mientras se carga. Late suave;
  * con "reducir movimiento" queda quieta. */
+/* Esqueleto (skeleton) mientras carga algo: un bloque gris del tamaño del contenido final y un brillo
+   suave que lo recorre de izquierda a derecha cada 1,4 s (solo CSS). La pantalla de carga de la
+   página entera está en vista-previa/pagina.mjs (esqueletoCarga). */
 .esqueleto {
-  background: linear-gradient(
-    100deg,
-    color-mix(in oklab, var(--color-tinta) 7%, transparent) 30%,
-    color-mix(in oklab, var(--color-tinta) 13%, transparent) 50%,
-    color-mix(in oklab, var(--color-tinta) 7%, transparent) 70%
-  );
+  background-color: color-mix(in oklab, var(--color-tinta) 9%, transparent);
+  background-image: linear-gradient(90deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
   background-size: 300% 100%;
   animation: esqueleto 1.4s ease-in-out infinite;
+}
+[data-tema="oscuro"] .esqueleto {
+  background-color: rgba(246, 241, 229, 0.09);
+  background-image: linear-gradient(90deg, transparent 30%, rgba(255, 255, 255, 0.12) 50%, transparent 70%);
 }
 @keyframes esqueleto {
   from {

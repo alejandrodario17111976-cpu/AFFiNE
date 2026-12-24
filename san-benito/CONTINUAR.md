@@ -54,17 +54,25 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
     llevan `origen: "web"` y la tarjeta dice «desde sanbenitomza.com». Para cambiar la llave:
     generar otra, guardar su huella en `mcp-huella.txt`, actualizar `pedidos/conector-web` y que el
     dueño cambie la dirección del conector.
+  - **Pantalla de carga (24/12)**: mientras baja `tienda.js` (2 MB), dentro de `#raiz` se ve
+    `esqueletoCarga()` de `vista-previa/pagina.mjs`: bloques grises en el lugar exacto del
+    encabezado, Avisos (alto según el texto), dato, título, eslogan, texto y botones (en la compu
+    también pasillos y la bandeja), medidos de la portada real en 390×664 y 1366×900, con un brillo
+    que los recorre de izquierda a derecha cada 1,4 s (solo CSS, quieto con «reducir movimiento»).
+    React la reemplaza al dibujar. `.esqueleto` (globals.css) usa el mismo brillo claro.
   - Google (20/12): `robots.txt` (cierra `/api/`), `sitemap.xml` y la etiqueta de verificación de
     Google Search Console (código en `vista-previa/google-verificacion.txt`; el armado la pone sola
     en el `<head>`). El dueño verifica en Search Console, carga el sitemap y pide la indexación.
 - Sitio viejo: https://san-benito-web.netlify.app (Netlify sin crédito; quedó en una versión vieja).
 
 ## Cómo publicar (sin pisar lo que el dueño guardó desde AGL)
-1. Leer la página publicada (Artifact `read`) y comparar su `datos-tienda` con la copia de
-   trabajo; fusionar los productos/fotos que el dueño cambió.
-2. `DATOS_TIENDA=<datos fusionados> node vista-previa/construir.mjs` y publicar
-   `vista-previa/dist/index.html` en la misma URL con `tienda.js`, `estilos.css` y fotos nuevas
-   (`medios/imagenes/...`), sin pasar `capabilities`.
+1. `get_artifact` de la página: si la versión no es la última que publicaste vos, leerla
+   (`read_artifact`) y fusionar los productos/fotos que el dueño cambió en `datos-tienda`.
+2. `DATOS_TIENDA=<datos fusionados> node vista-previa/construir.mjs` (desde el 24/12 escribe el
+   documento completo con `<!doctype html>`, igual al que publica AGL) y publicar con
+   `publish_files` (servidor claude-artifacts; antes `list_files`): `index.html`, `tienda.js`,
+   `estilos.css` y fotos nuevas (`medios/imagenes/...`), con `base_version`. Las capacidades
+   (artifact, assets, db, user, mcp) se conservan solas.
 3. Sitio público: `node scripts/tienda-publica.mjs preparar`, `faltantes <html>` (bajar cada
    `/_blob/<id>` con Artifact `read path=<id>` a una carpeta), `publicar <html> <carpeta>`,
    `subir "<mensaje>"`.

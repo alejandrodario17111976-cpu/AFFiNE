@@ -9,7 +9,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
-import { cuerpoPagina, documento404, documentoPublico } from "./pagina.mjs";
+import { documento404, documentoCompleto, documentoPublico } from "./pagina.mjs";
 
 const aca = dirname(fileURLToPath(import.meta.url));
 const raiz = join(aca, "..");
@@ -222,6 +222,7 @@ if (process.env.SITIO_PUBLICO_URL) {
   });
   cpSync(join(raiz, "src/app/favicon.ico"), join(dist, "favicon.ico"));
 } else {
-  writeFileSync(join(dist, "index.html"), cuerpoPagina(tienda));
+  // El documento completo (con <!doctype html>), igual al que publica AGL cuando se guarda
+  writeFileSync(join(dist, "index.html"), documentoCompleto(tienda));
 }
 console.log("Vista previa lista en", dist, huella ? "(AGL con PIN)" : "(AGL sin PIN)");

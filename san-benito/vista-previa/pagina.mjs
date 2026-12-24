@@ -42,10 +42,11 @@ export function cuerpoPagina(tienda) {
   const datos = JSON.stringify(tienda).replace(/</g, "\\u003c");
   return `<meta charset="utf-8">
 <title>${escapar(tienda?.negocio?.nombre || "San Benito")}</title>
+<meta name="claude:search" content="Tienda online de un almacén con catálogo por pasillos, precios, ofertas, helados y bebidas. Se agregan productos a un ticket y el pedido se manda por WhatsApp. Tiene un panel de administración (AGL) para cambiar precios, fotos, avisos y ver los pedidos.">
 <link rel="artifact-thumbnail" href="miniatura.jpg">
 <link rel="stylesheet" href="${urlFuentes(tienda?.apariencia)}">
 <link rel="stylesheet" href="estilos.css">
-<div id="raiz"></div>
+<div id="raiz">${esqueletoCarga(tienda)}</div>
 <script type="application/json" id="datos-tienda">${datos}</script>
 <script src="tienda.js"></script>
 `;
@@ -79,7 +80,7 @@ ${metaCompartir(tienda, url, versionImagen)}
 <body>
 ${sinJavascript(tienda)}
 ${cuerpoPagina(tienda)
-  .replace(/^<meta charset="utf-8">\n<title>[^\n]*<\/title>\n<link rel="artifact-thumbnail"[^\n]*\n/, "")
+  .replace(/^<meta charset="utf-8">\n<title>[^\n]*<\/title>\n(?:<meta name="claude:search"[^\n]*\n)?<link rel="artifact-thumbnail"[^\n]*\n/, "")
   .replace('href="estilos.css"', version ? `href="estilos.css?v=${version}"` : 'href="estilos.css"')
   .replace('src="tienda.js"', version ? `src="tienda.js?v=${version}"` : 'src="tienda.js"')}
 <!-- Formulario de valoraciones: Netlify lo detecta al publicar y guarda lo que mandan los clientes -->
@@ -235,6 +236,68 @@ export function datosEstructurados(tienda, url) {
 }
 
 /** Lo esencial del negocio para quien abre la página sin JavaScript (y para los buscadores). */
+/**
+ * Pantalla de carga (skeleton): mientras baja tienda.js, dentro de #raiz se ve la forma de la
+ * portada con bloques grises del tamaño y en el lugar del contenido final (encabezado, título,
+ * eslogan, texto y botones; en la compu, también los pasillos y la bandeja). Un brillo suave los
+ * recorre de izquierda a derecha cada 1,4 s, solo con CSS. React la reemplaza al dibujar la tienda.
+ * Medidas tomadas de la portada real (Portada.tsx) en 390×664 y 1366×900.
+ */
+function esqueletoCarga(tienda) {
+  // El recuadro de Avisos (si hay), con el alto que va a tener según el largo del texto
+  const aviso = String(tienda?.negocio?.avisos ?? "").trim();
+  const lineas = (porRenglon) => Math.max(1, Math.ceil(aviso.length / porRenglon));
+  const bloqueAviso = aviso ? `<b class="cg-avi" style="--l1:${lineas(29)};--l2:${lineas(50)}"></b>` : "";
+  const css = `
+.cg{position:relative;min-height:100svh;background:#102446;overflow:hidden}
+.cg b{display:block;background-color:rgba(246,241,229,.10);background-image:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.13) 50%,transparent 70%);background-size:300% 100%;animation:cg-brillo 1.4s ease-in-out infinite;border-radius:6px}
+@keyframes cg-brillo{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.cg b{animation:none}}
+.cg-enc{position:absolute;inset:0 0 auto;height:65px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#0c1a30}
+.cg-nom{width:113px;height:26px;margin-right:auto}
+.cg-nav{display:none}
+.cg-tic{width:122px;height:40px;border-radius:10px!important}
+.cg-cua{width:40px;height:40px;border-radius:10px!important}
+.cg-por{display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(100svh + 160px);padding:81px 16px 32px;box-sizing:border-box}
+.cg-avi{width:100%;height:calc(54px + var(--l1) * 20.6px);margin-bottom:24px;border-radius:32px!important}
+.cg-dato{width:150px;height:14px;margin-bottom:22px}
+.cg-tit{width:300px;max-width:84%;height:52px;border-radius:8px!important}
+.cg-tit+.cg-tit{display:none}
+.cg-esl{width:230px;height:30px;margin-top:20px}
+.cg-txt{width:100%;max-width:340px;height:16px;margin-top:30px}
+.cg-txt2{width:70%;max-width:240px;height:16px;margin-top:12px}
+.cg-bot{display:flex;gap:16px;margin-top:32px}
+.cg-b1{width:157px;height:48px;border-radius:10px!important}
+.cg-b2{width:138px;height:48px;border-radius:10px!important}
+.cg b.cg-ban{display:none}
+.cg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:1024px){
+.cg-enc{padding:0 32px}
+.cg-nom{width:64px;margin-right:24px}
+.cg-nav{display:flex;gap:28px;margin-right:auto}
+.cg-nav b{width:56px;height:12px}
+.cg-nav b:nth-child(2n){width:88px}
+.cg-por{min-height:100svh;padding:81px 32px 48px}
+.cg-avi{width:524px;height:calc(54px + var(--l2) * 20.75px)}
+.cg-dato{width:156px;margin-bottom:30px}
+.cg-tit{width:180px;max-width:none;height:100px;border-radius:12px!important}
+.cg-tit+.cg-tit{display:block;width:316px;margin-top:24px}
+.cg-esl{width:300px;height:44px;margin-top:28px}
+.cg-txt{width:390px;max-width:none;height:18px;margin-top:40px}
+.cg-bot{margin-top:34px}
+.cg b.cg-txt2{display:none}
+.cg b.cg-ban{display:block;position:absolute;left:46%;top:46%;width:46%;max-width:660px;aspect-ratio:2.8;border-radius:50%!important}
+}`;
+  return `<style>${css.replace(/\n/g, "")}</style>
+<noscript><style>.cg{display:none}</style></noscript>
+<div class="cg" aria-busy="true">
+<p class="cg-sr" role="status">Cargando la tienda…</p>
+<div class="cg-enc" aria-hidden="true"><b class="cg-nom"></b><span class="cg-nav"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><b class="cg-tic"></b><b class="cg-cua"></b><b class="cg-cua"></b></div>
+<b class="cg-ban" aria-hidden="true"></b>
+<div class="cg-por" aria-hidden="true">${bloqueAviso}<b class="cg-dato"></b><b class="cg-tit"></b><b class="cg-tit"></b><b class="cg-esl"></b><b class="cg-txt"></b><b class="cg-txt2"></b><span class="cg-bot"><b class="cg-b1"></b><b class="cg-b2"></b></span></div>
+</div>`;
+}
+
 function sinJavascript(tienda) {
   const n = tienda?.negocio ?? {};
   const sucursales = (n.sucursales ?? [])

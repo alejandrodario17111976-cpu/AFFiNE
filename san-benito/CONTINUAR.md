@@ -54,6 +54,12 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
     llevan `origen: "web"` y la tarjeta dice «desde sanbenitomza.com». Para cambiar la llave:
     generar otra, guardar su huella en `mcp-huella.txt`, actualizar `pedidos/conector-web` y que el
     dueño cambie la dirección del conector.
+  - **Icono propio (24/12)**, pedido por el dueño en lugar del «mundito» y de la «N» de Next: «SB»
+    en Cormorant Garamond 700 dorado (#e2c779) sobre azul lapislázuli, con aro dorado. Diseño en
+    `vista-previa/iconos/diseno-icono.html` (también copiado en el Adobe Express del dueño, donde
+    Express cambió la letra por Georgia). Archivos en `vista-previa/iconos/` (96, 180, 192, 512 y
+    512 «maskable» sin aro) y `src/app/favicon.ico` (16/32/48, versión sin aro y letras grandes);
+    el armado los copia y escribe `manifest.webmanifest` (el .htaccess le da su tipo).
   - **Pantalla de carga (24/12)**: mientras baja `tienda.js` (2 MB), dentro de `#raiz` se ve
     `esqueletoCarga()` de `vista-previa/pagina.mjs`: bloques grises en el lugar exacto del
     encabezado, Avisos (alto según el texto), dato, título, eslogan, texto y botones (en la compu

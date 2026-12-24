@@ -167,6 +167,7 @@ if (process.env.SITIO_PUBLICO_URL) {
       "# Tienda pública San Benito en Hostinger (lo arma vista-previa/construir.mjs: no editar acá)",
       "ErrorDocument 404 /404.html",
       "Options -Indexes",
+      "AddType application/manifest+json .webmanifest",
       "<IfModule mod_rewrite.c>",
       "RewriteEngine On",
       "# «Tu opinión»: guarda y resume las opiniones",
@@ -221,6 +222,31 @@ if (process.env.SITIO_PUBLICO_URL) {
     tsconfig: join(raiz, "tsconfig.json"),
   });
   cpSync(join(raiz, "src/app/favicon.ico"), join(dist, "favicon.ico"));
+  // Iconos de la página (pestaña, pantalla de inicio del celu, Google): diseño en iconos/diseno-icono.html
+  for (const f of ["favicon-96.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
+    cpSync(join(aca, "iconos", f), join(dist, f));
+  }
+  writeFileSync(
+    join(dist, "manifest.webmanifest"),
+    JSON.stringify(
+      {
+        name: tienda?.negocio?.nombre || "San Benito",
+        short_name: tienda?.negocio?.nombre || "San Benito",
+        lang: "es-AR",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#0f2238",
+        theme_color: "#0f2238",
+        icons: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
+      },
+      null,
+      2,
+    ),
+  );
 } else {
   // El documento completo (con <!doctype html>), igual al que publica AGL cuando se guarda
   writeFileSync(join(dist, "index.html"), documentoCompleto(tienda));

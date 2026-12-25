@@ -9,16 +9,22 @@ const achicar = (img, lado) => { const k = Math.min(1, lado / Math.max(img.natur
 
 const inicio = () => {
   b = null; cola = []; total = 0; $('#ag-titulo').textContent = 'Agregar ropa'; const fotos = Datos.puedeFotos;
-  pasos.replaceChildren(h('div.ag-inicio', h('button.crudo.soltar', { disabled: !fotos, onclick: () => $('#galeria').click() }, ico('fotos'), h('b', 'Elegir fotos de tu galería'), h('span', fotos ? 'Podés elegir varias juntas. Le saco el fondo a cada una.' : 'En esta vista no se pueden subir fotos. Podés usar las prendas de la lista.')),
+  pasos.replaceChildren(h('div.ag-inicio', h('button.crudo.soltar', { disabled: !fotos, onclick: () => $('#galeria').click() }, ico('fotos'), h('b', 'Elegir fotos de tu galería'), h('span', fotos ? 'Podés elegir varias juntas. Recorto cada prenda sola: saco el fondo, la percha y a la persona.' : 'En esta vista no se pueden subir fotos. Podés usar las prendas de la lista.')),
     h('div.fila', h('button', { onclick: () => manual() }, ico('percha'), 'Elegir de la lista'), fotos && matchMedia('(pointer:coarse)').matches && h('button', { onclick: () => $('#camara').click() }, ico('mas'), 'Sacar una foto')),
-    h('p.ayuda', 'Las fotos salen mejor con la prenda estirada sobre un fondo liso, de frente y con luz pareja.')));
+    h('p.ayuda', 'Si en una foto hay varias prendas, las separo. Salen mejor de frente, sin taparse entre ellas y con buena luz.')));
 };
 const abrir = () => { inicio(); U.abrir(d); };
 const nueva = extra => ({ id: 'p' + Datos.nuevoId(), nombre: '', tipo: 'remera', color: '#f4f1ea', estampa: '', abrigo: 0, talle: '', foto: null, ajuste: { tam: 100, x: 0, y: 0 }, estado: 'activa', favorita: false, creado: Date.now(), ...extra });
 
 /* ---------- formulario ---------- */
 let form = null;
-const nombreAuto = p => T[p.tipo].nombre + ' ' + Estilos.nombreColor(p.color);
+/* "Remera roja", "Zapatos negros", "Jean recto azul oscuro": el color concuerda con la prenda */
+const concuerda = (prenda, c) => {
+  if (c.includes(' ')) return c.replace('jean', 'azul'); const s = prenda.split(' ')[0], varias = s.endsWith('s');
+  if (['blanco', 'crudo', 'negro', 'rojo', 'amarillo'].includes(c)) return (/as?$/.test(s) ? c.slice(0, -1) + 'a' : c) + (varias ? 's' : '');
+  return varias ? { gris: 'grises', marrón: 'marrones', azul: 'azules', celeste: 'celestes', verde: 'verdes' }[c] || c : c;
+};
+const nombreAuto = p => T[p.tipo].nombre + ' ' + concuerda(T[p.tipo].nombre, Estilos.nombreColor(p.color));
 const pintarForm = () => {
   const p = b.p, campo = (t, c, id) => h('div.campo', h('label', { for: id }, t), c);
   const seg = (nombre, ops, val, al) => h('div.lg-seg.sin-cortina', { role: 'group', 'aria-label': nombre }, ops.map(([v, t]) => h('button', { value: v, 'aria-pressed': String(String(v) === String(val)), onclick: () => al(v) }, t)));
@@ -32,10 +38,10 @@ const pintarForm = () => {
     h('div.campo', h('label', 'Tela'), seg('Tela', [['', 'Lisa'], ['rayas', 'Rayas'], ['cuadros', 'Cuadros'], ['grafica', 'Con dibujo']], p.estampa, v => { p.estampa = v; b.tocado.estampa = 1; sinc(); })),
     h('div.dos', h('div.campo', h('label', 'Abrigo'), seg('Cuánto abriga', [[1, 'Fresca'], [2, 'Media'], [3, 'Abrigada']], p.abrigo || T[p.tipo].abrigo, v => { p.abrigo = v; b.tocado.abrigo = 1; })), campo('Talle (si querés)', h('input', { id: 'ag-talle', maxlength: 6, value: p.talle || '', autocomplete: 'off', oninput: e => { p.talle = e.target.value.trim(); } }), 'ag-talle')),
     (b.foto || p.foto) && h('details.ajustes', h('summary', 'Acomodar en el maniquí'), rango('Tamaño', 'ag-tam', 50, 160, p.ajuste?.tam || 100, v => { p.ajuste = { ...p.ajuste, tam: v }; }), rango('Altura', 'ag-y', -260, 260, p.ajuste?.y || 0, v => { p.ajuste = { ...p.ajuste, y: v }; }), rango('Costado', 'ag-x', -200, 200, p.ajuste?.x || 0, v => { p.ajuste = { ...p.ajuste, x: v }; })),
-    b.img && h('label.tilde', h('input', { type: 'checkbox', checked: b.sinFondo, onchange: e => { b.sinFondo = e.target.checked; recortar(); } }), 'Quitarle el fondo a la foto')),
-    h('div.ag-pie', b.edita || b.reemplaza ? h('button', { 'data-cerrar': true }, 'Cancelar') : cola.length ? h('button', { onclick: siguiente }, 'Saltear esta') : h('button', { onclick: inicio }, 'Volver'), h('button.pri.grande', { type: 'submit', id: 'ag-guardar' }, ico('listo'), b.reemplaza ? 'Guardar foto' : b.edita ? 'Guardar cambios' : cola.length ? 'Guardar y seguir' : 'Guardar prenda')));
+    b.img && h('label.tilde', h('input', { type: 'checkbox', checked: b.sinFondo, onchange: e => { b.sinFondo = e.target.checked; recortar(); } }), 'Recorte automático')),
+    h('div.ag-pie', b.edita || b.reemplaza ? h('button', { 'data-cerrar': true }, 'Cancelar') : total > 1 ? h('button', { onclick: siguiente }, 'Saltear esta') : h('button', { onclick: inicio }, 'Volver'), h('button.pri.grande', { type: 'submit', id: 'ag-guardar' }, ico('listo'), b.reemplaza ? 'Guardar foto' : b.edita ? 'Guardar cambios' : cola.length ? 'Guardar y seguir' : 'Guardar prenda')));
   form.querySelectorAll('button:not([type=submit])').forEach(x => { x.type = 'button'; });
-  $('#ag-titulo').textContent = b.reemplaza ? 'Reemplazar foto' : b.edita ? 'Editar prenda' : total > 1 ? `Foto ${total - cola.length} de ${total}` : b.manual ? 'Prenda de la lista' : 'Tu prenda'; pasos.replaceChildren(form); sinc();
+  $('#ag-titulo').textContent = b.reemplaza ? 'Reemplazar foto' : b.edita ? 'Editar prenda' : total > 1 ? `Prenda ${total - cola.length} de ${total}` : b.manual ? 'Prenda de la lista' : 'Tu prenda'; pasos.replaceChildren(form); sinc();
 };
 const borrador = () => ({ ...b.p, id: 'borrador', foto: b.foto ? 'b' + b.foto.n : b.p.foto, _url: b.foto?.url });
 let relojM;
@@ -49,25 +55,36 @@ const estado = t => { const e = $('#ag-estado'); if (e) e.textContent = t || '';
 
 /* ---------- fotos ---------- */
 let nf = 0;
+/* Recorta sola la prenda. Si en la foto hay más de una, las otras quedan en la fila, listas para guardar. */
 const recortar = async () => {
-  const v = vuelta, mio = b; estado(b.sinFondo ? 'Quitando el fondo…' : 'Preparando la foto…'); $('#ag-guardar').disabled = true;
-  try { const r = await Recorte.recortar(b.img, { quitarFondo: b.sinFondo, alAvanzar: x => { if (v === vuelta && x < 1) estado(`Preparando el recorte, solo la primera vez: ${Math.round(x * 100)}%`); } }); if (v !== vuelta || b !== mio) return;
-    b.foto = { blob: r.blob, url: URL.createObjectURL(r.blob), n: ++nf }; if (!b.tocado.color && !b.vio) b.p.color = r.color; estado(r.metodo === 'fallo' ? 'No pude separar la prenda del fondo. Quedó la foto entera.' : '');
-  } catch (e) { console.warn(e); if (v === vuelta) estado('No pude preparar esta foto. Probá con otra.'); return; }
+  const v = vuelta, mio = b, sigue = () => v === vuelta && b === mio; estado(b.sinFondo ? 'Recortando la prenda…' : 'Preparando la foto…'); $('#ag-guardar').disabled = true;
+  const eran = cola.length; cola = cola.filter(x => x.de !== b.img); total -= eran - cola.length;
+  try { const r = await Recorte.recortar(b.img, { quitarFondo: b.sinFondo, alAvanzar: x => { if (sigue() && x < 1) estado(`Preparando el recorte, solo la primera vez: ${Math.round(x * 100)}%`); else if (sigue()) estado('Recortando la prenda…'); } }); if (!sigue()) return;
+    let todas = [r, ...r.mas]; if (b.reemplaza) todas = [todas.find(x => lugar(x.tipo) === lugar(b.p.tipo)) || r]; const [yo, ...mas] = todas;
+    b.foto = aFoto(yo.blob); if (!b.tocado.color && !b.vio) b.p.color = yo.color; if (!b.tocado.tipo && !b.vio && yo.tipo) b.p.tipo = yo.tipo;
+    if (mas.length) { cola.unshift(...mas.map(x => ({ ...x, de: b.img }))); total += mas.length; }
+    if (mas.length || eran !== cola.length) { b.nota = mas.length ? `Encontré ${mas.length + 1} prendas en esta foto. Te las muestro de a una.` : ''; rehacer(); }
+    estado(r.metodo === 'fallo' ? 'No pude separar la prenda del fondo. Quedó la foto entera.' : '');
+  } catch (e) { console.warn(e); if (sigue()) estado('No pude preparar esta foto. Probá con otra.'); return; }
   $('#ag-guardar').disabled = false; sinc();
 };
+const aFoto = blob => ({ blob, url: URL.createObjectURL(blob), n: ++nf }), lugar = t => { const c = T[t]?.capa; return c === 'abrigo' ? 'arriba' : c; };
+/* vuelve a pintar el formulario sin perder el foco ni habilitar Guardar mientras todavía se recorta */
+const rehacer = () => { const foco = document.activeElement?.id, espera = $('#ag-guardar').disabled, t = $('#ag-estado').textContent; pintarForm(); $('#ag-guardar').disabled = espera; if (espera) estado(t); if (foco) document.getElementById(foco)?.focus(); };
+const arriba = () => { for (let e = pasos; e && e !== document.body; e = e.parentElement) e.scrollTop = 0; for (const e of pasos.querySelectorAll('*')) if (e.scrollTop) e.scrollTop = 0; }; /* cada prenda nueva se ve desde la foto */
 const noAbre = f => U.aviso('No pude abrir “' + f.name.slice(0, 30) + '”. Guardala como JPG o PNG y probá de nuevo', { mal: true });
 const siguiente = async () => {
   const f = cola.shift(); if (!f) return U.cerrar(d); const v = ++vuelta; corte?.abort(); corte = new AbortController(); let img;
+  if (f.de) { b = { p: nueva({ tipo: f.tipo || 'remera', color: f.color }), foto: aFoto(f.blob), tocado: {}, aviso: '' }; pintarForm(); arriba(); return mirar(Promise.resolve()); } /* otra prenda de la misma foto, ya recortada */
   try { img = await cargar(f); } catch { noAbre(f); return cola.length ? siguiente() : inicio(); }
-  if (v !== vuelta) return; b = { p: nueva({ tipo: 'remera' }), img, foto: null, sinFondo: true, tocado: {}, aviso: '' }; pintarForm(); mirar(img, recortar());
+  if (v !== vuelta) return; b = { p: nueva({ tipo: 'remera' }), img, foto: null, sinFondo: true, tocado: {}, aviso: '' }; pintarForm(); arriba(); mirar(recortar());
 };
-/* la IA completa lo que la persona no tocó */
-const mirar = async (img, r) => {
-  const mio = b; await IA.lista; if (!IA.ve || b !== mio) return;
-  try { const chica = await achicar(img, 900); r.then(() => { if (b === mio && !mio.vio) estado('Mirando qué prenda es…'); }); const x = await IA.mirarPrenda(chica, corte.signal); if (b !== mio) return; b.vio = true; const k = b.tocado, p = b.p;
-    if (x.tipo && !k.tipo) p.tipo = x.tipo; if (x.color && !k.color) p.color = x.color; if (!k.estampa) p.estampa = x.estampa; if (x.abrigo && !k.abrigo) p.abrigo = x.abrigo; if (x.nombre && !k.nombre) p.nombre = x.nombre; b.aviso = x.aviso; const g = $('#ag-guardar').disabled, foco = document.activeElement?.id; pintarForm(); $('#ag-guardar').disabled = g; if (foco) document.getElementById(foco)?.focus(); if (g) estado('Quitando el fondo…');
-  } catch (e) { if (b === mio && e?.code !== 'cancelled') { b.vio = true; estado(''); U.aviso('No pude reconocer la prenda. Completá los datos a mano'); } }
+/* la IA completa lo que la persona no tocó. Ve solo la prenda ya recortada, no la foto entera */
+const mirar = async listo => {
+  const mio = b; await Promise.all([IA.lista, listo]); if (!IA.ve || b !== mio || !b.foto) return;
+  try { estado('Mirando qué prenda es…'); const x = await IA.mirarPrenda(await achicar(await cargar(b.foto.blob), 900), corte.signal); if (b !== mio) return; b.vio = true; const k = b.tocado, p = b.p;
+    if (x.tipo && !k.tipo) p.tipo = x.tipo; if (x.color && !k.color) p.color = x.color; if (!k.estampa) p.estampa = x.estampa; if (x.abrigo && !k.abrigo) p.abrigo = x.abrigo; if (x.nombre && !k.nombre) p.nombre = x.nombre; b.aviso = x.aviso; rehacer();
+  } catch (e) { if (b !== mio) return; if (!$('#ag-guardar').disabled) estado(''); if (e?.code !== 'cancelled') { b.vio = true; U.aviso('No pude reconocer la prenda. Completá los datos a mano'); } }
 };
 const recibir = fs => { const l = [...fs].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|avif)$/i.test(f.name)); if (!l.length) return U.aviso('Elegí archivos de imagen'); if (!Datos.puedeFotos) return U.aviso('En esta vista no se pueden subir fotos'); cola = l.slice(0, 40); total = cola.length; U.abrir(d); siguiente(); };
 for (const id of ['#galeria', '#camara']) $(id).addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) recibir(f); });
@@ -82,7 +99,7 @@ $('#otra-foto').addEventListener('change', async e => {
   try { img = await cargar(f); } catch { return noAbre(f); } if (v !== vuelta) return;
   b = { p: ej ? nueva({ tipo: p.tipo }) : { ...p, foto: null, ajuste: { tam: 100, x: 0, y: 0 } }, img, foto: null, sinFondo: true, reemplaza: true, edita: !ej, aviso: '',
     tocado: ej ? {} : { nombre: 1, tipo: 1, color: 1, estampa: 1, abrigo: 1 }, nota: ej ? 'Es tu primera foto. Al guardarla se va la ropa de ejemplo y arranca tu placard.' : '' };
-  pintarForm(); U.abrir(d); const r = recortar(); if (ej) mirar(img, r);
+  pintarForm(); U.abrir(d); const r = recortar(); if (ej) mirar(r);
 });
 
 const manual = () => { vuelta++; b = { p: nueva({ color: '#22344a' }), tocado: {}, manual: true }; total = 0; pintarForm(); };

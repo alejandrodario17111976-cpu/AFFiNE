@@ -20,12 +20,12 @@ const error = e => e?.code === 'cancelled' ? '' : ERRORES[e?.code] || 'Se cortó
 
 /* ---------- mirar una prenda ---------- */
 async function mirarPrenda(blob, signal) {
-  const r = await sample.json(`Mirá la foto de una prenda y describila para un placard digital. Escribí en español rioplatense.
+  const r = await sample.json(`Mirá la foto de una prenda, ya recortada sobre blanco, y describila para un placard digital. Escribí en español rioplatense.
 Respondé solo con este JSON:
 {"nombre":"nombre corto y natural, máximo 4 palabras, por ejemplo Buzo gris con capucha","tipo":"una de las claves de la lista","color":"#rrggbb del color principal de la tela","estampa":"" | "rayas" | "cuadros" | "grafica","abrigo":1 | 2 | 3,"aviso":""}
 Claves de tipo: ${Object.entries(T()).map(([k, v]) => `${k} (${v.nombre})`).join(', ')}.
 abrigo: 1 fresca, 2 media, 3 abrigada.
-aviso: dejalo vacío si se ve una sola prenda. Si la foto muestra a una persona vestida, varias prendas o algo que no es ropa, explicá en una frase corta qué conviene hacer.`, { images: [blob], signal });
+aviso: dejalo vacío si se ve una sola prenda. Si se ven varias prendas o algo que no es ropa, explicá en una frase corta qué conviene hacer.`, { images: [blob], signal });
   return { nombre: texto(r?.nombre, 60), tipo: T()[r?.tipo] ? r.tipo : '', color: /^#[0-9a-f]{6}$/i.test(r?.color) ? r.color.toLowerCase() : '', estampa: ['rayas', 'cuadros', 'grafica'].includes(r?.estampa) ? r.estampa : '', abrigo: [1, 2, 3].includes(+r?.abrigo) ? +r.abrigo : 0, aviso: texto(r?.aviso, 200) };
 }
 

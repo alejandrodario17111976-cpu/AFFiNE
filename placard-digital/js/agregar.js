@@ -10,7 +10,7 @@ const achicar = (img, lado) => { const k = Math.min(1, lado / Math.max(img.natur
 const inicio = () => {
   b = null; cola = []; total = 0; $('#ag-titulo').textContent = 'Agregar ropa'; const fotos = Datos.puedeFotos;
   pasos.replaceChildren(h('div.ag-inicio', h('button.crudo.soltar', { disabled: !fotos, onclick: () => $('#galeria').click() }, ico('fotos'), h('b', 'Elegir fotos de tu galería'), h('span', fotos ? 'Podés elegir varias juntas. Recorto cada prenda sola: saco el fondo, la percha y a la persona.' : 'En esta vista no se pueden subir fotos. Podés usar las prendas de la lista.')),
-    h('div.fila', fotos && h('button.pri', { id: 'ag-camara', onclick: () => sacarFoto(f => recibir([f]), inicio, () => $('#galeria').click()) }, ico('camara'), 'Sacar una foto'), h('button', { onclick: () => manual() }, ico('percha'), 'Elegir de la lista')),
+    h('div.fila', fotos && h('button.pri', { id: 'ag-camara', onclick: () => sacarFoto(f => recibir([f]), inicio, () => $('#galeria').click(), { varias: true }) }, ico('camara'), 'Sacar una foto'), h('button', { onclick: () => manual() }, ico('percha'), 'Elegir de la lista')),
     h('p.ayuda', 'Le pongo el nombre a cada una por lo que se ve. Si en una foto hay varias, las separo, aunque estén encimadas. Salen mejor de frente y con buena luz.')));
 };
 const abrir = () => { inicio(); U.abrir(d); };
@@ -119,9 +119,18 @@ $('#galeria').addEventListener('change', e => { const f = [...e.target.files]; e
 const alLlegar = {}; for (const id of ['camara', 'otra-foto']) $('#' + id).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) alLlegar[id]?.(f); });
 const sinFotos = () => { if (!Datos.puedeFotos) U.aviso('En esta vista no se pueden subir fotos'); return !Datos.puedeFotos; };
 const elegirFoto = al => { if (sinFotos()) return; alLlegar['otra-foto'] = al; $('#otra-foto').click(); };
-/* en el celu abre la cámara del teléfono, que enfoca mejor; en la compu, la cámara va dentro de la ventana */
+/* En el navegador del celu abre la cámara del teléfono, que enfoca mejor. En la compu, la cámara va dentro de la ventana.
+   En la app de Claude no se le pide al teléfono: el pedido queda sin respuesta y después tampoco abre la galería. */
+let vigia = null;
 const sacarFoto = (al, volver, galeria, extra) => {
-  if (sinFotos()) return; if (matchMedia('(pointer:coarse)').matches) { alLlegar.camara = al; return $('#camara').click(); }
+  if (sinFotos()) return; vigia?.abort(); if (!Camara.tactil() || Camara.enApp() || extra?.apagada) return camaraAca(al, volver, galeria, extra);
+  /* si en un rato no se abrió nada, ofrece otra salida en vez de quedarse callada */
+  const v = vigia = new AbortController(), o = { signal: v.signal }, desde = performance.now(), ya = () => v.abort(), nada = () => { v.abort(); camaraAca(al, volver, galeria, { ...extra, noAbrio: true }); };
+  const t = setTimeout(nada, 2500), e = $('#camara'); v.signal.addEventListener('abort', () => clearTimeout(t));
+  e.addEventListener('change', ya, o); e.addEventListener('cancel', () => performance.now() - desde < 400 ? nada() : ya(), o); window.addEventListener('blur', ya, o); document.addEventListener('visibilitychange', ya, o);
+  alLlegar.camara = al; e.click();
+};
+const camaraAca = (al, volver, galeria, extra) => {
   vuelta++; corte?.abort(); corte = new AbortController(); form = null; $('#ag-titulo').textContent = 'Sacar una foto'; Camara.mostrar(pasos, { alSacar: al, volver, galeria, ...extra }); U.abrir(d);
 };
 /* vuelve al formulario como estaba; si la foto anterior quedó a medio recortar, la termina */
@@ -146,7 +155,7 @@ const cambiarFoto = async (id, f) => {
   pintarForm(); U.abrir(d); const r = recortar(); if (ej) mirar(r);
 };
 /* la página se recargó para dar el permiso de la cámara: retoma donde estabas */
-const retomar = () => { const x = Camara.pendiente(); if (!x || !Datos.puedeFotos || matchMedia('(pointer:coarse)').matches) return; const p = x.quien && Datos.prenda(x.quien); if (p) return sacar(p, { apagada: true }); inicio(); sacarFoto(f => recibir([f]), inicio, () => $('#galeria').click(), { apagada: true }); };
+const retomar = () => { const x = Camara.pendiente(); if (!x || !Datos.puedeFotos || Camara.enApp()) return; const p = x.quien && Datos.prenda(x.quien); if (p) return sacar(p, { apagada: true }); inicio(); sacarFoto(f => recibir([f]), inicio, () => $('#galeria').click(), { apagada: true, varias: true }); };
 
 const manual = () => { vuelta++; b = { p: nueva({ color: '#22344a' }), tocado: {}, manual: true }; total = 0; pintarForm(); };
 const editar = p => { vuelta++; cola = []; total = 0; b = { p: { ...p, ajuste: { tam: 100, x: 0, y: 0, ...p.ajuste } }, tocado: { nombre: 1, tipo: 1, color: 1, calce: p.calce ? 1 : 0 }, edita: true }; pintarForm(); U.abrir(d); };

@@ -84,6 +84,7 @@ const pintarFicha = () => {
   const p = enFoco(), l = lookPuesto(), vacio = !puesto?.length; VE.rodar($('#f-nom'), p ? p.nombre : vacio ? 'Maniquí sin ropa' : l.nombre); VE.rodar($('#f-det'), p ? U.detalle(p) : vacio ? 'Elegí una prenda del arco' : tabA === 'outfits' ? lista().length + ' prendas puestas' : 'Nada puesto en esta sección');
   const im = $('#f-foto img'), poner = u => { if (fotoF === u) return; fotoF = u; im.src = u; if (!U.calma()) im.animate([{ transform: 'translateY(70%) scale(.8)' }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
   if (p) p.foto ? Datos.urlFoto(p).then(poner) : poner(Figura.mini(p)); else Figura.armar(lista()).then(r => { if (!enFoco()) poner(r.nitida); }).catch(() => {});
+  $('#f-regla').replaceChildren(...[Reglas.aviso(lista(), { ropa: Datos.activas(), queda: ficha1, alCambiar: a => { vestir(a.prendas); U.aviso(`Cambié ${a.sale.nombre} por ${a.entra.nombre}`); } })].filter(Boolean));
   $('#f-paleta').replaceChildren(...[...new Set(lista().map(q => Prendas.colorDe(q)))].slice(0, 5).map(c => h('i', { style: { background: c }, 'data-tip': Estilos.nombreColor(c) })));
   const acc = $('#f-acc'); acc.replaceChildren(...(p ? [U.corazon(p, 'prenda'), U.botonBolso(p, () => im), h('button.crudo.sacar', { 'aria-label': 'Sacar ' + p.nombre, 'data-tip': 'Sacársela', onclick: () => vestir(puesto.filter(x => x !== p.id)) }, ico('cruz'))] : []));
   const g = $('#f-guardar'); g.dataset.clave = 'look:' + Datos.claveLook({ prendas: lista().map(q => q.id) }); g.disabled = vacio; U.marcas(ficha);

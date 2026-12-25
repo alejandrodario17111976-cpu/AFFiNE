@@ -45,6 +45,7 @@
     var io=new IntersectionObserver(cb,{rootMargin:'0px 0px -4% 0px'});
     var propio=function(el){return Array.prototype.some.call(el.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})};
     var marcar=function(el){
+      if(!el.parentElement)return; /* ya la reemplazaron */
       if(el.closest('.ct')||el.closest(SKIP))return;
       if(el.matches(GL)){ /* en los botones: la cortina en un span con las letras */
         Array.prototype.slice.call(el.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){

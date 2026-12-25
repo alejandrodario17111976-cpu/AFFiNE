@@ -54,7 +54,7 @@ for (const q of ['#escaparate', '#tablado', '#estudio']) $(q).addEventListener('
 U.iconos(); VE.pestanas($('#nav')); const est = $('#estilo'); est.append(...Estilos.ESTILOS.map(e => h('option', { value: e.id }, e.nombre)));
 for (const k of ['ocasion', 'clima', 'estilo']) $('#' + k).addEventListener('change', e => { Looks.op[k] = e.target.value; if (!Datos.ejemplo) Datos.guardarEstado({ opciones: { ...Looks.op } }).catch(() => {}); });
 $('#pedido').addEventListener('submit', e => { e.preventDefault(); Looks.pedir(); }); U.$$('[data-agregar]').forEach(b => b.addEventListener('click', () => Agregar.abrir()));
-let op = false; Datos.alCambiar(q => { if (!op && q === 'modo') { op = true; Object.assign(Looks.op, Datos.estado.opciones || {}); for (const k of ['ocasion', 'clima', 'estilo']) $('#' + k).value = Looks.op[k]; } });
+let op = false; Datos.alCambiar(q => { if (!op && q === 'modo') { op = true; setTimeout(Agregar.retomar, 300); Object.assign(Looks.op, Datos.estado.opciones || {}); for (const k of ['ocasion', 'clima', 'estilo']) $('#' + k).value = Looks.op[k]; } });
 /* si la página se actualiza mientras escribías, lo escrito vuelve */
 { const c = ['busca', 'q-pin'], hot = window.claude?.hot; document.addEventListener('input', e => { if (c.includes(e.target.id)) try { hot?.snapshot?.(() => Object.fromEntries(c.map(i => [i, $('#' + i).value]))); } catch { /* sin memoria */ } });
   try { hot?.ready?.(d => { for (const i of c) if (typeof d?.[i] === 'string' && d[i] && !$('#' + i).value) { $('#' + i).value = d[i]; if (i === 'busca') $('#busca').dispatchEvent(new Event('input')); } }); } catch { /* sin memoria */ } }

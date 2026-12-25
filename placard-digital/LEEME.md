@@ -5,6 +5,8 @@ HTML, CSS y JS sin librerías ni paso de armado: se abre `index.html` desde un s
 
 - `js/datos.js`: guardado. En Claude cada persona guarda lo suyo; en otro lugar funciona en memoria.
 - `js/ia.js`: pedidos a la IA y búsqueda web. Solo anda dentro de Claude.
+- `js/reglas.js`: las seis reglas para combinar (calce, textura y estampado entre la prenda de arriba y la de abajo). Las usan el armador, la IA, el probador, la ficha y la sección de Inspiración. Salen del video «6 reglas para combinar prendas», de @soy.firulais2 en TikTok.
+- `js/camara.js`: cámara dentro de la página, para la compu. En el celu se usa la del teléfono. En Claude necesita el permiso `camera`.
 - `js/perchero.js` (Mi ropa y tarjetas), `pasarela.js` (Outfits), `probador.js`, `inspiracion.js`, `agregar.js`.
 - `js/util.js`: respuesta instantánea con vuelta atrás, avisos, globito.
 - `css/placard.css`: espacios de a 8 px; entre secciones, 120 px en compu y 64 px en celu (`--seccion`).

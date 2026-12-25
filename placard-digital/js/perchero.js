@@ -32,7 +32,7 @@ const vaciar = l => {
 };
 
 const pintar = fuerza => {
-  pintarTabs(); pintarTarjetas(); const l = filtrar(), f = JSON.stringify([sec, l.map(p => p.sep || [p.id, p.tipo, p.color, p.estampa, p.foto, p.talle, p.nombre])]);
+  pintarTabs(); pintarTarjetas(); const l = filtrar(), f = JSON.stringify([sec, l.map(p => p.sep || [p.id, p.tipo, p.color, p.estampa, p.textura, p.foto, p.talle, p.nombre])]);
   if (f === firma && !fuerza) { U.marcas(vista); if (!l.length) vaciar(l); return; } firma = f;
   hov = -1; g = l.map((p, i) => {
     if (p.sep) { const e = h('div.g.sep', h('div.caida', h('div.vaiven', h('button.crudo.disco', { onclick: () => irA(p.sep), 'aria-label': 'Ver solo ' + p.nombre }, h('span', p.nombre))))); return { p, e, sep: true, a: 0, av: 0, off: 0, v: e.querySelector('.vaiven') }; }
@@ -56,7 +56,7 @@ const irA = k => { sec = k; cur = meta = 0; for (const t of [tabs, tabs2]) { con
 /* ---------- tarjetas: para mirar qué hay, sin botones adentro ---------- */
 const lista = $('#tar-lista'), hechas = new Map(), llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const tarjeta = id => { const t = hechas.get(id); return t?.li.isConnected ? { p: Datos.prenda(id) || t.p, img: t.img, e: t.img, b: t.b, tarjeta: true } : null; };
-const buscables = p => llano([p.nombre, U.detalle(p), Prendas.SECCIONES[Prendas.TIPOS[p.tipo].sec][0], ['', 'fresca', 'media estacion', 'abrigada'][p.abrigo || 0], p.favorita ? 'favorita' : ''].join(' '));
+const buscables = p => llano([p.nombre, U.detalle(p), Reglas.detalle(p), { liso: 'liso lisa', textura: 'textura', estampado: 'estampado estampada' }[Reglas.tela(p)], Prendas.SECCIONES[Prendas.TIPOS[p.tipo].sec][0], ['', 'fresca', 'media estacion', 'abrigada'][p.abrigo || 0], p.favorita ? 'favorita' : ''].join(' '));
 const hueso = () => h('li.t-ropa.cargando', { 'aria-hidden': 'true' }, h('div.t-foto'), h('div.t-pie', h('i.hueso'), h('i.hueso.corto')));
 const pintarTarjetas = () => {
   const n = $('#tar-n'), vacio = $('#tar-vacio'); lista.setAttribute('aria-busy', Datos.modo === 'cargando');
@@ -64,7 +64,7 @@ const pintarTarjetas = () => {
   const q = llano(busca).split(/\s+/).filter(Boolean), l = filtrar().filter(p => !p.sep && (!q.length || q.every(x => buscables(p).includes(x)))), cuantas = l.length === 1 ? 'Una prenda' : (l.length || 'Ninguna') + (l.length ? ' prendas' : ' prenda');
   n.textContent = q.length ? `${cuantas} con “${busca.trim()}”` : cuantas;
   const vistas = l.map(p => {
-    const f = JSON.stringify([p.tipo, p.color, p.color2, p.estampa, p.foto, p.talle, p.nombre, p.favorita]); let t = hechas.get(p.id); if (t?.f === f) return t.li;
+    const f = JSON.stringify([p.tipo, p.color, p.color2, p.estampa, p.textura, p.foto, p.talle, p.nombre, p.favorita]); let t = hechas.get(p.id); if (t?.f === f) return t.li;
     const img = U.img(p), b = h('button.crudo.t-toca', { 'aria-label': 'Ver ' + p.nombre + ', ' + U.detalle(p), onclick: () => abrir(tarjeta(p.id)) }), [tipo, ...resto] = U.detalle({ ...p, talle: '' }).split(' · ');
     const li = h('li.t-ropa', h('div.t-foto', img, p.talle ? h('span.insignia', p.talle) : null, p.favorita ? h('span.insignia.fav', { 'aria-label': 'Favorita', role: 'img' }, ico('corazon')) : null), h('div.t-pie', h('b', p.nombre), h('span', tipo === p.nombre ? resto.join(' · ') : [tipo, ...resto].join(' · '))), b);
     hechas.set(p.id, { f, li, img, b, p }); return li;
@@ -158,15 +158,15 @@ const colocar = () => { const f = $('#ficha-img'), l = lugarFoto(); f.style.widt
 const info = () => {
   const p = Datos.prenda(ab.p.id); if (!p) return cerrar(); const lista = g.filter(o => !o.sep), n = lista.findIndex(o => o.p.id === p.id) + 1, fuera = p.estado === 'descartada', van = fuera ? [] : Estilos.combinaCon(p, Datos.activas());
   $('#ficha-info').replaceChildren(...[
-    n ? h('p.cuenta', `${n} de ${lista.length}`) : null, h('h2', p.nombre), h('p.det', U.detalle(p) + ['', ' · fresca', ' · de media estación', ' · abrigada'][p.abrigo || 0]),
+    n ? h('p.cuenta', `${n} de ${lista.length}`) : null, h('h2', p.nombre), h('p.det', U.detalle(p) + ['', ' · fresca', ' · de media estación', ' · abrigada'][p.abrigo || 0] + (Reglas.detalle(p) ? ' · ' + Reglas.detalle(p) : '')),
     fuera ? h('div.fila', h('button.pri.grande', { onclick: () => { cerrar(); estado(p, 'activa'); } }, ico('volver'), 'Devolver al placard'), p.id.startsWith('ej-') ? null : h('button.grande', { onclick: () => borrar(p) }, ico('tacho'), 'Borrar para siempre')) : [
       h('div.fila', h('button.pri.grande.ancho', { 'data-clave': 'bolso:' + p.id, 'data-no': 'Agregar al bolso', 'data-si': 'Está en el bolso', onclick: () => { const suma = !Datos.enBolso(p.id); if (U.alBolso(p.id, $('#ficha-img')) && suma) setTimeout(() => cerrar(true), 60); } }, ico('bolso'), h('span.txt')), U.corazon(p, 'prenda', { clase: 'gran' })),
-      h('div.acciones', h('button', { onclick: () => { cerrar(true); location.hash = 'probador'; Probador.poner(p); } }, ico('vestidor'), 'Probármela'), h('button', { onclick: () => Agregar.reemplazar(p) }, ico('fotos'), 'Reemplazar foto'), h('button', { onclick: () => Agregar.editar(Datos.prenda(p.id) || p) }, ico('lapiz'), 'Editar'), h('button', { onclick: () => { cerrar(); setTimeout(() => estado(p, 'descartada', g.find(o => o.p.id === p.id)), 380); } }, ico('tacho'), 'Descartar')),
-      van.length ? h('div.van', h('h3', 'Va bien con'), h('div.minis', van.map(q => h('button.crudo.mini', { 'aria-label': 'Ver ' + q.nombre, onclick: () => { const o = g.find(x => x.p.id === q.id); cambiar(o || { p: q }); } }, U.img(q), h('span', q.nombre))))) : null],
+      h('div.acciones', h('button', { onclick: () => { cerrar(true); location.hash = 'probador'; Probador.poner(p); } }, ico('vestidor'), 'Probármela'), h('button', { onclick: () => Agregar.sacar(p) }, ico('camara'), p.foto ? 'Sacar otra foto' : 'Sacar una foto'), h('button', { onclick: () => Agregar.reemplazar(p) }, ico('fotos'), 'Reemplazar foto'), h('button', { onclick: () => Agregar.editar(Datos.prenda(p.id) || p) }, ico('lapiz'), 'Editar'), h('button', { onclick: () => { cerrar(); setTimeout(() => estado(p, 'descartada', g.find(o => o.p.id === p.id)), 380); } }, ico('tacho'), 'Descartar')),
+      van.length ? h('div.van', h('h3', 'Va bien con'), Reglas.consejo(p) ? h('p.ayuda.chica', Reglas.consejo(p)) : null, h('div.minis', van.map(q => h('button.crudo.mini', { 'aria-label': 'Ver ' + q.nombre, onclick: () => { const o = g.find(x => x.p.id === q.id); cambiar(o || { p: q }); } }, U.img(q), h('span', q.nombre))))) : null],
   ].flat().filter(Boolean)); U.marcas(qv);
 };
 /* lo que se ve de la prenda: su foto o, si es dibujada, con qué está dibujada */
-const cara = async p => p.foto ? await Datos.urlFoto(p) : [p.tipo, p.color, p.color2, p.estampa].join();
+const cara = async p => p.foto ? await Datos.urlFoto(p) : [p.tipo, p.color, p.color2, p.estampa, p.textura].join();
 let viene = '';
 /* si la foto cambió con la ficha abierta (la reemplazaron, o no se pudo guardar y volvió la anterior), la ficha la cambia también */
 const alDia = () => setTimeout(async () => {

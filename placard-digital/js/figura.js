@@ -12,7 +12,7 @@ const memo = (k, f) => { if (!imgs.has(k)) imgs.set(k, f().catch(e => { imgs.del
 
 /* Los SVG se rasterizan una vez al tamaño final: filtrar en cada cuadro sería lento. */
 const raster = async s => { const i = await deSvg(s), c = document.createElement('canvas'); c.width = AN; c.height = AL; c.getContext('2d').drawImage(i, 0, 0, AN, AL); return c; };
-const clave = p => [p.tipo, p.color, p.color2 || '', p.estampa || ''].join('|');
+const clave = p => [p.tipo, p.color, p.color2 || '', p.estampa || '', Prendas.conTextura(p)].join('|');
 const capas = new Map(), TOPE = CHICO ? 16 : 48;
 const capa = (p, parte) => {
   const k = parte + clave(p); let r = capas.get(k); if (r) capas.delete(k);

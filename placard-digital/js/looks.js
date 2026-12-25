@@ -11,7 +11,7 @@ const L = window.Looks = {
     if (Datos.modo === 'cargando') return [];
     if (Datos.ejemplo) return (demo || Estilos.LOOKS_EJEMPLO).filter(sirve);
     const g = (Datos.estado.looks || []).filter(sirve); if (g.length) return g;
-    const f = Datos.activas().map(p => p.id + p.tipo + p.color).join(); if (f !== firmaReglas) { firmaReglas = f; porReglas = Estilos.combinar(Datos.activas(), { rechazados: Datos.estado.rechazados }); }
+    const f = Datos.activas().map(p => [p.id, p.tipo, p.color, p.estampa, p.textura, p.calce].join('/')).join(); if (f !== firmaReglas) { firmaReglas = f; porReglas = Estilos.combinar(Datos.activas(), { rechazados: Datos.estado.rechazados }); }
     return porReglas;
   },
   todos() { const v = new Set(), r = []; for (const l of [...L.actuales(), ...Datos.guardados.filter(sirve)]) { const k = Datos.claveLook(l); if (!v.has(k)) { v.add(k); r.push(l); } } return r; },
@@ -25,23 +25,25 @@ const L = window.Looks = {
   },
   parar() { corte?.abort(); },
   /* pide outfits: primero busca en Pinterest y después combina con tu ropa */
-  async pedir({ obligatorias = [], pedido = '', estilo } = {}) {
+  async pedir({ obligatorias = [], pedido = '', estilo, regla = '' } = {}) {
     if (L.trabajando) return; const ropa = Datos.activas(), f = L.falta();
     if (f.length) return U.aviso('Todavía falta ' + f.join(' y ') + ' para armar un look', { accion: 'Agregar', al: () => Agregar.abrir() });
+    if (regla) { estilo = ''; pedido = `Todos los looks tienen que cumplir esta regla: “${Reglas.LISTA.find(r => r.id === regla).titulo}”.`; }
     const o = { ...L.op, ...(estilo != null ? { estilo } : {}) }, est = Estilos.ESTILOS.find(e => e.id === o.estilo), nombreEst = est ? est.nombre + '. ' + est.formula : o.estilo;
     L.trabajando = true; L.nota = ''; corte = new AbortController(); location.hash = 'outfits'; const sg = corte.signal, corta = new Promise((_, no) => sg.addEventListener('abort', () => no({ code: 'cancelled' }))), paso = t => { $('#paso').textContent = t; }; $('#trabajando').hidden = false; $('#armar').disabled = true;
     corta.catch(() => {});
-    const reglas = motivo => { const r = Estilos.combinar(ropa, { ...o, rechazados: Datos.estado.rechazados, obligatorias }); L.nota = motivo; return r; };
+    const reglas = motivo => { const r = Estilos.combinar(ropa, { ...o, rechazados: Datos.estado.rechazados, obligatorias, regla }); L.nota = motivo; return r; };
     try {
       let looks; await IA.lista;
-      if (!IA.hay) looks = reglas('En esta vista no hay IA disponible. Estos looks los armé con reglas de color, formalidad y abrigo.');
+      if (!IA.hay) looks = reglas('En esta vista no hay IA disponible. Estos looks los armé con las reglas de calce y tela, y cuidando el color y el abrigo.');
       else {
         let refs = []; paso('Buscando outfits en Pinterest');
         try { refs = (await Promise.race([corta, IA.buscarPinterest({ estilo: est ? est.nombre + ' (' + est.busca + ')' : o.estilo, ocasion: o.ocasion, clima: o.clima, pedido, tipos: obligatorias.map(i => T()[Datos.prenda(i)?.tipo]?.nombre).filter(Boolean).join(', ') }, sg)])).referencias; } catch (e) { if (e?.code === 'cancelled' || sg.aborted || /not_granted|disabled|session|rate/.test(e?.code || '')) throw e; }
         if (sg.aborted) throw { code: 'cancelled' };
         paso(refs.length ? `Encontré ${refs.length === 1 ? 'una referencia' : refs.length + ' referencias'}. Combinando con tu ropa` : 'Combinando con tu ropa');
         looks = await Promise.race([corta, IA.armarLooks({ prendas: ropa, ...o, estilo: nombreEst, pines: Datos.pines, referencias: refs, rechazados: Datos.estado.rechazados, pedido, obligatorias }, sg)]);
-        if (!looks.length) looks = reglas('La IA no encontró una combinación nueva. Estos looks salen de reglas de color y abrigo.');
+        if (regla) looks = looks.filter(l => Reglas.medir(Datos.vestir(l)).cumple.some(r => r.id === regla));
+        if (!looks.length) looks = reglas('La IA no encontró una combinación nueva. Estos looks salen de las reglas de calce, tela y color.');
         else L.nota = refs.length ? '' : 'Esta vez no encontré pines en la búsqueda, así que la IA combinó con su propio criterio.';
       }
       if (!looks.length) { U.aviso('Ya viste todas las combinaciones posibles. Sumá alguna prenda y probá de nuevo'); return; }

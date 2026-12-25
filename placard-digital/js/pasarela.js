@@ -7,7 +7,7 @@ const TURNO = 5000; let corre = 0;
 const look = () => looks[mod(Math.round(meta), Math.max(1, looks.length))];
 
 const pintar = () => {
-  looks = Looks.actuales(); const f = JSON.stringify(looks.map(l => [l.id, l.prendas, Datos.vestir(l).map(p => [p.color, p.foto, p.ajuste, p.tipo, p.estampa])])) + Figura.tono;
+  looks = Looks.actuales(); const f = JSON.stringify(looks.map(l => [l.id, l.prendas, Datos.vestir(l).map(p => [p.color, p.foto, p.ajuste, p.tipo, p.estampa, p.textura, p.calce])])) + Figura.tono;
   $('#nota-ia').textContent = Looks.nota; $('#nota-ia').hidden = !Looks.nota; vista.classList.toggle('sin-looks', !looks.length); estadoVacio();
   if (f !== firma) {
     firma = f; const L = looks.length; M = L < 2 ? L : L * Math.ceil(8 / L); meta = pos = M ? mod(Math.round(meta), M) : 0;
@@ -63,6 +63,7 @@ const pintarPanel = (l, i) => {
   panel.replaceChildren(...[
     h('div.p-cab', h('div', h('p.cuenta', `Look ${i + 1} de ${looks.length}` + (l.origen === 'ia' ? ' · armado por la IA' : l.origen === 'reglas' ? ' · armado con reglas' : l.origen === 'ejemplo' ? ' · de ejemplo' : '')), h('h2', l.nombre)), U.corazon(l, 'look', { clase: 'gran' })),
     l.porque && h('p.porque', l.porque), l.consejo && h('p.consejo', h('b', 'Cómo llevarlo. '), l.consejo),
+    h('div.p-reglas', Reglas.aviso(ps, { ropa: Datos.activas(), alCambiar: a => { cambiando = ''; quieta(); Looks.cambiar(l, { ...l, id: Datos.nuevoId(), prendas: a.prendas, porque: '', consejo: '' }); U.aviso(`Cambié ${a.sale.nombre} por ${a.entra.nombre}`); } }), h('a.link', { href: '#inspiracion', onclick: e => { e.preventDefault(); Inspiracion.verReglas(Reglas.medir(ps).cumple[0]?.id); } }, 'Ver las seis reglas para combinar')),
     l.ref?.titulo && h('p.ref', ico('pin'), l.ref.url ? h('a', { href: l.ref.url, target: '_blank', rel: 'noopener noreferrer' }, 'Inspirado en “' + l.ref.titulo + '”') : 'Inspirado en “' + l.ref.titulo + '”'),
     h('h3', 'En este look'),
     h('ul.piezas', ps.map((p, j) => { const im = U.img(p); return h('li', { 'data-prenda': p.id }, h('div.pieza', h('span.num-p', String(j + 1)), h('span.foto-p', im), h('div.txt-prenda', h('b', p.nombre), h('span', U.detalle(p))), h('button.crudo.cambiar', { 'aria-expanded': String(cambiando === p.id), 'aria-label': 'Cambiar ' + p.nombre, 'data-tip': 'Cambiar esta prenda', onclick: () => { cambiando = cambiando === p.id ? '' : p.id; marcar(); } }, ico('cambiar')), U.botonBolso(p, () => im)), cambiando === p.id && opciones(l, p)); })),
@@ -71,7 +72,8 @@ const pintarPanel = (l, i) => {
   ].filter(Boolean)); U.marcas(panel);
 };
 const opciones = (l, p) => {
-  const T = Prendas.TIPOS, c = T[p.tipo].capa, o = Datos.activas().filter(q => q.id !== p.id && T[q.tipo].capa === c && !l.prendas.includes(q.id));
+  const T = Prendas.TIPOS, c = T[p.tipo].capa, o = Datos.activas().filter(q => q.id !== p.id && T[q.tipo].capa === c && !l.prendas.includes(q.id)), otras = Datos.vestir(l).filter(x => x.id !== p.id); /* primero las que respetan las reglas */
+  const pt = new Map(o.map(q => [q.id, Reglas.puntos([...otras, q])])); o.sort((a, b) => pt.get(b.id) - pt.get(a.id));
   return h('div.opciones', o.length ? o.map(q => h('button.crudo.mini', { 'aria-label': 'Usar ' + q.nombre, onclick: () => { cambiando = ''; quieta(); Looks.cambiar(l, { ...l, id: Datos.nuevoId(), prendas: l.prendas.map(x => x === p.id ? q.id : x), porque: l.porque, origen: l.origen }); } }, U.img(q), h('span', q.nombre))) : h('p', 'No tenés otra prenda de este tipo.'), ['accesorio', 'abrigo'].includes(c) && h('button.crudo.mini', { onclick: () => { cambiando = ''; Looks.cambiar(l, { ...l, id: Datos.nuevoId(), prendas: l.prendas.filter(x => x !== p.id) }); } }, h('i.sin', ico('cruz')), h('span', 'Sin esto')));
 };
 

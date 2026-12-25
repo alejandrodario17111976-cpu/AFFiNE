@@ -7,14 +7,15 @@ const dist = (a, b) => { const x = lab(a), y = lab(b); return Math.hypot(x[0] - 
 const nombreColor = h => COLORES.reduce((m, c) => { const d = dist(h, c[1]); return d < m[1] ? [c[0], d] : m; }, ['', 1e9])[0];
 
 const q = (tipo, color, estampa) => ({ id: 'e' + tipo + color, tipo, color, estampa });
+/* cada estilo respeta las reglas de js/reglas.js */
 const ESTILOS = [
-  { id: 'streetwear', nombre: 'Streetwear', formula: 'Arriba amplio, jean ancho y zapatillas con presencia. Una sola pieza con estampa.', busca: 'streetwear outfit baggy jeans', ps: [q('remera_amplia', '#1c2022', 'grafica'), q('jean_ancho', '#86a7c4'), q('zapatillas', '#f4f1ea'), q('gorra', '#22344a')] },
+  { id: 'streetwear', nombre: 'Streetwear', formula: 'Jean ancho, remera ajustada y zapatillas con presencia. Una sola pieza con estampa.', busca: 'streetwear outfit baggy jeans', ps: [q('remera', '#1c2022', 'grafica'), q('jean_ancho', '#86a7c4'), q('zapatillas', '#f4f1ea'), q('gorra', '#22344a')] },
   { id: 'minimal', nombre: 'Minimalista', formula: 'Tres prendas lisas en la misma familia de neutros. La gracia está en el corte.', busca: 'minimalist neutral outfit', ps: [q('polera', '#e4d9c0'), q('vestir', '#4b5256'), q('zapatos', '#2a2320')] },
   { id: 'oldmoney', nombre: 'Old money', formula: 'Sweater fino o camisa, pantalón de vestir claro y calzado de cuero.', busca: 'old money outfit', ps: [q('sweater', '#22344a'), q('chino', '#e4d9c0'), q('zapatos', '#6b4a32'), q('lentes', '#141a1c')] },
   { id: 'preppytrekker', nombre: 'Preppy Trekker', tendencia: true, formula: 'Capas de montaña con aire de colegio inglés: rayas, tejidos y botas.', busca: 'preppy trekker outfit rugby shirt', ps: [q('chomba', '#22344a', 'rayas'), q('camisaco', '#6b7050'), q('chino', '#c8b08a'), q('botas', '#6b4a32')] },
   { id: 'extradressed', nombre: 'Extradressed', tendencia: true, formula: 'Vuelve el street style de 2010: capas, accesorios de más y una prenda que llama la atención.', busca: '2010s fashionista outfit', ps: [q('blazer', '#7a2f38'), q('remera', '#f4f1ea', 'grafica'), q('pollera', '#22344a'), q('botas', '#1c2022'), q('bufanda', '#c9962f'), q('bolso', '#b08a5c')] },
   { id: 'plaidstruck', nombre: 'Plaidstruck', tendencia: true, formula: 'Cuadros como protagonista. El resto, liso y en un color que ya esté en los cuadros.', busca: 'plaid outfit', ps: [q('camisaco', '#b5322f', 'cuadros'), q('remera', '#1c2022'), q('jean', '#3a5676'), q('zapatillas_altas', '#1c2022')] },
-  { id: 'royalberry', nombre: 'Royalberry', tendencia: true, formula: 'Violeta con rojo. Uno manda y el otro aparece en una bufanda o en las zapatillas.', busca: 'purple and red outfit', ps: [q('buzo', '#6a4a86'), q('jean_ancho', '#3a5676'), q('zapatillas_altas', '#b5322f'), q('bufanda', '#b5322f')] },
+  { id: 'royalberry', nombre: 'Royalberry', tendencia: true, formula: 'Violeta con rojo. Uno manda y el otro aparece en una bufanda o en las zapatillas.', busca: 'purple and red outfit', ps: [q('buzo', '#6a4a86'), q('jean', '#3a5676'), q('zapatillas_altas', '#b5322f'), q('bufanda', '#b5322f')] },
   { id: 'vintage', nombre: 'Vintage', formula: 'Jean con jean en distinto lavado, o campera gastada con remera blanca.', busca: 'vintage 90s outfit denim jacket', ps: [q('campera_jean', '#86a7c4'), q('remera', '#f4f1ea'), q('jean', '#3a5676'), q('botas', '#6b4a32')] },
   { id: 'deportivo', nombre: 'Deportivo de calle', formula: 'Buzo con jogger del mismo tono, abrigo corto encima y zapatillas limpias.', busca: 'athleisure outfit', ps: [q('canguro', '#8a9092'), q('jogger', '#8a9092'), q('puffer', '#1c2022'), q('zapatillas', '#f4f1ea')] },
   { id: 'trabajo', nombre: 'Oficina relajada', formula: 'Saco sin corbata, camisa clara y jean oscuro o pantalón de vestir.', busca: 'smart casual outfit blazer jeans', ps: [q('blazer', '#4b5256'), q('camisa', '#dbe7ee'), q('jean', '#3a5676'), q('zapatos', '#6b4a32')] },
@@ -31,22 +32,23 @@ const EJEMPLO = [
   e(16, 'zapatillas', 'Zapatillas blancas', '#f4f1ea'), e(17, 'zapatillas_altas', 'Zapatillas altas negras', '#1c2022'), e(18, 'botas', 'Botas marrones', '#6b4a32'),
   e(19, 'gorra', 'Gorra azul', '#22344a'), e(20, 'bandolera', 'Bandolera marrón', '#5b3a28'), e(21, 'bufanda', 'Bufanda cruda', '#e4d9c0'),
   e(22, 'polera', 'Polera cruda', '#e4d9c0'), e(23, 'pollera', 'Pollera azul marino', '#22344a'), e(24, 'vestido_corto', 'Vestido corto terracota', '#b5593a'), e(25, 'mocasines', 'Mocasines negros', '#1c2022'), e(26, 'cinturon', 'Cinturón marrón', '#5b3a28'), e(27, 'mochila', 'Mochila oliva', '#6b7050'),
+  { ...e(28, 'chino', 'Pantalón de corderoy', '#8a5a34'), textura: true }, e(29, 'vestir', 'Pantalón a rayas finas', '#262b2e', 'rayas'),
 ];
 const l = (nombre, ids, porque, consejo) => ({ id: 'lej' + ids.join(''), nombre, prendas: ids.map(i => 'ej-' + i), porque, consejo, origen: 'ejemplo' });
 const LOOKS_EJEMPLO = [
   l('Falda y polera', [22, 23, 25, 8], 'Crudo arriba y azul marino abajo: el contraste marca la cintura. El saco gris acompaña sin pelear.', 'La polera va por dentro de la pollera.'),
-  l('Bosque y arena', [4, 13, 17, 19], 'El verde es el único color fuerte. El beige lo aclara y las zapatillas negras lo bajan a tierra.', 'Dejá que el cargo caiga sobre la zapatilla.'),
-  l('Saco sin corbata', [3, 8, 14, 18], 'Gris y negro ordenan, la camisa celeste da luz cerca de la cara y las botas marrones sacan el aire de oficina.', 'Primer botón abierto y puños doblados una vez.'),
+  l('Bosque y corderoy', [4, 28, 17, 19], 'El verde es el único color fuerte. El buzo es ancho y liso, así que el pantalón va recto y pone la textura.', 'Dejá el buzo por fuera del pantalón.'),
+  l('Saco sin corbata', [3, 8, 29, 18], 'La raya fina del pantalón es lo único con dibujo. La camisa celeste da luz cerca de la cara y las botas marrones sacan el aire de oficina.', 'Primer botón abierto y puños doblados una vez.'),
   l('Jean con jean', [1, 7, 11, 16], 'Dos lavados distintos de denim con blanco en el medio. El blanco se repite en las zapatillas y cierra el look.', 'Campera abierta para que se vea la remera.'),
   l('Bordó de invierno', [5, 10, 12, 18, 21], 'Camel, marrón y bordó son vecinos en la rueda de color, por eso se sienten abrigados. El jean oscuro los separa.', 'La bufanda va suelta, con una punta más larga.'),
-  l('Tarde de calor', [2, 15, 16, 20], 'Remera amplia con short corto equilibra volúmenes. La bandolera marrón corta tanto oscuro.', 'Medias bajas para alargar la pierna.'),
+  l('Tarde de calor', [2, 15, 16, 20], 'La remera es amplia y con dibujo; el short, recto y liso, la equilibra. La bandolera marrón corta tanto oscuro.', 'Medias bajas para alargar la pierna.'),
   l('Rayas de fin de semana', [6, 9, 12, 16], 'La raya es la única estampa y la sobrecamisa lisa la enmarca. Azul y oliva se llevan sin competir.', 'Sobrecamisa abierta, mangas apenas arremangadas.'),
 ];
 
 /* ---------- armador por reglas ---------- */
 const FORMAL = { diario: [1, 2], trabajo: [2, 3], salida: [1, 3], deporte: [1, 1], evento: [3, 3] };
 const claveCombo = ids => [...ids].sort().join('+');
-function combinar(prendas, { ocasion = 'diario', clima = 'templado', rechazados = [], cantidad = 6, obligatorias = [] } = {}) {
+function combinar(prendas, { ocasion = 'diario', clima = 'templado', rechazados = [], cantidad = 6, obligatorias = [], regla = '' } = {}) {
   const T = Prendas.TIPOS, de = c => prendas.filter(p => T[p.tipo]?.capa === c), no = new Set(rechazados);
   const arr = de('arriba'), ab = de('abajo'), ent = de('entero'), cal = de('calzado'), abr = de('abrigo'), acc = de('accesorio');
   /* si elegiste prendas en el bolso, esas van sí o sí (una por lugar) */
@@ -55,7 +57,7 @@ function combinar(prendas, { ocasion = 'diario', clima = 'templado', rechazados 
   const [fa, fb] = FORMAL[ocasion] || [1, 3], cand = new Map();
   if (!(arr.length && ab.length) && !ent.length) return [];
   for (let i = 0; i < 1600; i++) {
-    const ps = ent.length && (!arr.length || !ab.length || hayOb('entero') || (!hayOb('arriba') && !hayOb('abajo') && Math.random() < .2)) ? [az(ent)] : [az(arr), az(ab)];
+    const ps = ent.length && (!arr.length || !ab.length || hayOb('entero') || (!hayOb('arriba') && !hayOb('abajo') && Math.random() < .2)) ? [az(ent)] : [az(arr), az(ab)]; const eq = Reglas.medir(ps); if (regla && !eq.cumple.some(r => r.id === regla)) continue;
     if (cal.length) ps.push(az(cal));
     if (abr.length && (hayOb('abrigo') || (clima !== 'calor' && (clima !== 'templado' || Math.random() < .5)))) ps.push(az(abr));
     if (acc.length && (hayOb('accesorio') || Math.random() < .45)) ps.push(az(acc));
@@ -67,13 +69,14 @@ function combinar(prendas, { ocasion = 'diario', clima = 'templado', rechazados 
     for (const x of f) if (x < fa || x > fb) s -= 1.1;
     const ca = Math.max(...ps.map(p => p.abrigo || T[p.tipo].abrigo)); s -= clima === 'calor' ? ca * 1.3 : clima === 'frio' || clima === 'lluvia' ? (3 - ca) * 1.6 : ca > 2 ? 1 : 0;
     if (ps.some(p => p.tipo === 'short' || p.tipo === 'sandalias')) s += clima === 'calor' ? 1.6 : clima === 'templado' ? -.6 : -6;
-    s -= Math.max(0, ps.filter(p => p.estampa).length - 1) * 3;
+    s -= Math.max(0, ps.filter(p => p.estampa).length - 1) * 3; s += eq.puntos;
     const l0 = Prendas.luz(Prendas.colorDe(ps[0])), l1 = ps[1] ? Prendas.luz(Prendas.colorDe(ps[1])) : 0; if (Math.abs(l0 - l1) > .22) s += 1;
-    cand.set(k, { ps, s, cols, fuertes, l0, l1 });
+    cand.set(k, { ps, s, cols, fuertes, l0, l1, choca: eq.rompe.length > 0 });
   }
-  const res = [], uso = {};
+  const res = [], uso = {}, hayBien = [...cand.values()].some(c => !c.choca);
   while (res.length < cantidad && cand.size) {
-    let m = null, mk; for (const [k, c] of cand) { const v = c.s - c.ps.reduce((a, p) => a + (uso[p.id] || 0) * 1.5, 0); if (!m || v > m.v) { m = { ...c, v }; mk = k; } }
+    let m = null, mk; for (const [k, c] of cand) { const v = c.s - c.ps.reduce((a, p) => a + (uso[p.id] || 0) * 1.5, 0); if (!m || (m.choca && !c.choca) || (m.choca === c.choca && v > m.v)) { m = { ...c, v }; mk = k; } }
+    if (m.choca && hayBien) break; /* lo que rompe las reglas sale solo si no hay otra cosa */
     cand.delete(mk); m.ps.forEach(p => uso[p.id] = (uso[p.id] || 0) + 1);
     const fu = m.fuertes, pf = m.ps[m.cols.indexOf(fu[0])];
     const porque = fu.length === 1 ? `${mayus(fu[0])} es el único color fuerte (${pf.nombre.toLowerCase()}). Lo demás es neutro y lo deja lucir.` : fu.length === 0 ? (Math.abs(m.l0 - m.l1) > .22 ? `Todo en neutros, con ${m.l0 > m.l1 ? 'lo claro arriba y lo oscuro abajo' : 'lo oscuro arriba y lo claro abajo'} para marcar la silueta.` : 'Neutros de la misma intensidad: un look parejo, de una sola línea.') : `${mayus(fu[0])} y ${fu[1]} se reparten el protagonismo. Lo neutro los separa.`;
@@ -84,10 +87,14 @@ function combinar(prendas, { ocasion = 'diario', clima = 'templado', rechazados 
 }
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* qué prendas de tu placard van bien con una (para la ficha de cada prenda) */
+const afines = (p, q) => {
+  const T = Prendas.TIPOS, c = nombreColor(Prendas.colorDe(p)), d = nombreColor(Prendas.colorDe(q));
+  return (NEUTROS.has(d) ? 2 : NEUTROS.has(c) ? 1.6 : d === c ? .8 : -1) - Math.abs(T[q.tipo].formal - T[p.tipo].formal) * 1.2 - (p.estampa && q.estampa ? 3 : 0) + Math.min(1, Math.abs(Prendas.luz(Prendas.colorDe(q)) - Prendas.luz(Prendas.colorDe(p))) * 2);
+};
 const combinaCon = (p, prendas, n = 4) => {
-  const T = Prendas.TIPOS, k = T[p.tipo].capa, c = nombreColor(Prendas.colorDe(p)), no = k === 'entero' ? ['arriba', 'abajo', 'entero'] : k === 'arriba' || k === 'abajo' ? [k, 'entero'] : [k];
-  const l = prendas.filter(q => q.id !== p.id && !no.includes(T[q.tipo].capa)).map(q => { const d = nombreColor(Prendas.colorDe(q)); return { q, s: (NEUTROS.has(d) ? 2 : NEUTROS.has(c) ? 1.6 : d === c ? .8 : -1) - Math.abs(T[q.tipo].formal - T[p.tipo].formal) * 1.2 - (p.estampa && q.estampa ? 3 : 0) + Math.min(1, Math.abs(Prendas.luz(Prendas.colorDe(q)) - Prendas.luz(Prendas.colorDe(p))) * 2) }; }).sort((a, b) => b.s - a.s);
+  const T = Prendas.TIPOS, k = T[p.tipo].capa, no = k === 'entero' ? ['arriba', 'abajo', 'entero'] : k === 'arriba' || k === 'abajo' ? [k, 'entero'] : [k];
+  const l = prendas.filter(q => q.id !== p.id && !no.includes(T[q.tipo].capa) && !Reglas.choca([p, q])).map(q => ({ q, s: afines(p, q) + Reglas.puntos([p, q]) })).sort((a, b) => b.s - a.s);
   const r = [], capas = {}; for (const { q } of l) { const x = T[q.tipo].capa; if ((capas[x] || 0) >= 2) continue; capas[x] = (capas[x] || 0) + 1; r.push(q); if (r.length === n) break; } return r;
 };
-window.Estilos = { combinaCon, COLORES, ESTILOS, EJEMPLO, LOOKS_EJEMPLO, nombreColor, combinar, claveCombo, mayus };
+window.Estilos = { combinaCon, afines, COLORES, ESTILOS, EJEMPLO, LOOKS_EJEMPLO, nombreColor, combinar, claveCombo, mayus };
 }

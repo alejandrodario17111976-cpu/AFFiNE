@@ -22,11 +22,13 @@ const error = e => e?.code === 'cancelled' ? '' : ERRORES[e?.code] || 'Se cortó
 async function mirarPrenda(blob, signal) {
   const r = await sample.json(`Mirá la foto de una prenda, ya recortada sobre blanco, y describila para un placard digital. Escribí en español rioplatense. Nombrá solo lo que se ve: si no se lee una marca o no se nota la tela, no la inventes.
 Respondé solo con este JSON:
-{"nombre":"cómo la llamaría su dueño: la prenda, el color y el detalle que más se nota (cuello, capucha, largo, dibujo o marca que se lea bien). Máximo 5 palabras, primera letra en mayúscula, sin punto. Por ejemplo Buzo gris con capucha","tipo":"una de las claves de la lista","color":"#rrggbb del color principal de la tela","estampa":"" | "rayas" | "cuadros" | "grafica","abrigo":1 | 2 | 3,"aviso":""}
+{"nombre":"cómo la llamaría su dueño: la prenda, el color y el detalle que más se nota (cuello, capucha, largo, dibujo o marca que se lea bien). Máximo 5 palabras, primera letra en mayúscula, sin punto. Por ejemplo Buzo gris con capucha","tipo":"una de las claves de la lista","color":"#rrggbb del color principal de la tela","estampa":"" | "rayas" | "cuadros" | "grafica","textura":true | false,"calce":"ajustado" | "recto" | "ancho","abrigo":1 | 2 | 3,"aviso":""}
 Claves de tipo: ${Object.entries(T()).map(([k, v]) => `${k} (${v.nombre})`).join(', ')}.
 abrigo: 1 fresca, 2 media, 3 abrigada.
+textura: true solo si la tela tiene un relieve que se nota (tejido grueso, ochos, corderoy, piqué, matelassé). El algodón liso y el jean común son false.
+calce: compará el ancho con el largo. "ajustado" va al cuerpo (una remera o chomba común también), "recto" cae derecho, "ancho" es holgado u oversize.
 aviso: dejalo vacío si se ve una sola prenda. Si se ven varias prendas o algo que no es ropa, explicá en una frase corta qué conviene hacer.`, { images: [blob], signal });
-  return { nombre: texto(r?.nombre, 60).replace(/[.\s]+$/, '').replace(/^./, c => c.toUpperCase()), tipo: T()[r?.tipo] ? r.tipo : '', color: /^#[0-9a-f]{6}$/i.test(r?.color) ? r.color.toLowerCase() : '', estampa: ['rayas', 'cuadros', 'grafica'].includes(r?.estampa) ? r.estampa : '', abrigo: [1, 2, 3].includes(+r?.abrigo) ? +r.abrigo : 0, aviso: texto(r?.aviso, 200) };
+  return { nombre: texto(r?.nombre, 60).replace(/[.\s]+$/, '').replace(/^./, c => c.toUpperCase()), tipo: T()[r?.tipo] ? r.tipo : '', color: /^#[0-9a-f]{6}$/i.test(r?.color) ? r.color.toLowerCase() : '', estampa: ['rayas', 'cuadros', 'grafica'].includes(r?.estampa) ? r.estampa : '', textura: r?.textura === true, calce: Reglas.CALCES[r?.calce] ? r.calce : '', abrigo: [1, 2, 3].includes(+r?.abrigo) ? +r.abrigo : 0, aviso: texto(r?.aviso, 200) };
 }
 
 /* ---------- mirar un pin ---------- */
@@ -62,7 +64,7 @@ async function armarLooks({ prendas, ocasion, clima, estilo, pines, referencias,
   const r = await sample.json(`Sos estilista y armás looks solo con la ropa que ya tengo.${images?.length ? ' Las imágenes son mi placard: cada prenda tiene su número en la esquina. Fiate de lo que ves en la foto antes que del nombre.' : ''}
 
 MI PLACARD
-${act.map(p => `${p.num}. ${p.nombre} | ${T()[p.tipo].nombre} | ${T()[p.tipo].capa} | ${Estilos.nombreColor(Prendas.colorDe(p))}${p.estampa ? ' | ' + p.estampa : ''}`).join('\n')}
+${act.map(p => `${p.num}. ${p.nombre} | ${T()[p.tipo].nombre} | ${T()[p.tipo].capa} | ${Estilos.nombreColor(Prendas.colorDe(p))}${p.estampa ? ' | ' + p.estampa : ''}${Reglas.paraIA.prenda(p)}`).join('\n')}
 
 QUÉ NECESITO
 Ocasión: ${OCASION[ocasion]}. Clima: ${CLIMA[clima]}. Estilo: ${estilo || 'el que mejor le quede a mi ropa'}.${pedido ? ' Además: ' + pedido + '.' : ''}
@@ -71,7 +73,9 @@ ${obligatorias?.length ? 'Todos los looks tienen que incluir alguna de estas pre
 REFERENCIAS NUMERADAS (de acá sale la idea de cada look)
 ${inspira.length ? inspira.map((x, i) => `[${i}] ${x}`).join('\n') : 'No hay. Usá tu criterio sobre lo que se comparte en Pinterest para este estilo.'}
 
-REGLAS
+${Reglas.paraIA.reglas()}
+
+OTRAS INDICACIONES
 - Hasta 6 looks bien distintos entre sí. Si hay poca ropa, menos looks pero buenos.
 - Cada look lleva una prenda "arriba" y una "abajo", o una "entero". Más un "calzado" si hay. "abrigo" solo si el clima lo pide o suma al look. Hasta 2 "accesorio".
 - Copiá la lógica de la referencia (proporciones, paleta, capas), no hace falta tener la misma prenda.
@@ -81,14 +85,17 @@ ${rechazados?.length ? '- Estas combinaciones ya las descarté, no las propongas
 Respondé solo con este JSON:
 {"looks":[{"nombre":"2 a 4 palabras","prendas":[números],"porque":"por qué funciona: color, corte o contraste, máximo 30 palabras","consejo":"cómo llevarlo, máximo 14 palabras","referencia":número de la referencia o null}]}`, { images: images?.length ? images : undefined, signal, cache: false });
   const no = new Set(rechazados), vistos = new Set();
-  return (Array.isArray(r?.looks) ? r.looks : []).map(k => {
+  const salen = (Array.isArray(r?.looks) ? r.looks : []).map(k => {
     const ps = [...new Set((Array.isArray(k?.prendas) ? k.prendas : []).map(Number))].map(x => num.get(x)).filter(Boolean), de = c => ps.filter(p => T()[p.tipo].capa === c);
     const usa = [...(de('entero').slice(0, 1)), ...(de('entero').length ? [] : [...de('arriba').slice(0, 1), ...de('abajo').slice(0, 1)]), ...de('abrigo').slice(0, 1), ...de('calzado').slice(0, 1), ...de('accesorio').slice(0, 2)].map(p => p.id);
     const completo = de('entero').length || (de('arriba').length && de('abajo').length), c = Estilos.claveCombo(usa);
     if (!completo || no.has(c) || vistos.has(c)) return null; vistos.add(c);
     const nPin = (pines || []).length, ri = Number.isInteger(k.referencia) ? k.referencia : -1, ref = ri >= nPin ? referencias?.[ri - nPin] : pines?.[ri];
     return { id: Datos.nuevoId(), nombre: texto(k.nombre, 50) || 'Look', prendas: usa, porque: texto(k.porque, 320), consejo: texto(k.consejo, 160), origen: 'ia', ocasion, ref: ref ? { titulo: ref.titulo, url: ref.url || '' } : null };
-  }).filter(Boolean).slice(0, 6);
+  }).filter(Boolean);
+  /* la IA puede equivocarse: lo que rompe las reglas no pasa, salvo que con esta ropa no haya otra opción */
+  const van = salen.filter(l => !Reglas.choca(l.prendas.map(i => act.find(p => p.id === i)))), hay = c => { const l = act.filter(p => T()[p.tipo].capa === c), o = l.filter(p => obligatorias.includes(p.id)); return o.length ? o : l; };
+  return (van.length || hay('arriba').some(a => hay('abajo').some(b => !Reglas.choca([a, b]))) ? van : salen).slice(0, 6);
 }
 window.IA = { lista, get hay() { return !!sample; }, get ve() { return !!(sample && lim?.images); }, get busca() { return !!(sample && lim?.webSearch); }, mirarPrenda, mirarPin, buscarPinterest, armarLooks, error, OCASION, CLIMA };
 }

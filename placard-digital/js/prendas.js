@@ -34,6 +34,9 @@ const TELAS = {
   rayas: (c, d) => `<pattern id="tela" width="70" height="70" patternUnits="userSpaceOnUse"><rect width="70" height="24" fill="${d}" opacity=".92"/></pattern>`,
   cuadros: (c, d) => `<pattern id="tela" width="96" height="96" patternUnits="userSpaceOnUse"><rect width="96" height="34" fill="${d}" opacity=".42"/><rect width="34" height="96" fill="${d}" opacity=".42"/><rect y="62" width="96" height="6" fill="${luz(c) > .5 ? '#1b2b30' : '#f5f1e8'}" opacity=".5"/><rect x="62" width="6" height="96" fill="${luz(c) > .5 ? '#1b2b30' : '#f5f1e8'}" opacity=".5"/></pattern>`,
 };
+/* telas con relieve para lo que se marca "con textura", y raya fina vertical para pantalones y polleras */
+TELAS.canale = c => `<pattern id="tela" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="5" height="16" fill="${osc(c, .7)}" opacity=".34"/><rect x="8" width="3" height="16" fill="#fff" opacity=".16"/></pattern>`;
+TELAS.rayitas = (c, d) => `<pattern id="tela" width="30" height="30" patternUnits="userSpaceOnUse"><rect x="12" width="5" height="30" fill="${d}" opacity=".8"/></pattern>`;
 const contraste = c => luz(c) > .62 ? '#1d3f47' : luz(c) > .32 ? '#f5f1e8' : '#d9d2c4';
 
 /* Una pieza de tela: color, trama, volumen lateral, pliegues y borde. */
@@ -121,7 +124,7 @@ const TIPOS = {
   tapado: t('Tapado', 'abrigo', 3, 3, [196, 318, 708, 1180], (c, o) => ({ f: dosLados(pieza(abrigo({ ruedo: 1470, bajo: 486, borde: 500 }), c, { pliegues: [...PLG_ABR, 'M430 1000C424 1160 440 1300 428 1460', 'M396 1100C392 1240 400 1340 394 1460'], vol: [220, 330] }) + `<path d="M490 338C458 356 440 376 434 398L404 500L452 520L440 552C458 650 480 720 498 780C504 650 500 500 520 404C506 384 496 362 490 338Z" fill="${cla(c, .06)}" stroke="#03161b" stroke-opacity=".45" stroke-width="3"/><path d="M384 960L460 940L466 976L390 996Z" fill="${osc(c, .1)}" stroke="#03161b" stroke-opacity=".35" stroke-width="3"/>`) + [820, 930, 1040].map(y => boton(600, y, osc(c, .45))).join('') })),
   puffer: t('Campera inflada', 'abrigo', 3, 1, [186, 296, 728, 780], (c, o) => ({ f: dosLados(pieza(abrigo({ ruedo: 1040, bajo: 488 }), c, { vol: [210, 330], borde: 34, grosor: 24, dx: 0, pliegues: ['M340 500C400 524 450 526 484 520', 'M360 610C410 630 450 632 484 628', 'M366 720C410 740 450 742 486 738', 'M368 830C410 850 450 852 486 848', 'M368 940C410 958 450 960 486 956', 'M262 580C300 604 340 604 370 594', 'M236 700C280 724 326 722 354 710', 'M222 820C264 846 316 842 346 826', 'M226 930C262 950 310 948 338 936'] }) + pieza(camino([500, 306], [[470, 312, 452, 336, 446, 392], [470, 440, 494, 470, 500, 500], [512, 460, 514, 380, 512, 330]]), c, { vol: [440, 90], borde: 14 })) })),
 
-  jean: t('Jean recto', 'abajo', 2, 1, [360, 886, 380, 996], (c) => ({ f: pieza(pantalon({ inf: [388, 512], rodilla: [396, 514] }), c, { pliegues: [...PLG_PANT, ...RUEDOS.slice(0, 2)], vol: [380, 340], dentro: `<ellipse cx="452" cy="1220" rx="34" ry="190" fill="#fff" opacity=".16" filter="url(#b20)"/><ellipse cx="648" cy="1220" rx="34" ry="190" fill="#fff" opacity=".16" filter="url(#b20)"/>` }) + pretina(c) + bragueta(c, oro) + dosLados(pespunte('M390 1840C430 1850 474 1850 510 1840', oro)) }), { tela: 'denim', color: '#4f7396' }),
+  jean: t('Jean', 'abajo', 2, 1, [360, 886, 380, 996], (c) => ({ f: pieza(pantalon({ inf: [388, 512], rodilla: [396, 514] }), c, { pliegues: [...PLG_PANT, ...RUEDOS.slice(0, 2)], vol: [380, 340], dentro: `<ellipse cx="452" cy="1220" rx="34" ry="190" fill="#fff" opacity=".16" filter="url(#b20)"/><ellipse cx="648" cy="1220" rx="34" ry="190" fill="#fff" opacity=".16" filter="url(#b20)"/>` }) + pretina(c) + bragueta(c, oro) + dosLados(pespunte('M390 1840C430 1850 474 1850 510 1840', oro)) }), { tela: 'denim', color: '#4f7396' }),
   jean_ancho: t('Jean ancho', 'abajo', 2, 1, [310, 886, 480, 1016], (c) => ({ f: pieza(pantalon({ sup: 390, inf: [328, 530], rodilla: [360, 528], ruedo: 1876 }), c, { pliegues: [...PLG_PANT, ...RUEDOS], vol: [340, 420], dentro: `<ellipse cx="440" cy="1240" rx="42" ry="210" fill="#fff" opacity=".18" filter="url(#b20)"/><ellipse cx="660" cy="1240" rx="42" ry="210" fill="#fff" opacity=".18" filter="url(#b20)"/>` }) + pretina(c) + bragueta(c, oro) + dosLados(pespunte('M332 1856C390 1868 474 1868 528 1856', oro)) }), { tela: 'denim', color: '#86a7c4' }),
   cargo: t('Pantalón cargo', 'abajo', 2, 1, [316, 886, 468, 1010], (c) => ({ f: pieza(pantalon({ sup: 390, inf: [350, 524], rodilla: [364, 526], ruedo: 1870 }), c, { pliegues: [...PLG_PANT, ...RUEDOS], vol: [345, 410] }) + pretina(c) + costura('M550 950V1086', c) + dosLados(`<path d="M362 1210L440 1206L444 1370L356 1376Z" fill="${osc(c, .06)}" stroke="#03161b" stroke-opacity=".4" stroke-width="4"/><path d="M358 1200L444 1194L446 1238L356 1246Z" fill="${osc(c, .13)}" stroke="#03161b" stroke-opacity=".4" stroke-width="4"/>` + costura('M426 952C430 1000 410 1030 396 1040', c)) })),
   chino: t('Pantalón chino', 'abajo', 1, 2, [360, 886, 380, 990], (c) => ({ f: pieza(pantalon({ inf: [396, 508], rodilla: [394, 516], ruedo: 1848 }), c, { pliegues: [...PLG_PANT, 'M452 1100C448 1300 452 1500 450 1840', 'M650 1100C652 1300 648 1500 650 1840'], vol: [380, 340] }) + pretina(c) + costura('M550 950V1086', c) + dosLados(costura('M438 952L402 1050', c)) })),
@@ -199,9 +202,11 @@ const DEFS = tela => `<defs><filter id="b2"><feGaussianBlur stdDeviation="2"/></
 const svg = (cuerpoSvg, caja, tela, alto) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${caja.join(' ')}" width="${Math.round(alto * caja[2] / caja[3])}" height="${alto}">${DEFS(tela)}${cuerpoSvg}</svg>`;
 
 const TODO = [0, 0, W, H];
+/* con relieve a la vista: tejido, corderoy, ochos. El sweater lo tiene salvo que se marque liso */
+const conTextura = p => !p.estampa && (p.textura ?? TIPOS[p.tipo].tela === 'punto');
 const telaDe = p => {
   const tp = TIPOS[p.tipo], c = colorDe(p);
-  const k = p.estampa === 'rayas' || p.estampa === 'cuadros' ? p.estampa : tp.tela;
+  const abajo = tp.capa === 'abajo', k = p.estampa === 'rayas' ? (abajo ? 'rayitas' : 'rayas') : p.estampa === 'cuadros' ? 'cuadros' : conTextura(p) ? (abajo ? 'canale' : 'punto') : tp.tela === 'punto' ? '' : tp.tela;
   return k ? TELAS[k](c, p.color2 || contraste(c)) : '';
 };
 const colorDe = p => /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : TIPOS[p.tipo].color || '#8fa3a6';
@@ -219,6 +224,7 @@ const SOGA = (x, y, w) => GANCHO(x, y - 96) + `<path d="M${x} ${y - 96}L${x - w}
 const AUMENTO = tp => tp.capa === 'calzado' ? 1.3 : tp.capa === 'accesorio' ? Math.min(2.4, Math.max(1.1, 480 / tp.caja[2] * .7)) : 1;
 
 window.Prendas = {
+  conTextura,
   W, H, TIPOS, SECCIONES, PIEL, luz, rgb, mezcla, colorDe,
   svgCuerpo: (brazos, tono = PIEL) => svg(cuerpo(brazos, tono), TODO, '', H),
   svgCapa: (p, parte) => { const d = dibujo(p); return d[parte] ? svg(d[parte], TODO, telaDe(p), H) : null; },

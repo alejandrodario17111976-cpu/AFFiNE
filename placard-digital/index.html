@@ -100,7 +100,7 @@
       </div>
       <div id="ficha-prob" class="ve-ficha ve-vidrio">
         <div class="ve-foto" id="f-foto"><img alt=""></div><div class="f-txt" aria-live="polite"><span class="ve-ln" id="f-nom"></span><span class="ve-ln" id="f-det"></span></div><div id="f-acc"></div><div id="f-paleta" aria-hidden="true"></div>
-        <span class="ve-glow" style="--r:999px"><button type="button" class="pri" id="f-guardar" data-clave="look:" data-no="Guardar look" data-si="Guardado"><i data-ico="corazon"></i><span class="txt">Guardar look</span></button></span>
+        <span class="ve-glow" style="--r:999px"><button type="button" class="pri" id="f-guardar" data-clave="look:" data-no="Guardar look" data-si="Guardado"><i data-ico="corazon"></i><span class="txt">Guardar look</span></button></span><div id="f-regla" aria-live="polite"></div>
       </div></div>
       <button type="button" class="ve-boton ve-redondo ve-vidrio flecha" id="p-ant" aria-label="Anterior"><i data-ico="izq"></i></button><button type="button" class="ve-boton ve-redondo ve-vidrio flecha" id="p-sig" aria-label="Siguiente"><i data-ico="der"></i></button>
       <div id="vacio-prob" class="vacio" hidden></div>
@@ -120,6 +120,11 @@
     <div id="desfile" class="sin-cortina" role="group" aria-label="Estilos"></div>
     <div id="estilo-det" class="sin-cortina"></div>
     <p class="fuente">Las tendencias marcadas salen de <a href="https://newsroom.pinterest.com/news/pinterest-predicts-2027/" target="_blank" rel="noopener noreferrer">Pinterest Predicts 2027</a>.</p>
+    <section id="reglas" aria-labelledby="reglas-t">
+      <div class="reglas-txt"><h2 id="reglas-t">Seis reglas para combinar</h2><p>Si una prenda llama la atención, la otra la acompaña. Las uso en cada look que armo.</p><div id="reglas-lista" class="sin-cortina"></div></div>
+      <div id="reglas-escena" class="sin-cortina"></div>
+      <p class="fuente">Salen del video «6 reglas para combinar prendas», de @soy.firulais2 en TikTok.</p>
+    </section>
     <div class="ins-dos">
       <div><h2>Buscá una idea</h2><form id="buscar-pin"><label for="q-pin">Qué te gustaría usar</label><div class="fila"><input id="q-pin" type="search" placeholder="Campera de cuero con jean ancho" maxlength="120" autocomplete="off"><button type="submit" class="pri"><i data-ico="lupa"></i><span class="sin-cortina">Buscar</span></button></div></form><div id="res-pin" class="sin-cortina" aria-live="polite"></div></div>
       <div><h2>Tus pines</h2><p>Guardá la captura de un outfit y la IA lee qué prendas lleva y por qué funciona.</p><button type="button" id="subir-pin"><i data-ico="fotos"></i>Subir desde tu galería</button><p id="pin-nota" class="sin-cortina" role="status"></p><ul id="pines" class="sin-cortina"></ul><p id="sin-pines" class="chica">Todavía no subiste ninguno.</p></div>
@@ -150,7 +155,7 @@
 <input type="file" id="galeria" accept="image/*" multiple hidden><input type="file" id="otra-foto" accept="image/*" hidden><input type="file" id="camara" accept="image/*" capture="environment" hidden><input type="file" id="pin-galeria" accept="image/*" multiple hidden>
 <div id="avisos" class="sin-cortina" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="js/prendas.js"></script><script src="js/figura.js"></script><script src="js/estilos.js"></script><script src="js/datos.js"></script><script src="js/util.js"></script><script src="js/ia.js"></script><script src="js/separa.js"></script><script src="js/recorte.js"></script><script src="js/vidrio-espacial.js"></script>
-<script src="js/looks.js"></script><script src="js/perchero.js"></script><script src="js/pasarela.js"></script><script src="js/probador.js"></script><script src="js/agregar.js"></script><script src="js/inspiracion.js"></script><script src="js/app.js"></script><script src="js/vidrio.js"></script>
+<script src="js/prendas.js"></script><script src="js/figura.js"></script><script src="js/estilos.js"></script><script src="js/reglas.js"></script><script src="js/datos.js"></script><script src="js/util.js"></script><script src="js/ia.js"></script><script src="js/separa.js"></script><script src="js/recorte.js"></script><script src="js/vidrio-espacial.js"></script>
+<script src="js/looks.js"></script><script src="js/perchero.js"></script><script src="js/pasarela.js"></script><script src="js/probador.js"></script><script src="js/camara.js"></script><script src="js/agregar.js"></script><script src="js/inspiracion.js"></script><script src="js/app.js"></script><script src="js/vidrio.js"></script>
 </body>
 </html>

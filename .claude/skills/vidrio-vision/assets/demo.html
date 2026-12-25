@@ -24,7 +24,9 @@
   .escena { position: relative; display: grid; gap: 24px; justify-items: center; padding: 24px 16px 120px; }
   .titulo { font: 600 clamp(64px, 16vw, 180px)/0.9 Jost, sans-serif; color: rgba(255, 255, 255, 0.5); margin: 8px 0 0; }
   .fila { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; }
-  .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 180px)); gap: 16px; width: min(100%, 820px); justify-content: center; }
+  .carrusel { display: flex; gap: 16px; align-items: center; width: min(100%, 760px); }
+  .tarjetas { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 560px) { .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tarjetas > :last-child { display: none; } }
   .vv-tarjeta strong { font-size: 24px; }
   .barra-abajo { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; display: flex; gap: 24px; align-items: center; padding: 12px 16px; width: min(92vw, 560px); flex-wrap: wrap; }
   .barra-abajo .datos { flex: 1; min-width: 140px; }
@@ -47,7 +49,7 @@
 
   <p class="titulo" aria-hidden="true">FIT</p>
 
-  <div class="fila">
+  <div class="carrusel">
     <button class="vv vv-icono" aria-label="Anterior" data-iman>‹</button>
     <div class="tarjetas">
       <article class="vv vv-tarjeta"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 18 L42 12 Q50 20 58 12 L70 18 L86 32 L76 44 L70 40 L70 88 L30 88 L30 40 L24 44 L14 32 Z" fill="#fff"/></svg><span>Remera básica</span><strong>$45</strong></article>

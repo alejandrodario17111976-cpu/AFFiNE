@@ -337,6 +337,7 @@ dialog::backdrop{background:rgba(8,26,30,.5);animation:aparece .4s}dialog.cierra
 #ag-estado{position:absolute;inset:auto 10px 10px;text-align:center;font-size:14px;line-height:1.3;padding:8px 16px;border-radius:14px;background:rgba(255,255,255,.88);color:var(--tinta)}#ag-estado:empty{display:none}
 .ag-datos{min-width:0}.ag-datos>.campo:first-child label{margin-top:0}.dos{display:grid;grid-template-columns:auto minmax(90px,130px);gap:16px}
 .ojo{padding:8px 16px;border-radius:14px;background:var(--tint);font-size:15px;margin-bottom:16px}
+.ayuda.chica{font-size:14px;margin:8px 0 0}.ag-otra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:16px;font-size:15px}#ag-otra{min-height:44px}
 .colores{display:flex;flex-wrap:wrap;gap:0;margin:0 -8px}.color{width:44px;height:44px;border-radius:50%!important}
 button.crudo.color::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--col);box-shadow:inset 0 0 0 1px rgba(15,42,48,.25);transition:.2s}.color[aria-pressed=true]::after{content:""!important;position:absolute;inset:2px;border-radius:50%;border:2.5px solid var(--ink)}
 .otro{display:flex;align-items:center;gap:8px;margin:0 0 0 8px;font-weight:500;cursor:pointer}.otro input{width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;overflow:hidden;background:none}.otro input::-webkit-color-swatch-wrapper{padding:0}.otro input::-webkit-color-swatch{border:0;border-radius:50%}

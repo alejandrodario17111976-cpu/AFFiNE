@@ -20,13 +20,13 @@ const error = e => e?.code === 'cancelled' ? '' : ERRORES[e?.code] || 'Se cortó
 
 /* ---------- mirar una prenda ---------- */
 async function mirarPrenda(blob, signal) {
-  const r = await sample.json(`Mirá la foto de una prenda, ya recortada sobre blanco, y describila para un placard digital. Escribí en español rioplatense.
+  const r = await sample.json(`Mirá la foto de una prenda, ya recortada sobre blanco, y describila para un placard digital. Escribí en español rioplatense. Nombrá solo lo que se ve: si no se lee una marca o no se nota la tela, no la inventes.
 Respondé solo con este JSON:
-{"nombre":"nombre corto y natural, máximo 4 palabras, por ejemplo Buzo gris con capucha","tipo":"una de las claves de la lista","color":"#rrggbb del color principal de la tela","estampa":"" | "rayas" | "cuadros" | "grafica","abrigo":1 | 2 | 3,"aviso":""}
+{"nombre":"cómo la llamaría su dueño: la prenda, el color y el detalle que más se nota (cuello, capucha, largo, dibujo o marca que se lea bien). Máximo 5 palabras, primera letra en mayúscula, sin punto. Por ejemplo Buzo gris con capucha","tipo":"una de las claves de la lista","color":"#rrggbb del color principal de la tela","estampa":"" | "rayas" | "cuadros" | "grafica","abrigo":1 | 2 | 3,"aviso":""}
 Claves de tipo: ${Object.entries(T()).map(([k, v]) => `${k} (${v.nombre})`).join(', ')}.
 abrigo: 1 fresca, 2 media, 3 abrigada.
 aviso: dejalo vacío si se ve una sola prenda. Si se ven varias prendas o algo que no es ropa, explicá en una frase corta qué conviene hacer.`, { images: [blob], signal });
-  return { nombre: texto(r?.nombre, 60), tipo: T()[r?.tipo] ? r.tipo : '', color: /^#[0-9a-f]{6}$/i.test(r?.color) ? r.color.toLowerCase() : '', estampa: ['rayas', 'cuadros', 'grafica'].includes(r?.estampa) ? r.estampa : '', abrigo: [1, 2, 3].includes(+r?.abrigo) ? +r.abrigo : 0, aviso: texto(r?.aviso, 200) };
+  return { nombre: texto(r?.nombre, 60).replace(/[.\s]+$/, '').replace(/^./, c => c.toUpperCase()), tipo: T()[r?.tipo] ? r.tipo : '', color: /^#[0-9a-f]{6}$/i.test(r?.color) ? r.color.toLowerCase() : '', estampa: ['rayas', 'cuadros', 'grafica'].includes(r?.estampa) ? r.estampa : '', abrigo: [1, 2, 3].includes(+r?.abrigo) ? +r.abrigo : 0, aviso: texto(r?.aviso, 200) };
 }
 
 /* ---------- mirar un pin ---------- */

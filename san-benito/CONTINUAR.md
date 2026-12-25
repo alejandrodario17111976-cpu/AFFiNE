@@ -54,6 +54,17 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
     llevan `origen: "web"` y la tarjeta dice «desde sanbenitomza.com». Para cambiar la llave:
     generar otra, guardar su huella en `mcp-huella.txt`, actualizar `pedidos/conector-web` y que el
     dueño cambie la dirección del conector.
+  - **Vidrio de visión (24/12)**: el dueño pidió el vidrio de una referencia estilo visionOS
+    (esmerilado, mate y translúcido) en botones, menús y todo lo que ya era liquid glass, **con el
+    color de antes**. `.vb-noche` y `.vb-claro` (globals.css) ahora llevan tinte azul de la marca +
+    velo blanco en degradé (más claro arriba a la izquierda) + filo blanco de 1 px + desenfoque de
+    24 px; se conservan destellos, reflejo, resplandor e imán. Menús (encabezado, pasillos, menú
+    del botón +): clase `.panel-vidrio`, azul mate con tinte denso (94%) porque adentro del
+    encabezado fijo Chrome no desenfoca lo de atrás (probado: el texto de Avisos se mezclaba). El
+    elegido en el menú es una píldora blanca con letra oscura, como en la referencia. Las
+    animaciones de entrada de esos menús terminan con `filter: none`. El botón + lleva
+    `.boton-flotante` (tinte más oscuro porque flota sobre papel claro). Skill para otros chats:
+    `.claude/skills/vidrio-vision/` (receta.css, efectos.js, demo.html).
   - **Tooltips y toast (24/12)**, de una lista del dueño (toast, modal, tooltip, skeleton, badge;
     safe triangle, radio interno y text-wrap: balance ya estaban del 15/12): `Ayudas.tsx`.
     `Ayudas` muestra un cartelito con el aria-label de cualquier botón que sea solo un ícono, al

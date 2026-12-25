@@ -318,7 +318,7 @@ export function BotonFlotante() {
             <motion.div
               layout
               transition={resorte}
-              className={`vb vb-noche tono-fijo overflow-hidden border border-marfil/20 text-marfil ${abierto ? "flotante-abierto" : ""}`}
+              className={`vb vb-noche boton-flotante tono-fijo overflow-hidden border border-marfil/20 text-marfil ${abierto ? "flotante-abierto" : ""}`}
               style={{ borderRadius: abierto ? 20 : 28 }}
             >
               <AnimatePresence initial={false} mode="popLayout">

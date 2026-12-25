@@ -110,10 +110,10 @@ export default function MenuPasillos({
             role="menu"
             aria-label="Pasillos"
             initial={{ opacity: 0, y: reducir ? 0 : -8, filter: reducir ? "none" : "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] } }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] } }}
             exit={{ opacity: 0, y: reducir ? 0 : -6, transition: { duration: 0.15 } }}
             style={{ transformOrigin: "top center" }}
-            className="grano grano-suave absolute top-[calc(100%+16px)] left-1/2 grid w-[min(92vw,560px)] -translate-x-1/2 grid-cols-3 gap-2 rounded-[20px] border border-oro/25 bg-lapis-hondo p-2 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
+            className="panel-vidrio absolute top-[calc(100%+16px)] left-1/2 grid w-[min(92vw,560px)] -translate-x-1/2 grid-cols-3 gap-2 rounded-[24px] p-2"
           >
             {pasillos.map((p) => (
               <button

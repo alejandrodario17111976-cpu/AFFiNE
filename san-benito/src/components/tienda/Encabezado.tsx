@@ -234,9 +234,10 @@ export default function Encabezado({
                 // Crece desde el botón que lo abre (arriba a la derecha)
                 style={{ transformOrigin: "top right" }}
                 initial={{ opacity: 0, scale: reducir ? 1 : scale.menu, filter: reducir ? "none" : blur.surface }}
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: enMenu }}
+                // Al terminar de entrar, sin filter: si no, el panel no puede desenfocar lo de atrás
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: enMenu }}
                 exit={{ opacity: 0, scale: reducir ? 1 : scale.menu, filter: reducir ? "none" : blur.surface, transition: enMenu }}
-                className="grano grano-suave absolute top-[calc(100%+10px)] right-0 max-h-[calc(100dvh-env(safe-area-inset-top,0px)-84px)] w-[min(92vw,330px)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[20px] border border-oro/25 bg-lapis-hondo p-2 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.6)]"
+                className="panel-vidrio absolute top-[calc(100%+10px)] right-0 max-h-[calc(100dvh-env(safe-area-inset-top,0px)-84px)] w-[min(92vw,330px)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[24px] p-2"
               >
                 {/* Accesos directos a cada sección de la página (también en computadora) */}
                 <p className="px-2 pt-6 pb-2 text-[11px] font-medium tracking-[0.22em] text-oro/80 uppercase">Ir a</p>
@@ -259,7 +260,7 @@ export default function Encabezado({
                           sola ? "col-span-2" : ""
                         } ${
                           aqui
-                            ? "border-oro/55 bg-oro/12 text-marfil"
+                            ? "border-transparent bg-marfil text-tinta [&_svg]:text-tinta"
                             : "border-marfil/10 bg-marfil/[0.03] text-marfil/85 hover:border-marfil/25 hover:bg-marfil/[0.08] hover:text-marfil"
                         }`}
                       >

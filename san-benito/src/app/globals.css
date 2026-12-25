@@ -492,39 +492,45 @@ html.cambiando-tema::view-transition-new(root) {
   position: relative;
   isolation: isolate;
 }
-/* Sobre papel claro: vidrio blanco con destellos azules (en modo oscuro, azul de noche) */
+/* Vidrio de visión (pedido del dueño, 24/12, con una referencia estilo visionOS; después pidió
+   que conserve el color de antes): esmerilado mate con el azul de la marca, mucho desenfoque, un
+   velo blanco que se aclara arriba a la izquierda y un filo blanco de 1 px. Se conservan los destellos del borde, el reflejo que sigue
+   al puntero, el resplandor y el imán.
+   Sobre papel claro: vidrio lechoso (blanco) con un filo gris muy suave para que se recorte. */
 .tienda .vb-claro {
   --vb-halo: color-mix(in oklab, var(--sb-principal) 80%, transparent);
   --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
   --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
-  --vb-b1: rgba(255, 255, 255, 0.7);
-  --vb-b2: rgba(255, 255, 255, 0.18);
-  --vb-b3: rgba(255, 255, 255, 0.3);
-  --vb-mouse: rgba(255, 255, 255, 0.62);
-  background-color: color-mix(in oklab, var(--sb-principal) 16%, rgba(255, 255, 255, 0.62));
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
+  --vb-b1: rgba(255, 255, 255, 0.85);
+  --vb-b2: rgba(255, 255, 255, 0.25);
+  --vb-b3: rgba(255, 255, 255, 0.4);
+  --vb-mouse: rgba(255, 255, 255, 0.7);
+  background-color: color-mix(in oklab, var(--sb-principal) 14%, rgba(255, 255, 255, 0.55));
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.3) 55%, rgba(255, 255, 255, 0.45) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 0 0 1px color-mix(in oklab, var(--sb-principal) 42%, transparent),
-    inset 0 -2px 3px color-mix(in oklab, var(--sb-principal) 22%, transparent),
-    0 10px 26px -12px color-mix(in oklab, var(--sb-principal) 60%, transparent),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    0 0 0 1px color-mix(in oklab, var(--sb-principal) 24%, transparent),
+    0 10px 24px -12px color-mix(in oklab, var(--sb-principal) 50%, transparent),
     0 0 22px -8px var(--vb-fl2);
 }
+/* En modo oscuro: el mismo vidrio ahumado que .vb-noche */
 [data-tema="oscuro"] .tienda .vb-claro {
   --vb-halo: rgba(140, 180, 255, 0.9);
   --vb-fl: color-mix(in oklab, var(--sb-principal) 18%, #ffffff);
   --vb-fl2: rgba(140, 180, 255, 0.85);
-  --vb-b1: rgba(150, 185, 255, 0.16);
-  --vb-b2: rgba(150, 185, 255, 0.03);
-  --vb-b3: rgba(150, 185, 255, 0.05);
-  --vb-mouse: rgba(140, 178, 255, 0.18);
-  background-color: color-mix(in oklab, var(--sb-principal) 62%, rgba(8, 18, 44, 0.6));
+  --vb-b1: rgba(150, 185, 255, 0.22);
+  --vb-b2: rgba(150, 185, 255, 0.05);
+  --vb-b3: rgba(150, 185, 255, 0.1);
+  --vb-mouse: rgba(140, 178, 255, 0.2);
+  background-color: color-mix(in oklab, var(--sb-principal) 56%, rgba(8, 14, 28, 0.45));
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.1) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 0 0 1px rgba(150, 190, 255, 0.42),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.35),
-    0 10px 28px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(150, 190, 255, 0.3),
+    0 12px 28px -12px rgba(0, 0, 0, 0.6),
     0 0 24px -8px var(--vb-fl2);
 }
 /* Lo que conserva su tono claro en modo oscuro (vitrina de ofertas, especial del día, papel)
@@ -534,36 +540,51 @@ html.cambiando-tema::view-transition-new(root) {
   --vb-halo: color-mix(in oklab, var(--sb-principal) 80%, transparent);
   --vb-fl: color-mix(in oklab, var(--sb-principal) 86%, #ffffff);
   --vb-fl2: color-mix(in oklab, var(--sb-principal) 52%, transparent);
-  --vb-b1: rgba(255, 255, 255, 0.7);
-  --vb-b2: rgba(255, 255, 255, 0.18);
-  --vb-b3: rgba(255, 255, 255, 0.3);
-  --vb-mouse: rgba(255, 255, 255, 0.62);
-  background-color: color-mix(in oklab, var(--sb-principal) 16%, rgba(255, 255, 255, 0.62));
+  --vb-b1: rgba(255, 255, 255, 0.85);
+  --vb-b2: rgba(255, 255, 255, 0.25);
+  --vb-b3: rgba(255, 255, 255, 0.4);
+  --vb-mouse: rgba(255, 255, 255, 0.7);
+  background-color: color-mix(in oklab, var(--sb-principal) 14%, rgba(255, 255, 255, 0.55));
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.3) 55%, rgba(255, 255, 255, 0.45) 100%);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 0 0 1px color-mix(in oklab, var(--sb-principal) 42%, transparent),
-    inset 0 -2px 3px color-mix(in oklab, var(--sb-principal) 22%, transparent),
-    0 10px 26px -12px color-mix(in oklab, var(--sb-principal) 60%, transparent),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    0 0 0 1px color-mix(in oklab, var(--sb-principal) 24%, transparent),
+    0 10px 24px -12px color-mix(in oklab, var(--sb-principal) 50%, transparent),
     0 0 22px -8px var(--vb-fl2);
 }
-/* Sobre fondos oscuros (encabezado, ticket, portada, menú): vidrio azul de noche y destellos blancos */
+/* Sobre fondos oscuros (encabezado, ticket, portada, menú): vidrio ahumado neutro, velo blanco y
+   filo blanco; la letra blanca se sigue leyendo sobre cualquier fondo */
 .tienda .vb-noche {
   --vb-halo: rgba(170, 205, 255, 0.95);
   --vb-fl: #ffffff;
   --vb-fl2: rgba(205, 222, 255, 0.95);
   --vb-mouse: rgba(160, 190, 255, 0.26);
-  background-color: color-mix(in oklab, var(--sb-principal) 58%, rgba(10, 22, 52, 0.5));
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
+  background-color: color-mix(in oklab, var(--sb-principal) 52%, rgba(8, 14, 28, 0.42));
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.12) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    inset 0 0 0 1px rgba(170, 200, 255, 0.4),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.32),
-    0 10px 28px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(170, 200, 255, 0.32),
+    0 12px 28px -12px rgba(0, 0, 0, 0.55),
     0 0 24px -8px var(--vb-fl2);
 }
+/* Paneles de vidrio de visión (menú, pasillos, menú del botón +): azul mate con velo y filo
+   blanco. Se abren encima de cualquier sección y adentro del encabezado el navegador no puede
+   desenfocar lo de atrás, así que el tinte es denso: nunca se mezcla el texto de atrás */
+.tienda .panel-vidrio {
+  background-color: color-mix(in oklab, var(--sb-principal) 58%, rgba(6, 10, 20, 0.94));
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.08) 100%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  backdrop-filter: blur(30px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 24px 48px -16px rgba(0, 0, 0, 0.55);
+}
 /* Nunca vidrio dentro de vidrio: adentro de una superficie de vidrio, el botón no desenfoca */
-.tienda :is(.vidrio, .vb, [class*="backdrop-blur"]) .vb {
+.tienda :is(.vidrio, .vb, .panel-vidrio, [class*="backdrop-blur"]) .vb {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -2481,6 +2502,10 @@ html.cambiando-tema::view-transition-new(root) {
 
 /* Botón flotante (Gestos.tsx): abierto, el vidrio de noche se oscurece un poco para que el menú se
    lea bien sobre cualquier sección (sigue con desenfoque, reflejo y destellos del borde) */
-.tienda .vb-noche.flotante-abierto {
-  background-color: color-mix(in oklab, var(--sb-principal) 30%, rgba(8, 16, 34, 0.86));
+/* El botón + flota sobre cualquier sección (también sobre papel claro): ahumado más oscuro */
+.tienda .vb-noche.boton-flotante {
+  background-color: color-mix(in oklab, var(--sb-principal) 58%, rgba(6, 10, 20, 0.6));
+}
+.tienda .vb-noche.boton-flotante.flotante-abierto {
+  background-color: color-mix(in oklab, var(--sb-principal) 58%, rgba(6, 10, 20, 0.94));
 }

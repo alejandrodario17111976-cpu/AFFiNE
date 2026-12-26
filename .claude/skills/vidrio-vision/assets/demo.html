@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vidrio de visión</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../references/receta.css">
+<style>
+  /* Fondo de muestra: una habitación luminosa hecha con degradados (el vidrio necesita algo detrás) */
+  body {
+    margin: 0;
+    min-height: 100svh;
+    font: 16px/1.4 Jost, system-ui, sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(40% 50% at 12% 40%, #6f8f55 0%, transparent 70%),
+      radial-gradient(30% 40% at 88% 35%, #7f9a5e 0%, transparent 70%),
+      radial-gradient(60% 40% at 50% 100%, #b98f63 0%, transparent 70%),
+      radial-gradient(50% 60% at 30% 0%, #fdfbf5 0%, transparent 70%),
+      linear-gradient(180deg, #d9d3c8, #b9ad9b);
+    overflow-x: hidden;
+  }
+  .escena { position: relative; display: grid; gap: 24px; justify-items: center; padding: 24px 16px 120px; }
+  .titulo { font: 600 clamp(64px, 16vw, 180px)/0.9 Jost, sans-serif; color: rgba(255, 255, 255, 0.5); margin: 8px 0 0; }
+  .fila { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .carrusel { display: flex; gap: 16px; align-items: center; width: min(100%, 760px); }
+  .tarjetas { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 560px) { .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tarjetas > :last-child { display: none; } }
+  .vv-tarjeta strong { font-size: 24px; }
+  .barra-abajo { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; display: flex; gap: 24px; align-items: center; padding: 12px 16px; width: min(92vw, 560px); flex-wrap: wrap; }
+  .barra-abajo .datos { flex: 1; min-width: 140px; }
+  .muestra { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.8); }
+  .lateral { position: fixed; left: 16px; top: 50%; translate: 0 -50%; }
+  .papel { background: #f7f3ea; color: #1c1b19; border-radius: 24px; padding: 24px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .boton { height: 48px; padding: 0 20px; border: 0; font: 500 16px Jost, sans-serif; cursor: pointer; }
+  svg { display: block; }
+  @media (max-width: 700px) { .lateral { display: none; } }
+</style>
+</head>
+<body>
+<main class="escena">
+  <nav class="vv vv-segmento" role="tablist" aria-label="Categorías">
+    <button role="tab" aria-selected="true">Remeras</button>
+    <button role="tab" aria-selected="false">Pantalones</button>
+    <button role="tab" aria-selected="false">Abrigos</button>
+    <button role="tab" aria-selected="false">Calzado</button>
+  </nav>
+
+  <p class="titulo" aria-hidden="true">FIT</p>
+
+  <div class="carrusel">
+    <button class="vv vv-icono" aria-label="Anterior" data-iman>‹</button>
+    <div class="tarjetas">
+      <article class="vv vv-tarjeta"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 18 L42 12 Q50 20 58 12 L70 18 L86 32 L76 44 L70 40 L70 88 L30 88 L30 40 L24 44 L14 32 Z" fill="#fff"/></svg><span>Remera básica</span><strong>$45</strong></article>
+      <article class="vv vv-tarjeta"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 20 L44 12 Q50 18 56 12 L72 20 L84 60 L74 62 L70 44 L70 90 L30 90 L30 44 L26 62 L16 60 Z" fill="#d9dde3"/></svg><span>Buzo gris</span><strong>$110</strong></article>
+      <article class="vv vv-tarjeta"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 16 L42 10 L50 20 L58 10 L70 16 L84 70 L74 72 L70 40 L70 92 L30 92 L30 40 L26 72 L16 70 Z" fill="#fff"/></svg><span>Camisa de lino</span><strong>$95</strong></article>
+    </div>
+    <button class="vv vv-icono" aria-label="Siguiente" data-iman>›</button>
+  </div>
+
+  <section class="papel" aria-label="Sobre fondo claro">
+    <button class="vv vv-claro boton" data-iman>Ver ofertas</button>
+    <button class="vv vv-claro vv-chip" aria-pressed="false">S</button>
+    <button class="vv vv-claro vv-chip" aria-pressed="true">M</button>
+    <button class="vv vv-claro vv-chip" aria-pressed="false">L</button>
+  </section>
+</main>
+
+<nav class="vv vv-barra lateral" aria-label="Accesos">
+  <button class="vv vv-icono" aria-label="Tienda" aria-current="page">◆</button>
+  <button class="vv vv-icono" aria-label="Carrito">▢</button>
+  <button class="vv vv-icono" aria-label="Mi cuenta">●</button>
+</nav>
+
+<div class="vv-panel barra-abajo" role="region" aria-label="Producto elegido">
+  <div class="datos"><div>Remera básica</div><small style="opacity:.75">$45</small></div>
+  <div class="fila" role="group" aria-label="Talle">
+    <button class="vv vv-chip" aria-pressed="false">S</button>
+    <button class="vv vv-chip" aria-pressed="true">M</button>
+    <button class="vv vv-chip" aria-pressed="false">L</button>
+  </div>
+  <div class="fila" aria-label="Colores">
+    <span class="muestra" style="background:#f4f4f2"></span>
+    <span class="muestra" style="background:#2b2d33"></span>
+    <span class="muestra" style="background:#26619c"></span>
+  </div>
+</div>
+
+<script src="../references/efectos.js" defer></script>
+<script>
+  // Pestañas y chips de la muestra
+  document.querySelectorAll('[role="tab"]').forEach((t) =>
+    t.addEventListener("click", () => {
+      t.parentElement.querySelectorAll('[role="tab"]').forEach((o) => o.setAttribute("aria-selected", o === t ? "true" : "false"));
+    }),
+  );
+  document.querySelectorAll(".vv-chip").forEach((c) =>
+    c.addEventListener("click", () => {
+      c.parentElement.querySelectorAll(".vv-chip").forEach((o) => o.setAttribute("aria-pressed", o === c ? "true" : "false"));
+    }),
+  );
+</script>
+</body>
+</html>

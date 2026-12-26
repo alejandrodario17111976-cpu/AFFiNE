@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "aftereffects": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@kumoproductions/mcp-aftereffects@0.3.2"
+      ]
+    },
+    "21st": {
+      "type": "http",
+      "url": "https://21st.dev/api/mcp",
+      "headers": {
+        "x-api-key": "${API_KEY_21ST}"
+      }
+    },
+    "jsoncut": {
+      "type": "http",
+      "url": "https://mcp.jsoncut.com/mcp",
+      "headers": {
+        "X-API-Key": "${JSONCUT_API_KEY}"
+      }
+    }
+  }
+}

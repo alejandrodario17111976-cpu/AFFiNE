@@ -1,0 +1,206 @@
+{
+  "negocio": {
+    "nombre": "Almacén Ejemplo",
+    "eslogan": "Lo de todos los días, cerca tuyo",
+    "sucursales": [
+      {
+        "nombre": "Centro",
+        "direccion": "Av. San Martín 123"
+      },
+      {
+        "nombre": "Barrio Norte",
+        "direccion": "Belgrano 456"
+      }
+    ],
+    "provincia": "Mendoza",
+    "telefono": "261 000 0000",
+    "whatsapp": "5492610000000",
+    "horarios": "Lunes a sábado de 9 a 13 y de 17 a 21",
+    "instagram": "",
+    "facebook": "",
+    "tiktok": "",
+    "email": "",
+    "avisos": "Los pedidos de la mañana se retiran a la tarde.",
+    "pagos": [
+      "efectivo",
+      "transferencia",
+      "mercadopago",
+      "debito"
+    ],
+    "cotizacionUsd": 0,
+    "aliasPago": "almacen.ejemplo",
+    "costoEnvio": 5000,
+    "locale": "es-AR",
+    "moneda": "ARS"
+  },
+  "apariencia": {
+    "colorPrincipal": "#26619C",
+    "colorAcento": "#C9A44C",
+    "colorDestacado": "#A11D33",
+    "colorFondo": "#F7F3EA",
+    "fuenteTitulos": "cormorant",
+    "fuenteTexto": "jost",
+    "temporada": "auto",
+    "estilo": "clasico"
+  },
+  "textos": {
+    "portadaTexto": "Elegí tus productos, armá el ticket y envialo al negocio.",
+    "botonProductos": "Ver productos",
+    "botonOfertas": "Ver ofertas",
+    "productosTitulo": "Productos",
+    "productosTexto": "",
+    "pasillosTitulo": "Pasillos",
+    "pasillosTexto": "Recorré el negocio por pasillo.",
+    "ofertasTitulo": "Ofertas",
+    "ofertasTexto": "",
+    "afichesTitulo": "Promociones de la semana",
+    "afichesTexto": "",
+    "comoComprarTitulo": "Cómo comprar",
+    "pasos": [
+      {
+        "titulo": "Elegí tus productos",
+        "texto": "Sumalos al ticket con el botón Agregar."
+      },
+      {
+        "titulo": "Revisá tu ticket",
+        "texto": "Elegí si lo retirás o te lo llevamos, y cómo pagás."
+      },
+      {
+        "titulo": "Envialo al negocio",
+        "texto": "Mandalo por WhatsApp y te avisamos cuando esté listo."
+      }
+    ],
+    "pieTexto": ""
+  },
+  "secciones": {
+    "pasillos": true,
+    "ofertas": true,
+    "afiches": true,
+    "comoComprar": true
+  },
+  "categorias": [
+    {
+      "id": "almacen",
+      "nombre": "Almacén",
+      "color": "destacado"
+    },
+    {
+      "id": "bebidas",
+      "nombre": "Bebidas",
+      "color": "principal"
+    },
+    {
+      "id": "frutas-y-verduras",
+      "nombre": "Frutas y verduras",
+      "color": "acento",
+      "dias": [
+        4
+      ]
+    }
+  ],
+  "productos": [
+    {
+      "id": "yerba-mate-ejemplo-500-g",
+      "nombre": "Yerba mate Ejemplo",
+      "categoria": "almacen",
+      "presentacion": "500 g",
+      "descripcion": "Suave, con palo",
+      "precio": 1490,
+      "promos": [
+        {
+          "cantidad": 2,
+          "precio": 2690
+        }
+      ],
+      "enOferta": true,
+      "imagen": "",
+      "precioAnterior": null,
+      "disponible": true,
+      "visible": true,
+      "fotoIlustrativa": false,
+      "destacado": true,
+      "envase": "bolsa",
+      "color": "#F2D21B",
+      "colorSecundario": "#7A1F3D",
+      "contenido": "",
+      "modelo": "",
+      "vitrinas": {
+        "ofertas": 0
+      }
+    },
+    {
+      "id": "gaseosa-cola-2-25-l",
+      "nombre": "Gaseosa cola",
+      "categoria": "bebidas",
+      "presentacion": "2,25 L",
+      "descripcion": "",
+      "precio": 2890,
+      "promos": [],
+      "enOferta": false,
+      "imagen": "",
+      "precioAnterior": 3200,
+      "disponible": true,
+      "visible": true,
+      "fotoIlustrativa": false,
+      "destacado": false,
+      "envase": "botella",
+      "color": "#A11D33",
+      "colorSecundario": "#1F1B16",
+      "contenido": "#2B1408",
+      "modelo": ""
+    },
+    {
+      "id": "tomate-perita",
+      "nombre": "Tomate perita",
+      "categoria": "frutas-y-verduras",
+      "presentacion": "por kg",
+      "descripcion": "",
+      "precio": 1690,
+      "promos": [],
+      "enOferta": false,
+      "imagen": "",
+      "precioAnterior": null,
+      "disponible": true,
+      "visible": true,
+      "fotoIlustrativa": false,
+      "destacado": false,
+      "envase": "bolsa",
+      "color": "#CF3722",
+      "colorSecundario": "#D34326",
+      "contenido": "",
+      "modelo": ""
+    },
+    {
+      "id": "tintura-ejemplo",
+      "nombre": "Tintura en crema",
+      "categoria": "almacen",
+      "presentacion": "Kit",
+      "descripcion": "Elegí tu tono con el botón de color.",
+      "precio": 3990,
+      "promos": [],
+      "enOferta": false,
+      "imagen": "",
+      "precioAnterior": null,
+      "disponible": true,
+      "visible": true,
+      "fotoIlustrativa": false,
+      "destacado": false,
+      "envase": "caja",
+      "color": "#8A6440",
+      "colorSecundario": "#2B1D16",
+      "contenido": "",
+      "modelo": "",
+      "colores": [
+        {
+          "nombre": "4.0 Castaño",
+          "hex": "#4A3022"
+        },
+        {
+          "nombre": "7.1 Rubio ceniza",
+          "hex": "#9C8466"
+        }
+      ]
+    }
+  ],
+  "afiches": []
+}

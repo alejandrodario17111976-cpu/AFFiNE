@@ -1,0 +1,28 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "buildPath": "comp",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "archivo",
+        "createdAt": "2026-12-10T16:42:58.508Z",
+        "reason": "Sección de helados: tipografía pedida en el prompt Gelato Lab que pegó el usuario"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "dela gothic one",
+        "createdAt": "2026-12-10T16:42:58.517Z",
+        "reason": "Sección de helados: tipografía pedida en el prompt Gelato Lab que pegó el usuario"
+      }
+    ]
+  }
+}

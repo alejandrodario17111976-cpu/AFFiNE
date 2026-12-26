@@ -1,0 +1,247 @@
+/*
+ * Vidrio de visión — receta para copiar y pegar.
+ * Vidrio mate y translúcido con el color de la marca: mucho desenfoque, un tinte de color, un velo
+ * blanco que se aclara arriba a la izquierda, un filo de luz de 1 px, destellos en el borde y un
+ * reflejo que sigue al puntero (este último lo mueve efectos.js con --mx / --my).
+ *
+ * Cambiá solo los tokens de :root. Clases:
+ *   .vv              botón o superficie sobre fondo OSCURO o foto (letra blanca)
+ *   .vv.vv-claro     botón o superficie sobre fondo CLARO (letra oscura)
+ *   .vv-panel        menú, desplegable, barra inferior, hoja: más tinte, se abre sobre cualquier cosa
+ *   .vv-segmento     grupo de pestañas tipo píldora; la elegida lleva aria-selected="true"
+ *   .vv-chip         opción redonda (talle, cantidad); la elegida lleva aria-pressed="true"
+ *   .vv-icono        botón redondo de un ícono (flechas, cerrar)
+ *   .vv-barra        barra vertical de íconos (navegación lateral)
+ *   .vv-tarjeta      tarjeta de producto de vidrio
+ */
+
+:root {
+  --vv-color: #26619c; /* color de la marca */
+  --vv-tinte: 52%; /* cuánto color lleva el vidrio oscuro (0% = gris neutro) */
+  --vv-tinte-claro: 14%; /* cuánto color lleva el vidrio claro */
+  --vv-tinte-panel: 64%; /* cuánto color llevan los menús y paneles */
+  --vv-desenfoque: 24px; /* 20–30 px; en el celu, hasta 20 px */
+  --vv-radio: 16px;
+  --vv-destello: #ffffff; /* color de los destellos del borde */
+  --vv-halo: color-mix(in oklab, var(--vv-color) 55%, #ffffff); /* resplandor al pasar el mouse */
+  --vv-curva: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Base: vidrio sobre fondo oscuro ---------- */
+.vv {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--vv-radio);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  background-color: color-mix(in oklab, var(--vv-color) var(--vv-tinte), rgba(8, 14, 28, 0.42));
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.12) 100%);
+  -webkit-backdrop-filter: blur(var(--vv-desenfoque)) saturate(170%);
+  backdrop-filter: blur(var(--vv-desenfoque)) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 12px 28px -12px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 450ms var(--vv-curva),
+    filter 220ms var(--vv-curva),
+    background-color 150ms,
+    --vv-borde-luz 300ms;
+}
+
+/* ---------- Sobre fondo claro: vidrio lechoso con un toque de color ---------- */
+.vv.vv-claro {
+  color: #1c1b19;
+  text-shadow: none;
+  --vv-destello: color-mix(in oklab, var(--vv-color) 80%, #ffffff);
+  background-color: color-mix(in oklab, var(--vv-color) var(--vv-tinte-claro), rgba(255, 255, 255, 0.55));
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.3) 55%, rgba(255, 255, 255, 0.45) 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    0 0 0 1px color-mix(in oklab, var(--vv-color) 22%, transparent),
+    0 10px 24px -12px color-mix(in oklab, var(--vv-color) 45%, transparent);
+}
+
+/* ---------- Paneles: menús, desplegables, barra de abajo ---------- */
+.vv-panel {
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  color: #fff;
+  /* Tinte denso: los menús se abren encima de cualquier cosa y adentro de barras fijas el navegador
+     a veces no desenfoca lo de atrás; así el texto de atrás nunca se mezcla */
+  background-color: color-mix(in oklab, var(--vv-color) var(--vv-tinte-panel), rgba(6, 10, 20, 0.92));
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.08) 100%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  backdrop-filter: blur(30px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 24px 48px -16px rgba(0, 0, 0, 0.55);
+}
+
+/* Nunca vidrio dentro de vidrio: adentro de otra superficie de vidrio no se desenfoca de nuevo */
+:is(.vv, .vv-panel) .vv {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------- Capa del reflejo (sigue al puntero) ---------- */
+.vv::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(32% 12px at var(--mx, 50%) 0, color-mix(in srgb, var(--vv-destello) 32%, transparent), transparent),
+    radial-gradient(140px 90px at var(--mx, 25%) var(--my, -20%), rgba(255, 255, 255, 0.22), transparent 70%);
+}
+
+/* ---------- Capa del borde: filo de luz con destellos en el medio de cada lado ---------- */
+@property --vv-borde-luz {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+.vv::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  background:
+    radial-gradient(120px circle at var(--mx, 50%) var(--my, 0%), var(--vv-borde-luz), transparent 70%),
+    radial-gradient(48% 2px at var(--mx, 50%) 0, var(--vv-destello), transparent),
+    radial-gradient(34% 1.4px at calc(100% - var(--mx, 50%)) 100%, color-mix(in srgb, var(--vv-destello) 70%, transparent), transparent),
+    radial-gradient(1.4px 42% at 0 50%, color-mix(in srgb, var(--vv-destello) 60%, transparent), transparent),
+    radial-gradient(1.4px 42% at 100% 50%, color-mix(in srgb, var(--vv-destello) 60%, transparent), transparent);
+}
+
+/* Al pasar el mouse: sube apenas, el borde se ilumina donde está el puntero y crece el resplandor */
+@media (hover: hover) and (pointer: fine) {
+  :is(button, a).vv:not(:disabled):hover {
+    transform: translateY(-2px);
+    --vv-borde-luz: var(--vv-halo);
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--vv-halo) 70%, transparent));
+  }
+}
+:is(button, a).vv:not(:disabled):active {
+  transform: scale(0.96);
+  transition-duration: 120ms;
+}
+
+/* ---------- Pestañas segmentadas (la elegida: píldora blanca con letra oscura) ---------- */
+.vv-segmento {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+}
+.vv-segmento > button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 200ms var(--vv-curva), color 200ms;
+}
+.vv-segmento > button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.vv-segmento > button[aria-selected="true"] {
+  background: #fff;
+  color: #14161a;
+  text-shadow: none;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Chips redondos (talle, cantidad) y botones de un ícono ---------- */
+.vv-chip,
+.vv-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+}
+.vv-chip[aria-pressed="true"] {
+  background-color: #fff;
+  background-image: none;
+  color: #14161a;
+  text-shadow: none;
+}
+
+/* ---------- Barra vertical de íconos ---------- */
+.vv-barra {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 999px;
+}
+.vv-barra > [aria-current="page"] {
+  background: #fff;
+  color: #14161a;
+}
+
+/* ---------- Tarjeta de producto ---------- */
+.vv-tarjeta {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 24px;
+  text-align: center;
+}
+.vv-tarjeta img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.25));
+}
+
+/* ---------- Accesibilidad y navegadores viejos ---------- */
+/* Sin desenfoque (navegador viejo) o si la persona pidió menos transparencia: vidrio macizo */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vv,
+  .vv-panel {
+    background-color: color-mix(in oklab, var(--vv-color) 70%, #0a1020);
+  }
+  .vv.vv-claro {
+    background-color: color-mix(in oklab, var(--vv-color) 10%, #ffffff);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vv,
+  .vv-panel {
+    background-color: color-mix(in oklab, var(--vv-color) 70%, #0a1020);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .vv.vv-claro {
+    background-color: color-mix(in oklab, var(--vv-color) 10%, #ffffff);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a).vv:is(:hover, :active) {
+    transform: none;
+  }
+}
+:is(.vv, .vv-panel button, .vv-segmento button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}

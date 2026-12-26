@@ -138,6 +138,10 @@ interface Aviso {
   id: number;
   texto: string;
   accion?: { texto: string; alTocar: () => void };
+  /** Cuánto queda a la vista, en milisegundos (2,6 s si no se dice) */
+  duracion: number;
+  /** "cafe": la tacita con vapor de la bienvenida (cuando el cliente vuelve a la pestaña) */
+  icono?: "cafe";
 }
 
 let aviso: Aviso | null = null;
@@ -145,8 +149,12 @@ const oyentes = new Set<() => void>();
 const avisarCambio = () => oyentes.forEach((f) => f());
 
 /** Muestra un aviso breve; si ya había uno, lo reemplaza (así, agregar varias cosas seguidas no apila avisos). */
-export function avisar(texto: string, accion?: Aviso["accion"]) {
-  aviso = { id: Date.now(), texto, accion };
+export function avisar(
+  texto: string,
+  accion?: Aviso["accion"],
+  extra?: { duracion?: number; icono?: Aviso["icono"] },
+) {
+  aviso = { id: Date.now(), texto, accion, duracion: extra?.duracion ?? 2600, icono: extra?.icono };
   avisarCambio();
 }
 
@@ -169,13 +177,14 @@ export function Notificaciones() {
   );
   const reducir = useShouldReduceMotion();
 
-  // Se va solo a los 2,6 s del último cambio (si el mouse está encima, espera)
+  // Se va solo a los 2,6 s del último cambio, o lo que diga el aviso (si el mouse está encima, espera)
   const [encima, setEncima] = useState(false);
   useEffect(() => {
     if (!actual || encima) return;
-    const id = window.setTimeout(() => cerrar(actual.id), 2600);
+    const id = window.setTimeout(() => cerrar(actual.id), actual.duracion);
     return () => window.clearTimeout(id);
   }, [actual, encima]);
+  const cafe = actual?.icono === "cafe";
 
   return (
     <div
@@ -189,11 +198,18 @@ export function Notificaciones() {
             key="aviso"
             onPointerEnter={() => setEncima(true)}
             onPointerLeave={() => setEncima(false)}
-            className="tono-fijo pointer-events-auto flex max-w-sm min-w-0 items-center gap-2 rounded-2xl bg-lapis-noche/95 py-2 pr-2 pl-4 text-marfil shadow-flotante backdrop-blur"
-            initial={{ opacity: 0, y: reducir ? 0 : -12, scale: reducir ? 1 : 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 300, damping: 22 } }}
+            className={`tono-fijo pointer-events-auto flex max-w-sm min-w-0 items-center gap-2 rounded-2xl bg-lapis-noche/95 py-2 pr-2 text-marfil shadow-flotante backdrop-blur ${cafe ? "pl-2" : "pl-4"}`}
+            initial={{ opacity: 0, y: reducir ? 0 : cafe ? -24 : -12, scale: reducir ? 1 : cafe ? 0.86 : 0.96 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              // La bienvenida entra con un resorte más vivo (rebota un poquito al llegar)
+              transition: cafe ? { type: "spring", stiffness: 420, damping: 15 } : { type: "spring", stiffness: 300, damping: 22 },
+            }}
             exit={{ opacity: 0, y: reducir ? 0 : -8, transition: { duration: 0.16 } }}
           >
+            {cafe && <TacitaConVapor quieta={reducir} />}
             <p className="min-w-0 truncate text-sm">{actual.texto}</p>
             {actual.accion ? (
               <button
@@ -213,5 +229,34 @@ export function Notificaciones() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/* La tacita de la bienvenida: aparece con un resorte y le sale vapor (el café sigue calentito) */
+function TacitaConVapor({ quieta }: { quieta: boolean }) {
+  return (
+    <motion.span
+      aria-hidden
+      className="grid size-10 shrink-0 place-items-center rounded-lg bg-white/10 text-oro-claro"
+      initial={quieta ? false : { scale: 0.4, rotate: -14 }}
+      animate={{ scale: 1, rotate: 0, transition: { type: "spring", stiffness: 380, damping: 12, delay: 0.08 } }}
+    >
+      <svg viewBox="0 0 28 28" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        {[9, 13.5, 18].map((x, i) => (
+          <motion.path
+            key={x}
+            d={`M${x} 10.5c-1.4-1.6 1.4-2.9 0-4.5`}
+            className="text-marfil/70"
+            stroke="currentColor"
+            initial={quieta ? false : { opacity: 0, y: 2 }}
+            animate={quieta ? { opacity: 0.8 } : { opacity: [0, 0.9, 0], y: [2, -1, -4] }}
+            transition={quieta ? undefined : { duration: 1.6, repeat: Infinity, delay: 0.3 + i * 0.35, ease: "easeOut" }}
+          />
+        ))}
+        <path d="M5.5 13.5h16v4.2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z" fill="currentColor" stroke="none" />
+        <path d="M21.5 15h1.3a2.6 2.6 0 0 1 0 5.2h-1.8" />
+        <path d="M4 25.5h20" />
+      </svg>
+    </motion.span>
   );
 }

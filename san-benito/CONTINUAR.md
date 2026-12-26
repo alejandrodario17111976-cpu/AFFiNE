@@ -72,6 +72,16 @@ capturas o videos en vez de describir. Nunca le pidas claves por el chat.
     lo apaga). Montado en la tienda (las dos variantes) y en AGL. `Notificaciones` + `avisar()`:
     el carrito avisa «Agregaste … · Ver ticket» si el ticket está cerrado (celu: arriba, bajo el
     encabezado; compu: abajo al centro; se va a los 2,6 s; un solo aviso que se reemplaza).
+    `avisar(texto, accion?, { duracion, icono })` cambia cuánto dura y suma la tacita («cafe»).
+  - **Pestaña que extraña al cliente (26/12)**, `Visibilidad.tsx` (Page Visibility API, montado
+    en las dos variantes de la tienda): al irse a otra pestaña el título pasa a «¡Vuelve! tu café
+    se enfría», los `link[rel~=icon]` muestran el icono triste (`favicon-triste.ts`, PNG de 64 px
+    adentro del código, dibujado en `vista-previa/iconos/diseno-icono-triste.svg`; el 96 px está
+    al lado) y se pausan los videos/audios que andaban y los efectos de sonido
+    (`pausarSonidos()` suspende el AudioContext; la tienda no tiene música de fondo). Al volver
+    se restaura todo, siguen solo los que andaban y sale «¡Volviste! Tu café sigue calentito»
+    con resorte y tacita con vapor, 3 s. Solo reacciona al cambio (abrir en segundo plano no
+    hace nada). En el artifact el título no se ve (está dentro de claude.ai), pero no molesta.
   - **Icono propio (24/12)**, pedido por el dueño en lugar del «mundito» y de la «N» de Next: «SB»
     en Cormorant Garamond 700 dorado (#e2c779) sobre azul lapislázuli, con aro dorado. Diseño en
     `vista-previa/iconos/diseno-icono.html` (también copiado en el Adobe Express del dueño, donde

@@ -59,6 +59,8 @@
     "afichesTitulo": "Promociones de la semana",
     "afichesTexto": "",
     "comoComprarTitulo": "Cómo comprar",
+    "navidadTitulo": "Promos de Navidad",
+    "navidadTexto": "Mirá cómo se arma cada combo y sumalo al ticket desde ahí.",
     "pasos": [
       {
         "titulo": "Elegí tus productos",
@@ -79,7 +81,8 @@
     "pasillos": true,
     "ofertas": true,
     "afiches": true,
-    "comoComprar": true
+    "comoComprar": true,
+    "navidad": true
   },
   "categorias": [
     {

@@ -110,6 +110,18 @@ export function precargarSonidos() {
   }
 }
 
+/** Calla todo lo que esté sonando (cuando el cliente se va a otra pestaña). Devuelve si estaba sonando. */
+export function pausarSonidos() {
+  if (contexto?.state !== "running") return false;
+  void contexto.suspend().catch(() => {});
+  return true;
+}
+
+/** Vuelve a dejar sonar lo que se pausó con pausarSonidos(). */
+export function reanudarSonidos() {
+  if (contexto?.state === "suspended") void contexto.resume().catch(() => {});
+}
+
 export function cambiarSonido(valor: boolean) {
   activado = valor;
   try {

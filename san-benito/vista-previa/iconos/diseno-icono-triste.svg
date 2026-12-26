@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Icono «triste» para la pestaña cuando el cliente se va a otra (mismo lapislázuli y oro que el icono SB) -->
+  <defs>
+    <radialGradient id="fondo" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#2a69a6"/>
+      <stop offset="0.46" stop-color="#1a4a7d"/>
+      <stop offset="1" stop-color="#0d2442"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fondo)"/>
+  <rect x="40" y="40" width="432" height="432" rx="76" fill="none" stroke="#c9a44c" stroke-width="8"/>
+  <!-- ojos -->
+  <ellipse cx="180" cy="222" rx="36" ry="42" fill="#e2c779"/>
+  <ellipse cx="332" cy="222" rx="36" ry="42" fill="#e2c779"/>
+  <!-- cejas caídas -->
+  <path d="M128 160 L214 132" stroke="#e2c779" stroke-width="26" stroke-linecap="round"/>
+  <path d="M384 160 L298 132" stroke="#e2c779" stroke-width="26" stroke-linecap="round"/>
+  <!-- boca triste -->
+  <path d="M158 390 Q256 300 354 390" fill="none" stroke="#e2c779" stroke-width="34" stroke-linecap="round"/>
+  <!-- lágrima -->
+  <path d="M156 276 C156 276 124 322 124 344 A32 32 0 0 0 188 344 C188 322 156 276 156 276 Z" fill="#9fd3ff"/>
+</svg>

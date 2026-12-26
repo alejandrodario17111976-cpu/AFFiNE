@@ -32,6 +32,7 @@ import PromosNavidad, { NavidadDestacada, promosNavidad } from "./PromosNavidad"
 import { PapelitosNavidad } from "./Navidad";
 import { BotonFlotante } from "./Gestos";
 import { Ayudas, Notificaciones } from "./Ayudas";
+import { Visibilidad } from "./Visibilidad";
 import type { EnvioValoracion } from "./Valoracion";
 import FichaProducto from "./FichaProducto";
 import { ProveedorFicha } from "./ficha";
@@ -212,6 +213,7 @@ export default function Tienda({
                   <PromosNavidad tienda={tienda} />
                   <PapelitosNavidad />
                   <Notificaciones />
+                  <Visibilidad />
                   <Ayudas />
                 </RaizSuiza>
               </ProveedorFicha>
@@ -259,6 +261,7 @@ export default function Tienda({
             <PapelitosNavidad />
             <BotonFlotante />
             <Notificaciones />
+            <Visibilidad />
             <Ayudas />
             <ParticulasTemporada />
             <Chispas />

@@ -51,7 +51,7 @@ window.App = { repintar, ir };
 for (const q of ['#escaparate', '#tablado', '#estudio']) $(q).addEventListener('scroll', e => { if (e.target === e.currentTarget) e.target.scrollTo(0, 0); });
 
 /* ---------- arranque ---------- */
-U.iconos(); VE.pestanas($('#nav')); const est = $('#estilo'); est.append(...Estilos.ESTILOS.map(e => h('option', { value: e.id }, e.nombre)));
+U.iconos(); VE.pestanas($('#nav')); const est = $('#estilo'); est.append(...[['Estilos', false], ['Tendencias 2027', true]].map(([t, si]) => h('optgroup', { label: t }, Estilos.ESTILOS.filter(e => !!e.tendencia === si).map(e => h('option', { value: e.id }, e.nombre)))));
 for (const k of ['ocasion', 'clima', 'estilo']) $('#' + k).addEventListener('change', e => { Looks.op[k] = e.target.value; if (!Datos.ejemplo) Datos.guardarEstado({ opciones: { ...Looks.op } }).catch(() => {}); });
 $('#pedido').addEventListener('submit', e => { e.preventDefault(); Looks.pedir(); }); U.$$('[data-agregar]').forEach(b => b.addEventListener('click', () => Agregar.abrir()));
 let op = false; Datos.alCambiar(q => { if (!op && q === 'modo') { op = true; setTimeout(Agregar.retomar, 300); Object.assign(Looks.op, Datos.estado.opciones || {}); for (const k of ['ocasion', 'clima', 'estilo']) $('#' + k).value = Looks.op[k]; } });

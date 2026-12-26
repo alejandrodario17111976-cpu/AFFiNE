@@ -80,7 +80,7 @@ OTRAS INDICACIONES
 - Cada look lleva una prenda "arriba" y una "abajo", o una "entero". Más un "calzado" si hay. "abrigo" solo si el clima lo pide o suma al look. Hasta 2 "accesorio".
 - Copiá la lógica de la referencia (proporciones, paleta, capas), no hace falta tener la misma prenda.
 - No repitas la misma prenda de arriba en más de 2 looks si hay otras.
-${rechazados?.length ? '- Estas combinaciones ya las descarté, no las propongas: ' + rechazados.slice(-40).map(k => k.split('+').map(i => ids.get(i)).filter(Boolean).join(' con ')).filter(s => s.includes(' con ')).join('; ') + '.\n' : ''}- Escribí en español rioplatense, concreto y sin frases de vendedor.
+${estilo ? '- El estilo que pedí se tiene que notar en cada look. Si con mi ropa no alcanza, hacé lo más parecido y decí en "porque" qué prenda le falta.\n' : ''}${rechazados?.length ? '- Estas combinaciones ya las descarté, no las propongas: ' + rechazados.slice(-40).map(k => k.split('+').map(i => ids.get(i)).filter(Boolean).join(' con ')).filter(s => s.includes(' con ')).join('; ') + '.\n' : ''}- Escribí en español rioplatense, concreto y sin frases de vendedor.
 
 Respondé solo con este JSON:
 {"looks":[{"nombre":"2 a 4 palabras","prendas":[números],"porque":"por qué funciona: color, corte o contraste, máximo 30 palabras","consejo":"cómo llevarlo, máximo 14 palabras","referencia":número de la referencia o null}]}`, { images: images?.length ? images : undefined, signal, cache: false });

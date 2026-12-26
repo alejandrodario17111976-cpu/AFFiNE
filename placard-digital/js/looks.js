@@ -24,12 +24,14 @@ const L = window.Looks = {
     U.aviso('Look descartado. La IA no lo va a repetir', { accion: 'Deshacer', al: () => { const a = [...L.actuales()]; a.splice(i, 0, l); L.poner(a, { rechazados: rech }).catch(() => {}); App.repintar(); } });
   },
   parar() { corte?.abort(); },
+  /* deja elegido un estilo (queda en el selector de Outfits) y arma los looks */
+  conEstilo(id) { const s = $('#estilo'); s.value = id; s.dispatchEvent(new Event('change', { bubbles: true })); return L.pedir(); },
   /* pide outfits: primero busca en Pinterest y después combina con tu ropa */
   async pedir({ obligatorias = [], pedido = '', estilo, regla = '' } = {}) {
     if (L.trabajando) return; const ropa = Datos.activas(), f = L.falta();
     if (f.length) return U.aviso('Todavía falta ' + f.join(' y ') + ' para armar un look', { accion: 'Agregar', al: () => Agregar.abrir() });
     if (regla) { estilo = ''; pedido = `Todos los looks tienen que cumplir esta regla: “${Reglas.LISTA.find(r => r.id === regla).titulo}”.`; }
-    const o = { ...L.op, ...(estilo != null ? { estilo } : {}) }, est = Estilos.ESTILOS.find(e => e.id === o.estilo), nombreEst = est ? est.nombre + '. ' + est.formula : o.estilo;
+    const o = { ...L.op, ...(estilo != null ? { estilo } : {}) }, est = Estilos.estilo(o.estilo), nombreEst = est ? est.nombre + '. ' + est.formula : o.estilo;
     L.trabajando = true; L.nota = ''; corte = new AbortController(); location.hash = 'outfits'; const sg = corte.signal, corta = new Promise((_, no) => sg.addEventListener('abort', () => no({ code: 'cancelled' }))), paso = t => { $('#paso').textContent = t; }; $('#trabajando').hidden = false; $('#armar').disabled = true;
     corta.catch(() => {});
     const reglas = motivo => { const r = Estilos.combinar(ropa, { ...o, rechazados: Datos.estado.rechazados, obligatorias, regla }); L.nota = motivo; return r; };
@@ -47,11 +49,12 @@ const L = window.Looks = {
         else L.nota = refs.length ? '' : 'Esta vez no encontré pines en la búsqueda, así que la IA combinó con su propio criterio.';
       }
       if (!looks.length) { U.aviso('Ya viste todas las combinaciones posibles. Sumá alguna prenda y probá de nuevo'); return; }
+      if (est) looks = looks.map(l => ({ ...l, estilo: est.id }));
       Pasarela.alInicio(); L.poner(looks).catch(() => U.aviso('No se pudo guardar', { mal: true, accion: 'Reintentar', al: () => L.poner(looks) })); App.repintar();
       U.aviso(looks.length === 1 ? 'Listo, un look nuevo' : `Listo, ${looks.length} looks nuevos`);
     } catch (e) {
       const m = IA.error(e); if (!m || sg.aborted) U.aviso('Búsqueda detenida');
-      else { const r = reglas(m + ' Mientras tanto, armé estos con reglas.'); if (r.length) { Pasarela.alInicio(); L.poner(r).catch(() => {}); App.repintar(); } U.aviso(m, { mal: true }); }
+      else { const r = reglas(m + ' Mientras tanto, armé estos con reglas.').map(l => est ? { ...l, estilo: est.id } : l); if (r.length) { Pasarela.alInicio(); L.poner(r).catch(() => {}); App.repintar(); } U.aviso(m, { mal: true }); }
     } finally { L.trabajando = false; $('#trabajando').hidden = true; $('#armar').disabled = false; Pasarela.pintar(); }
   },
 };

@@ -69,8 +69,8 @@ button.crudo.in-look:focus-visible{outline-color:var(--tinta);outline-offset:-2p
 .d-prenda.foto .d-foto{clip-path:inset(-40px)}.d-prenda.centro .d-foto{transition:clip-path .9s cubic-bezier(.6,0,.2,1) .8s}
 .se-ve .d-prenda.centro img{animation:mece 2.4s ease-in-out 1s}@keyframes mece{0%,100%{transform:rotate(0)}20%{transform:rotate(2.4deg)}50%{transform:rotate(-1.6deg)}75%{transform:rotate(.8deg)}}
 .in-tarjeta #demo-nombre{position:absolute;left:0;right:0;bottom:16px;margin:0 auto;max-width:none;text-align:center;font-size:17px;font-weight:600;color:var(--ink);height:24px;line-height:24px;overflow:hidden}#demo-nombre span{display:block;animation:sube .6s var(--ease) both}@keyframes sube{from{transform:translateY(100%)}}
-#demo-vestidor img{position:absolute;left:50%;top:16px;height:640px;width:auto;aspect-ratio:1100/1956;max-width:none;margin-left:-180px;opacity:0;clip-path:inset(0 0 100%)}
-#demo-vestidor .viene{opacity:1;clip-path:inset(0)}#demo-vestidor .va{opacity:1;clip-path:inset(0);z-index:1}#demo-vestidor .va:not(.fijo){animation:baja-look 1.1s cubic-bezier(.6,0,.2,1)}@keyframes baja-look{from{clip-path:inset(0 0 100%)}}#demo-vestidor .viene{animation:se-va 1.1s cubic-bezier(.6,0,.2,1) both}@keyframes se-va{from{clip-path:inset(0)}to{clip-path:inset(100% 0 0)}}
+#demo-vestidor img,.es-panel img{position:absolute;left:50%;top:16px;height:640px;width:auto;aspect-ratio:1100/1956;max-width:none;margin-left:-180px;opacity:0;clip-path:inset(0 0 100%)}
+:is(#demo-vestidor,.es-panel) .viene{opacity:1;clip-path:inset(0)}:is(#demo-vestidor,.es-panel) .va{opacity:1;clip-path:inset(0);z-index:1}:is(#demo-vestidor,.es-panel) .va:not(.fijo){animation:baja-look 1.1s cubic-bezier(.6,0,.2,1)}@keyframes baja-look{from{clip-path:inset(0 0 100%)}}:is(#demo-vestidor,.es-panel) .viene{animation:se-va 1.1s cubic-bezier(.6,0,.2,1) both}@keyframes se-va{from{clip-path:inset(0)}to{clip-path:inset(100% 0 0)}}
 
 /* la franja oscura: tinta en claro, un tono más profundo en oscuro */
 .in-banda,.en-tinta{--bg:#0F2A30;--ink:#F5F1E8;--mut:#bcd3d3;--c:#85CED1;--c-ink:#0F2A30;--focus:#a8dfe1;--glass:rgba(38,82,90,.55);--glassb:rgba(133,206,209,.32);--fl:#c9f0f1;--fl2:rgba(133,206,209,.8);--brillo:rgba(133,206,209,.16);--brillo2:rgba(133,206,209,.03);--brillo3:rgba(133,206,209,.05);--brillo-mouse:rgba(133,206,209,.14);--sombra-in:rgba(255,255,255,.35);--sombra-in2:rgba(0,0,0,.35);--sombra:rgba(0,0,0,.55);--ve-acento:#85CED1;--ve-acento-2:#F5F1E8;color:var(--ink)}
@@ -95,6 +95,20 @@ button.crudo.in-look:focus-visible{outline-color:var(--tinta);outline-offset:-2p
 #m-fav img{height:192px;left:50%;top:8px;transform:translateX(-50%)}#m-fav i{right:16px;bottom:8px;width:72px;height:72px;animation:late-fav 2.6s ease-in-out infinite}#m-fav .ico{width:36px;height:36px;fill:currentColor}@keyframes late-fav{0%,40%,100%{transform:scale(1)}10%{transform:scale(1.16)}20%{transform:scale(1)}28%{transform:scale(1.1)}}
 #m-pin i,#m-pin b{position:absolute;left:50%;top:8px;width:128px;height:200px;margin-left:-64px;border-radius:24px;overflow:hidden;transition:transform .6s var(--ease)}#m-pin i{background:#2a565e;transform:rotate(-11deg) translateX(-24px)}#m-pin i+i{background:#4c8f95;transform:rotate(9deg) translateX(20px)}#m-pin b{background:var(--agua)}#m-pin img{height:216px;left:50%;top:8px;transform:translateX(-50%)}
 #in-mas li>button:hover #m-pin i{transform:rotate(-18deg) translateX(-40px)}#in-mas li>button:hover #m-pin i+i{transform:rotate(16deg) translateX(36px)}
+/* ---------- elegí tu estilo ---------- */
+#in-estilos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto 1fr;column-gap:64px;padding-top:0}
+.es-panel{grid-row:1/4;position:relative;height:640px;border-radius:40px;background:var(--agua);overflow:hidden;overflow:clip}
+.es-panel img{top:24px;height:592px;margin-left:-166px}.es-panel .viene,.es-panel .va:not(.fijo){animation-duration:.8s!important}
+/* los nombres van como texto grande; el elegido es el que toma forma de botón de vidrio */
+#es-lista{display:flex;flex-wrap:wrap;gap:8px 0;margin:32px 0 0 -16px}
+#es-lista button{min-height:56px;padding:0 16px;border-radius:999px;font-size:clamp(24px,2.3vw,34px);line-height:1.2;font-weight:500;letter-spacing:-.03em;white-space:nowrap}
+#es-lista button.crudo{color:var(--mut);transition:color .25s}#es-lista button:not(.crudo){color:var(--ink)}
+@media (hover:hover){#es-lista button.crudo:hover{color:var(--ink)}}
+#es-det{align-self:end;margin-top:32px}#es-formula{font-size:20px;line-height:1.4;max-width:44ch;min-height:56px;color:var(--ink)}
+#es-tuyas{display:flex;align-items:center;gap:16px;margin-top:16px;min-height:64px}#es-tuyas p{font-size:16px;color:var(--mut);max-width:32ch}
+#es-minis{display:flex;flex:none}#es-minis:empty{display:none}#es-minis i{width:56px;height:56px;border-radius:50%;background:var(--soft);border:2px solid var(--bg);display:grid;place-items:center;overflow:hidden}#es-minis i+i{margin-left:-8px}#es-minis img{width:40px;height:40px;object-fit:contain}
+#es-det .fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:24px}#es-det .link{color:var(--ink)}#es-det .link .ico{width:16px;height:16px}
+
 .in-cierre{text-align:center;display:grid;justify-items:center}.in-cierre>h2{font-size:clamp(36px,6vw,88px);max-width:16ch}
 .in-cierre .in-botones{margin-top:32px}.in-cierre h3{font-size:clamp(20px,2vw,28px);letter-spacing:-.02em;margin-top:var(--seccion)}
 #in-ocasiones{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:24px;max-width:880px}
@@ -113,6 +127,9 @@ button.crudo.in-look:focus-visible{outline-color:var(--tinta);outline-offset:-2p
   .in-look span{height:40px;font-size:13px;width:160px;position:absolute;left:calc(50% - 80px);top:var(--h)}.in-look:not(.yo) span{display:none}
   .in-bloque{padding:var(--seccion) 16px}.in-dos{grid-template-columns:1fr;margin-top:24px;gap:16px}.in-tarjeta{border-radius:32px}.in-tarjeta>div:first-child{padding:24px 24px 0}.in-tarjeta p{font-size:16px}
   .in-demo{height:344px}#demo-riel{--p:184px}.d-prenda{height:256px}#demo-vestidor img{height:560px;margin-left:-157px}
+  #in-estilos{display:block;padding-top:0}.es-panel{height:336px;border-radius:32px;margin-top:24px}.es-panel img{top:16px;height:304px;margin-left:-85px}
+  #es-lista{gap:0;margin:16px -8px 0;justify-content:center}#es-lista button{min-height:48px;padding:0 16px;font-size:20px;letter-spacing:-.02em}
+  #es-det{margin-top:16px;text-align:center}#es-formula{font-size:17px;margin:0 auto;min-height:72px}#es-tuyas{flex-direction:column;gap:8px;margin-top:0}#es-tuyas p{font-size:15px;max-width:none}#es-det .fila{flex-direction:column;margin-top:16px}
   #in-mas{padding-bottom:0}#in-mas ul{grid-template-columns:1fr;gap:24px;margin-top:32px}#in-mas li>button{grid-template-columns:128px 1fr;gap:16px}.in-dib{height:144px}.in-txt strong{font-size:19px}.in-txt span{font-size:15px}
   #m-clima img{height:112px}#m-reglas img:nth-child(1){height:88px}#m-reglas img:nth-child(2){height:80px}#m-reglas i{width:40px;height:40px;right:0;top:56px}#m-reglas .ico{width:20px;height:20px}#m-fav img{height:128px}#m-fav i{width:48px;height:48px;right:0}#m-fav .ico{width:24px;height:24px}#m-pin i,#m-pin b{width:88px;height:136px;margin-left:-44px;top:0;border-radius:16px}#m-pin img{height:144px}
   .in-cierre h3{margin-top:var(--seccion)}#in-ocasiones button{min-height:48px;padding:8px 24px;font-size:16px}
@@ -120,4 +137,4 @@ button.crudo.in-look:focus-visible{outline-color:var(--tinta);outline-offset:-2p
   body[data-vista=inicio]{background:#0F2A30}:root[data-tema=oscuro] body[data-vista=inicio]{background:#0a1f24}body[data-vista=inicio] #v-inicio{background:var(--bg)}
 }
 /* sin movimiento: el look ya vestido y la fila debajo, sin escena fija */
-@media (prefers-reduced-motion:reduce){.se-ve .d-prenda.centro img,.in-dib *,#demo-nombre span,#demo-vestidor img{animation:none!important}#m-clima div:not(:first-child){display:none}.d-prenda,.d-prenda .d-foto{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.se-ve .d-prenda.centro img,.in-dib *,#demo-nombre span,#demo-vestidor img,.es-panel img{animation:none!important}#m-clima div:not(:first-child){display:none}.d-prenda,.d-prenda .d-foto{transition:none!important}}

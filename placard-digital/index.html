@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Placard digital</title>
-<meta name="claude:search" content="Placard digital para guardar tu ropa con fotos de la galería y ordenarla por secciones en un perchero y en tarjetas con buscador. La IA busca outfits de Pinterest y arma combinaciones solo con las prendas que tenés. Tiene una portada que muestra tus looks prenda por prenda. Incluye pasarela de looks, probador con maniquí, favoritos, bolso, modo claro y oscuro.">
+<meta name="claude:search" content="Placard digital para guardar tu ropa con fotos de la galería y ordenarla por secciones en un perchero y en tarjetas con buscador. La IA busca outfits de Pinterest y arma combinaciones solo con las prendas que tenés. Tiene una portada que muestra tus looks prenda por prenda. Tiene 14 estilos para elegir, como colegial, elegante, urbano o rockero. Incluye pasarela de looks, probador con maniquí, favoritos, bolso, modo claro y oscuro.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#F5F1E8">
 <script src="js/tema.js"></script>
@@ -46,6 +46,17 @@
           <div class="in-demo" aria-hidden="true"><b class="d-riel"></b><div id="demo-riel"></div><p id="demo-nombre" class="sin-cortina"></p></div></article>
         <article class="in-tarjeta espejo"><div><h3>Probátela antes de salir</h3><p>Cambiá prendas sobre un maniquí con tu altura y tu contextura.</p><button type="button" class="link" data-ir="probador">Ir al probador<i data-ico="der"></i></button></div>
           <div class="in-demo" id="demo-vestidor" aria-hidden="true"></div></article>
+      </div>
+    </div>
+
+    <div id="in-estilos" class="in-bloque">
+      <h2>Elegí tu estilo</h2>
+      <div class="es-panel" aria-hidden="true"></div>
+      <div id="es-lista" class="sin-cortina" role="group" aria-label="Estilos"></div>
+      <div id="es-det" class="sin-cortina">
+        <p id="es-formula" role="status"></p>
+        <div id="es-tuyas"><span id="es-minis" aria-hidden="true"></span><p id="es-cuantas"></p></div>
+        <div class="fila"><span class="ve-glow" style="--r:999px"><button type="button" class="pri grande pildora" id="es-armar"><i data-ico="brillo"></i>Armarlo con mi ropa</button></span><button type="button" class="link" data-ir="tendencias">Ver las tendencias 2027<i data-ico="der"></i></button></div>
       </div>
     </div>
 
@@ -159,7 +170,7 @@
   <section id="v-inspiracion" class="vista" tabindex="-1" aria-label="Inspiración" hidden>
     <h1 class="cortina-letras">Inspirate con Pinterest</h1>
     <p class="bajada">Elegí un estilo, buscá una idea o subí la captura de un pin. La IA lo arma con lo que ya tenés colgado.</p>
-    <div id="desfile" class="sin-cortina" role="group" aria-label="Estilos"></div>
+    <div class="desfile-caja sin-cortina"><div id="desfile" role="group" aria-label="Estilos"></div><button type="button" class="redondo" data-pasar="-1" aria-label="Estilos anteriores"><i data-ico="izq"></i></button><button type="button" class="redondo" data-pasar="1" aria-label="Más estilos"><i data-ico="der"></i></button></div>
     <div id="estilo-det" class="sin-cortina"></div>
     <p class="fuente">Las tendencias marcadas salen de <a href="https://newsroom.pinterest.com/news/pinterest-predicts-2027/" target="_blank" rel="noopener noreferrer">Pinterest Predicts 2027</a>.</p>
     <section id="reglas" aria-labelledby="reglas-t">

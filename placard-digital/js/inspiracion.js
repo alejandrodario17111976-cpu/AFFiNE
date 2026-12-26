@@ -2,12 +2,17 @@
 {
 const { $, h, ico } = U;
 const enlace = q => 'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(q);
-let elegido = 'preppytrekker', listo = false, corte = null;
+let elegido = 'colegial', listo = false, corte = null;
 const desfile = $('#desfile'), det = $('#estilo-det');
+/* cada maniquí se dibuja recién cuando está por verse */
+const cerca = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; cerca.unobserve(e.target); Figura.armar(e.target._ps).then(r => { e.target.src = r.nitida; }).catch(() => {}); }), { rootMargin: '200px 400px' });
+const flechas = U.$$('[data-pasar]'), alBorde = () => flechas.forEach(b => { b.disabled = b.dataset.pasar < 0 ? desfile.scrollLeft < 8 : desfile.scrollLeft > desfile.scrollWidth - desfile.clientWidth - 8; });
+flechas.forEach(b => b.addEventListener('click', () => desfile.scrollBy({ left: b.dataset.pasar * desfile.clientWidth * .8, behavior: U.calma() ? 'auto' : 'smooth' }))); desfile.addEventListener('scroll', alBorde, { passive: true });
+const centrar = () => { const m = U.$('.modelo[aria-pressed=true]', desfile); if (m) desfile.scrollLeft = m.offsetLeft - (desfile.clientWidth - m.offsetWidth) / 2; alBorde(); };
 const pintarEstilos = () => {
-  if (!listo) { listo = true; desfile.replaceChildren(...Estilos.ESTILOS.map(e => { const im = h('img', { alt: '', draggable: 'false' }); Figura.armar(e.ps).then(r => { im.src = r.nitida; }).catch(() => {}); return h('button.crudo.modelo', { value: e.id, onclick: () => { elegido = e.id; pintarEstilos(); } }, im, h('b', e.nombre), e.tendencia && h('span', 'Tendencia 2027')); })); }
-  U.$$('.modelo', desfile).forEach(m => m.setAttribute('aria-pressed', String(m.value === elegido))); const e = Estilos.ESTILOS.find(x => x.id === elegido);
-  det.replaceChildren(h('div', h('h3', e.nombre), h('p', e.formula)), h('div.fila', h('button.pri', { onclick: () => { $('#estilo').value = e.id; Looks.op.estilo = e.id; Looks.pedir(); } }, ico('brillo'), 'Armarlo con mi ropa'), h('a.btn', { href: enlace(e.busca), target: '_blank', rel: 'noopener noreferrer' }, 'Ver en Pinterest', ico('afuera'))));
+  if (!listo) { listo = true; desfile.replaceChildren(...Estilos.ESTILOS.map(e => { const im = h('img', { alt: '', draggable: 'false' }); im._ps = e.ps; cerca.observe(im); return h('button.crudo.modelo', { value: e.id, onclick: () => { elegido = e.id; pintarEstilos(); } }, im, h('b', e.nombre), e.tendencia && h('span', 'Tendencia 2027')); })); }
+  U.$$('.modelo', desfile).forEach(m => m.setAttribute('aria-pressed', String(m.value === elegido))); const e = Estilos.estilo(elegido);
+  det.replaceChildren(h('div', h('h3', e.nombre), h('p', e.formula)), h('div.fila', h('button.pri', { onclick: () => Looks.conEstilo(e.id) }, ico('brillo'), 'Armarlo con mi ropa'), h('a.btn', { href: enlace(e.busca), target: '_blank', rel: 'noopener noreferrer' }, 'Ver en Pinterest', ico('afuera'))));
 };
 /* las seis reglas, cada una mostrada con un par de tu ropa (si no te alcanza, con uno del ejemplo) */
 let regla = 'ancho-abajo', firmaR = '';
@@ -44,5 +49,6 @@ $('#buscar-pin').addEventListener('submit', async e => {
     s.replaceChildren(...(r.referencias.length ? [h('ul.refs', r.referencias.map(x => h('li', h('div', h('b', x.titulo), h('p', x.formula)), h('div.fila', h('button.chico', { onclick: () => Looks.pedir({ pedido: `Recreá este look con mi ropa: ${x.titulo}. ${x.formula}`, estilo: '' }) }, ico('brillo'), 'Armarlo con mi ropa'), x.url && h('a.btn.chico', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, 'Ver pin', ico('afuera'))))))] : [h('p', 'No encontré pines claros con esas palabras. Probá con otras o mirá la búsqueda directa.')]), link);
   } catch (x) { s.replaceChildren(h('p', IA.error(x) || 'Búsqueda detenida.'), link); } finally { corte = null; b.lastChild.textContent = 'Buscar'; }
 });
-window.Inspiracion = { verReglas(id) { if (id) regla = id; location.hash = 'inspiracion'; App.ir(); pintarReglas(); $('#reglas').scrollIntoView(); $(`.regla[value="${regla}"]`).focus({ preventScroll: true }); }, pintar() { pintarEstilos(); pintarReglas(); pintarPines(); }, prender(si) { if (!si) return; pintarEstilos(); pintarReglas(); pintarPines(); const m = U.$('.modelo[aria-pressed=true]', desfile); if (m) desfile.scrollLeft = m.offsetLeft - desfile.offsetLeft - (desfile.clientWidth - m.offsetWidth) / 2; /* el elegido, a la vista */ } };
+window.Inspiracion = { verTendencias() { elegido = Estilos.ESTILOS.find(e => e.tendencia).id; location.hash = 'inspiracion'; App.ir(); pintarEstilos(); centrar(); },
+  verReglas(id) { if (id) regla = id; location.hash = 'inspiracion'; App.ir(); pintarReglas(); $('#reglas').scrollIntoView(); $(`.regla[value="${regla}"]`).focus({ preventScroll: true }); }, pintar() { pintarEstilos(); pintarReglas(); pintarPines(); }, prender(si) { if (!si) return; pintarEstilos(); pintarReglas(); pintarPines(); centrar(); /* el elegido, a la vista */ } };
 }

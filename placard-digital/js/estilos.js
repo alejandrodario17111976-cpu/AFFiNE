@@ -7,19 +7,53 @@ const dist = (a, b) => { const x = lab(a), y = lab(b); return Math.hypot(x[0] - 
 const nombreColor = h => COLORES.reduce((m, c) => { const d = dist(h, c[1]); return d < m[1] ? [c[0], d] : m; }, ['', 1e9])[0];
 
 const q = (tipo, color, estampa) => ({ id: 'e' + tipo + color, tipo, color, estampa });
-/* cada estilo respeta las reglas de js/reglas.js */
+/* Cada estilo respeta las reglas de js/reglas.js.
+   ps: el conjunto que muestra el maniquí. tipos, colores y estampas: qué ropa va con el estilo (sin colores, va cualquiera).
+   Los que ya existían conservan su id aunque cambie el nombre: puede haber quedado guardado. */
+const TIERRA = 'crudo beige camel marrón', GRISES = 'gris claro,gris,gris oscuro,negro';
+const cols = t => new Set(t.split(',').flatMap(x => x === 'TIERRA' ? TIERRA.split(' ') : x === 'GRISES' ? GRISES.split(',') : [x]));
 const ESTILOS = [
-  { id: 'streetwear', nombre: 'Streetwear', formula: 'Jean ancho, remera ajustada y zapatillas con presencia. Una sola pieza con estampa.', busca: 'streetwear outfit baggy jeans', ps: [q('remera', '#1c2022', 'grafica'), q('jean_ancho', '#86a7c4'), q('zapatillas', '#f4f1ea'), q('gorra', '#22344a')] },
-  { id: 'minimal', nombre: 'Minimalista', formula: 'Tres prendas lisas en la misma familia de neutros. La gracia está en el corte.', busca: 'minimalist neutral outfit', ps: [q('polera', '#e4d9c0'), q('vestir', '#4b5256'), q('zapatos', '#2a2320')] },
-  { id: 'oldmoney', nombre: 'Old money', formula: 'Sweater fino o camisa, pantalón de vestir claro y calzado de cuero.', busca: 'old money outfit', ps: [q('sweater', '#22344a'), q('chino', '#e4d9c0'), q('zapatos', '#6b4a32'), q('lentes', '#141a1c')] },
-  { id: 'preppytrekker', nombre: 'Preppy Trekker', tendencia: true, formula: 'Capas de montaña con aire de colegio inglés: rayas, tejidos y botas.', busca: 'preppy trekker outfit rugby shirt', ps: [q('chomba', '#22344a', 'rayas'), q('camisaco', '#6b7050'), q('chino', '#c8b08a'), q('botas', '#6b4a32')] },
-  { id: 'extradressed', nombre: 'Extradressed', tendencia: true, formula: 'Vuelve el street style de 2010: capas, accesorios de más y una prenda que llama la atención.', busca: '2010s fashionista outfit', ps: [q('blazer', '#7a2f38'), q('remera', '#f4f1ea', 'grafica'), q('pollera', '#22344a'), q('botas', '#1c2022'), q('bufanda', '#c9962f'), q('bolso', '#b08a5c')] },
-  { id: 'plaidstruck', nombre: 'Plaidstruck', tendencia: true, formula: 'Cuadros como protagonista. El resto, liso y en un color que ya esté en los cuadros.', busca: 'plaid outfit', ps: [q('camisaco', '#b5322f', 'cuadros'), q('remera', '#1c2022'), q('jean', '#3a5676'), q('zapatillas_altas', '#1c2022')] },
-  { id: 'royalberry', nombre: 'Royalberry', tendencia: true, formula: 'Violeta con rojo. Uno manda y el otro aparece en una bufanda o en las zapatillas.', busca: 'purple and red outfit', ps: [q('buzo', '#6a4a86'), q('jean', '#3a5676'), q('zapatillas_altas', '#b5322f'), q('bufanda', '#b5322f')] },
-  { id: 'vintage', nombre: 'Vintage', formula: 'Jean con jean en distinto lavado, o campera gastada con remera blanca.', busca: 'vintage 90s outfit denim jacket', ps: [q('campera_jean', '#86a7c4'), q('remera', '#f4f1ea'), q('jean', '#3a5676'), q('botas', '#6b4a32')] },
-  { id: 'deportivo', nombre: 'Deportivo de calle', formula: 'Buzo con jogger del mismo tono, abrigo corto encima y zapatillas limpias.', busca: 'athleisure outfit', ps: [q('canguro', '#8a9092'), q('jogger', '#8a9092'), q('puffer', '#1c2022'), q('zapatillas', '#f4f1ea')] },
-  { id: 'trabajo', nombre: 'Oficina relajada', formula: 'Saco sin corbata, camisa clara y jean oscuro o pantalón de vestir.', busca: 'smart casual outfit blazer jeans', ps: [q('blazer', '#4b5256'), q('camisa', '#dbe7ee'), q('jean', '#3a5676'), q('zapatos', '#6b4a32')] },
-];
+  { id: 'colegial', nombre: 'Colegial', formula: 'Saco azul, camisa clara y corbata. Una sola prenda a cuadros y zapatos bajos de cuero.', busca: 'preppy academia outfit blazer tie', ps: [q('camisa', '#f4f1ea'), q('corbata', '#7a2f38'), q('blazer', '#22344a'), q('vestir', '#8a9092', 'cuadros'), q('mocasines', '#3a2418')],
+    tipos: 'camisa chomba sweater cardigan polera blazer chaleco tapado pollera chino vestir bermuda mocasines zapatos medias corbata mochila', colores: 'blanco,TIERRA,GRISES,azul marino,celeste,bordó,verde', estampas: 'rayas cuadros' },
+  { id: 'elegante', nombre: 'Elegante', formula: 'Un color de arriba abajo, corte limpio y un solo detalle que brille. Vale con vestido o con traje.', busca: 'elegant evening outfit', ps: [q('vestido', '#1c2022'), q('tapado', '#e4d9c0'), q('tacos', '#1c2022'), q('collar', '#c9962f')],
+    tipos: 'camisa polera blazer tapado vestir pollera vestido vestido_corto enterito zapatos tacos mocasines corbata cinturon collar reloj bolso', colores: 'blanco,TIERRA,GRISES,azul marino,bordó', estampas: '' },
+  { id: 'streetwear', nombre: 'Urbano', formula: 'Jean ancho, remera ajustada y zapatillas con presencia. Una sola pieza con estampa.', busca: 'streetwear outfit baggy jeans', ps: [q('remera', '#1c2022', 'grafica'), q('jean_ancho', '#86a7c4'), q('zapatillas', '#f4f1ea'), q('gorra', '#22344a')],
+    tipos: 'remera remera_amplia buzo canguro campera puffer campera_jean camisaco jean_ancho cargo jogger bermuda zapatillas zapatillas_altas gorra gorro piluso bandolera mochila', estampas: 'grafica rayas cuadros' },
+  { id: 'casual', nombre: 'Casual', formula: 'Remera lisa, jean recto y zapatillas. Una campera corta encima y ya está.', busca: 'casual everyday outfit jeans', ps: [q('remera', '#f4f1ea'), q('campera', '#6b7050'), q('jean', '#3a5676'), q('zapatillas', '#f4f1ea')],
+    tipos: 'remera remera_amplia musculosa chomba camisa camisa_corta buzo sweater campera campera_jean camisaco cardigan jean jean_ancho chino short bermuda zapatillas zapatillas_altas gorra mochila bandolera cinturon', estampas: 'rayas grafica cuadros' },
+  { id: 'romantico', nombre: 'Romántico', formula: 'Tonos suaves y telas con caída. Un detalle delicado cerca de la cara y nada más.', busca: 'romantic soft outfit pastel dress', ps: [q('vestido_corto', '#dba3ad'), q('cardigan', '#f4f1ea'), q('sandalias', '#b08a5c'), q('collar', '#c9962f')],
+    tipos: 'camisa polera crop cardigan sweater pollera minifalda vestido vestido_corto tacos sandalias mocasines collar bolso', colores: 'blanco,crudo,beige,camel,rosa,lila,celeste,bordó', estampas: '' },
+  { id: 'rockero', nombre: 'Rockero', formula: 'Mucho negro, una remera con dibujo y botas. El cinturón a la vista.', busca: 'rock outfit black jacket boots band tee', ps: [q('remera', '#b9bec0', 'grafica'), q('campera', '#1c2022'), q('jean', '#2a2e31'), q('botas', '#1c2022'), q('cinturon', '#5b3a28')],
+    tipos: 'remera remera_amplia musculosa campera campera_jean jean minifalda botas zapatillas_altas cinturon lentes', colores: 'blanco,GRISES,jean oscuro,jean claro,bordó,rojo,marrón', estampas: 'grafica' },
+  { id: 'bohemio', nombre: 'Bohemio', formula: 'Colores de tierra y capas sueltas. Algo largo abajo, botas y un collar.', busca: 'boho outfit earth tones maxi skirt', ps: [q('camisa', '#f4f1ea'), q('chaleco', '#6b4a32'), q('pollera', '#b5593a'), q('botas', '#6b4a32'), q('collar', '#c9962f'), q('bolso', '#b08a5c')],
+    tipos: 'camisa camisa_corta polera cardigan chaleco camisaco pollera vestido vestido_corto jean_ancho botas sandalias collar bolso bandolera bufanda cinturon', colores: 'blanco,TIERRA,oliva,mostaza,naranja,rojo,bordó,jean claro', estampas: 'rayas' },
+  { id: 'deportivo', nombre: 'Deportivo', formula: 'Buzo con jogger del mismo tono, abrigo corto encima y zapatillas limpias.', busca: 'athleisure outfit', ps: [q('canguro', '#8a9092'), q('jogger', '#8a9092'), q('puffer', '#1c2022'), q('zapatillas', '#f4f1ea')],
+    tipos: 'remera musculosa crop buzo canguro campera puffer jogger calzas short zapatillas zapatillas_altas gorra medias mochila', estampas: 'grafica' },
+  { id: 'trabajo', nombre: 'Oficina', formula: 'Saco sin corbata, camisa clara y jean oscuro o pantalón de vestir.', busca: 'smart casual outfit blazer jeans', ps: [q('blazer', '#4b5256'), q('camisa', '#dbe7ee'), q('jean', '#3a5676'), q('zapatos', '#6b4a32')],
+    tipos: 'camisa polera sweater chomba blazer cardigan tapado piloto vestir chino jean pollera vestido zapatos mocasines botas tacos cinturon reloj bolso', colores: 'blanco,TIERRA,GRISES,azul marino,celeste,jean oscuro,bordó', estampas: 'rayas' },
+  { id: 'minimal', nombre: 'Minimalista', formula: 'Tres prendas lisas en la misma familia de neutros. La gracia está en el corte.', busca: 'minimalist neutral outfit', ps: [q('polera', '#e4d9c0'), q('vestir', '#4b5256'), q('zapatos', '#2a2320')],
+    tipos: 'remera camisa polera sweater blazer tapado cardigan vestir chino jean pollera vestido zapatillas zapatos mocasines botas bolso', colores: 'blanco,TIERRA,GRISES,azul marino', estampas: '' },
+  { id: 'vintage', nombre: 'Vintage', formula: 'Jean con jean en distinto lavado, o campera gastada con remera blanca.', busca: 'vintage 90s outfit denim jacket', ps: [q('campera_jean', '#86a7c4'), q('remera', '#f4f1ea'), q('jean', '#3a5676'), q('botas', '#6b4a32')],
+    tipos: 'remera chomba camisa sweater campera_jean camisaco chaleco jean jean_ancho pollera chino botas mocasines zapatillas_altas cinturon bandolera lentes', estampas: 'rayas cuadros grafica' },
+  { id: 'dosmil', nombre: 'Dosmilero', formula: 'Top corto con jean ancho, como en los dos mil. Un color pastel y lentes de sol.', busca: 'y2k outfit crop top baggy jeans', ps: [q('crop', '#dba3ad'), q('jean_ancho', '#5d83a6'), q('zapatillas', '#f4f1ea'), q('lentes', '#141a1c'), q('bolso', '#b9a6d0')],
+    tipos: 'crop musculosa remera cardigan campera_jean jean_ancho cargo minifalda zapatillas zapatillas_altas lentes bolso bandolera gorra cinturon', estampas: 'grafica' },
+  { id: 'playero', nombre: 'Playero', formula: 'Camisa de manga corta suelta, bermuda clara y sandalias. Un solo color vivo.', busca: 'beach summer outfit linen shirt shorts', ps: [q('camisa_corta', '#c9602f'), q('bermuda', '#f4f1ea'), q('sandalias', '#6b4a32'), q('piluso', '#e4d9c0'), q('lentes', '#141a1c')],
+    tipos: 'remera musculosa crop camisa_corta short bermuda vestido vestido_corto malla sandalias ojotas piluso lentes bolso', estampas: 'rayas' },
+  { id: 'oldmoney', nombre: 'Old money', formula: 'Sweater fino o camisa, pantalón de vestir claro y calzado de cuero.', busca: 'old money outfit', ps: [q('sweater', '#22344a'), q('chino', '#e4d9c0'), q('zapatos', '#6b4a32'), q('lentes', '#141a1c')],
+    tipos: 'camisa chomba sweater polera cardigan blazer tapado chino vestir pollera vestido zapatos mocasines cinturon reloj lentes bufanda bolso', colores: 'blanco,TIERRA,azul marino,celeste,verde,bordó,gris claro,gris', estampas: 'rayas' },
+  { id: 'preppytrekker', nombre: 'Preppy Trekker', tendencia: true, formula: 'Capas de montaña con aire de colegio inglés: rayas, tejidos y botas.', busca: 'preppy trekker outfit rugby shirt', ps: [q('chomba', '#22344a', 'rayas'), q('camisaco', '#6b7050'), q('chino', '#c8b08a'), q('botas', '#6b4a32')],
+    tipos: 'chomba camisa sweater polera camisaco chaleco puffer piloto chino cargo bermuda botas medias gorro gorra mochila bufanda', estampas: 'rayas cuadros' },
+  { id: 'extradressed', nombre: 'Extradressed', tendencia: true, formula: 'Vuelve el street style de 2010: capas, accesorios de más y una prenda que llama la atención.', busca: '2010s fashionista outfit', ps: [q('blazer', '#7a2f38'), q('remera', '#f4f1ea', 'grafica'), q('pollera', '#22344a'), q('botas', '#1c2022'), q('bufanda', '#c9962f'), q('bolso', '#b08a5c')],
+    tipos: 'remera camisa blazer tapado pollera minifalda jean vestido_corto botas tacos bufanda bolso collar lentes cinturon gorro', estampas: 'grafica rayas' },
+  { id: 'plaidstruck', nombre: 'Plaidstruck', tendencia: true, formula: 'Cuadros como protagonista. El resto, liso y en un color que ya esté en los cuadros.', busca: 'plaid outfit', ps: [q('camisaco', '#b5322f', 'cuadros'), q('remera', '#1c2022'), q('jean', '#3a5676'), q('zapatillas_altas', '#1c2022')],
+    tipos: 'camisa camisaco tapado blazer pollera vestir remera polera jean botas zapatillas_altas bufanda', estampas: 'cuadros' },
+  { id: 'royalberry', nombre: 'Royalberry', tendencia: true, formula: 'Violeta con rojo. Uno manda y el otro aparece en una bufanda o en las zapatillas.', busca: 'purple and red outfit', ps: [q('buzo', '#6a4a86'), q('jean', '#3a5676'), q('zapatillas_altas', '#b5322f'), q('bufanda', '#b5322f')],
+    tipos: 'remera buzo sweater polera camisa blazer tapado jean vestir pollera zapatillas_altas zapatillas botas bufanda bolso gorro', colores: 'violeta,lila,rojo,bordó,jean oscuro,negro', estampas: '' },
+].map(x => ({ ...x, tipos: new Set(x.tipos.split(' ')), colores: x.colores ? cols(x.colores) : null, estampas: new Set(x.estampas.split(' ')) }));
+const estilo = id => ESTILOS.find(x => x.id === id);
+/* cuánto va una prenda con un estilo: 1 si va, .3 si el tipo va pero el color o el dibujo no, -.7 si no va */
+const encaja = (x, p) => !x.tipos.has(p.tipo) ? -.7 : (x.colores && !x.colores.has(nombreColor(Prendas.colorDe(p)))) || (p.estampa && !x.estampas.has(p.estampa)) ? .3 : 1;
+const deEstilo = (id, ropa) => { const x = estilo(id); return x ? ropa.filter(p => encaja(x, p) === 1) : []; };
 
 /* ---------- placard de ejemplo ---------- */
 const e = (id, tipo, nombre, color, estampa) => ({ id: 'ej-' + id, tipo, nombre, color, estampa: estampa || '', estado: 'activa', abrigo: Prendas.TIPOS[tipo].abrigo, talle: TALLES[tipo] || '' });
@@ -48,7 +82,8 @@ const LOOKS_EJEMPLO = [
 /* ---------- armador por reglas ---------- */
 const FORMAL = { diario: [1, 2], trabajo: [2, 3], salida: [1, 3], deporte: [1, 1], evento: [3, 3] };
 const claveCombo = ids => [...ids].sort().join('+');
-function combinar(prendas, { ocasion = 'diario', clima = 'templado', rechazados = [], cantidad = 6, obligatorias = [], regla = '' } = {}) {
+function combinar(prendas, { ocasion = 'diario', clima = 'templado', rechazados = [], cantidad = 6, obligatorias = [], regla = '', estilo: idEst = '' } = {}) {
+  const est = estilo(idEst);
   const T = Prendas.TIPOS, de = c => prendas.filter(p => T[p.tipo]?.capa === c), no = new Set(rechazados);
   const arr = de('arriba'), ab = de('abajo'), ent = de('entero'), cal = de('calzado'), abr = de('abrigo'), acc = de('accesorio');
   /* si elegiste prendas en el bolso, esas van sí o sí (una por lugar) */
@@ -66,17 +101,19 @@ function combinar(prendas, { ocasion = 'diario', clima = 'templado', rechazados 
     const cols = ps.map(p => nombreColor(Prendas.colorDe(p))), fuertes = [...new Set(cols.filter(c => !NEUTROS.has(c)))];
     s += [2, 3.4, .4, -4, -7][Math.min(4, fuertes.length)];
     const f = ps.filter(p => T[p.tipo].capa !== 'accesorio').map(p => T[p.tipo].formal); s -= (Math.max(...f) - Math.min(...f)) * 1.5;
-    for (const x of f) if (x < fa || x > fb) s -= 1.1;
+    for (const x of f) if (x < fa || x > fb) s -= est ? .5 : 1.1; /* si elegiste un estilo, manda el estilo */
+    const en = est ? ps.reduce((a, p) => a + encaja(est, p), 0) / ps.length : 0; s += en * 9;
     const ca = Math.max(...ps.map(p => p.abrigo || T[p.tipo].abrigo)); s -= clima === 'calor' ? ca * 1.3 : clima === 'frio' || clima === 'lluvia' ? (3 - ca) * 1.6 : ca > 2 ? 1 : 0;
     if (ps.some(p => p.tipo === 'short' || p.tipo === 'sandalias')) s += clima === 'calor' ? 1.6 : clima === 'templado' ? -.6 : -6;
     s -= Math.max(0, ps.filter(p => p.estampa).length - 1) * 3; s += eq.puntos;
     const l0 = Prendas.luz(Prendas.colorDe(ps[0])), l1 = ps[1] ? Prendas.luz(Prendas.colorDe(ps[1])) : 0; if (Math.abs(l0 - l1) > .22) s += 1;
-    cand.set(k, { ps, s, cols, fuertes, l0, l1, choca: eq.rompe.length > 0 });
+    cand.set(k, { ps, s, en, cols, fuertes, l0, l1, choca: eq.rompe.length > 0 });
   }
-  const res = [], uso = {}, hayBien = [...cand.values()].some(c => !c.choca);
+  let mejorEn = null; const res = [], uso = {}, hayBien = [...cand.values()].some(c => !c.choca);
   while (res.length < cantidad && cand.size) {
     let m = null, mk; for (const [k, c] of cand) { const v = c.s - c.ps.reduce((a, p) => a + (uso[p.id] || 0) * 1.5, 0); if (!m || (m.choca && !c.choca) || (m.choca === c.choca && v > m.v)) { m = { ...c, v }; mk = k; } }
     if (m.choca && hayBien) break; /* lo que rompe las reglas sale solo si no hay otra cosa */
+    if (est && mejorEn == null) mejorEn = m.en; if (est && m.en < Math.min(.5, mejorEn * .6)) { cand.delete(mk); continue; } /* mejor pocos looks que uno de otro estilo */
     cand.delete(mk); m.ps.forEach(p => uso[p.id] = (uso[p.id] || 0) + 1);
     const fu = m.fuertes, pf = m.ps[m.cols.indexOf(fu[0])];
     const porque = fu.length === 1 ? `${mayus(fu[0])} es el único color fuerte (${pf.nombre.toLowerCase()}). Lo demás es neutro y lo deja lucir.` : fu.length === 0 ? (Math.abs(m.l0 - m.l1) > .22 ? `Todo en neutros, con ${m.l0 > m.l1 ? 'lo claro arriba y lo oscuro abajo' : 'lo oscuro arriba y lo claro abajo'} para marcar la silueta.` : 'Neutros de la misma intensidad: un look parejo, de una sola línea.') : `${mayus(fu[0])} y ${fu[1]} se reparten el protagonismo. Lo neutro los separa.`;
@@ -96,5 +133,5 @@ const combinaCon = (p, prendas, n = 4) => {
   const l = prendas.filter(q => q.id !== p.id && !no.includes(T[q.tipo].capa) && !Reglas.choca([p, q])).map(q => ({ q, s: afines(p, q) + Reglas.puntos([p, q]) })).sort((a, b) => b.s - a.s);
   const r = [], capas = {}; for (const { q } of l) { const x = T[q.tipo].capa; if ((capas[x] || 0) >= 2) continue; capas[x] = (capas[x] || 0) + 1; r.push(q); if (r.length === n) break; } return r;
 };
-window.Estilos = { combinaCon, afines, COLORES, ESTILOS, EJEMPLO, LOOKS_EJEMPLO, nombreColor, combinar, claveCombo, mayus };
+window.Estilos = { estilo, deEstilo, combinaCon, afines, COLORES, ESTILOS, EJEMPLO, LOOKS_EJEMPLO, nombreColor, combinar, claveCombo, mayus };
 }

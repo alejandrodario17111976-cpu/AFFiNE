@@ -61,7 +61,7 @@ const pintarChinches = l => Figura.armar(Datos.vestir(l)).then(r => {
 const pintarPanel = (l, i) => {
   const ps = Datos.vestir(l);
   panel.replaceChildren(...[
-    h('div.p-cab', h('div', h('p.cuenta', `Look ${i + 1} de ${looks.length}` + (l.origen === 'ia' ? ' · armado por la IA' : l.origen === 'reglas' ? ' · armado con reglas' : l.origen === 'ejemplo' ? ' · de ejemplo' : '')), h('h2', l.nombre)), U.corazon(l, 'look', { clase: 'gran' })),
+    h('div.p-cab', h('div', h('p.cuenta', `Look ${i + 1} de ${looks.length}` + (Estilos.estilo(l.estilo) ? ' · ' + Estilos.estilo(l.estilo).nombre + ({ ia: ' · con IA', reglas: ' · con reglas' }[l.origen] || '') : l.origen === 'ia' ? ' · armado por la IA' : l.origen === 'reglas' ? ' · armado con reglas' : l.origen === 'ejemplo' ? ' · de ejemplo' : '')), h('h2', l.nombre)), U.corazon(l, 'look', { clase: 'gran' })),
     l.porque && h('p.porque', l.porque), l.consejo && h('p.consejo', h('b', 'Cómo llevarlo. '), l.consejo),
     h('div.p-reglas', Reglas.aviso(ps, { ropa: Datos.activas(), alCambiar: a => { cambiando = ''; quieta(); Looks.cambiar(l, { ...l, id: Datos.nuevoId(), prendas: a.prendas, porque: '', consejo: '' }); U.aviso(`Cambié ${a.sale.nombre} por ${a.entra.nombre}`); } }), h('a.link', { href: '#inspiracion', onclick: e => { e.preventDefault(); Inspiracion.verReglas(Reglas.medir(ps).cumple[0]?.id); } }, 'Ver las seis reglas para combinar')),
     l.ref?.titulo && h('p.ref', ico('pin'), l.ref.url ? h('a', { href: l.ref.url, target: '_blank', rel: 'noopener noreferrer' }, 'Inspirado en “' + l.ref.titulo + '”') : 'Inspirado en “' + l.ref.titulo + '”'),

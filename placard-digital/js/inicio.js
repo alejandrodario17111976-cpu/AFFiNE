@@ -18,7 +18,7 @@ const dato = p => { const c = Reglas.calce(p); return c ? 'Calce ' + c : p.talle
 const probar = l => { if (l._ps) { location.hash = 'probador'; return; } location.hash = 'probador'; App.ir(); Probador.vestirLook(l); };
 
 const pintar = () => {
-  if (Datos.modo === 'cargando') return; looks = elegir();
+  if (Datos.modo === 'cargando') return; pintarEstilo(); looks = elegir();
   const f = looks.map(x => x.l.id + vestir(x.l).map(p => p.id + p.tipo + p.color + (p.foto || '') + p.nombre).join()).join('|') + Figura.tono; if (f === firma) return; firma = f;
   const mio = looks.find(x => x.yo).l, n = looks.length;
   $('h2', fin).textContent = n > 1 ? n + ' looks con la misma ropa' : 'Un look con tu ropa';
@@ -113,6 +113,25 @@ let marcha = 0; const correr = si => { clearInterval(marcha); marcha = 0; if (!s
 const mira = new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle('se-ve', e.isIntersecting); if (e.target.id === 'in-como') correr(activo && e.isIntersecting); }), { rootMargin: '80px' });
 mira.observe($('#in-como')); mira.observe($('#in-mas'));
 
+/* ---------- elegí tu estilo: el maniquí se cambia y abajo aparece lo tuyo que va ---------- */
+let suEstilo = 'colegial', turnoE = 0, firmaE = '';
+const panel = $('.es-panel'), vistos = new Map();
+$('#es-lista').append(...Estilos.ESTILOS.filter(e => !e.tendencia).map(e => h('button', { type: 'button', value: e.id }, e.nombre)));
+const maniqui = async e => { const k = e.id + Figura.tono; if (!vistos.has(k)) { const im = h('img', { alt: '' }); im.src = (await Figura.armar(e.ps, true)).nitida; await im.decode().catch(() => {}); vistos.set(k, im); } return vistos.get(k); };
+const pintarEstilo = cambia => {
+  const e = Estilos.estilo(suEstilo), ropa = Datos.activas(), f = suEstilo + Figura.tono + Datos.ejemplo + ropa.map(p => [p.id, p.tipo, p.color, p.estampa, p.foto].join()).join('|'); if (f === firmaE) return; firmaE = f;
+  U.$$('#es-lista button').forEach(b => { const si = b.value === suEstilo; b.classList.toggle('crudo', !si); b.setAttribute('aria-pressed', String(si)); });
+  $('#es-formula').textContent = e.formula;
+  const van = Estilos.deEstilo(e.id, ropa), n = van.length, orden = ['arriba', 'abajo', 'calzado', 'abrigo', 'entero', 'accesorio'], T = Prendas.TIPOS;
+  /* una de cada parte del cuerpo primero, para que las miniaturas ya cuenten un look */
+  const muestra = van.map(p => [van.filter(q => T[q.tipo].capa === T[p.tipo].capa).indexOf(p) * 10 + orden.indexOf(T[p.tipo].capa), p]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(x => x[1]);
+  $('#es-minis').replaceChildren(...muestra.map(p => { const im = h('img', { alt: '', loading: 'lazy' }); if (p.foto) Figura.colgada(p).then(r => { im.src = r.url; }).catch(() => {}); else im.src = Figura.mini(p); return h('i', im); }));
+  $('#es-cuantas').textContent = !n ? 'Todavía no hay ropa de este estilo en tu placard. Te arma lo más parecido.' : (Datos.ejemplo ? 'En el placard de ejemplo ' : 'En tu placard ') + (n === 1 ? 'hay una prenda que va.' : `hay ${n} prendas que van.`);
+  const yo = ++turnoE; maniqui(e).then(im => { if (yo !== turnoE) return; const era = panel.querySelector('.va'); if (era === im) return; const quieto = !cambia || !era || U.calma(); panel.replaceChildren(...[era, im].filter(Boolean)); if (era) era.className = quieto ? '' : 'viene'; im.className = quieto ? 'va fijo' : 'va'; }).catch(() => {});
+};
+$('#es-lista').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.value === suEstilo) return; suEstilo = b.value; pintarEstilo(true); });
+$('#es-armar').addEventListener('click', () => Looks.conEstilo(suEstilo));
+
 /* ---------- dibujos de "más formas de usarlo" ---------- */
 {
   const di = (tipo, color, mas) => h('img', { alt: '', src: Figura.mini({ tipo, color, ...mas }) });
@@ -123,7 +142,7 @@ mira.observe($('#in-como')); mira.observe($('#in-mas'));
 }
 
 /* ---------- botones ---------- */
-document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return; const v = b.dataset.ir; if (v === 'favoritos') return $('#abrir-fav').click(); if (v === 'reglas') return Inspiracion.verReglas(); location.hash = v; });
+document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return; const v = b.dataset.ir; if (v === 'favoritos') return $('#abrir-fav').click(); if (v === 'reglas') return Inspiracion.verReglas(); if (v === 'tendencias') return Inspiracion.verTendencias(); location.hash = v; });
 $('#in-ocasiones').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const o = $('#ocasion'); o.value = b.value; o.dispatchEvent(new Event('change', { bubbles: true })); Looks.pedir(); });
 
 window.Inicio = { pintar, prender(si) { activo = si; if (si) { pintar(); medir(); leer(); s = meta; mover(); despertar(); mira.unobserve($('#in-como')); mira.observe($('#in-como')); } else { cancelAnimationFrame(vivo); vivo = 0; correr(false); } } };

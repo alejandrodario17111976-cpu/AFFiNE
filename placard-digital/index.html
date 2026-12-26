@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <title>Placard digital</title>
-<meta name="claude:search" content="Placard digital para guardar tu ropa con fotos de la galería y ordenarla por secciones en un perchero y en tarjetas con buscador. La IA busca outfits de Pinterest y arma combinaciones solo con las prendas que tenés. Incluye pasarela de looks, probador con maniquí, favoritos, bolso, modo claro y oscuro.">
+<meta name="claude:search" content="Placard digital para guardar tu ropa con fotos de la galería y ordenarla por secciones en un perchero y en tarjetas con buscador. La IA busca outfits de Pinterest y arma combinaciones solo con las prendas que tenés. Tiene una portada que muestra tus looks prenda por prenda. Incluye pasarela de looks, probador con maniquí, favoritos, bolso, modo claro y oscuro.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#F5F1E8">
 <script src="js/tema.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/liquid-glass.css"><link rel="stylesheet" href="css/vidrio-espacial.css"><link rel="stylesheet" href="css/placard.css">
+<link rel="stylesheet" href="css/liquid-glass.css"><link rel="stylesheet" href="css/vidrio-espacial.css"><link rel="stylesheet" href="css/placard.css"><link rel="stylesheet" href="css/inicio.css">
 </head>
-<body data-vista="ropa" data-modo="cargando">
+<body data-vista="inicio" data-modo="cargando">
 <header class="tapa">
-  <a class="marca sin-cortina" href="#ropa" aria-label="Placard, ir a mi ropa"><i data-ico="percha"></i><span>Placard</span></a>
+  <a class="marca sin-cortina" href="#inicio" aria-label="Placard, ir al inicio"><i data-ico="percha"></i><span>Placard</span></a>
   <nav id="nav" class="ve-pestanas ve-vidrio sin-cortina" aria-label="Secciones">
-    <button type="button" value="ropa" aria-pressed="true">Mi ropa</button><button type="button" value="outfits" aria-pressed="false">Outfits</button><button type="button" value="probador" aria-pressed="false">Probador</button><button type="button" value="inspiracion" aria-pressed="false">Inspiración</button>
+    <button type="button" value="ropa" aria-pressed="false">Mi ropa</button><button type="button" value="outfits" aria-pressed="false">Outfits</button><button type="button" value="probador" aria-pressed="false">Probador</button><button type="button" value="inspiracion" aria-pressed="false">Inspiración</button>
   </nav>
   <div class="utiles sin-cortina">
     <button type="button" class="redondo util" id="abrir-fav" aria-haspopup="dialog"><i data-ico="corazon"></i><span class="num cero" id="n-fav" data-nombre="Favoritos">0</span></button>
@@ -26,8 +26,50 @@
 </header>
 
 <main>
+  <!-- Inicio -->
+  <section id="v-inicio" class="vista" tabindex="-1" aria-label="Inicio">
+    <div id="cuento"><div id="cuento-escena" class="sin-cortina">
+      <div class="in-papel" aria-hidden="true"></div>
+      <div class="in-titular"><h1 class="cortina-letras"><span>Ya tenés</span> <span>qué ponerte</span></h1><p>Subís fotos de tu ropa y la IA te arma looks con lo que hay en tu placard.</p>
+        <div class="in-botones"><span class="ve-glow" style="--r:999px"><button type="button" class="pri grande pildora" data-ir="outfits"><i data-ico="brillo"></i>Armar un look</button></span><button type="button" class="grande pildora" id="in-subir" data-agregar><i data-ico="fotos"></i>Subir mi ropa</button></div></div>
+      <div class="in-rot"><h2>Prenda por prenda</h2><p>La IA mira cada foto y anota qué es, de qué color y cómo calza.</p></div>
+      <div class="in-fin"><h2>Looks con la misma ropa</h2><p>Tocá uno y te lo probás.</p></div>
+      <div id="in-fila" role="group" aria-label="Looks armados con tu ropa" inert></div>
+      <div id="in-figura" aria-hidden="true"></div>
+      <div id="in-notas"></div>
+    </div></div>
+
+    <div id="in-como" class="in-bloque">
+      <h2>De la foto al espejo</h2>
+      <div class="in-dos">
+        <article class="in-tarjeta foto"><div><h3>Sacale una foto y se cuelga sola</h3><p>El fondo se borra, la prenda queda recortada y aparece en tu placard con su nombre.</p><button type="button" class="link" data-ir="ropa">Ver mi placard<i data-ico="der"></i></button></div>
+          <div class="in-demo" aria-hidden="true"><b class="d-riel"></b><div id="demo-riel"></div><p id="demo-nombre" class="sin-cortina"></p></div></article>
+        <article class="in-tarjeta espejo"><div><h3>Probátela antes de salir</h3><p>Cambiá prendas sobre un maniquí con tu altura y tu contextura.</p><button type="button" class="link" data-ir="probador">Ir al probador<i data-ico="der"></i></button></div>
+          <div class="in-demo" id="demo-vestidor" aria-hidden="true"></div></article>
+      </div>
+    </div>
+
+    <div class="in-banda">
+      <div id="in-mas" class="in-bloque">
+        <h2>Y para cuando no sabés qué elegir</h2>
+        <ul>
+          <li><button type="button" class="crudo" data-ir="outfits"><span class="in-dib" id="m-clima" aria-hidden="true"></span><span class="in-txt"><strong>Según el clima</strong><span>Con frío suma un abrigo. Con calor lo deja colgado.</span></span></button></li>
+          <li><button type="button" class="crudo" data-ir="reglas"><span class="in-dib" id="m-reglas" aria-hidden="true"></span><span class="in-txt"><strong>Con reglas que podés aprender</strong><span>Cada look te dice por qué funciona: calce, textura o estampado.</span></span></button></li>
+          <li><button type="button" class="crudo" data-ir="favoritos"><span class="in-dib" id="m-fav" aria-hidden="true"></span><span class="in-txt"><strong>Con tus favoritos a mano</strong><span>Guardá lo que te quedó bien y repetilo cuando quieras.</span></span></button></li>
+          <li><button type="button" class="crudo" data-ir="inspiracion"><span class="in-dib" id="m-pin" aria-hidden="true"></span><span class="in-txt"><strong>A partir de un pin</strong><span>Subí la captura de un outfit de Pinterest y la IA lo arma con tu ropa.</span></span></button></li>
+        </ul>
+      </div>
+      <div class="in-cierre in-bloque"><h2>El próximo look ya está en tu placard</h2>
+        <div class="in-botones"><span class="ve-glow" style="--r:999px"><button type="button" class="pri grande pildora" data-agregar><i data-ico="fotos"></i>Subir mi ropa</button></span><button type="button" class="grande pildora" data-ir="ropa"><i data-ico="percha"></i>Ver mi placard</button></div>
+        <h3>¿Para qué te vestís hoy?</h3>
+        <div id="in-ocasiones"><button type="button" class="pildora grande" value="diario">Todos los días</button><button type="button" class="pildora grande" value="trabajo">Ir a trabajar</button><button type="button" class="pildora grande" value="salida">Una salida</button><button type="button" class="pildora grande" value="deporte">Hacer deporte</button><button type="button" class="pildora grande" value="evento">Un evento</button></div>
+      </div>
+      <footer class="in-pie"><span class="marca-pie"><i data-ico="percha"></i>Placard</span><nav aria-label="Pie de página"><a href="#ropa">Mi ropa</a><a href="#outfits">Outfits</a><a href="#probador">Probador</a><a href="#inspiracion">Inspiración</a></nav></footer>
+    </div>
+  </section>
+
   <!-- Mi ropa -->
-  <section id="v-ropa" class="vista" tabindex="-1" aria-label="Mi ropa">
+  <section id="v-ropa" class="vista" tabindex="-1" aria-label="Mi ropa" hidden>
     <div id="escaparate">
     <div id="cab-ropa">
       <h1 class="titular sin-cortina"><span>Todo</span> <span>tu</span> <span>placard,</span> <span>a</span> <span>la</span> <span>vista</span></h1>
@@ -156,6 +198,6 @@
 <div id="avisos" class="sin-cortina" role="status" aria-live="polite" popover="manual"></div>
 
 <script src="js/prendas.js"></script><script src="js/figura.js"></script><script src="js/estilos.js"></script><script src="js/reglas.js"></script><script src="js/datos.js"></script><script src="js/util.js"></script><script src="js/ia.js"></script><script src="js/separa.js"></script><script src="js/recorte.js"></script><script src="js/vidrio-espacial.js"></script>
-<script src="js/looks.js"></script><script src="js/perchero.js"></script><script src="js/pasarela.js"></script><script src="js/probador.js"></script><script src="js/camara.js"></script><script src="js/agregar.js"></script><script src="js/inspiracion.js"></script><script src="js/app.js"></script><script src="js/vidrio.js"></script>
+<script src="js/looks.js"></script><script src="js/perchero.js"></script><script src="js/pasarela.js"></script><script src="js/probador.js"></script><script src="js/camara.js"></script><script src="js/agregar.js"></script><script src="js/inspiracion.js"></script><script src="js/inicio.js"></script><script src="js/app.js"></script><script src="js/vidrio.js"></script>
 </body>
 </html>

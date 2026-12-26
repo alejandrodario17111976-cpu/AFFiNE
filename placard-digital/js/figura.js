@@ -55,31 +55,49 @@ const centro = (p, r) => {
 const ORDEN = { calzado: 0, abajo: 1, entero: 2, arriba: 3, abrigo: 4, accesorio: 5 };
 const foto = p => memo('foto' + p.foto, () => Datos.urlFoto(p).then(cargar));
 
-async function pintar(prendas) {
-  const c = document.createElement('canvas'); c.width = AN; c.height = AL;
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+/* busca las capas de cada prenda y las deja en el orden en que van puestas */
+async function preparar(prendas) {
   const lista = prendas.filter(p => TIPOS[p.tipo]).filter(Boolean);
   /* con pollera o cinturón, lo de arriba va por dentro */
   const mete = lista.some(p => ['pollera', 'minifalda', 'cinturon'].includes(p.tipo)), orden = p => TIPOS[p.tipo].orden ?? (mete && TIPOS[p.tipo].capa === 'arriba' ? .5 : ORDEN[TIPOS[p.tipo].capa]);
   lista.sort((a, b) => orden(a) - orden(b));
   const torsoFoto = lista.some(p => p.foto && ['arriba', 'abrigo', 'entero'].includes(TIPOS[p.tipo].capa));
-  const puntos = {}, tareas = await Promise.all(lista.map(async p => {
+  const tareas = await Promise.all(lista.map(async p => {
     if (p.foto) { try { const i = await foto(p); return { p, foto: i }; } catch { /* si la foto no está, va el dibujo */ } }
     return { p, a: await capa(p, 'a'), f: await capa(p, 'f') };
   }));
-  const base = await cuerpo(!torsoFoto);
+  const calzadoFoto = tareas.filter(t => t.foto && TIPOS[t.p.tipo].capa === 'calzado');
+  return { tareas: [...tareas.filter(t => !calzadoFoto.includes(t)), ...calzadoFoto], base: await cuerpo(!torsoFoto) };
+}
+async function pintar(prendas) {
+  const c = document.createElement('canvas'); c.width = AN; c.height = AL;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  const { tareas, base } = await preparar(prendas), puntos = {};
   /* sombra de contacto */
   const s = g.createRadialGradient(0, 0, 0, 0, 0, 1);
   s.addColorStop(0, 'rgba(6,28,33,.5)'); s.addColorStop(.5, 'rgba(6,28,33,.2)'); s.addColorStop(1, 'rgba(6,28,33,0)');
   g.save(); g.translate(AN / 2, 1908 * K); g.scale(330 * K, 34 * K); g.fillStyle = s; g.fillRect(-1, -1, 2, 2); g.restore();
   for (const t of tareas) if (t.a) g.drawImage(t.a, 0, 0);
   g.drawImage(base, 0, 0);
-  const calzadoFoto = tareas.filter(t => t.foto && TIPOS[t.p.tipo].capa === 'calzado');
-  for (const t of [...tareas.filter(t => !calzadoFoto.includes(t)), ...calzadoFoto]) {
+  for (const t of tareas) {
     if (t.foto) { const r = caja(t.p, t.foto); g.drawImage(t.foto, ...r.map(v => v * K)); puntos[t.p.id] = centro(t.p, r).map((v, i) => v / (i ? H : W)); }
     else if (t.f) { g.drawImage(t.f, 0, 0); puntos[t.p.id] = centro(t.p, TIPOS[t.p.tipo].caja).map((v, i) => v / (i ? H : W)); }
   }
   return { c, puntos };
+}
+
+/* El mismo look, pero suelto: el cuerpo y cada prenda en su propio lienzo, recortado a su caja.
+   Sirve para vestirlo o separarlo pieza por pieza. Las cajas van de 0 a 1 sobre el lienzo entero. */
+async function separar(prendas) {
+  const { tareas, base } = await preparar(prendas), recorte = (im, [x, y, w, h], entera) => {
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * K)); c.height = Math.max(1, Math.round(h * K)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    if (entera) g.drawImage(im, 0, 0, c.width, c.height); else g.drawImage(im, -x * K, -y * K, AN, AL); return c;
+  };
+  const cuerpoSolo = document.createElement('canvas'); cuerpoSolo.width = AN; cuerpoSolo.height = AL; cuerpoSolo.getContext('2d').drawImage(base, 0, 0);
+  return { cuerpo: cuerpoSolo, piezas: tareas.map(t => {
+    const m = 24, [x, y, w, h] = t.foto ? caja(t.p, t.foto) : TIPOS[t.p.tipo].caja, r = t.foto ? [x, y, w, h] : [x - m, y - m, w + 2 * m, h + 2 * m];
+    return { p: t.p, caja: [r[0] / W, r[1] / H, r[2] / W, r[3] / H], atras: t.a ? recorte(t.a, r) : null, frente: t.foto ? recorte(t.foto, r, true) : t.f ? recorte(t.f, r) : null };
+  }) };
 }
 
 /* Desenfoque barato: achicar y volver a agrandar. Anda igual en Safari, que no tiene ctx.filter. */
@@ -104,6 +122,7 @@ window.Figura = {
     } else if (prisa) { const i = cola.findIndex(t => t.k === k); if (i > 0) cola.unshift(...cola.splice(i, 1)); }
     return hechas.get(k);
   },
+  separar: prendas => turno('sep' + claveLook(prendas) + tono, () => separar(prendas), true),
   /* prenda en su percha, lista para colgar: { url, w, h } en unidades del lienzo */
   colgada: p => memo('colg' + (p.foto || clave(p)) + p.tipo, async () => {
     if (p.foto) try {

@@ -17,7 +17,7 @@
 }
 html{scrollbar-gutter:auto;-webkit-text-size-adjust:100%}
 html.con-ventana,html:has(body.con-ficha){overflow:hidden}
-body{background:var(--bg);font-size:16px;line-height:1.5;min-height:100dvh;overflow-x:hidden}
+body{background:var(--bg);font-size:16px;line-height:1.5;min-height:100dvh;overflow-x:hidden;overflow-x:clip}
 h1,h2,h3{font-weight:600;letter-spacing:-.025em}
 h1{font-size:clamp(30px,4vw,56px);letter-spacing:-.035em;line-height:1.08;margin:0}
 h2{font-size:22px;margin:0}h3{font-size:16px;letter-spacing:-.01em;margin:0}

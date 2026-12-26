@@ -1,10 +1,10 @@
 /* Une todo: pantallas, bolso, favoritos y repintado cuando cambian los datos. */
 {
 const { $, h, ico } = U;
-const VISTAS = { ropa: () => Perchero, outfits: () => Pasarela, probador: () => Probador, inspiracion: () => Inspiracion };
+const VISTAS = { inicio: () => Inicio, ropa: () => Perchero, outfits: () => Pasarela, probador: () => Probador, inspiracion: () => Inspiracion };
 let actual = '';
 const ir = () => {
-  const v = VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : 'ropa'; if (v === actual) return; const primera = !actual; if (actual) VISTAS[actual]().prender(false); actual = v; const av = $('#avisos'); if (av._cerrar && Date.now() - av._desde > 700 && !av.querySelector('.mal')) av._cerrar();
+  const v = VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : 'inicio'; if (v === actual) return; const primera = !actual; if (actual) VISTAS[actual]().prender(false); actual = v; const av = $('#avisos'); if (av._cerrar && Date.now() - av._desde > 700 && !av.querySelector('.mal')) av._cerrar();
   for (const k in VISTAS) $('#v-' + k).hidden = k !== v; document.body.dataset.vista = v; scrollTo(0, 0);
   U.$$('#nav button,nav.abajo [value]').forEach(b => { b.setAttribute('aria-pressed', String(b.value === v)); }); VE.pastilla($('#nav')); VISTAS[v]().prender(true); if (v === 'outfits') Pasarela.pintar(); if (!primera) $('#v-' + v).focus({ preventScroll: true });
 };
@@ -40,7 +40,7 @@ const repintar = () => { if (pedido) return; pedido = 1; queueMicrotask(() => { 
 const hacer = () => {
   document.body.dataset.modo = Datos.modo; const ej = Datos.ejemplo, c = $('#cartel'); c.hidden = !ej && Datos.modo !== 'memoria' && !Datos.error;
   $('#cartel-txt').textContent = Datos.error ? 'No pude abrir lo que tenías guardado. Revisá la conexión y recargá la página.' : ej ? 'Este placard es de ejemplo y lo que marques acá no se guarda. Subí tu primera prenda y empieza el tuyo.' : 'En esta vista no se guarda nada: al cerrar la página se pierde lo que cargaste.';
-  Perchero.pintar(); if (actual === 'outfits') Pasarela.pintar(); if (actual === 'probador') Probador.pintar(); if (actual === 'inspiracion') Inspiracion.pintar();
+  Perchero.pintar(); if (actual === 'inicio') Inicio.pintar(); if (actual === 'outfits') Pasarela.pintar(); if (actual === 'probador') Probador.pintar(); if (actual === 'inspiracion') Inspiracion.pintar();
   $('#out-sub').textContent = Datos.modo === 'cargando' ? 'Abriendo tus looks…' : ej ? 'Así se ven con el placard de ejemplo. Con tu ropa, la IA arma los tuyos.' : 'Combinaciones hechas solo con tu ropa, inspiradas en Pinterest.'; pintarBolso(); if (df.open) pintarFav(); U.marcas(); clearTimeout(previa); if (Datos.modo !== 'cargando') previa = setTimeout(() => Looks.actuales().slice(0, 10).forEach(l => Figura.armar(Datos.vestir(l)).catch(() => {})), 1600); /* deja listas las figuras antes de que vayas a verlas */
 };
 /* los corazones y el bolso no esperan al resto: se pintan en el mismo toque */
